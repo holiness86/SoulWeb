@@ -215,10 +215,7 @@ h1, h2, h3, h4, h5, h6,
 ::-webkit-scrollbar-thumb:hover { background: var(--main-500); }
 
 /* ─── 6. کرسر اختصاصی مایع (Liquid Cursor) ────────────── */
-@media (hover: hover) and (pointer: fine) {
-  html.cursor-ready,
-  html.cursor-ready * { cursor: none !important; }
-}
+/* Keep the native pointer available even if the optional cursor fails. */
 
 .cursor-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
 

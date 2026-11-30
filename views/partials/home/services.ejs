@@ -1,0 +1,21 @@
+﻿<%
+  const services = [
+    { icon: 'code-slash', title: 'طراحی اختصاصی با PHP', text: 'توسعه وب‌سایت کاملاً سفارشی با PHP، Laravel یا Node.js — بدون محدودیت قالب، با سرعت و امنیت بالا.', label: 'توسعه اختصاصی' },
+    { icon: 'wordpress', title: 'طراحی با وردپرس', text: 'ساخت وب‌سایت با وردپرس — شخصی‌سازی کامل، مدیریت آسان محتوا و افزونه‌های حرفه‌ای.', label: 'مدیریت آسان' },
+    { icon: 'cart4', title: 'فروشگاه آنلاین', text: 'فروشگاه اینترنتی حرفه‌ای با امکانات کامل پرداخت، انبارداری و گزارش‌گیری پیشرفته.', label: 'فروش بدون مرز' }
+  ];
+%>
+<section class="home-section home-section--tinted" id="services" aria-labelledby="services-title">
+  <div class="home-container">
+    <header class="section-heading" data-reveal><span class="eyebrow">خدمات ما</span><h2 id="services-title">طراحی آنلاین، بی‌نظیر و باکیفیت</h2><p>از طراحی اختصاصی تا فروشگاه آنلاین — همه چیز در یک تیم حرفه‌ای</p></header>
+    <div class="service-grid">
+      <% services.forEach(function(service) { %>
+        <article class="service-card" data-reveal>
+          <div class="service-card__top"><span class="service-icon"><i class="bi bi-<%= service.icon %>" aria-hidden="true"></i></span><span class="card-label"><%= service.label %></span></div>
+          <h3><%= service.title %></h3><p><%= service.text %></p>
+          <a class="text-link" href="/services" aria-label="بیشتر دربارهٔ <%= service.title %>">بیشتر بدانید <i class="bi bi-plus-lg" aria-hidden="true"></i></a>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+</section>

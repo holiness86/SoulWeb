@@ -1,0 +1,35 @@
+﻿<%
+  const categories = {
+    web: ['web', 'طراحی وب', 'laptop'], store: ['shop', 'فروشگاه', 'cart3'],
+    ui_ux: ['ui', 'UI/UX', 'palette2'], webapp: ['web', 'اپلیکیشن وب', 'window-stack'],
+    branding: ['web', 'برندینگ', 'award'], other: ['web', 'سایر', 'grid-3x3-gap']
+  };
+%>
+<section class="home-section" id="portfolio" aria-labelledby="portfolio-title">
+  <div class="home-container">
+    <header class="section-heading" data-reveal><span class="eyebrow">نمونه کارها</span><h2 id="portfolio-title">آخرین پروژه‌های ما</h2><p>نگاهی به برخی از بهترین پروژه‌هایی که برای مشتریان عزیزمان انجام داده‌ایم</p></header>
+    <% if (projects.length) { %>
+      <div class="portfolio-filters" role="group" aria-label="فیلتر نمونه کارها" hidden>
+        <% [['all','همه'],['web','طراحی وب'],['shop','فروشگاه'],['ui','UI/UX']].forEach(function(filter) { %>
+          <button type="button" class="filter-button" data-filter="<%= filter[0] %>" aria-pressed="<%= filter[0] === 'all' %>" aria-controls="portfolio-grid"><%= filter[1] %></button>
+        <% }); %>
+      </div>
+      <p class="visually-hidden" id="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="portfolio-grid" id="portfolio-grid">
+        <% projects.forEach(function(item) { const cat = categories[item.category] || categories.other; const url = safeWebUrl(item.liveUrl); const image = String(item.coverImage || ''); const safeImage = /^\/(?!\/)/.test(image) || safeWebUrl(image); %>
+          <article class="project-card" data-category="<%= cat[0] %>" data-reveal>
+            <div class="project-image">
+              <% if (safeImage) { %><img src="<%= image %>" alt="<%= item.coverImageAlt || item.title %>" width="720" height="480" loading="lazy" decoding="async"><% } else { %><i class="bi bi-<%= cat[2] %>" aria-hidden="true"></i><% } %>
+            </div>
+            <div class="project-body"><span class="card-label"><%= cat[1] %></span><h3><%= item.title %></h3><p><%= String(item.description || '').replace(/<[^>]*>/g, '') %></p>
+              <% if (url) { %><a class="text-link" href="<%= url %>" aria-label="مشاهده پروژهٔ <%= item.title %>">مشاهده پروژه <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% } %>
+            </div>
+          </article>
+        <% }); %>
+      </div>
+      <p class="empty-state" id="filter-empty" hidden>در این دسته هنوز نمونه‌کاری ثبت نشده است.</p>
+    <% } else { %>
+      <div class="empty-state"><i class="bi bi-window-stack" aria-hidden="true"></i><p>نمونه‌کارها به‌زودی اینجا نمایش داده می‌شوند.</p><a class="text-link" href="/contact">درباره پروژه‌تان صحبت کنیم</a></div>
+    <% } %>
+  </div>
+</section>

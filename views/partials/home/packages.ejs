@@ -1,0 +1,17 @@
+﻿<% const icons = { web: 'file-earmark-code', store: 'cart4', ui_ux: 'palette2', seo: 'graph-up-arrow', maintenance: 'tools', other: 'box-seam' }; %>
+<section class="home-section home-section--tinted" id="packages" aria-labelledby="packages-title">
+  <div class="home-container">
+    <header class="section-heading" data-reveal><span class="eyebrow">پکیج‌ها</span><h2 id="packages-title">پکیج مناسب خود را انتخاب کنید</h2><p>راه‌حل‌های متنوع برای هر نوع کسب‌وکار — از طراحی ساده تا پروژه‌های سازمانی</p></header>
+    <div class="package-grid">
+      <% plans.forEach(function(pkg) { %>
+        <article class="package-card <%= pkg.isFeatured ? 'package-card--featured' : '' %>" data-reveal>
+          <div class="package-top"><i class="bi bi-<%= icons[pkg.category] || icons.other %>" aria-hidden="true"></i><% if (pkg.isFeatured) { %><span class="featured-label">پرطرفدار</span><% } %></div>
+          <h3><%= pkg.name %></h3><p><%= pkg.description %></p>
+          <ul class="package-features"><% (pkg.features || []).forEach(function(feature) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% }); %></ul>
+          <a class="home-button <%= pkg.isFeatured ? 'home-button--primary' : 'home-button--outline' %>" href="/contact" aria-label="مشاوره رایگان برای <%= pkg.name %>">مشاوره رایگان</a>
+        </article>
+      <% }); %>
+    </div>
+    <% if (!plans.length) { %><div class="empty-state"><p>برای انتخاب راهکار مناسب کسب‌وکارتان با ما در ارتباط باشید.</p><a class="home-button home-button--primary" href="/contact">مشاوره رایگان</a></div><% } %>
+  </div>
+</section>

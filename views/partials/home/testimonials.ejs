@@ -1,0 +1,61 @@
+<% const testimonials = [
+  {
+    "text": "سُل وب وب‌سایتی برای فروشگاه ما طراحی کرد که واقعاً فروش آنلاین‌مان را چند برابر کرد. طراحی زیبا و عملکرد عالی!",
+    "initials": "علم",
+    "name": "علی امینی",
+    "role": "مدیر فروشگاه اسیل"
+  },
+  {
+    "text": "بهترین تیم توسعه وبی بودند که باهاشون کار کردم. پروژه را سر وقت تحویل دادند و پشتیبانی‌شان هم عالی بود.",
+    "initials": "محس",
+    "name": "محسن مظاهر",
+    "role": "بنیان‌گذار استارتاپ آفیلیو"
+  },
+  {
+    "text": "طراحی UI/UX که سُل وب برای اپلیکیشن ما انجام داد فوق‌العاده بود. کاربران از رابط کاربری عاشق شدند!",
+    "initials": "محن",
+    "name": "محن قاضی",
+    "role": "مدیر محصول نرم‌افزار پارسه"
+  },
+  {
+    "text": "رابط کاربری که طراحی کردند خیلی شیک و مدرن بود. مشتریانم بعد از راه‌اندازی سایت جدید خیلی خوش‌حال بودند.",
+    "initials": "سار",
+    "name": "سارا طاهری",
+    "role": "مدیر استودیوی خلاق نگاه"
+  },
+  {
+    "text": "از ابتدا تا انتهای پروژه همراه‌مان بودند. مشاوره حرفه‌ای، طراحی عالی و تحویل به‌موقع. واقعاً ممنونم!",
+    "initials": "رضا",
+    "name": "رضا محمدی",
+    "role": "مدیرعامل شرکت فناوری آوا"
+  },
+  {
+    "text": "سئوی سایت‌مان بعد از همکاری با سُل وب به‌شدت بهبود پیدا کرد. درآمد آنلاین‌مان دو برابر شد!",
+    "initials": "نگر",
+    "name": "نگار صادقی",
+    "role": "صاحب برند آرایشی لوستا"
+  }
+]; %>
+<section class="home-section home-section--tinted" id="testimonials" aria-labelledby="testimonials-title">
+  <div class="home-container">
+    <header class="section-heading" data-reveal>
+      <span class="eyebrow">????? ???????</span>
+      <h2 id="testimonials-title">??????? ?? ?? ????????</h2>
+      <p>????? ??????? ?? ????????? ??????? ? ?????? ??? ??? ?? ???</p>
+    </header>
+    <div class="testimonial-grid">
+      <% testimonials.forEach(function (item) { %>
+        <figure class="testimonial-card" data-reveal>
+          <div class="rating" aria-label="? ?? ? ?????">?????</div>
+          <blockquote><%= item.text %></blockquote>
+          <figcaption><span class="avatar" aria-hidden="true"><%= item.initials %></span><span><strong><%= item.name %></strong><small><%= item.role %></small></span></figcaption>
+        </figure>
+      <% }); %>
+    </div>
+    <ul class="trust-list" aria-label="?????? ??? ??">
+      <% [['award','?????? ??? ?????'],['patch-check','????? ?????'],['clock-history','????? ?? ????'],['hand-thumbs-up','???????? ?????']].forEach(function(item) { %>
+        <li><i class="bi bi-<%= item[0] %>" aria-hidden="true"></i><%= item[1] %></li>
+      <% }); %>
+    </ul>
+  </div>
+</section>

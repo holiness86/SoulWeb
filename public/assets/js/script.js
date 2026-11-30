@@ -259,7 +259,7 @@ $(function () {
   /* ═══════════════════════════════════════════
      10. کرسر اختصاصی مایع (Liquid Custom Cursor)
   ═══════════════════════════════════════════ */
-  if (finePointer && !reduceMotion) {
+  if (finePointer && !reduceMotion && document.querySelector('.cursor-dot') && document.querySelector('.cursor-ring')) {
     $html.addClass('cursor-ready');
 
     const $dot  = $('.cursor-dot');

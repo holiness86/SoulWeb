@@ -1,0 +1,15 @@
+﻿<section class="home-section" id="how" aria-labelledby="how-title">
+  <div class="home-container">
+    <header class="section-heading" data-reveal><span class="eyebrow">فرایند کار</span><h2 id="how-title">چطور کار می‌کنیم؟</h2><p>از اولین جلسه مشاوره تا تحویل محصول نهایی، هر مرحله را شفاف دنبال کنید</p></header>
+    <ol class="workflow">
+      <% [['chat-square-text','کشف','شناخت کامل از کسب‌وکار، هدف‌ها و مخاطبان شما'],['bezier2','طراحی','طراحی پروتوتایپ و تایید رابط کاربری با مشتری'],['code-square','توسعه','کدنویسی تمیز، سریع و بهینه با بهترین تکنولوژی‌ها'],['rocket-takeoff','تحویل','تست کامل، انتشار و پشتیبانی مداوم پروژه شما']].forEach(function(step) { %>
+        <li data-reveal><span class="workflow-icon"><i class="bi bi-<%= step[0] %>" aria-hidden="true"></i></span><h3><%= step[1] %></h3><p><%= step[2] %></p></li>
+      <% }); %>
+    </ol>
+    <div class="promise-grid">
+      <% [['shield-check','ضمانت کیفیت','تمام پروژه‌ها با ضمانت کیفیت و بازنگری رایگان تحویل داده می‌شوند.'],['lightning-charge','تحویل سریع','پروژه‌ها در کمترین زمان ممکن و با بالاترین کیفیت تحویل داده می‌شوند.'],['headset','پشتیبانی ۲۴/۷','تیم پشتیبانی ما همیشه آماده پاسخگویی به سوالات و رفع مشکلات شماست.']].forEach(function(item) { %>
+        <article class="promise" data-reveal><i class="bi bi-<%= item[0] %>" aria-hidden="true"></i><div><h3><%= item[1] %></h3><p><%= item[2] %></p></div></article>
+      <% }); %>
+    </div>
+  </div>
+</section>

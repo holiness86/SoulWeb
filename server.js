@@ -240,7 +240,7 @@ app.get('/sw-admin/api/notifications', requireAdminAuth, async (req, res) => {
 // ─────────────────────────────────────────
 const DB_URL = 'mongodb://admin:pM8U6IsnbQBsnGspAg1f@soulwebdb-ttk-service:27017/admin'
 // const DB_URL = 'mongodb://localhost:27017/SoulWeb'
-const PORT   = 3001
+const PORT   = 3000
 
 mongoose.connect(DB_URL)
   .then(() => {

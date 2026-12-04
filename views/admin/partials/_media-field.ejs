@@ -1,0 +1,11 @@
+<div class="file-box mb-3" data-media-field="<%= profile %>" data-required="<%= required %>" data-original="<%= original %>">
+  <button type="button" class="file-drop media-field-trigger" data-open aria-describedby="<%= fieldName %>-error">
+    <img data-preview alt="" <%= current ? '' : 'hidden' %> <% if (current) { %>src="<%= current %>"<% } %>>
+    <i class="bi bi-images" aria-hidden="true" <%= current ? 'hidden' : '' %>></i>
+    <span><%= label %> · <span data-action><%= current ? 'جایگزینی تصویر' : 'انتخاب تصویر' %></span></span>
+  </button>
+  <input type="hidden" name="<%= fieldName %>" data-url value="<%= submitted %>" <%= submitted ? '' : 'disabled' %>>
+  <input type="hidden" name="<%= removeName %>" data-detach value="<%= removeValue %>" <%= removed ? '' : 'disabled' %>>
+  <button type="button" class="btn-ghost-sm" data-remove <%= current ? '' : 'hidden' %>>حذف از این فیلد</button>
+  <div class="file-error" id="<%= fieldName %>-error" role="alert"><%= locals.uploadError || '' %></div>
+</div>

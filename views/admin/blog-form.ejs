@@ -167,7 +167,7 @@
             <div class="pf-box">
               <div class="pf-box-header"><i class="bi bi-image"></i> تصویر شاخص</div>
               <div class="pf-box-body">
-                <%- include('partials/_cover-field', { safeItem, maxMiB: 10, required: false }) %>
+                <%- include('partials/_cover-field', { safeItem, profile: 'blog', required: false }) %>
               </div>
             </div>
 
@@ -178,8 +178,7 @@
   </div>
 </div>
 
-<%- include('partials/_editor-image') %>
-<script src="/assets/js/file-box.js"></script>
+<%- include('partials/_media-dialog') %>
 <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -204,7 +203,7 @@ document.addEventListener('DOMContentLoaded', function () {
         [{ list: 'ordered' }, { list: 'bullet' }], ['link', 'image'], ['clean']
       ] }
     });
-    SWFileBox.bindEditor(quill, document.querySelector('.editor-image-dialog'));
+    SWMedia.bindEditor(quill);
     quill.on('text-change', function (d, o, source) { if (source === 'user') markDirty(); });
   } else {
     editorEl.hidden = true; contentInput.hidden = false;

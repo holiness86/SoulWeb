@@ -17,14 +17,9 @@
         <label class="sw-field mb-3"><span class="sol-label">معرفی کوتاه</span>
           <textarea class="sol-input" name="bio" rows="3" maxlength="2000"><%= member.bio || '' %></textarea>
         </label>
-        <% const image = safeImage(member.image); if (image) { %>
-          <img src="<%= image %>" width="80" height="80" class="rounded-circle object-fit-cover" alt="تصویر فعلی">
-          <label><input type="checkbox" name="removeImage" <%= removeImage ? 'checked' : '' %>> حذف تصویر فعلی</label>
-        <% } %>
-        <label class="sw-field mb-3"><span class="sol-label">تصویر عضو</span>
-          <input class="sol-input" name="image" dir="ltr" list="team-images" value="<%= imageInput %>" maxlength="2048" placeholder="نشانی تصویر یا انتخاب از کتابخانه رسانه">
-        </label>
-        <datalist id="team-images"><% media.forEach(item => { %><option value="<%= item.url %>"><%= item.originalName || item.filename %></option><% }) %></datalist>
+        <%- include('partials/_media-field', { label: 'تصویر عضو', fieldName: 'image', profile: 'team', required: false,
+          original: safeImage(member.image), current: safeImage(imageInput) || (removeImage ? '' : safeImage(member.image)),
+          submitted: imageInput, removeName: 'removeImage', removeValue: 'on', removed: removeImage }) %>
         <datalist id="team-icons"><% ['envelope','telephone','globe','linkedin','github','instagram','telegram','whatsapp','link-45deg'].forEach(icon => { %><option value="<%= icon %>"></option><% }) %></datalist>
         <% for (const [kind, label, add] of [['skills','مهارت‌ها','افزودن مهارت'], ['contacts','راه‌های ارتباطی','افزودن راه ارتباطی']]) { %>
           <fieldset class="mb-4" data-repeater>
@@ -47,5 +42,6 @@
     </main>
   </div>
 </div>
+<%- include('partials/_media-dialog') %>
 <script src="/assets/js/team-form.js"></script>
 <%- include('partials/_scripts') %>

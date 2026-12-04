@@ -1,0 +1,293 @@
+(() => {
+  const dialog = document.querySelector('#media-dialog');
+  const get = selector => dialog.querySelector(selector);
+  const tabs = [...dialog.querySelectorAll('[role=tab]')];
+  const grid = get('[data-grid]');
+  const search = get('[data-search]');
+  const upload = get('[type=file]');
+  const drop = upload.closest('label');
+  const progress = get('[data-progress]');
+  const error = get('#upload-error');
+  const confirm = get('[data-confirm]');
+  const summary = get('[data-selection]');
+  const status = get('[data-list-status]');
+  const policies = JSON.parse(dialog.dataset.profiles);
+  let session;
+
+  function tab(index, focus = false) {
+    tabs.forEach((button, i) => {
+      button.setAttribute('aria-selected', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+      get('#' + button.getAttribute('aria-controls')).hidden = i !== index;
+    });
+    if (focus) tabs[index].focus();
+  }
+  tabs.forEach((button, index) => {
+    button.onclick = () => tab(index);
+    button.onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      tab(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index, true);
+    };
+  });
+
+  function violation(item, policy) {
+    const type = item.mimeType || '';
+    if (!(policy.accept === 'image/*' ? type.startsWith('image/') : policy.accept.split(',').includes(type)))
+      return 'این نوع تصویر برای این فیلد مجاز نیست.';
+    if (item.size >= policy.maxMiB * 1024 * 1024)
+      return 'حجم تصویر باید کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.';
+    return '';
+  }
+  const nameOf = item => item.originalName || item.filename || 'تصویر فعلی';
+  function allowed(item) {
+    return item.url === session.original || ['team', 'media'].includes(session.field) || !violation(item, session.policy);
+  }
+  function select(item) {
+    session.selected = item;
+    confirm.disabled = !item || session.uploading;
+    summary.textContent = item ? 'انتخاب‌شده: ' + nameOf(item) : 'تصویری انتخاب نشده است.';
+    for (const tile of grid.children) tile.setAttribute('aria-pressed', String(tile.dataset.url === item?.url));
+  }
+  function render() {
+    const term = search.value.trim().toLocaleLowerCase('fa');
+    const items = [...session.items.values()].filter(item =>
+      [nameOf(item), item.alt, item.description].some(value => value?.toLocaleLowerCase('fa').includes(term)));
+    grid.replaceChildren();
+    for (const item of items) {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'media-choice';
+      tile.dataset.url = item.url;
+      tile.setAttribute('aria-pressed', String(session.selected?.url === item.url));
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = item.url;
+      const title = document.createElement('span');
+      title.textContent = nameOf(item);
+      const mark = document.createElement('i');
+      mark.className = 'bi bi-check-circle-fill';
+      mark.setAttribute('aria-hidden', 'true');
+      tile.append(img, title, mark);
+      if (!allowed(item)) {
+        tile.disabled = true;
+        const reason = document.createElement('small');
+        reason.textContent = violation(item, session.policy);
+        tile.append(reason);
+      }
+      grid.append(tile);
+    }
+    status.textContent = session.loading ? 'در حال دریافت تصاویر…' : session.loadError ||
+      (items.length ? '' : term ? 'تصویری با این جست‌وجو پیدا نشد.' : 'هنوز تصویری در کتابخانه نیست.');
+    get('[data-retry]').hidden = !session.loadError;
+  }
+  async function load(state) {
+    state.loading = true;
+    state.loadError = '';
+    render();
+    try {
+      const response = await fetch('/sw-admin/api/media', { signal: state.abort.signal });
+      if (!response.ok || response.redirected) throw Error();
+      const items = await response.json();
+      if (session !== state) return;
+      const fetched = new Map(items.map(item => [item.url, item]));
+      for (const [url, item] of state.items) {
+        if (!fetched.has(url)) fetched.set(url, item);
+      }
+      state.items = fetched;
+      if (state.selected) state.selected = state.items.get(state.selected.url);
+    } catch {
+      if (session === state) state.loadError = 'دریافت کتابخانه انجام نشد. اتصال و ورود به پنل را بررسی کنید.';
+    } finally {
+      if (session === state) {
+        state.loading = false;
+        render();
+        if (!state.uploading) select(state.selected);
+      }
+    }
+  }
+  function open(field, current, onConfirm, firstTab = 0) {
+    const policy = policies[field === 'team' ? 'media' : field];
+    session = { field, policy, onConfirm, original: current?.url, selected: current,
+      items: new Map(current ? [[current.url, current]] : []), abort: new AbortController(), uploading: false };
+    search.value = upload.value = error.textContent = '';
+    get('[data-address]').hidden = field !== 'team';
+    get('[data-address]').open = false;
+    get('[data-url-input]').value = get('[data-url-error]').textContent = '';
+    get('[data-metadata]').hidden = field !== 'media';
+    get('[data-alt]').value = get('[data-description]').value = '';
+    upload.accept = policy.accept;
+    upload.disabled = false;
+    progress.hidden = true;
+    drop.classList.remove('is-over');
+    const formats = policy.accept === 'image/*' ? 'فایل تصویری' : policy.accept.replaceAll('image/', '').toUpperCase().split(',').join('، ');
+    get('#upload-hint').textContent = formats + ' · کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت';
+    tab(firstTab);
+    select(current);
+    dialog.showModal();
+    tabs[firstTab].focus();
+    load(session);
+  }
+  search.oninput = render;
+  grid.onclick = event => {
+    const tile = event.target.closest('button');
+    if (tile && !tile.disabled) select(session.items.get(tile.dataset.url));
+  };
+  get('[data-retry]').onclick = () => load(session);
+  get('[data-use-url]').onclick = () => {
+    const url = get('[data-url-input]').value.trim();
+    const relative = /^\/(?!\/)[^\s\\]*$/.test(url);
+    let valid = relative;
+    if (/^https?:\/\/[^\s\\]+$/i.test(url)) {
+      try { valid = Boolean(new URL(url).hostname); } catch { valid = false; }
+    }
+    get('[data-url-error]').textContent = valid ? '' : 'یک نشانی وب یا مسیر تصویر در سایت وارد کنید.';
+    if (!valid) return;
+    const item = session.items.get(url) || { url, originalName: url };
+    session.items.set(url, item);
+    select(item);
+    search.value = '';
+    render();
+  };
+  dialog.querySelectorAll('[data-close]').forEach(button => button.onclick = () => dialog.close());
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    session?.abort.abort();
+    session = null;
+  });
+  confirm.onclick = () => {
+    const { selected, onConfirm } = session;
+    if (!selected || confirm.disabled) return;
+    dialog.close();
+    onConfirm(selected);
+  };
+
+  function send(file, state) {
+    const data = new FormData();
+    data.set('file', file);
+    if (state.field === 'media') {
+      data.set('alt', get('[data-alt]').value);
+      data.set('description', get('[data-description]').value);
+    }
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/sw-admin/api/media?field=' + (state.field === 'team' ? 'media' : state.field));
+      xhr.responseType = 'json';
+      xhr.upload.onprogress = event => {
+        if (state === session && event.lengthComputable) progress.value = Math.round(event.loaded * 100 / event.total);
+      };
+      xhr.onload = () => {
+        if (xhr.status === 201 && xhr.response?.url) resolve(xhr.response);
+        else reject(Error(xhr.response?.message || 'آپلود انجام نشد. اتصال و ورود به پنل را بررسی کنید.'));
+      };
+      xhr.onerror = () => reject(Error('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.'));
+      xhr.send(data);
+    });
+  }
+  async function uploadFiles(files) {
+    const state = session;
+    if (!state || state.uploading || !files.length) return;
+    const file = files[0];
+    const message = files.length > 1 ? 'برای این فیلد فقط یک تصویر انتخاب کنید.' :
+      violation({ mimeType: file.type, size: file.size }, state.policy);
+    upload.value = '';
+    error.textContent = message;
+    if (message) return;
+    state.uploading = upload.disabled = confirm.disabled = true;
+    progress.value = 0;
+    progress.hidden = false;
+    summary.textContent = 'در حال آپلود ' + file.name + '…';
+    try {
+      const item = await send(file, state);
+      document.dispatchEvent(new CustomEvent('media-uploaded', { detail: item }));
+      // A completed upload belongs to the library even if its originating dialog was closed.
+      if (session) {
+        session.items = new Map([[item.url, item], ...session.items]);
+        render();
+      }
+      if (session !== state) return;
+      search.value = '';
+      select(item);
+      render();
+      tab(0, true);
+      summary.textContent = 'آپلود شد و برای تأیید انتخاب شد: ' + nameOf(item);
+    } catch (err) {
+      if (session === state) {
+        select(state.selected);
+        error.textContent = err.message;
+      }
+    } finally {
+      state.uploading = false;
+      if (session === state) {
+        progress.hidden = true;
+        upload.disabled = false;
+        confirm.disabled = !state.selected;
+      }
+    }
+  }
+  upload.onchange = () => uploadFiles(upload.files);
+  drop.ondragover = event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    drop.classList.add('is-over');
+  };
+  drop.ondragleave = event => { if (!drop.contains(event.relatedTarget)) drop.classList.remove('is-over'); };
+  drop.ondrop = event => {
+    event.preventDefault();
+    drop.classList.remove('is-over');
+    uploadFiles(event.dataTransfer.files);
+  };
+
+  function bindField(box) {
+    const trigger = box.querySelector('[data-open]');
+    const value = box.querySelector('[data-url]');
+    const detach = box.querySelector('[data-detach]');
+    const img = box.querySelector('img');
+    const remove = box.querySelector('[data-remove]');
+    const error = box.querySelector('.file-error');
+    const original = box.dataset.original;
+    const initial = img.getAttribute('src');
+    let current = initial ? { url: initial } : null;
+    function apply(item) {
+      current = item;
+      const url = item?.url || '';
+      value.value = url === original ? '' : url;
+      value.disabled = !value.value;
+      detach.disabled = !!url || !original;
+      if (url) img.src = url;
+      else img.removeAttribute('src');
+      img.hidden = remove.hidden = !url;
+      trigger.querySelector('i').hidden = !!url;
+      trigger.querySelector('[data-action]').textContent = url ? 'جایگزینی تصویر' : 'انتخاب تصویر';
+      const alt = value.form.elements.coverImageAlt;
+      if (alt && !alt.value && item?.alt) alt.value = item.alt;
+      error.textContent = '';
+      value.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    trigger.onclick = () => open(box.dataset.mediaField, current, apply);
+    remove.onclick = () => { apply(null); trigger.focus(); };
+    value.form.addEventListener('submit', event => {
+      if (current || box.dataset.required !== 'true') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      error.textContent = 'تصویر شاخص را انتخاب کنید.';
+      trigger.focus();
+    }, true);
+  }
+  function bindEditor(quill) {
+    const toolbar = quill.getModule('toolbar');
+    toolbar.container.querySelector('.ql-image').setAttribute('aria-label', 'درج تصویر در متن');
+    toolbar.addHandler('image', () => {
+      const range = quill.getSelection(true);
+      open('editor', null, item => {
+        const Delta = Quill.import('delta');
+        quill.updateContents(new Delta().retain(range.index).delete(range.length).insert({ image: item.url }), 'user');
+        quill.setSelection(range.index + 1, 0, 'silent');
+        quill.focus();
+      });
+    });
+  }
+  document.querySelectorAll('[data-media-field]').forEach(bindField);
+  window.SWMedia = { open, bindEditor };
+})();

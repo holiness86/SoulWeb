@@ -1,18 +1,7 @@
-<%- include('_file-box', { id: 'imgUpload', fieldName: 'coverImage', label: 'تصویر شاخص',
-  accept: 'image/*', cover: true, current: safeItem.coverImage || '',
-  hint: 'فایل تصویری · سقف ' + maxMiB.toLocaleString('fa-IR') + ' مگابایت' + (required ? ' · الزامی' : '') }) %>
+<%- include('_media-field', { label: 'تصویر شاخص', fieldName: 'coverImage', profile, required,
+  original: safeItem.coverImage || '', current: safeItem.coverImage || '', submitted: '',
+  removeName: 'removeCoverImage', removeValue: '1', removed: false }) %>
 <div class="sw-field">
   <label class="sol-label" for="coverImageAlt">متن جایگزین تصویر</label>
   <input class="sol-input" name="coverImageAlt" id="coverImageAlt" maxlength="200" value="<%= safeItem.coverImageAlt || '' %>" placeholder="شرح کوتاه تصویر">
 </div>
-<% if (mediaItems && mediaItems.length) { %>
-  <div class="sw-field">
-    <label class="sol-label" for="mediaPicker">یا انتخاب از کتابخانه رسانه</label>
-    <select class="sol-select" id="mediaPicker">
-      <option value="">انتخاب تصویر از کتابخانه</option>
-      <% mediaItems.forEach(function (m) { %>
-        <option value="<%= m.url %>" data-alt="<%= m.alt || '' %>" <%= safeItem.coverImage === m.url ? 'selected' : '' %>><%= m.originalName || m.filename %></option>
-      <% }) %>
-    </select>
-  </div>
-<% } %>

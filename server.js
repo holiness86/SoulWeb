@@ -112,6 +112,8 @@ const Media     = require('./models/media.model')
 const TeamMember = require('./models/teamMember.model')
 const migrateTeamMembers = require('./migrations/team-members')
 const { randomUUID } = require('node:crypto')
+const mediaLibrary = require('./media-library')
+app.locals.mediaProfiles = mediaLibrary.profiles
 
 
 // ─────────────────────────────────────────
@@ -165,13 +167,11 @@ app.get('/sw-admin/media', requireAdminAuth, async (req, res) => {
   }
 })
 
-app.post('/sw-admin/api/media', requireAdminAuth, (req, res, next) => {
-  mediaUpload.single('file')(req, res, err => {
-    if (err) return res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE'
-      ? 'حجم تصویر باید کمتر از ۸ مگابایت باشد.' : 'بارگذاری تصویر انجام نشد.' })
-    next()
-  })
-}, async (req, res) => {
+app.get('/sw-admin/api/media', requireAdminAuth, async (req, res) => {
+  res.set('Cache-Control', 'no-store').json(await Media.find().sort({ createdAt: -1 }).lean())
+})
+
+app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'فایل تصویر انتخاب نشده یا نوع فایل پشتیبانی نمی‌شود' })
     const item = await Media.create({
@@ -185,6 +185,7 @@ app.post('/sw-admin/api/media', requireAdminAuth, (req, res, next) => {
     })
     res.status(201).json(item)
   } catch (err) {
+    if (req.file) await fs.promises.unlink(req.file.path).catch(() => {})
     console.error('Media upload error:', err)
     res.status(500).json({ message: 'خطا در ذخیره تصویر' })
   }
@@ -248,6 +249,7 @@ const PORT   = 3000
 
 if (require.main === module) mongoose.connect(DB_URL)
   .then(migrateTeamMembers)
+  .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')
     app.listen(PORT, () => {
@@ -297,19 +299,6 @@ const blogUpload = multer({
     cb(null, true);
   }
 })
-const mediaStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = path.join(__dirname, 'public/uploads/media')
-    fs.mkdir(dir, { recursive: true }, err => cb(err, dir))
-  },
-  filename: (req, file, cb) => cb(null, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${path.extname(file.originalname).toLowerCase()}`)
-})
-const mediaUpload = multer({
-  storage: mediaStorage,
-  limits: { fileSize: 8 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => cb(null, ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'].includes(file.mimetype))
-})
-
 // ─────────────────────────────────────────
 //  PUBLIC ROUTES
 // ─────────────────────────────────────────
@@ -1898,7 +1887,7 @@ await Invoice.create({
 app.get('/sw-admin/portfolio' , requireAdminAuth , async (req, res) => {
   try {
 
-    const [items, clients, categories, mediaItems] = await Promise.all([
+    const [items, clients, categories] = await Promise.all([
 
       // پورتفولیوها
       Portfolio.find()
@@ -1918,15 +1907,13 @@ app.get('/sw-admin/portfolio' , requireAdminAuth , async (req, res) => {
         isActive: true
       })
         .sort({ order: 1 })
-        .lean(),
-      Media.find().sort({ createdAt: -1 }).lean()
+        .lean()
     ])
 
     res.render('admin/Portfolio', {
       items,
       clients,
       categories,
-      mediaItems,
       flash: req.flash ? req.flash() : {}
     })
 
@@ -1950,7 +1937,7 @@ async function renderPortfolioForm(req, res) {
       return res.status(400).send('شناسه نمونه کار معتبر نیست')
     }
 
-    const [clients, categories, foundItem, mediaItems] = await Promise.all([
+    const [clients, categories, foundItem] = await Promise.all([
 
       // لیست مشتری‌ها برای select
       Client.find({ isActive: true })
@@ -1971,8 +1958,7 @@ async function renderPortfolioForm(req, res) {
             .populate('client', 'name company')
             .populate('project', 'title')
             .lean()
-        : Promise.resolve(null),
-      Media.find().sort({ createdAt: -1 }).lean()
+        : Promise.resolve(null)
     ])
 
     // اگر id ارسال شده بود ولی آیتمی پیدا نشد → خطای Û´Û°Û´
@@ -2002,7 +1988,6 @@ async function renderPortfolioForm(req, res) {
       isEdit   : !!foundItem,
       clients,
       categories,
-      mediaItems,
       flash    : req.flash ? req.flash() : {}
     })
 
@@ -2347,12 +2332,20 @@ async function resolveBlogAuthorName(value) {
 
 function coverUpload(parser, maxMiB, renderForm) {
   const parse = parser.single('coverImage')
-  return (req, res, next) => parse(req, res, err => {
-    if (!err) return next()
-    res.locals.uploadError = err.code === 'LIMIT_FILE_SIZE'
-      ? 'حجم تصویر باید کمتر از ' + maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
-      : 'بارگذاری انجام نشد. یک فایل تصویری انتخاب کنید و دوباره تلاش کنید.'
-    return renderForm(req, res.status(400))
+  return (req, res, next) => parse(req, res, async err => {
+    try {
+      const url = req.body?.coverImage
+      const tooLarge = err?.code === 'LIMIT_FILE_SIZE' || (!err && !req.file &&
+        typeof url === 'string' && url.startsWith('/uploads/') &&
+        await Media.exists({ url, size: { $gte: maxMiB * 1024 * 1024 } }))
+      if (!err && !tooLarge) return next()
+      res.locals.uploadError = tooLarge
+        ? 'حجم تصویر باید کمتر از ' + maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
+        : 'بارگذاری انجام نشد. یک فایل تصویری انتخاب کنید و دوباره تلاش کنید.'
+      return await renderForm(req, res.status(400))
+    } catch (error) {
+      return next(error)
+    }
   })
 }
 
@@ -2700,8 +2693,7 @@ app.get(teamPath, async (req, res) => {
 })
 
 async function renderTeamForm(res, member, error = '', imageInput = '', removeImage = false) {
-  const media = await Media.find().select('url originalName filename').sort({ createdAt: -1 }).lean()
-  return res.render('admin/team-form', { member, media, error, imageInput, removeImage })
+  return res.render('admin/team-form', { member, error, imageInput, removeImage })
 }
 
 app.get(teamPath + '/new', async (req, res) => {
@@ -3313,12 +3305,11 @@ async function renderNewBlogForm(req, res) {
       .filter(Boolean)
       .map(c => ({ slug: c, title: c })); // چون تو schema category فقط یه رشته‌ست
 
-    const mediaItems = await Media.find().sort({ createdAt: -1 }).lean()
     res.render('admin/blog-form', {
       isEdit: false,
       item: {},   // آبجکت خالی تا item.title و بقیه خطا ندن
       authors,
-      categories, mediaItems
+      categories
     });
   } catch (err) {
     console.error(err);
@@ -3349,12 +3340,11 @@ async function renderEditBlogForm(req, res) {
       .filter(Boolean)
       .map(c => ({ slug: c, title: c }));
 
-    const mediaItems = await Media.find().sort({ createdAt: -1 }).lean()
     res.render('admin/blog-form', {
       isEdit: true,
       item: formItem,
       authors,
-      categories, mediaItems
+      categories
     });
   } catch (err) {
     console.error(err);

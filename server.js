@@ -167,7 +167,8 @@ app.get('/sw-admin/media', requireAdminAuth, async (req, res) => {
 
 app.post('/sw-admin/api/media', requireAdminAuth, (req, res, next) => {
   mediaUpload.single('file')(req, res, err => {
-    if (err) return res.status(400).json({ message: err.message || 'فایل تصویر نامعتبر است' })
+    if (err) return res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE'
+      ? 'حجم تصویر باید کمتر از ۸ مگابایت باشد.' : 'بارگذاری تصویر انجام نشد.' })
     next()
   })
 }, async (req, res) => {
@@ -1938,10 +1939,12 @@ app.get('/sw-admin/portfolio' , requireAdminAuth , async (req, res) => {
 
 // GET — فرم واحد افزودن/ویرایش نمونه کار
 // اگر ?id=... ارسال شود یعنی حالت ویرایش، در غیر این‌صورت حالت افزودن جدید
-app.get('/sw-admin/portfolio/form' , requireAdminAuth , async (req, res) => {
+app.get('/sw-admin/portfolio/form', requireAdminAuth, renderPortfolioForm)
+
+async function renderPortfolioForm(req, res) {
   try {
 
-    const { id } = req.query
+    const id = req.params.id || req.query.id
 
     if (id && !mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).send('شناسه نمونه کار معتبر نیست')
@@ -2007,11 +2010,11 @@ app.get('/sw-admin/portfolio/form' , requireAdminAuth , async (req, res) => {
     console.error('Portfolio Form Page Error:', err)
     res.status(500).send('خطا در بارگذاری فرم نمونه کار')
   }
-})
+}
 
 
 // POST — create new
-app.post('/sw-admin/portfolio' , requireAdminAuth , upload.single('coverImage'), async (req, res) => {
+app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, renderPortfolioForm), async (req, res) => {
   try {
     const {
       title, description, category,
@@ -2019,7 +2022,11 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , upload.single('coverImage'),
       seoKeywords, metaDescription
     } = req.body
 
-    const coverImage = req.file ? `/uploads/portfolio/${req.file.filename}` : (req.body.coverImage || '')
+    const coverImage = updatedCover(req, 'portfolio', '')
+    if (!coverImage) {
+      res.locals.uploadError = 'تصویر شاخص نمونه‌کار را انتخاب کنید.'
+      return renderPortfolioForm(req, res.status(400))
+    }
 
     // techStack از چک‌باکس‌های name="techStack[]" به صورت آرایه ارسال می‌شود
     // برای سازگاری، حالت رشته جدا‌شده با کاما نیز پشتیبانی می‌شود
@@ -2079,7 +2086,7 @@ app.post('/sw-admin/portfolio/:id/status', requireAdminAuth, async (req, res) =>
 })
 
 // POST — update existing
-app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , upload.single('coverImage'), async (req, res) => {
+app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(upload, 5, renderPortfolioForm), async (req, res) => {
 
   try {
 
@@ -2095,9 +2102,11 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , upload.single('co
       seoKeywords, metaDescription
     } = req.body
 
-    const coverImage = req.file
-      ? '/uploads/portfolio/' + req.file.filename
-      : portfolio.coverImage   // اگر عکس جدید نبود قبلی بماند
+    const coverImage = updatedCover(req, 'portfolio', portfolio.coverImage)
+    if (!coverImage) {
+      res.locals.uploadError = 'تصویر شاخص نمونه‌کار را انتخاب کنید.'
+      return renderPortfolioForm(req, res.status(400))
+    }
 
     // techStack از چک‌باکس‌های name="techStack[]" به صورت آرایه ارسال می‌شود
     // برای سازگاری، حالت رشته جدا‌شده با کاما نیز پشتیبانی می‌شود
@@ -2336,14 +2345,21 @@ async function resolveBlogAuthorName(value) {
   return author?.name || ''
 }
 
-function handleBlogUpload(req, res, next) {
-  blogUpload.single('coverImage')(req, res, err => {
+function coverUpload(parser, maxMiB, renderForm) {
+  const parse = parser.single('coverImage')
+  return (req, res, next) => parse(req, res, err => {
     if (!err) return next()
-    const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'حجم تصویر شاخص نباید بیشتر از ۱۰ مگابایت باشد'
-      : (err.message || 'بارگذاری تصویر انجام نشد')
-    res.status(400).send(message)
+    res.locals.uploadError = err.code === 'LIMIT_FILE_SIZE'
+      ? 'حجم تصویر باید کمتر از ' + maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
+      : 'بارگذاری انجام نشد. یک فایل تصویری انتخاب کنید و دوباره تلاش کنید.'
+    return renderForm(req, res.status(400))
   })
+}
+
+function updatedCover(req, directory, current) {
+  if (req.file) return '/uploads/' + directory + '/' + req.file.filename
+  if (req.body.coverImage) return req.body.coverImage
+  return req.body.removeCoverImage === '1' ? '' : current
 }
 
 async function rejectBlogForm(req, res, status, message) {
@@ -3287,7 +3303,9 @@ app.post('/sw-admin/service-categories/add', requireAdminAuth, async (req, res) 
 //   res.render('./admin/blog-form')
 // })
 
-app.get('/sw-admin/blog-form', requireAdminAuth, async (req, res) => {
+app.get('/sw-admin/blog-form', requireAdminAuth, renderNewBlogForm)
+
+async function renderNewBlogForm(req, res) {
   try {
     const authors = await User.find().select('name').sort({ name: 1 }).lean()
     const categoriesRaw = await BlogPost.distinct('category');
@@ -3306,12 +3324,14 @@ app.get('/sw-admin/blog-form', requireAdminAuth, async (req, res) => {
     console.error(err);
     res.status(500).send('خطا در بارگذاری فرم مقاله');
   }
-});
+}
 
 // ─────────────────────────────────────
 // GET  فرم ویرایش مقاله
 // ─────────────────────────────────────
-app.get('/sw-admin/blog-form/:id', requireAdminAuth, async (req, res) => {
+app.get('/sw-admin/blog-form/:id', requireAdminAuth, renderEditBlogForm)
+
+async function renderEditBlogForm(req, res) {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('شناسه مقاله معتبر نیست')
     const post = await BlogPost.findById(req.params.id).lean();
@@ -3340,12 +3360,12 @@ app.get('/sw-admin/blog-form/:id', requireAdminAuth, async (req, res) => {
     console.error(err);
     res.status(500).send('خطا در بارگذاری فرم ویرایش مقاله');
   }
-});
+}
 
 // ─────────────────────────────────────
 // POST  ایجاد مقاله جدید
 // ─────────────────────────────────────
-app.post('/sw-admin/blog', requireAdminAuth, handleBlogUpload, async (req, res) => {
+app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderNewBlogForm), async (req, res) => {
   try {
     const title = String(req.body.title || '').trim()
     const content = String(req.body.content || '').trim()
@@ -3373,7 +3393,7 @@ app.post('/sw-admin/blog', requireAdminAuth, handleBlogUpload, async (req, res) 
       tags,
       readingTime,
       status: req.body.publish === '1' ? 'published' : 'draft',
-      coverImage: req.file ? '/uploads/blog/' + req.file.filename : (req.body.coverImage || undefined),
+      coverImage: updatedCover(req, 'blog', undefined),
       coverImageAlt
     });
 
@@ -3436,7 +3456,7 @@ app.post('/clients/:id', requireAdminAuth, async (req, res) => {
 // ─────────────────────────────────────
 // POST  ویرایش مقاله
 // ─────────────────────────────────────
-app.post('/sw-admin/blog/:id/update', requireAdminAuth, handleBlogUpload, async (req, res) => {
+app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 10, renderEditBlogForm), async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return rejectBlogForm(req, res, 400, 'شناسه مقاله معتبر نیست')
     const title = String(req.body.title || '').trim()
@@ -3471,11 +3491,7 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, handleBlogUpload, async 
     else if (req.body.publish === '0') post.status = 'draft'
     post.coverImageAlt = coverImageAlt;
 
-    if (req.file) {
-      post.coverImage = '/uploads/blog/' + req.file.filename;
-    } else if (req.body.coverImage) {
-      post.coverImage = req.body.coverImage;
-    }
+    post.coverImage = updatedCover(req, 'blog', post.coverImage);
     await post.save();
     res.redirect('/sw-admin/blog?success=updated');
   } catch (err) {

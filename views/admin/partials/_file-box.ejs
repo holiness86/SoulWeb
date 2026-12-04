@@ -1,0 +1,24 @@
+<div class="file-box" data-file-box data-max-mib="<%= locals.maxMiB || '' %>" data-required="<%= !!locals.required %>">
+  <label class="file-drop" for="<%= id %>">
+    <i class="bi bi-cloud-upload" aria-hidden="true"></i>
+    <span>فایل را اینجا رها کنید یا برای انتخاب کلیک کنید</span>
+    <small id="<%= id %>-hint"><%= hint %></small>
+    <input id="<%= id %>" type="file" name="<%= fieldName %>" accept="<%= accept %>"
+           aria-label="<%= label %>" aria-describedby="<%= id %>-hint <%= id %>-error"
+           <%= locals.required && !locals.current ? 'required' : '' %>>
+  </label>
+  <% if (locals.cover) { %>
+    <input type="hidden" name="coverImage" data-cover-url value="<%= current %>" disabled>
+    <input type="hidden" name="removeCoverImage" value="1" disabled>
+  <% } %>
+  <div class="file-selection" aria-live="polite">
+    <img data-preview alt="پیش‌نمایش تصویر" <% if (locals.current) { %>src="<%= current %>"<% } else { %>hidden<% } %>>
+    <div data-details dir="auto"><%= locals.current ? 'تصویر فعلی' : '' %></div>
+  </div>
+  <div class="file-actions" <%= locals.current ? '' : 'hidden' %>>
+    <button type="button" class="btn-ghost-sm" data-replace>جایگزینی</button>
+    <button type="button" class="btn-ghost-sm" data-remove>حذف</button>
+  </div>
+  <div class="file-error" id="<%= id %>-error" role="alert"><%= locals.cover && locals.uploadError || '' %></div>
+  <button type="button" class="btn-ghost-sm" data-dismiss hidden>لغو انتخاب نامعتبر</button>
+</div>

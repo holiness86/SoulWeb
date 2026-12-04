@@ -1051,17 +1051,21 @@ body.sw-ios{
   .pf-editor-box .ql-picker.ql-header .ql-picker-label[data-value="6"]::before,.pf-editor-box .ql-picker.ql-header .ql-picker-item[data-value="6"]::before{content:'تیتر ۶'}
 
   /* آپلود تصویر شاخص */
-  .port-upload-area{position:relative;padding:1.5rem 1rem;border:2px dashed var(--main-200);border-radius:var(--radius-lg);background:var(--tint);text-align:center;cursor:pointer;transition:border-color .2s,background-color .2s,transform .4s var(--sw-spring)}
-  .port-upload-area:hover,.port-upload-area:focus-visible{border-color:var(--main-400)}
-  .port-upload-area.dragover{border-color:var(--main-500);transform:scale(1.02)}
-  .port-upload-area.has-preview{padding:.75rem}
-  .upload-icon{font-size:1.75rem;color:var(--main-400)}
-  .upload-title{margin-top:.4rem;font-size:var(--sw-t-sm);font-weight:700}
-  .upload-hint{margin-top:.4rem;font-size:.7rem;color:var(--color-text-light)}
-  .upload-preview-wrap{position:relative;display:inline-block;max-width:100%}
-  .upload-preview-img{display:block;max-width:100%;max-height:180px;margin:0 auto;border-radius:var(--radius-md);object-fit:cover;animation:sw-pop-in .4s var(--sw-spring) both}
-  .upload-remove-btn{position:absolute;top:-.5rem;left:-.5rem;width:30px;height:30px;display:grid;place-items:center;border:1.5px solid var(--color-border);border-radius:50%;background:var(--color-surface);color:var(--color-text-muted);font-size:.8rem;cursor:pointer;box-shadow:var(--shadow-sm);corner-shape:round}
-  .upload-remove-btn:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+  .file-box{display:grid;gap:.55rem;min-width:0;margin-block-end:.8rem}
+  .file-drop{position:relative;display:grid;justify-items:center;gap:.45rem;padding:1.15rem .85rem;border:2px dashed var(--main-300);border-radius:var(--radius-lg);background:var(--tint);color:var(--color-text-primary);text-align:center;font-size:var(--sw-t-sm);font-weight:700}
+  .file-drop i{color:var(--tint-fg);font-size:1.65rem;line-height:1}
+  .file-drop small{color:var(--color-text-muted);font-size:var(--sw-t-xs);font-weight:400}
+  .file-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .file-drop:hover,.file-drop:focus-within,.file-drop.is-over{border-color:var(--main-500)}
+  .file-drop:focus-within,.file-drop.is-over{outline:2px solid var(--tint-fg);outline-offset:2px}
+  .file-drop.is-over{border-style:solid;background:var(--color-bg-soft)}
+  .file-selection{min-width:0;text-align:center;overflow-wrap:anywhere;font-size:var(--sw-t-xs);color:var(--color-text-muted)}
+  .file-selection img{max-width:100%;max-height:180px;border-radius:var(--radius-md);object-fit:contain}
+  .file-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+  .file-box [hidden],.file-selection:has(img[hidden] + div:empty),.file-error:empty{display:none}
+  .file-error{color:var(--danger);font-size:var(--sw-t-xs)}
+  .editor-image-dialog{width:min(26rem,calc(100% - 2rem));padding:1.2rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);color:var(--color-text-primary);background:var(--color-surface);box-shadow:var(--shadow-lg)}
+  .editor-image-dialog::backdrop{background:rgb(0 0 0 / .45)}
 
   /* سئو */
   .pf-seo-box{margin-top:1.75rem;overflow:hidden;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}

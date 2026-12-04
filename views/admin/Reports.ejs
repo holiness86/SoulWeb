@@ -36,7 +36,7 @@
   // دونات وضعیت فاکتورها
   const ST = [
     { k: 'paid', t: 'پرداخت‌شده', c: '#22c55e' }, { k: 'sent', t: 'در انتظار', c: '#f59e0b' },
-    { k: 'overdue', t: 'معوق', c: '#ef4444' }, { k: 'draft', t: 'پیش‌نویس', c: '#6447f4' }, { k: 'cancelled', t: 'لغوشده', c: '#9899bc' }
+    { k: 'overdue', t: 'معوق', c: '#ef4444' }, { k: 'draft', t: 'پیش‌نویس', c: 'var(--main-500)' }, { k: 'cancelled', t: 'لغوشده', c: 'var(--neutral-400)' }
   ];
   const inv = full ? invoiceStatus : {};
   const invTotal = ST.reduce((s, x) => s + (inv[x.k] || 0), 0);
@@ -44,7 +44,7 @@
   const donut = ST.map((x) => { const pct = invTotal ? (inv[x.k] || 0) / invTotal * 100 : 0; const seg = { ...x, count: inv[x.k] || 0, pct, off: 25 - acc }; acc += pct; return seg; });
 
   const typeMax = full && types.length ? Math.max.apply(null, types.map((t) => t.count)) : 1;
-  const TYPE_COLORS = ['var(--grad-main)', 'linear-gradient(135deg,#0090e8,#4dc3ff)', 'linear-gradient(135deg,#a394fb,#6447f4)', 'linear-gradient(135deg,#22c55e,#0090e8)', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,#6d6e94,#9899bc)'];
+  const TYPE_COLORS = ['var(--grad-main)', 'linear-gradient(135deg,var(--accent-500),var(--accent-300))', 'linear-gradient(135deg,var(--main-300),var(--main-500))', 'linear-gradient(135deg,#22c55e,var(--accent-500))', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,var(--neutral-500),var(--neutral-400))'];
   const initials = (nm) => (nm || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
   const trendChip = (t) => t === null || t === undefined ? '' : '<span class="stat-trend ' + (t >= 0 ? 'up' : 'down') + '"><i class="bi bi-arrow-' + (t >= 0 ? 'up' : 'down') + '-short"></i>' + fa(Math.abs(t)) + '٪</span>';
 %>
@@ -113,7 +113,7 @@
           <div class="kpi-top"><div class="pstat-icon accent"><i class="bi bi-people-fill"></i></div><%- trendChip(kpi.newClients.trend) %></div>
           <div class="kpi-val text-grad"><%= fa(kpi.newClients.value) %></div>
           <div class="kpi-lbl">مشتری جدید (از <%= fa(kpi.newClients.active) %> مشتری فعال)</div>
-          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.clients) %>" pathLength="1" class="spark-line" style="stroke:#0090e8;"/></svg>
+          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.clients) %>" pathLength="1" class="spark-line" style="stroke:var(--accent-500);"/></svg>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div></div>
@@ -133,8 +133,8 @@
             <% } else { %>
             <svg viewBox="0 0 600 224" class="rep-svg" role="img" aria-label="نمودار روند درآمد ماهانه">
               <defs>
-                <linearGradient id="revg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6447f4"/><stop offset="100%" stop-color="#0090e8"/></linearGradient>
-                <linearGradient id="revfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6447f4" stop-opacity=".28"/><stop offset="100%" stop-color="#6447f4" stop-opacity="0"/></linearGradient>
+                <linearGradient id="revg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--main-500)"/><stop offset="100%" stop-color="var(--accent-500)"/></linearGradient>
+                <linearGradient id="revfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--main-500)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--main-500)" stop-opacity="0"/></linearGradient>
               </defs>
               <% for (let g = 0; g <= 3; g++) { const gy = BASE - g * (BASE - TOP) / 3; %>
                 <line x1="0" y1="<%= gy %>" x2="600" y2="<%= gy %>" class="rep-grid-line"/>

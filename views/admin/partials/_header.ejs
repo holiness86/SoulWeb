@@ -20,7 +20,7 @@
 
   <!-- Breadcrumb -->
   <div class="header-breadcrumb">
-    <i class="bi bi-house-fill" style="font-size:.8rem;color:var(--color-text-light);"></i>
+    <%- include('../../partials/brand', { variant: 'mark' }) %>
     <% crumbs.forEach(function(crumb, i){ %>
       <span class="sep">/</span>
       <% if(crumb.href && i < crumbs.length - 1){ %>

@@ -10,10 +10,10 @@
 
   // وضعیت‌ها (کلیدها باید با enum مدل Project یکی باشند)
   const statusMap = {
-    active   : { title: 'در حال انجام', badge: 'badge-inprog', dot: '#6447f4' },
+    active   : { title: 'در حال انجام', badge: 'badge-inprog', dot: 'var(--main-500)' },
     review   : { title: 'در ریویو',     badge: 'badge-review', dot: '#f59e0b' },
     done     : { title: 'تحویل‌شده',    badge: 'badge-done',   dot: '#22c55e' },
-    hold     : { title: 'متوقف',        badge: 'badge-hold',   dot: '#9899bc' },
+    hold     : { title: 'متوقف',        badge: 'badge-hold',   dot: 'var(--neutral-400)' },
     cancelled: { title: 'لغوشده',       badge: 'badge-hold',   dot: '#dc2626' }
   };
   const columns = Object.keys(statusMap);

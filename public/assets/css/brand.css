@@ -1,0 +1,94 @@
+/* Shared brand palette. Status colours are owned by their components. */
+:root {
+  --main-50: #edf5ff;
+  --main-100: #daeaff;
+  --main-200: #b7d5ff;
+  --main-300: #8dbdff;
+  --main-400: #4a91f4;
+  --main-500: #165dce;
+  --main-600: #104eaf;
+  --main-700: #103f88;
+  --main-800: #0e326a;
+  --main-900: #10254a;
+  --accent-50: #edf8ff;
+  --accent-100: #d3efff;
+  --accent-200: #a6ddff;
+  --accent-300: #77caff;
+  --accent-400: #3aa8ee;
+  --accent-500: #106eaf;
+  --accent-600: #0c5d98;
+  --accent-700: #104d7a;
+  --accent-800: #123b5c;
+  --accent-900: #102d45;
+  --neutral-0: #fff;
+  --neutral-50: #f7f8fa;
+  --neutral-100: #eff1f4;
+  --neutral-200: #dce0e5;
+  --neutral-300: #c2c8d0;
+  --neutral-400: #a3acb8;
+  --neutral-500: #596372;
+  --neutral-600: #424b58;
+  --neutral-700: #313842;
+  --neutral-800: #20242a;
+  --neutral-900: #101216;
+  --main-rgb: 22, 93, 206;
+  --accent-rgb: 16, 110, 175;
+  --color-bg: var(--neutral-0);
+  --color-bg-soft: var(--neutral-50);
+  --color-bg-muted: var(--neutral-100);
+  --color-surface: var(--neutral-0);
+  --color-surface-alt: var(--neutral-50);
+  --color-border: var(--neutral-200);
+  --color-text-primary: var(--neutral-900);
+  --color-text-muted: var(--neutral-500);
+  --color-text-light: var(--neutral-500);
+  --color-link: var(--main-600);
+  --color-focus: var(--main-500);
+  --tint: var(--main-50);
+  --tint-accent: var(--accent-50);
+  --tint-fg: var(--color-link);
+  --grad-main: linear-gradient(135deg, var(--main-500), var(--accent-500));
+  --grad-text: var(--grad-main);
+  --grad-hero: linear-gradient(145deg, var(--neutral-900), var(--main-900) 52%, var(--main-700));
+  --grad-soft: linear-gradient(135deg, var(--main-50), var(--accent-50));
+  --bs-primary: var(--main-500);
+  --bs-primary-rgb: var(--main-rgb);
+  --bs-link-color: var(--color-link);
+  --bs-link-color-rgb: 16, 78, 175;
+  --bs-link-hover-color: var(--main-700);
+  --bs-link-hover-color-rgb: 16, 63, 136;
+  --logo-tone: brightness(.62);
+}
+
+[data-bs-theme="dark"] {
+  --color-bg: var(--neutral-900);
+  --color-bg-soft: #171a1f;
+  --color-bg-muted: #15181d;
+  --color-surface: #1b1e23;
+  --color-surface-alt: var(--neutral-800);
+  --color-border: #383e47;
+  --color-text-primary: #f5f6f8;
+  --color-text-muted: #bbc2cb;
+  --color-text-light: var(--neutral-400);
+  --color-link: var(--main-300);
+  --color-focus: var(--main-300);
+  --tint: rgba(var(--main-rgb), .18);
+  --tint-accent: rgba(var(--accent-rgb), .18);
+  --bs-link-color-rgb: 141, 189, 255;
+  --bs-link-hover-color: var(--main-200);
+  --bs-link-hover-color-rgb: 183, 213, 255;
+  --grad-text: linear-gradient(135deg, var(--main-300), var(--accent-300));
+  --logo-tone: brightness(1.55);
+}
+
+.brand-logo {
+  display: block;
+  width: var(--logo-width, 5rem);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: var(--logo-tone);
+}
+.brand-logo--mark { width: var(--logo-width, 2.75rem); }
+.brand-logo--on-dark { --logo-tone: brightness(1.55); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }

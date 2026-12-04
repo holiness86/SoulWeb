@@ -1,18 +1,14 @@
 <%# views/admin/Settings.ejs — تنظیمات
-    ورودی‌ها از server.js: setting (مدل Setting)؛ اختیاری: me ({name,email,role}) و users (لیست کاربران؛ اگر ندهید تب «اعضای تیم» نمایش داده نمی‌شود)
+    ورودی‌ها از server.js: setting و me
     روت‌ها: POST /sw-admin/settings (اطلاعات سایت) · POST /sw-admin/settings/profile (پروفایل) · POST /sw-admin/settings/password (JSON) · POST /sw-admin/logout
-    تب از آدرس انتخاب می‌شود: /sw-admin/settings?tab=general|account|appearance|notifications|team|security  (profile همان account است) %>
+    تب از آدرس انتخاب می‌شود: /sw-admin/settings?tab=general|account|appearance|notifications|security  (profile همان account است) %>
 <%
   const S = (typeof setting !== 'undefined' && setting) ? setting : {};
   const social = S.socialLinks || {};
   const seo = S.seo || {};
   const meUser = (typeof me !== 'undefined' && me) ? me : { name: (locals.adminUser && locals.adminUser.name) || '', email: '', role: '' };
-  const team = (typeof users !== 'undefined' && Array.isArray(users)) ? users : null;
-  const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const ROLE = { admin: 'مدیر کل سیستم' };
   const initials = (n) => (n || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
-  const avClass = (id) => 'av-' + ((parseInt(String(id).slice(-2), 16) || 0) % 6 + 1);
-  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
 %>
 <%- include('partials/_head', { title: 'تنظیمات' }) %>
 
@@ -46,7 +42,6 @@
           <button type="button" class="stab" data-tab="account" role="tab" aria-selected="false" aria-controls="tab-account"><i class="bi bi-person-circle"></i> حساب کاربری</button>
           <button type="button" class="stab" data-tab="appearance" role="tab" aria-selected="false" aria-controls="tab-appearance"><i class="bi bi-palette-fill"></i> ظاهر و تم</button>
           <button type="button" class="stab" data-tab="notifications" role="tab" aria-selected="false" aria-controls="tab-notifications"><i class="bi bi-bell-fill"></i> اعلان‌ها</button>
-          <% if (team) { %><button type="button" class="stab" data-tab="team" role="tab" aria-selected="false" aria-controls="tab-team"><i class="bi bi-people-fill"></i> اعضای تیم</button><% } %>
           <button type="button" class="stab" data-tab="security" role="tab" aria-selected="false" aria-controls="tab-security"><i class="bi bi-shield-lock-fill"></i> امنیت</button>
         </div>
 
@@ -166,27 +161,6 @@
             </div>
           </section>
 
-          <!-- ═════ اعضای تیم (فقط اگر سرور users بفرستد) ═════ -->
-          <% if (team) { %>
-          <section class="tab-pane-sol" id="tab-team" role="tabpanel" hidden>
-            <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-people-fill" style="color:var(--main-500);"></i> اعضای تیم</h2><span class="badge-status badge-inprog"><%= fa(team.length) %> کاربر</span></div>
-              <% team.forEach(function (u) { const mine = String(u._id) === String(meUser._id || ''); %>
-                <div class="team-row">
-                  <div class="cl-av <%= avClass(u._id) %>"><%= initials(u.name) %></div>
-                  <div class="team-info">
-                    <div class="cell-title"><%= u.name || '—' %> <% if (mine) { %><span class="cat-chip">شما</span><% } %></div>
-                    <div class="cell-sub" dir="ltr" style="text-align:right;"><%= u.email || '' %></div>
-                  </div>
-                  <span class="cell-sub d-none d-md-inline">عضو از <%= fmtDate(u.createdAt) %></span>
-                  <span class="badge-status badge-inprog"><%= ROLE[u.role] || u.role || 'کاربر' %></span>
-                  <span class="badge-status <%= u.isActive === false ? 'badge-hold' : 'badge-done' %>"><%= u.isActive === false ? 'غیرفعال' : 'فعال' %></span>
-                </div>
-              <% }); %>
-              <% if (!team.length) { %><div class="sw-empty"><i class="bi bi-people"></i>کاربری ثبت نشده است.</div><% } %>
-            </div>
-          </section>
-          <% } %>
 
           <!-- ═════ امنیت ═════ -->
           <section class="tab-pane-sol" id="tab-security" role="tabpanel" hidden>

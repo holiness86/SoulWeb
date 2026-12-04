@@ -1,0 +1,51 @@
+<% const editing = Boolean(member._id), title = editing ? 'ویرایش عضو' : 'افزودن عضو'; %>
+<%- include('partials/_head', { title }) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell">
+  <%- include('partials/_sidebar', { activePage: editing ? 'team' : 'teamnew' }) %>
+  <div class="main-content" id="mainContent">
+    <%- include('partials/_header', { breadcrumbs: [{label:'اعضای تیم', href:'/sw-admin/team'}, {label:title}] }) %>
+    <main class="page-content">
+      <div class="page-header"><h1 class="page-title"><%= title %></h1></div>
+      <form class="dash-panel p-4" method="post" action="<%= editing ? '/sw-admin/team/' + member._id + '/update' : '/sw-admin/team' %>">
+        <input type="hidden" name="token" value="<%= teamToken %>">
+        <% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
+        <div class="form-row two mb-3">
+          <label class="sw-field"><span class="sol-label">نام</span><input class="sol-input" name="name" value="<%= member.name || '' %>" maxlength="200" required></label>
+          <label class="sw-field"><span class="sol-label">سمت</span><input class="sol-input" name="position" value="<%= member.position || '' %>" maxlength="200" required></label>
+        </div>
+        <label class="sw-field mb-3"><span class="sol-label">معرفی کوتاه</span>
+          <textarea class="sol-input" name="bio" rows="3" maxlength="2000"><%= member.bio || '' %></textarea>
+        </label>
+        <% const image = safeImage(member.image); if (image) { %>
+          <img src="<%= image %>" width="80" height="80" class="rounded-circle object-fit-cover" alt="تصویر فعلی">
+          <label><input type="checkbox" name="removeImage" <%= removeImage ? 'checked' : '' %>> حذف تصویر فعلی</label>
+        <% } %>
+        <label class="sw-field mb-3"><span class="sol-label">تصویر عضو</span>
+          <input class="sol-input" name="image" dir="ltr" list="team-images" value="<%= imageInput %>" maxlength="2048" placeholder="نشانی تصویر یا انتخاب از کتابخانه رسانه">
+        </label>
+        <datalist id="team-images"><% media.forEach(item => { %><option value="<%= item.url %>"><%= item.originalName || item.filename %></option><% }) %></datalist>
+        <datalist id="team-icons"><% ['envelope','telephone','globe','linkedin','github','instagram','telegram','whatsapp','link-45deg'].forEach(icon => { %><option value="<%= icon %>"></option><% }) %></datalist>
+        <% for (const [kind, label, add] of [['skills','مهارت‌ها','افزودن مهارت'], ['contacts','راه‌های ارتباطی','افزودن راه ارتباطی']]) { %>
+          <fieldset class="mb-4" data-repeater>
+            <legend class="panel-title mb-2"><%= label %></legend>
+            <div data-rows><% member[kind].forEach(row => { %><%- include('partials/_team-row', { kind, row }) %><% }) %></div>
+            <template><%- include('partials/_team-row', { kind, row: kind === 'skills' ? '' : {} }) %></template>
+            <button type="button" class="btn-ghost-sm" data-add><i class="bi bi-plus"></i> <%= add %></button>
+          </fieldset>
+        <% } %>
+        <% if (member.account && member.account.email) { %>
+          <div class="mb-3"><h2 class="panel-title">اطلاعات خصوصی حساب پنل</h2>
+            <span dir="ltr"><%= member.account.email %></span> · <%= member.account.role %> · <%= member.account.isActive === false ? 'غیرفعال' : 'فعال' %>
+            <% if (member.account.joinedAt) { %> · عضو از <%= new Date(member.account.joinedAt).toLocaleDateString('fa-IR') %><% } %>
+          </div>
+        <% } %>
+        <label class="sw-field mb-3"><span class="sol-label">ترتیب نمایش</span><input class="sol-input" name="order" type="number" min="0" step="1" value="<%= member.order %>" required></label>
+        <label class="mb-3"><input type="checkbox" name="published" <%= member.published ? 'checked' : '' %>> نمایش در صفحه درباره ما</label>
+        <div class="d-flex gap-2"><button type="submit" class="btn-sol-sm">ذخیره عضو</button><a class="btn-ghost-sm" href="/sw-admin/team">بازگشت به فهرست</a></div>
+      </form>
+    </main>
+  </div>
+</div>
+<script src="/assets/js/team-form.js"></script>
+<%- include('partials/_scripts') %>

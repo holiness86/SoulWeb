@@ -174,6 +174,7 @@
 <!-- ═══════════════════════════════════════
      TEAM MEMBERS SECTION
 ═══════════════════════════════════════ -->
+<% if (members.length) { %>
 <section class="team-section py-5 bg-soft">
   <div class="container py-5">
     <div class="text-center mb-5 reveal">
@@ -186,42 +187,39 @@
     </div>
 
     <div class="row g-4 justify-content-center">
-      
-      <!-- عضو اول: علی شبانی -->
-      <div class="col-md-5 col-lg-4 reveal reveal-delay-1">
-        <div class="card-sol card-tilt tilt-2 h-100 text-center" data-cursor-hover>
-          <div class="mx-auto rounded-circle mb-4 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--main-400), var(--main-600)); color: #fff;">
-            <i class="bi bi-person-fill-gear" style="font-size: 3.5rem;"></i>
-          </div>
-          <h4 class="fw-bold text-dark">علی شبانی</h4>
-          <p class="text-main fw-semibold fs-7 mb-3">هم‌بنیان‌گذار و توسعه‌دهنده فول‌استک وب</p>
-          <p class="text-muted fs-7" style="line-height: 1.7;">متخصص در معماری بک‌اند Node.js، ساختارهای پیچیده پایگاه داده و مهندسی فرانت‌اند داینامیک.</p>
-          <div class="d-flex justify-content-center gap-2 mt-4 pt-2">
-            <a href="#" class="social-link btn-sm" aria-label="لینکدین"><i class="bi bi-linkedin"></i></a>
-            <a href="#" class="social-link btn-sm" aria-label="گیت‌هاب"><i class="bi bi-github"></i></a>
-          </div>
-        </div>
-      </div>
-
-      <!-- عضو دوم: عرشیا رضادوست -->
-      <div class="col-md-5 col-lg-4 reveal reveal-delay-2">
-        <div class="card-sol card-tilt tilt-3 h-100 text-center" data-cursor-hover>
-          <div class="mx-auto rounded-circle mb-4 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--main-400), #5339db); color: #fff;">
-            <i class="bi bi-person-fill-check" style="font-size: 3.5rem;"></i>
-          </div>
-          <h4 class="fw-bold text-dark">عرشیا رضادوست</h4>
-          <p class="text-main fw-semibold fs-7 mb-3">هم‌بنیان‌گذار و مدیر توسعه تجاری</p>
-          <p class="text-muted fs-7" style="line-height: 1.7;">مدیریت استراتژی مارکتینگ پروژه‌ها، آنالیز نیازمندی‌های مشتریان و تضمین کیفیت خروجی آژانس دیجیتال.</p>
-          <div class="d-flex justify-content-center gap-2 mt-4 pt-2">
-            <a href="#" class="social-link btn-sm" aria-label="لینکدین"><i class="bi bi-linkedin"></i></a>
-            <a href="#" class="social-link btn-sm" aria-label="اینستاگرام"><i class="bi bi-instagram"></i></a>
+      <% members.forEach((member, index) => { %>
+        <div class="col-md-5 col-lg-4 reveal reveal-delay-<%= index % 2 + 1 %>">
+          <div class="card-sol card-tilt tilt-<%= index % 2 + 2 %> h-100 text-center" data-cursor-hover>
+            <div class="mx-auto rounded-circle overflow-hidden mb-4 d-flex align-items-center justify-content-center" style="width:120px;height:120px;background:linear-gradient(135deg,var(--main-400),var(--main-600));color:#fff;">
+              <% const image = safeImage(member.image); if (image) { %>
+                <img class="w-100 h-100 object-fit-cover" src="<%= image %>" alt="<%= member.name %>" loading="lazy">
+              <% } else { %><i class="bi bi-<%= member.avatarIcon %>" style="font-size:3.5rem" aria-hidden="true"></i><% } %>
+            </div>
+            <h4 class="fw-bold text-dark"><%= member.name %></h4>
+            <p class="text-main fw-semibold fs-7 mb-3"><%= member.position %></p>
+            <% if (member.bio) { %><p class="text-muted fs-7"><%= member.bio %></p><% } %>
+            <% if (member.skills.length) { %>
+              <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-2" aria-label="مهارت‌ها">
+                <% member.skills.forEach(skill => { %><li class="badge text-bg-light"><%= skill %></li><% }) %>
+              </ul>
+            <% } %>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+              <% member.contacts.forEach(contact => { const href = contactHref(contact.value); %>
+                <% if (href) { %>
+                  <a class="social-link btn-sm" href="<%= href %>" aria-label="<%= contact.title %>" title="<%= contact.title %>"><i class="bi bi-<%= contact.icon %>"></i></a>
+                <% } else { %>
+                  <span title="<%= contact.title %>"><i class="bi bi-<%= contact.icon %>" aria-hidden="true"></i> <%= contact.title %><% if (contact.value !== '#') { %> · <bdi><%= contact.value %></bdi><% } %></span>
+                <% } %>
+              <% }) %>
+            </div>
           </div>
         </div>
-      </div>
+      <% }) %>
 
     </div>
   </div>
 </section>
+<% } %>
 
 <!-- ═══════════════════════════════════════
      FOOTER

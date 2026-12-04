@@ -33,6 +33,10 @@
       { page: 'packages',  href: '/sw-admin/packages',  icon: 'bi-box-seam-fill',   label: 'پکیج‌ها' },
       { page: 'reviews',   href: '/sw-admin/reviews',   icon: 'bi-star-fill',       label: 'نظرات' },
     ]},
+    ...(user.role === 'admin' ? [{ label: 'اعضای تیم', items: [
+      { page: 'team', href: '/sw-admin/team', icon: 'bi-people-fill', label: 'همه اعضا' },
+      { page: 'teamnew', href: '/sw-admin/team/new', icon: 'bi-person-plus', label: 'افزودن عضو' },
+    ]}] : []),
     { label: 'سیستم', items: [
       { page: 'settings', href: '/sw-admin/settings', icon: 'bi-gear-fill',           label: 'تنظیمات' },
     ]},

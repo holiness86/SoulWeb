@@ -1,0 +1,18 @@
+<div class="d-flex flex-wrap gap-2 align-items-end mb-2" data-row>
+  <% if (kind === 'skills') { %>
+    <label class="flex-grow-1"><span class="sol-label">مهارت</span>
+      <input class="sol-input" name="skills[]" maxlength="100" value="<%= row || '' %>" required>
+    </label>
+  <% } else { %>
+    <label class="flex-grow-1"><span class="sol-label">عنوان</span>
+      <input class="sol-input" name="contactTitle[]" maxlength="100" value="<%= row.title || '' %>" required>
+    </label>
+    <label class="flex-grow-1"><span class="sol-label">آیکون</span>
+      <input class="sol-input" dir="ltr" name="contactIcon[]" list="team-icons" placeholder="instagram" maxlength="80" value="<%= row.icon || '' %>" required>
+    </label>
+    <label class="flex-grow-1"><span class="sol-label">لینک یا مقدار تماس</span>
+      <input class="sol-input" dir="auto" name="contactValue[]" maxlength="2048" value="<%= row.value || '' %>" required>
+    </label>
+  <% } %>
+  <button type="button" class="btn-ghost-sm" data-remove>حذف <%= kind === 'skills' ? 'مهارت' : 'راه ارتباطی' %></button>
+</div>

@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function addCategory() {
     var title = (newCat.value || '').trim(); if (!title) return;
     okCat.classList.add('sw-loading'); okCat.disabled = true;
-    fetch('/sw-admin/service-categories/add', {
+    SW.mutation('/sw-admin/service-categories/add', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ title: title, type: 'portfolio' })
@@ -259,7 +259,6 @@ document.addEventListener('DOMContentLoaded', function () {
       var value = j.category.slug || j.category.title;     // اگر سرور slug برنگرداند، عنوان به‌عنوان مقدار استفاده می‌شود
       var o = document.createElement('option'); o.value = value; o.textContent = j.category.title; cat.appendChild(o); cat.value = value;
       newCat.value = ''; addBox.hidden = true; addBtn.setAttribute('aria-expanded', 'false'); markDirty();
-      toast('دسته‌بندی اضافه شد', { type: 'success', detail: j.category.title });
     }).catch(function (err) { toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' }); })
       .then(function () { okCat.classList.remove('sw-loading'); okCat.disabled = false; });
   }

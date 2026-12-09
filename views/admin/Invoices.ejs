@@ -364,7 +364,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ───────── تغییر وضعیت (JSON) با بازگردانی ───────── */
   function post(url, data) {
-    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+    return SW.mutation(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; }); });
   }
   function paintRow(r) {
@@ -383,7 +383,6 @@ document.addEventListener('DOMContentLoaded', function () {
     r.dataset.status = to; paintRow(r); recompute(); render(); if (current === r) fillView(r);
     return post('/sw-admin/invoices/' + id + '/status', { status: to }).then(function () {
       var num = JSON.parse(r.dataset.invoice).number;
-      if (undoable) toast(DONE_TEXT[to], { type: 'success', detail: num, ms: 5000, actions: [{ label: 'بازگردانی', fn: function () { setStatus(r, prev, false); } }] });
     }).catch(function (err) {
       r.dataset.status = prev; paintRow(r); recompute(); render(); if (current === r) fillView(r);
       toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });

@@ -170,18 +170,12 @@ document.addEventListener('DOMContentLoaded', function () {
   function setPublished(card, pub, undoable) {
     var prev = card.dataset.status === 'published';
     paint(card, pub); recount(); apply();
-    return fetch('/sw-admin/portfolio/' + card.dataset.id + '/status', {
+    return SW.mutation('/sw-admin/portfolio/' + card.dataset.id + '/status', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ isPublished: pub })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; });
-    }).then(function () {
-      if (!undoable) return;
-      toast(pub ? 'نمونه کار منتشر شد' : 'به پیش‌نویس برگشت', {
-        type: 'success', detail: card.dataset.title, ms: 5000,
-        actions: [{ label: 'بازگردانی', fn: function () { setPublished(card, prev, false); } }]
-      });
     }).catch(function (err) {
       paint(card, prev); recount(); apply(); toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
     });

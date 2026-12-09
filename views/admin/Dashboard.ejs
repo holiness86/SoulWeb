@@ -282,12 +282,11 @@
         chk.setAttribute('aria-checked', String(v)); chk.innerHTML = v ? '<i class="bi bi-check-lg"></i>' : '';
       }
       set(!was);
-      fetch('/sw-admin/tasks/' + row.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      SW.mutation('/sw-admin/tasks/' + row.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j.success) throw new Error('fail');
           set(j.isDone);
-          if (j.isDone) SW.island('وظیفه انجام شد', { type: 'success', icon: 'check2-circle', ms: 2200 });
         })
         .catch(function () { set(was); SW.island('تغییر وضعیت وظیفه انجام نشد', { type: 'error' }); });
     }
@@ -312,7 +311,7 @@
       if (!value) { title.focus(); return; }
       submit.disabled = true;
       submit.classList.add('sw-loading');
-      fetch(form.action, {
+      SW.mutation(form.action, {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ title: value, priority: priority.value })
@@ -333,7 +332,6 @@
         document.getElementById('dashboardTaskEmpty').hidden = true;
         title.value = '';
         if (window.closeModal) closeModal('taskModal');
-        if (window.SW) SW.island('وظیفه اضافه شد', { type: 'success', ms: 1800 });
       }).catch(function (err) {
         if (window.SW) SW.island(err.message || 'خطا در ارتباط با سرور', { type: 'error' });
       }).then(function () {

@@ -114,6 +114,9 @@ const migrateTeamMembers = require('./migrations/team-members')
 const { randomUUID } = require('node:crypto')
 const mediaLibrary = require('./media-library')
 app.locals.mediaProfiles = mediaLibrary.profiles
+const actions = require('./admin-actions')
+app.use('/sw-admin', actions.notices)
+app.post('/sw-admin/actions/:token/undo', requireAdminAuth, actions.undo)
 
 
 // ─────────────────────────────────────────
@@ -174,7 +177,7 @@ app.get('/sw-admin/api/media', requireAdminAuth, async (req, res) => {
 app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'فایل تصویر انتخاب نشده یا نوع فایل پشتیبانی نمی‌شود' })
-    const item = await Media.create({
+    const item = await actions.create(req, Media, {
       url: `/uploads/media/${req.file.filename}`,
       filename: req.file.filename,
       originalName: req.file.originalname,
@@ -194,7 +197,7 @@ app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, asyn
 app.patch('/sw-admin/api/media/:id', requireAdminAuth, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'شناسه نامعتبر است' })
-    const item = await Media.findByIdAndUpdate(req.params.id, {
+    const item = await actions.change(req, Media, req.params.id, {
       alt: String(req.body.alt || '').trim(),
       description: String(req.body.description || '').trim()
     }, { new: true, runValidators: true })
@@ -683,7 +686,7 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       return res.status(400).send('تاریخ ددلاین نامعتبر است')
     }
 
-    const updatedProject = await Project.findByIdAndUpdate(req.params.id, {
+    const updatedProject = await actions.change(req, Project, req.params.id, {
       title: title.trim(),
       client,
       category,
@@ -706,7 +709,8 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
 
 app.post('/sw-admin/projects/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
-    await Project.findByIdAndDelete(req.params.id)
+
+    if (!await actions.remove(req, Project, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
     res.redirect('/sw-admin/projects')
   } catch (err) {
     console.error(err)
@@ -723,7 +727,7 @@ app.post('/sw-admin/projects/:id/status', requireAdminAuth, async (req, res) => 
       return res.status(400).json({ success: false, message: 'وضعیت نامعتبر است' });
     }
 
-    const project = await Project.findByIdAndUpdate(
+    const project = await actions.change(req, Project,
       req.params.id,
       { status },
       { new: true }
@@ -795,11 +799,6 @@ app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
     const totalPages = Math.ceil(filteredCount / limit)
 
     const notices = {
-      success: {
-        created: 'مشتری جدید با موفقیت ثبت شد',
-        updated: 'اطلاعات مشتری با موفقیت به‌روزرسانی شد',
-        deleted: 'مشتری با موفقیت حذف شد'
-      },
       error: {
         name_required: 'نام مشتری الزامی است',
         email_invalid: 'ایمیل واردشده معتبر نیست',
@@ -824,9 +823,7 @@ app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
       limit,
       startItem: filteredCount === 0 ? 0 : skip + 1,
       endItem: Math.min(skip + limit, filteredCount),
-      notice: req.query.success && notices.success[req.query.success]
-        ? { type: 'success', message: notices.success[req.query.success] }
-        : req.query.error && notices.error[req.query.error]
+      notice: req.query.error && notices.error[req.query.error]
           ? { type: 'error', message: notices.error[req.query.error] }
           : null
     })
@@ -856,7 +853,7 @@ app.post('/sw-admin/clients' , requireAdminAuth , async (req, res) => {
       return res.redirect('/sw-admin/clients?error=category_invalid')
     }
 
-    await Client.create({
+    await actions.create(req, Client, {
       name: cleanName,
       company: String(company || '').trim(),
       email: cleanEmail || undefined,
@@ -889,7 +886,7 @@ app.post('/sw-admin/clients/:id/delete' , requireAdminAuth , async (req, res) =>
       Portfolio.exists({ client: clientId })
     ])
     if (linkedRecords.some(Boolean)) return res.redirect('/sw-admin/clients?error=client_has_records')
-    const deleted = await Client.findByIdAndDelete(req.params.id)
+    const deleted = await actions.remove(req, Client, req.params.id)
     res.redirect(deleted ? '/sw-admin/clients?success=deleted' : '/sw-admin/clients?error=client_missing')
   } catch (err) {
     res.status(500).send('خطا در حذف مشتری')
@@ -962,7 +959,7 @@ app.post('/sw-admin/clients/:id/update', requireAdminAuth, async (req, res) => {
     if (cleanEmail) updateData.$set.email = cleanEmail
     else updateData.$unset = { email: 1 }
 
-    const client = await Client.findByIdAndUpdate(req.params.id, updateData, {
+    const client = await actions.change(req, Client, req.params.id, updateData, {
       new: true,
       runValidators: true
     });
@@ -1005,7 +1002,7 @@ const patchTicket = (field, allowed, errMsg) => async (req, res) => {
         ? res.status(400).json({ success: false, message: 'مقدار نامعتبر است' })
         : res.status(400).send('مقدار نامعتبر است')
     }
-    const ticket = await Ticket.findByIdAndUpdate(req.params.id, { [field]: value }, { new: true })
+    const ticket = await actions.change(req, Ticket, req.params.id, { [field]: value }, { new: true })
     if (!ticket) {
       return wantsJson
         ? res.status(404).json({ success: false, message: 'تیکت پیدا نشد' })
@@ -1033,7 +1030,7 @@ app.post('/sw-admin/tickets/:id/reply', requireAdminAuth, async (req, res) => {
 
     ticket.messages.push({ sender: 'admin', body })
     if (ticket.status === 'open') ticket.status = 'pending'   // پاسخ داده شد = در حال بررسی
-    await ticket.save()
+    await actions.save(req, ticket)
 
     const msg = ticket.messages[ticket.messages.length - 1]
     res.json({
@@ -1069,7 +1066,7 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       return res.redirect('/sw-admin/tickets?error=مشتری یا نام درخواست‌دهنده را مشخص کنید')
     }
 
-    const ticket = await Ticket.create({
+    const ticket = await actions.create(req, Ticket, {
       ...requester,
       client: clientId,
       subject: subject.trim(),
@@ -1095,7 +1092,8 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
 })
 app.post('/sw-admin/tickets/:id/delete', requireAdminAuth, async (req, res) => {
   try {
-    await Ticket.findByIdAndDelete(req.params.id)
+
+    if (!await actions.remove(req, Ticket, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
     res.redirect('/sw-admin/tickets')
   } catch (err) {
     res.status(500).send('خطا در حذف تیکت')
@@ -1139,7 +1137,7 @@ app.post('/sw-admin/invoices/:id/status', requireAdminAuth, async (req, res) => 
 
     invoice.status = status
     if (status === 'paid') invoice.paidAt = new Date()
-    await invoice.save()
+    await actions.save(req, invoice)
 
     res.json({ success: true, status: invoice.status })
   } catch (err) {
@@ -1150,7 +1148,7 @@ app.post('/sw-admin/invoices/:id/status', requireAdminAuth, async (req, res) => 
 
 app.post('/sw-admin/invoices/:id/delete', requireAdminAuth, async (req, res) => {
   try {
-    const invoice = await Invoice.findByIdAndDelete(req.params.id)
+    const invoice = await actions.remove(req, Invoice, req.params.id)
     if (!invoice) return res.status(404).send('Invoice not found')
     res.redirect('/sw-admin/invoices')
   } catch (err) {
@@ -1804,7 +1802,7 @@ if (due_date && !parsedDueDate) {
   return res.status(400).send('تاریخ سررسید نامعتبر است')
 }
 
-await Invoice.create({
+await actions.create(req, Invoice, {
   invoiceNumber,
   client,
   project: project || null,
@@ -2019,7 +2017,7 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
       ? techStack.map(t => t.trim()).filter(Boolean)
       : (techStack ? techStack.split(',').map(t => t.trim()).filter(Boolean) : [])
 
-    await Portfolio.create({
+    await actions.create(req, Portfolio, {
       title          : (title || '').trim(),
       description    : description || '',
       coverImage     : coverImage,
@@ -2057,7 +2055,7 @@ app.post('/sw-admin/portfolio/:id/status', requireAdminAuth, async (req, res) =>
       return res.status(400).json({ success: false, message: 'مقدار نامعتبر است' })
     }
 
-    const item = await Portfolio.findByIdAndUpdate(req.params.id, { isPublished }, { new: true })
+    const item = await actions.change(req, Portfolio, req.params.id, { isPublished }, { new: true })
 
     if (!item) {
       return res.status(404).json({ success: false, message: 'نمونه کار پیدا نشد' })
@@ -2112,7 +2110,7 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
     portfolio.seoKeywords = (seoKeywords || '').trim()
     portfolio.metaDescription = (metaDescription || '').trim()
 
-    await portfolio.save()
+    await actions.save(req, portfolio)
 
     res.redirect('/sw-admin/portfolio')
 
@@ -2127,7 +2125,7 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
 // POST — publish (toggle draft → published)
 app.post('/sw-admin/portfolio/:id/publish' , requireAdminAuth ,  async (req, res) => {
   try {
-    await Portfolio.findByIdAndUpdate(req.params.id, { isPublished: true })
+    if (!await actions.change(req, Portfolio, req.params.id, { isPublished: true })) return res.status(404).send('نمونه‌کار پیدا نشد.')
     res.redirect('/sw-admin/portfolio')
   } catch (err) {
     console.error(err)
@@ -2138,7 +2136,8 @@ app.post('/sw-admin/portfolio/:id/publish' , requireAdminAuth ,  async (req, res
 // POST — delete
 app.post('/sw-admin/portfolio/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
-    await Portfolio.findByIdAndDelete(req.params.id)
+
+    if (!await actions.remove(req, Portfolio, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
     res.redirect('/sw-admin/portfolio')
   } catch (err) {
     console.error(err)
@@ -2191,7 +2190,7 @@ app.post('/sw-admin/packages' , requireAdminAuth , async (req, res) => {
       .replace(/[^\u0600-\u06FFa-zA-Z0-9-]/g, '')
       + '-' + Date.now()
 
-    await Package.create({
+    await actions.create(req, Package, {
       name, description, price: Number(price), currency, duration, slug,
       features   : features ? features.split('\n').map(f => f.trim()).filter(Boolean) : [],
       category   : category   || 'web',
@@ -2230,10 +2229,10 @@ app.post('/sw-admin/reviews/save', requireAdminAuth, async (req, res) => {
     const isPublished = req.body.isPublished === 'on'
     const values = { client: client._id, authorName: client.name, authorRole: String(company || '').trim(), text: String(text).trim(), rating, isApproved: isPublished, isPublished }
     if (id) {
-      const review = await Review.findByIdAndUpdate(id, values, { new: true, runValidators: true })
+      const review = await actions.change(req, Review, id, values, { new: true, runValidators: true })
       if (!review) return res.status(404).send('نظر پیدا نشد')
     } else {
-      await Review.create(values)
+      await actions.create(req, Review, values)
     }
     res.redirect('/sw-admin/reviews')
   } catch (err) {
@@ -2255,7 +2254,7 @@ app.post('/sw-admin/reviews/:id/status', requireAdminAuth, async (req, res) => {
     if (update.isApproved === false) update.isPublished = false
     if (update.isPublished === true) update.isApproved = true
 
-    const review = await Review.findByIdAndUpdate(req.params.id, update, { new: true })
+    const review = await actions.change(req, Review, req.params.id, update, { new: true })
 
     if (!review) {
       return res.status(404).json({ success: false, message: 'نظر پیدا نشد' })
@@ -2271,7 +2270,8 @@ app.post('/sw-admin/reviews/:id/status', requireAdminAuth, async (req, res) => {
 
 app.post('/sw-admin/reviews/:id/delete', requireAdminAuth, async (req, res) => {
   try {
-    await Review.findByIdAndDelete(req.params.id)
+
+    if (!await actions.remove(req, Review, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
     res.redirect('/sw-admin/reviews')
   } catch (err) {
     res.status(500).send('خطا')
@@ -2375,12 +2375,9 @@ app.get('/sw-admin/blog' , requireAdminAuth , async (req, res) => {
       return { ...post, authorName: authorNames.get(String(authorValue || '')) || authorValue || '' }
     })
     const notices = {
-      success: { created: 'مقاله با موفقیت ذخیره شد', updated: 'تغییرات مقاله ذخیره شد', deleted: 'مقاله حذف شد' },
       error: { save_failed: 'ذخیره مقاله انجام نشد', slug_taken: 'این نامک قبلاً استفاده شده است' }
     }
-    const notice = req.query.success && notices.success[req.query.success]
-      ? { type: 'success', message: notices.success[req.query.success] }
-      : req.query.error && notices.error[req.query.error]
+    const notice = req.query.error && notices.error[req.query.error]
         ? { type: 'error', message: notices.error[req.query.error] }
         : null
     res.render('admin/Blog', { posts, notice })
@@ -2404,7 +2401,7 @@ app.post('/sw-admin/blog/:id/status', requireAdminAuth, async (req, res) => {
     }
 
     post.status = status
-    await post.save()
+    await actions.save(req, post)
 
     res.json({ success: true, status: post.status })
   } catch (err) {
@@ -2416,7 +2413,7 @@ app.post('/sw-admin/blog/:id/status', requireAdminAuth, async (req, res) => {
 app.post('/sw-admin/blog/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('شناسه مقاله معتبر نیست')
-    const post = await BlogPost.findByIdAndDelete(req.params.id)
+    const post = await actions.remove(req, BlogPost, req.params.id)
     if (!post) return res.status(404).send('مقاله پیدا نشد')
     res.redirect('/sw-admin/blog?success=deleted')
   } catch (err) {
@@ -2481,7 +2478,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
       projectId = project
     }
 
-    const task = await Task.create({
+    const task = await actions.create(req, Task, {
       title: cleanTitle,
       priority: ['low', 'medium', 'high'].includes(priority) ? priority : 'medium',
       dueDate: parsedDueDate,
@@ -2518,7 +2515,7 @@ app.post('/sw-admin/tasks/:id/toggle' , requireAdminAuth , async (req, res) => {
     if (!task) return res.status(404).json({ success: false, message: 'وظیفه پیدا نشد' })
     task.isDone  = !task.isDone
     task.doneAt  = task.isDone ? new Date() : null
-    await task.save()
+    await actions.save(req, task)
     res.json({ success: true, isDone: task.isDone })
   } catch (err) {
     res.status(500).json({ success: false })
@@ -2528,7 +2525,7 @@ app.post('/sw-admin/tasks/:id/toggle' , requireAdminAuth , async (req, res) => {
 app.post('/sw-admin/tasks/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('شناسه وظیفه معتبر نیست')
-    const deleted = await Task.findByIdAndDelete(req.params.id)
+    const deleted = await actions.remove(req, Task, req.params.id)
     if (!deleted) return res.status(404).send('وظیفه پیدا نشد')
     res.redirect(req.get('Referer') || '/sw-admin')
   } catch (err) {
@@ -2754,7 +2751,7 @@ async function saveTeamMember(req, res) {
   }
   member.set({ ...fields, image: fields.image || (removeImage ? '' : member.image) })
   try {
-    await member.save()
+    await actions.save(req, member)
   } catch (err) {
     if (err.name !== 'ValidationError') throw err
     const error = 'نام و سمت، طول فیلدها و اطلاعات راه‌های ارتباطی را بررسی کنید. هر راه ارتباطی به عنوان، نام آیکون معتبر و مقدار نیاز دارد.'
@@ -2766,13 +2763,7 @@ async function saveTeamMember(req, res) {
 app.post(teamPath, saveTeamMember)
 app.post(teamPath + '/:memberId/update', saveTeamMember)
 app.post(teamPath + '/:memberId/delete', async (req, res) => {
-  const { _id, legacyKey } = req.teamMember
-  if (legacyKey) {
-    // Keep only the import key so a concurrent migration cannot recreate the profile.
-    await TeamMember.collection.replaceOne({ _id }, { _id, legacyKey, removed: true })
-  } else {
-    await TeamMember.deleteOne({ _id })
-  }
+  if (!await actions.removeMember(req, req.teamMember)) return res.status(409).send('عضو تیم تغییر کرده است.')
   res.redirect(303, teamPath)
 })
 
@@ -2801,7 +2792,7 @@ app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
 
     user.name = name.trim()
     user.email = email.trim().toLowerCase()
-    await user.save()
+    await actions.save(req, user)
 
     // نام و ایمیل داخل session هم به‌روز شود
     req.session.user.name = user.name
@@ -2839,6 +2830,7 @@ app.post('/sw-admin/settings/password', requireAdminAuth, async (req, res) => {
 
     user.password = newPassword
     await user.save()
+    req.actionNotice = { message: 'رمز عبور تغییر کرد.' }
 
     res.json({ success: true })
   } catch (err) {
@@ -2858,15 +2850,14 @@ app.post('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
             'seo.metaDescription': metaDescription,
             'seo.keywords': keywords } = req.body
 
-    await Setting.findOneAndUpdate(
-      {},
-      {
+    const fields = {
         siteName, siteUrl, email, phone, address,
         socialLinks: { instagram, telegram, linkedin, github },
         seo        : { metaTitle, metaDescription, keywords: String(keywords || '').split(/[,،]/).map(v => v.trim()).filter(Boolean) }
-      },
-      { upsert: true, new: true }
-    )
+      }
+    const setting = await Setting.findOne().select('_id').lean()
+    if (setting) await actions.change(req, Setting, setting._id, fields)
+    else await actions.create(req, Setting, fields)
     res.redirect('/sw-admin/settings')
   } catch (err) {
     res.status(500).send('خطا در ذخیره تنظیمات')
@@ -2943,7 +2934,7 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
       return res.status(400).send('تاریخ ددلاین نامعتبر است')
     }
 
-    await Project.create({
+    await actions.create(req, Project, {
       title: title.trim(),
       client,
       category,
@@ -3078,7 +3069,7 @@ const featureList = (features || '')
 
 if(id){
 
-  await Package.findByIdAndUpdate(id,{
+  const updated = await actions.change(req, Package, id,{
     name,
     slug,
     description,
@@ -3088,10 +3079,11 @@ if(id){
     features: featureList,
     isFeatured: !!isFeatured
   })
+  if (!updated) return res.status(404).send('پکیج پیدا نشد.')
 
 }else{
 
-  await Package.create({
+  await actions.create(req, Package, {
     name,
     slug,
     description,
@@ -3123,7 +3115,7 @@ app.post('/sw-admin/packages/:id/toggle', requireAdminAuth, async (req, res) => 
     const pkg = await Package.findById(req.params.id);
     if (!pkg) return res.status(404).json({ success: false, message: 'Package not found' });
     pkg.isActive = typeof req.body.isActive === 'boolean' ? req.body.isActive : !pkg.isActive;
-    await pkg.save();
+    await actions.save(req, pkg);
     res.json({ success: true, isActive: pkg.isActive });
   } catch (err) {
     console.error('Package status error:', err);
@@ -3134,7 +3126,7 @@ app.post('/sw-admin/packages/:id/delete' , requireAdminAuth , async (req,res)=>{
 
 try{
 
-await Package.findByIdAndDelete(req.params.id)
+    if (!await actions.remove(req, Package, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
 
 res.redirect('/sw-admin/packages')
 
@@ -3231,7 +3223,7 @@ app.post('/sw-admin/categories/add', requireAdminAuth, async (req, res) => {
       .toLowerCase()
       .replace(/\s+/g, '-')
 
-    const category = await Category.create({
+    const category = await actions.create(req, Category, {
       title: title.trim(),
       slug,
       type: 'service'
@@ -3274,7 +3266,7 @@ app.post('/sw-admin/service-categories/add', requireAdminAuth, async (req, res) 
     const cleanTitle = title.trim()
     const baseSlug = cleanTitle.toLowerCase().replace(/[^\u0600-\u06FFa-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'category'
     const slug = baseSlug + '-' + Date.now().toString(36)
-    const newCategory = await Category.create({ title: cleanTitle, slug, type: categoryType })
+    const newCategory = await actions.create(req, Category, { title: cleanTitle, slug, type: categoryType })
 
     res.json({
       ok: true,
@@ -3387,7 +3379,7 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
       coverImageAlt
     });
 
-    await newPost.save();
+    await actions.save(req, newPost);
     res.redirect('/sw-admin/blog?success=created');
   } catch (err) {
     console.error(err);
@@ -3398,7 +3390,7 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
 
 
 
-app.post('/clients/:id', requireAdminAuth, async (req, res) => {
+app.post('/clients/:id', requireAdminAuth, actions.notices, async (req, res) => {
   try {
     const { name, company, email, phone, address, notes } = req.body;
 
@@ -3418,10 +3410,11 @@ app.post('/clients/:id', requireAdminAuth, async (req, res) => {
     // اگه ایمیل خالی فرستاده بشه، حذفش کن که unique index رو خراب نکنه
     if (!updateData.email) {
       delete updateData.email;
-      await Client.findByIdAndUpdate(req.params.id, { $unset: { email: 1 } });
+      delete updateData.email;
+      updateData.$unset = { email: 1 };
     }
 
-    const client = await Client.findByIdAndUpdate(
+    const client = await actions.change(req, Client,
       req.params.id,
       updateData,
       { new: true, runValidators: true }
@@ -3482,7 +3475,7 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     post.coverImageAlt = coverImageAlt;
 
     post.coverImage = updatedCover(req, 'blog', post.coverImage);
-    await post.save();
+    await actions.save(req, post);
     res.redirect('/sw-admin/blog?success=updated');
   } catch (err) {
     console.error(err);

@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ───────── API ───────── */
   function post(url, data) {
-    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+    return SW.mutation(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; }); });
   }
   function paint(c, approved, published) {
@@ -269,9 +269,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function change(c, approved, published, okMsg, undoable) {
     var pa = isOn(c, 'approved'), pp = isOn(c, 'published');
     paint(c, approved, published); recompute(); apply();
-    return post('/sw-admin/reviews/' + c.dataset.id + '/status', { isApproved: approved, isPublished: published }).then(function () {
-      if (okMsg) toast(okMsg, { type: 'success', detail: c.dataset.name, ms: undoable ? 5000 : 2200, actions: undoable ? [{ label: 'بازگردانی', fn: function () { change(c, pa, pp, '', false); } }] : [] });
-    }).catch(function (err) { paint(c, pa, pp); recompute(); apply(); toast(err.message || 'تغییر انجام نشد', { type: 'error' }); });
+    return post('/sw-admin/reviews/' + c.dataset.id + '/status', { isApproved: approved, isPublished: published }).catch(function (err) { paint(c, pa, pp); recompute(); apply(); toast(err.message || 'تغییر انجام نشد', { type: 'error' }); });
   }
   grid.addEventListener('click', function (e) {
     var a = e.target.closest('[data-approve]');

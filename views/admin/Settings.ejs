@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (bad) { toast('فرم را بررسی کنید', { type: 'error' }); return; }
 
     pwBtn.classList.add('sw-loading'); pwBtn.disabled = true;
-    fetch('/sw-admin/settings/password', {
+    SW.mutation('/sw-admin/settings/password', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value })
@@ -326,7 +326,6 @@ document.addEventListener('DOMContentLoaded', function () {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) { var er = new Error(j.message || 'تغییر رمز انجام نشد'); er.status = r.status; throw er; } return j; });
     }).then(function () {
       pwForm.reset(); meter.dataset.level = '0'; pwLabel.textContent = LABELS[0];
-      toast('رمز عبور تغییر کرد', { type: 'success', detail: 'از این پس با رمز جدید وارد شوید.' });
     }).catch(function (err) {
       if (err.status === 400 && /فعلی/.test(err.message)) fieldError(cur, err.message);
       toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' });

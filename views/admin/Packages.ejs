@@ -237,14 +237,12 @@ document.addEventListener('DOMContentLoaded', function () {
     var cb = e.target.closest('[data-pkg-toggle]'); if (!cb) return;
     var card = cb.closest('.pkg-admin-card'), d = JSON.parse(card.dataset.package), want = cb.checked;
     card.classList.toggle('is-off', !want); recount();
-    fetch('/sw-admin/packages/' + d.id + '/toggle', {
+    SW.mutation('/sw-admin/packages/' + d.id + '/toggle', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ isActive: want })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در تغییر وضعیت پکیج'); return j; });
-    }).then(function () {
-      toast(want ? 'پکیج در سایت نمایش داده می‌شود' : 'پکیج از سایت مخفی شد', { type: 'success', detail: d.name, ms: 2200 });
     }).catch(function (err) {
       cb.checked = !want; card.classList.toggle('is-off', want); recount();
       toast(err.message || 'خطای ارتباط با سرور', { type: 'error' });

@@ -220,12 +220,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function toggle(el) {
     var was = done(el); paint(el, !was); recount(); apply();
-    fetch('/sw-admin/tasks/' + el.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    SW.mutation('/sw-admin/tasks/' + el.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.success) throw new Error('fail');
         paint(el, j.isDone); recount(); apply(); sortList();
-        if (j.isDone) toast('وظیفه انجام شد', { type: 'success', icon: 'check2-circle', ms: 2200 });
       })
       .catch(function () { paint(el, was); recount(); apply(); toast('تغییر وضعیت وظیفه انجام نشد', { type: 'error' }); });
   }
@@ -275,7 +274,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var projSel = $('#taskProject'), projTitle = projSel && projSel.value ? projSel.selectedOptions[0].textContent : '';
     var body = { title: text, priority: $('#taskPri').value, dueDate: due.iso, project: projSel ? projSel.value : '' };
     addBtn.classList.add('sw-loading'); addBtn.disabled = true;
-    fetch('/sw-admin/tasks', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+    SW.mutation('/sw-admin/tasks', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
         if (r.redirected && r.url.indexOf('/login') > -1) { location.href = r.url; throw new Error('نشست شما پایان یافته است؛ دوباره وارد شوید'); }
         return r.json().catch(function () { return {}; }).then(function (j) {
@@ -288,7 +287,6 @@ document.addEventListener('DOMContentLoaded', function () {
         list.appendChild(row); var empty = $('#taskEmpty'); if (empty) empty.hidden = true;
         sortList(); recount(); apply(); row.classList.add('landed');
         title.value = ''; dueText.value = ''; title.focus();
-        toast('وظیفه اضافه شد', { type: 'success', ms: 1800 });
       })
       .catch(function (err) { toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' }); })
       .then(function () { addBtn.classList.remove('sw-loading'); addBtn.disabled = false; });

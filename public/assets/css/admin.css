@@ -257,7 +257,6 @@ body.sw-ios{
   .sol-label{font-size:var(--sw-t-sm);font-weight:700;margin-bottom:.4rem;display:block}
   :is(.sol-input,.sol-select){display:block;width:100%;min-width:0;min-height:var(--sw-hit);padding:0 var(--sw-s2);border-radius:var(--radius-md);border:1.5px solid var(--color-border);background:var(--color-surface);color:var(--color-text-primary);font-family:inherit;font-size:var(--sw-t-sm);transition:border-color .15s var(--sw-ease),box-shadow .2s var(--sw-ease)}
   textarea.sol-input{padding:var(--sw-s1) var(--sw-s2);min-height:104px}
-  :is(.sol-input,.sol-select):focus{border-color:var(--main-400);box-shadow:var(--ring);outline:none}
   :is(.sol-input,.sol-select):disabled{opacity:.55}
   :is(.sol-input,.sol-select):user-invalid,.is-invalid{border-color:var(--danger)!important}
   .sw-err{color:var(--danger);font-size:var(--sw-t-xs);margin-top:.3rem;animation:sw-shake .4s var(--sw-smooth)}
@@ -540,7 +539,6 @@ body.sw-ios{
 /* یکپارچگی کنترل‌ها و فوکوس قابل مشاهده */
 body.sw-ios :is(.sol-input,.sol-select,textarea,input[type="text"],input[type="email"],input[type="tel"],input[type="password"],input[type="search"]){max-width:100%;min-width:0}
 body.sw-ios :is(.sol-input,.sol-select,textarea){transition:border-color .16s var(--sw-ease),box-shadow .16s var(--sw-ease),background-color .16s var(--sw-ease)}
-body.sw-ios :is(.sol-input,.sol-select,textarea):focus-visible{outline:0;border-color:var(--main-400);box-shadow:var(--ring)}
 body.sw-ios :is(button,.btn-sol-sm,.btn-ghost-sm,.btn-danger-sm,.btn-icon,a.nav-item-sol):focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 body.sw-ios :is(input,select,textarea,button):disabled{opacity:.55;cursor:not-allowed}
 body.sw-ios .sw-field [aria-invalid="true"],body.sw-ios .sw-field .is-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 3px var(--danger-bg)!important}
@@ -1302,3 +1300,19 @@ body.sw-ios{
   body.sw-ios .task-add-main input{flex:1 1 100%}
   body.sw-ios .task-add-opts .sol-input,body.sw-ios .task-add-opts .sol-select{flex:1 1 140px;width:auto}
 }
+
+/* Shared field focus, including editors and custom search controls. */
+body.sw-ios :is(input:not([type=hidden],[type=button],[type=submit],[type=reset]),select,textarea,[contenteditable=true]):focus {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
+}
+body.sw-ios :is(input,select,textarea,[contenteditable=true]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+body.sw-ios :is(input,select,textarea,[contenteditable=true]):is(.is-invalid,[aria-invalid=true],:user-invalid):focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-bg);
+}
+body.sw-ios .file-drop:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (forced-colors: active) { body.sw-ios :is(input,select,textarea,[contenteditable=true]):focus-visible { outline-color: Highlight; } }

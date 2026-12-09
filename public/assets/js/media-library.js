@@ -130,6 +130,17 @@
     load(session);
   }
   search.oninput = render;
+  document.addEventListener('sw:undo', event => {
+    const result = event.detail;
+    if (!dialog.open || !session || result.model !== 'Media' || result.operation !== 'create') return;
+    const item = [...session.items.values()].find(media => media._id === result.key);
+    if (!item) return;
+    session.items.delete(item.url);
+    if (session.selected?.url === item.url) select(null);
+    render();
+    document.dispatchEvent(new CustomEvent('media-upload-undone', { detail: item }));
+    event.preventDefault();
+  });
   grid.onclick = event => {
     const tile = event.target.closest('button');
     if (tile && !tile.disabled) select(session.items.get(tile.dataset.url));
@@ -178,7 +189,10 @@
         if (state === session && event.lengthComputable) progress.value = Math.round(event.loaded * 100 / event.total);
       };
       xhr.onload = () => {
-        if (xhr.status === 201 && xhr.response?.url) resolve(xhr.response);
+        if (xhr.status === 201 && xhr.response?.url) {
+          window.SW.responseNotice(xhr.getResponseHeader('X-SW-Notice'));
+          resolve(xhr.response);
+        }
         else reject(Error(xhr.response?.message || 'آپلود انجام نشد. اتصال و ورود به پنل را بررسی کنید.'));
       };
       xhr.onerror = () => reject(Error('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.'));
@@ -193,7 +207,7 @@
       violation({ mimeType: file.type, size: file.size }, state.policy);
     upload.value = '';
     error.textContent = message;
-    if (message) return;
+    if (message) return window.SW.island(message, { type: 'error' });
     state.uploading = upload.disabled = confirm.disabled = true;
     progress.value = 0;
     progress.hidden = false;
@@ -217,6 +231,7 @@
         select(state.selected);
         error.textContent = err.message;
       }
+      window.SW.island(err.message, { type: 'error' });
     } finally {
       state.uploading = false;
       if (session === state) {

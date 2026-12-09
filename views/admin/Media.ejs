@@ -12,6 +12,14 @@ document.addEventListener('DOMContentLoaded',function(){
   const grid = document.getElementById('mediaGrid');
   function card(m){var a=document.createElement('article');a.className='media-card';a.dataset.id=m._id;a.innerHTML='<img loading="lazy" decoding="async"><div class="media-card-body"><div class="cell-title"></div><label class="sw-field"><span class="sol-label">Alt</span><input class="sol-input" data-alt maxlength="200"></label><label class="sw-field"><span class="sol-label">توضیحات</span><textarea class="sol-input" data-description rows="2" maxlength="500"></textarea></label><button class="btn-ghost-sm" type="button" data-media-save>ذخیره توضیحات</button></div>';a.querySelector('img').src=m.url;a.querySelector('img').alt=m.alt||'';a.querySelector('.cell-title').textContent=m.originalName||m.filename;a.querySelector('[data-alt]').value=m.alt||'';a.querySelector('[data-description]').value=m.description||'';return a}
   let selected = null;
+  document.addEventListener('media-upload-undone', ({ detail }) => {
+    grid.querySelector('[data-id="' + CSS.escape(detail._id) + '"]')?.remove();
+    if (selected?._id === detail._id) selected = null;
+    if (!grid.children.length) {
+      const empty = document.createElement('div'); empty.className = 'sw-empty';
+      empty.textContent = 'هنوز تصویری در کتابخانه نیست.'; grid.append(empty);
+    }
+  });
   document.addEventListener('media-uploaded', ({ detail }) => {
     grid.querySelector('.sw-empty')?.remove();
     grid.prepend(card(detail));
@@ -24,5 +32,5 @@ document.addEventListener('DOMContentLoaded',function(){
     target.classList.add('is-selected');
     target.querySelector('[data-alt]').focus();
   }, selected ? 0 : 1);
-  grid.addEventListener('click',async function(e){var b=e.target.closest('[data-media-save]');if(!b)return;var c=b.closest('.media-card');try{var r=await fetch('/sw-admin/api/media/'+c.dataset.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({alt:c.querySelector('[data-alt]').value,description:c.querySelector('[data-description]').value})});var m=await r.json();if(!r.ok)throw Error(m.message);c.querySelector('img').alt=m.alt;b.textContent='ذخیره شد';setTimeout(function(){b.textContent='ذخیره توضیحات'},1200)}catch(err){b.textContent=err.message}})});
+  grid.addEventListener('click',async function(e){var b=e.target.closest('[data-media-save]');if(!b)return;var c=b.closest('.media-card');try{var r=await SW.mutation('/sw-admin/api/media/'+c.dataset.id, {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({alt:c.querySelector('[data-alt]').value,description:c.querySelector('[data-description]').value})});var m=await r.json();if(!r.ok)throw Error(m.message);c.querySelector('img').alt=m.alt;b.textContent='ذخیره شد';setTimeout(function(){b.textContent='ذخیره توضیحات'},1200)}catch(err){SW.island(err.message || 'ذخیره انجام نشد.', {type:'error'})}})});
 </script><%- include('partials/_scripts') %>

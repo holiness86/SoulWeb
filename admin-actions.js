@@ -1,0 +1,203 @@
+const mongoose = require('mongoose')
+const { randomUUID } = require('node:crypto')
+const { unlink } = require('node:fs/promises')
+const path = require('node:path')
+const { isDeepStrictEqual } = require('node:util')
+
+const schema = new mongoose.Schema({
+  _id: String, owner: String, session: String, model: String, operation: String,
+  key: mongoose.Schema.Types.ObjectId, version: Number, stamp: Date,
+  previous: mongoose.Schema.Types.Mixed, unset: [String],
+  expires: { type: Date, expires: 0 }
+}, { minimize: false, versionKey: false })
+const Receipt = mongoose.model('AdminUndo', schema)
+const labels = { Project: 'پروژه', Client: 'مشتری', Ticket: 'تیکت', Invoice: 'فاکتور', Portfolio: 'نمونه‌کار',
+  Package: 'پکیج', Review: 'نظر', BlogPost: 'مقاله', Task: 'وظیفه', TeamMember: 'عضو تیم',
+  User: 'پروفایل', Setting: 'تنظیمات', Media: 'تصویر', Category: 'دسته‌بندی' }
+
+function guard(doc) {
+  return { _id: doc._id, __v: doc.__v ?? null, updatedAt: doc.updatedAt ?? null }
+}
+
+async function remember(req, Model, operation, doc, previous, unset) {
+  const name = labels[Model.modelName]
+  const verb = { create: 'اضافه شد.', update: 'به‌روز شد.', delete: 'حذف شد.', tombstone: 'حذف شد.' }[operation]
+  let message = name + ' ' + verb
+  if (operation === 'create' && Model.modelName === 'Media') message = 'تصویر بارگذاری شد.'
+  if (/\/(status|toggle|publish)$/.test(req.path)) message = 'وضعیت ' + name + ' تغییر کرد.'
+  if (req.path.endsWith('/priority')) message = 'اولویت تیکت تغییر کرد.'
+  if (req.path.endsWith('/reply')) message = 'پاسخ تیکت ثبت شد.'
+  req.actionNotice = { message }
+  try {
+    const receipt = await Receipt.create({ _id: randomUUID(), session: req.sessionID, owner: req.session.user.id,
+      model: Model.modelName, operation, key: doc._id, version: doc.__v, stamp: doc.updatedAt,
+      previous, unset, expires: new Date(Date.now() + 60 * 60 * 1000) })
+    req.actionNotice.undo = receipt.id
+  } catch (err) {
+    // The business write has already committed.
+    console.error('Could not record admin undo:', err.message)
+  }
+}
+
+async function recordChange(req, Model, before, doc) {
+  const after = doc.toObject({ depopulate: true })
+  const previous = {}, unset = []
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (['_id', '__v', 'updatedAt', 'password'].includes(key) || isDeepStrictEqual(before[key], after[key])) continue
+    if (Object.hasOwn(before, key)) previous[key] = before[key]
+    else unset.push(key)
+  }
+  await remember(req, Model, 'update', doc, previous, unset)
+  return doc
+}
+
+async function change(req, Model, id, fields, options = {}) {
+  const before = await Model.findById(id).lean()
+  if (!before) return null
+  const doc = await Model.findOneAndUpdate(guard(before), { ...fields, $inc: { __v: 1 } }, { ...options, new: true })
+  if (!doc) throw Error('رکورد هم‌زمان تغییر کرد.')
+  return recordChange(req, Model, before, doc)
+}
+
+async function save(req, doc) {
+  const Model = doc.constructor
+  if (doc.isNew) {
+    await doc.save()
+    await remember(req, Model, 'create', doc)
+  } else {
+    const expected = guard(doc)
+    const before = await Model.findOne(expected).lean()
+    if (!before) throw Error('رکورد هم‌زمان تغییر کرد.')
+    doc.$where = { ...doc.$where, __v: expected.__v, updatedAt: expected.updatedAt }
+    doc.increment()
+    await doc.save()
+    await recordChange(req, Model, before, doc)
+  }
+  return doc
+}
+
+function create(req, Model, values) { return save(req, new Model(values)) }
+
+async function remove(req, Model, id) {
+  const before = await Model.findByIdAndDelete(id).lean()
+  if (!before) return null
+  await remember(req, Model, 'delete', before, before)
+  return before
+}
+
+async function removeMember(req, member) {
+  const Model = member.constructor
+  if (!member.legacyKey) return remove(req, Model, member._id)
+  const tombstone = { _id: member._id, legacyKey: member.legacyKey, removed: true,
+    __v: (member.__v || 0) + 1, updatedAt: new Date() }
+  const before = await Model.collection.findOneAndReplace(guard(member), tombstone)
+  if (before) await remember(req, Model, 'tombstone', tombstone, before)
+  return before
+}
+
+async function used(receipt) {
+  if (receipt.model === 'Media') {
+    const media = await mongoose.model('Media').findById(receipt.key).lean()
+    if (!media) return true
+    const url = media.url
+    if (!/^\/uploads\/media\/[a-f0-9-]{36}[.][a-z0-9]+$/i.test(url)) return true
+    const embedded = new RegExp(url.replaceAll('.', '[.]'))
+    const references = { Portfolio: { $or: [{ coverImage: url }, { images: url }, { description: embedded }] },
+      BlogPost: { $or: [{ coverImage: url }, { body: embedded }] }, TeamMember: { image: url },
+      Client: { avatar: url }, User: { avatar: url }, Review: { avatarUrl: url }, Setting: { $or: [{ logo: url }, { favicon: url }] } }
+    for (const [name, query] of Object.entries(references)) {
+      if (await mongoose.model(name).exists(query)) return true
+    }
+  }
+  const links = {
+    Client: ['Project.client', 'Invoice.client', 'Ticket.client', 'Review.client', 'Portfolio.client'],
+    Project: ['Portfolio.project', 'Review.project', 'Task.project', 'Invoice.project'],
+    Category: ['Project.category', 'Client.category']
+  }
+  for (const link of links[receipt.model] || []) {
+    const [model, field] = link.split('.')
+    if (await mongoose.model(model).exists({ [field]: receipt.key })) return true
+  }
+  if (receipt.model === 'Category') {
+    const category = await mongoose.model('Category').findById(receipt.key).lean()
+    if (category && await mongoose.model('Portfolio').exists({ category: category.slug })) return true
+  }
+  return false
+}
+
+async function undo(req, res) {
+  if (req.get('X-SW-Undo') !== '1') return res.sendStatus(403)
+  const filter = { _id: req.params.token, owner: req.session.user.id, session: req.sessionID, expires: { $gt: new Date() } }
+  const receipt = await Receipt.findOne(filter).lean()
+  const conflict = () => res.status(409).json({ message: 'واگرد ممکن نیست؛ داده تغییر کرده یا در حال استفاده است.' })
+  if (!receipt) return res.status(410).json({ message: 'فرصت واگرد پایان یافته یا قبلاً استفاده شده است.' })
+  if (receipt.model === 'TeamMember' && !await mongoose.model('User').exists({ _id: req.session.user.id, role: 'admin', isActive: true })) return res.sendStatus(403)
+  if (receipt.operation === 'create' && await used(receipt)) return conflict()
+  if (!(await Receipt.deleteOne(filter)).deletedCount) return conflict()
+  const collection = mongoose.model(receipt.model).collection
+  const expected = { _id: receipt.key, __v: receipt.version ?? null, updatedAt: receipt.stamp ?? null }
+  const previous = receipt.previous || {}
+  try {
+    if (receipt.operation === 'create') {
+      const deleted = await collection.findOneAndDelete(expected)
+      if (!deleted) return conflict()
+      if (receipt.model === 'Media' && deleted.url === '/uploads/media/' + deleted.filename && /^[a-f0-9-]{36}\.[a-z0-9]+$/i.test(deleted.filename)) {
+        await unlink(path.join(__dirname, 'public/uploads/media', deleted.filename)).catch(err => {
+          if (err.code !== 'ENOENT') throw err
+        })
+      }
+    } else if (receipt.operation === 'delete' || receipt.operation === 'tombstone') {
+      const restored = { ...previous, __v: (receipt.version || 0) + 1, updatedAt: new Date() }
+      if (receipt.operation === 'delete') await collection.insertOne(restored)
+      else if (!(await collection.replaceOne(expected, restored)).matchedCount) return conflict()
+    } else {
+      const update = { $set: { ...previous, updatedAt: new Date() }, $inc: { __v: 1 } }
+      if (receipt.unset?.length) update.$unset = Object.fromEntries(receipt.unset.map(key => [key, '']))
+      if (!(await collection.updateOne(expected, update)).matchedCount) return conflict()
+      if (receipt.model === 'User') Object.assign(req.session.user, { ...('name' in previous && { name: previous.name }), ...('email' in previous && { email: previous.email }) })
+    }
+  } catch (err) {
+    if (err.code === 11000) return conflict()
+    throw err
+  }
+  res.json({ message: 'تغییر واگرد شد.', model: receipt.model, key: receipt.key, operation: receipt.operation })
+}
+
+function notices(req, res, next) {
+  if (!req.session.user) return next()
+  if (req.method === 'GET') {
+    const pending = req.session.actionNotice
+    if (pending && pending.path === req.originalUrl.split('?')[0]) {
+      res.locals.actionNotice = pending.notice
+      delete req.session.actionNotice
+    }
+    return next()
+  }
+  const render = res.render.bind(res)
+  res.render = (view, options, ...args) => {
+    if (res.statusCode >= 400) res.locals.actionNotice = { type: 'error', message: options?.error || res.locals.uploadError || 'اطلاعات فرم را بررسی کنید.' }
+    return render(view, options, ...args)
+  }
+  const send = res.send.bind(res)
+  res.send = body => {
+    if (res.statusCode >= 400 && req.get('Sec-Fetch-Mode') === 'navigate' && typeof body === 'string' && !body.trimStart().startsWith('<') && !res.get('Content-Type')?.includes('json')) {
+      return res.render('admin/action-error', { error: body })
+    }
+    return send(body)
+  }
+  const json = res.json.bind(res)
+  res.json = body => {
+    if (res.statusCode < 300 && req.actionNotice) res.set('X-SW-Notice', encodeURIComponent(JSON.stringify(req.actionNotice)))
+    return json(body)
+  }
+  const redirect = res.redirect.bind(res)
+  res.redirect = (...args) => {
+    const url = new URL(args[args.length - 1], 'http://local')
+    if (req.actionNotice && !url.searchParams.has('error') && (url.pathname === '/sw-admin' || url.pathname.startsWith('/sw-admin/')) && url.pathname !== '/sw-admin/login') {
+      req.session.actionNotice = { path: url.pathname, notice: req.actionNotice }
+    }
+    return redirect(...args)
+  }
+  next()
+}
+module.exports = { change, create, save, remove, removeMember, undo, notices }

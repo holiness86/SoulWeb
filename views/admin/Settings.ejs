@@ -43,6 +43,7 @@
         <!-- تب‌ها -->
         <div class="settings-tabs" role="tablist" aria-label="بخش‌های تنظیمات">
           <button type="button" class="stab active" data-tab="general" role="tab" aria-selected="true" aria-controls="tab-general"><i class="bi bi-building"></i> اطلاعات سایت</button>
+          <button type="button" class="stab" data-tab="site" role="tab" aria-selected="false" aria-controls="tab-site"><i class="bi bi-images"></i> تنظیمات سایت</button>
           <button type="button" class="stab" data-tab="account" role="tab" aria-selected="false" aria-controls="tab-account"><i class="bi bi-person-circle"></i> حساب کاربری</button>
           <button type="button" class="stab" data-tab="appearance" role="tab" aria-selected="false" aria-controls="tab-appearance"><i class="bi bi-palette-fill"></i> ظاهر و تم</button>
           <button type="button" class="stab" data-tab="notifications" role="tab" aria-selected="false" aria-controls="tab-notifications"><i class="bi bi-bell-fill"></i> اعلان‌ها</button>
@@ -95,6 +96,36 @@
 
               <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره اطلاعات سایت</button></div>
             </form>
+          </section>
+
+          <section class="tab-pane-sol" id="tab-site" role="tabpanel" hidden>
+            <div class="dash-panel">
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--main-500);"></i> تنظیمات سایت — بنرها</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
+              <form action="/sw-admin/settings/banners" method="POST" enctype="multipart/form-data" id="bannerForm">
+                <div class="set-body">
+                  <label class="sol-label" for="bannerFiles">آپلود بنر جدید</label>
+                  <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif" multiple required aria-describedby="bannerHint">
+                  <p class="set-hint" id="bannerHint">یک یا چند تصویر انتخاب کنید؛ حداکثر ۱۰ فایل در هر نوبت و هر فایل تا ۵ مگابایت. فرمت‌های مجاز: JPG، PNG، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
+                  <div id="bannerPreview" class="site-banner-grid" aria-live="polite"></div>
+                </div>
+                <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-cloud-arrow-up"></i> آپلود و ذخیره بنرها</button></div>
+              </form>
+              <div class="set-sub">بنرهای ذخیره‌شده</div>
+              <div class="set-body">
+                <% if (!(S.banners || []).length) { %><div class="sw-empty"><i class="bi bi-image"></i>هنوز بنری اضافه نشده است.</div><% } %>
+                <div class="site-banner-grid">
+                  <% (S.banners || []).forEach(function (banner, index) { %>
+                    <article class="site-banner-card">
+                      <img src="<%= banner.url %>" alt="بنر <%= fa(index + 1) %>" loading="lazy">
+                      <p class="cell-title"><%= banner.name || ('بنر ' + fa(index + 1)) %></p>
+                      <form action="/sw-admin/settings/banners/<%= banner._id %>/delete" method="POST" data-sw-confirm="این بنر حذف شود؟">
+                        <button class="btn-danger-sm" type="submit" aria-label="حذف بنر <%= fa(index + 1) %>"><i class="bi bi-trash"></i> حذف بنر</button>
+                      </form>
+                    </article>
+                  <% }); %>
+                </div>
+              </div>
+            </div>
           </section>
 
           <!-- ═════ حساب کاربری ═════ -->
@@ -270,6 +301,27 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   var initial = new URLSearchParams(location.search).get('tab') || (location.hash || '').slice(1) || 'general';
   show(initial, false);
+
+  var bannerFiles = $('#bannerFiles'), bannerPreview = $('#bannerPreview'), previewUrls = [];
+  bannerFiles.addEventListener('change', function () {
+    previewUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+    previewUrls = []; bannerPreview.replaceChildren(); bannerFiles.setCustomValidity('');
+    var files = Array.from(bannerFiles.files);
+    if (files.length > 10 || files.some(function (file) { return file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type); })) {
+      bannerFiles.setCustomValidity('حداکثر ۱۰ تصویر مجاز، هر کدام تا ۵ مگابایت انتخاب کنید.');
+      bannerFiles.reportValidity(); return;
+    }
+    files.forEach(function (file) {
+      var card = document.createElement('div'), img = document.createElement('img'), name = document.createElement('p');
+      card.className = 'site-banner-card'; img.src = URL.createObjectURL(file); previewUrls.push(img.src);
+      img.alt = 'پیش‌نمایش بنر'; name.textContent = file.name;
+      card.append(img, name); bannerPreview.appendChild(card);
+    });
+  });
+  $('#bannerForm').addEventListener('submit', function () {
+    var button = this.querySelector('button[type="submit"]');
+    button.disabled = true; button.classList.add('sw-loading');
+  });
 
   /* ───────── شمارندهٔ کاراکتر سئو ───────── */
   $$('[data-count-for]').forEach(function (badge) {

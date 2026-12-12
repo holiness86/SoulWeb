@@ -6,6 +6,10 @@ const settingSchema = new mongoose.Schema({
   siteUrl:     { type: String },
   logo:        { type: String },
   favicon:     { type: String },
+  banners: [{
+    url: { type: String, required: true },
+    name: { type: String, default: '' }
+  }],
   email:       { type: String },
   phone:       { type: String },
   address:     { type: String },

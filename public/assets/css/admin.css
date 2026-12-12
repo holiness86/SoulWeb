@@ -1292,3 +1292,8 @@ body.sw-ios{
   body.sw-ios .task-add-main input{flex:1 1 100%}
   body.sw-ios .task-add-opts .sol-input,body.sw-ios .task-add-opts .sol-select{flex:1 1 140px;width:auto}
 }
+
+body.sw-ios .site-banner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--sw-s3);margin-top:var(--sw-s3)}
+body.sw-ios .site-banner-card{min-width:0;padding:12px;border:1px solid var(--bs-border-color);border-radius:14px}
+body.sw-ios .site-banner-card img{display:block;width:100%;height:160px;object-fit:contain;border-radius:8px;background:var(--bs-tertiary-bg)}
+body.sw-ios .site-banner-card p{overflow-wrap:anywhere;margin:12px 0}

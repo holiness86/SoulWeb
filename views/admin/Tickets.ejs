@@ -324,7 +324,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ───────── API ───────── */
   function post(url, data) {
-    return fetch(url, {
+    return SW.mutation(url, {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(data)
@@ -348,7 +348,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var t = cur(); if (!t || t[field] === to) return;
     var prev = t[field]; t[field] = to; paintItem(t); recount(); applyFilter();
     post('/sw-admin/tickets/' + t.id + '/' + field, (function (o) { o[field] = to; return o; })({}))
-      .then(function () { toast(label + ' «' + (field === 'status' ? STATUS : PRIO)[to] + '» شد', { type: 'success', ms: 2200 }); })
       .catch(function (err) {
         t[field] = prev; paintItem(t); recount(); applyFilter();
         if (state.id === t.id) (field === 'status' ? statusSel : prioSel).value = prev;

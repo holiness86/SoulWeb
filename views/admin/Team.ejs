@@ -1,0 +1,44 @@
+<%- include('partials/_head', { title: 'همه اعضای تیم' }) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell">
+  <%- include('partials/_sidebar', { activePage: 'team' }) %>
+  <div class="main-content" id="mainContent">
+    <%- include('partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin'}, {label:'اعضای تیم'}] }) %>
+    <main class="page-content">
+      <div class="page-header">
+        <h1 class="page-title">همه اعضای تیم</h1>
+        <a class="btn-sol-sm" href="/sw-admin/team/new"><i class="bi bi-person-plus"></i> افزودن عضو</a>
+      </div>
+      <section class="dash-panel">
+        <% if (!members.length) { %>
+          <div class="sw-empty">هنوز عضوی ثبت نشده است.</div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>تصویر</th><th>نام</th><th>سمت</th><th>نمایش در سایت</th><th>عملیات</th></tr></thead>
+              <tbody>
+              <% members.forEach(member => { %>
+                <tr>
+                  <td><% const image = safeImage(member.image); if (image) { %>
+                    <img src="<%= image %>" width="48" height="48" class="rounded-circle object-fit-cover" alt="">
+                  <% } else { %><i class="bi bi-<%= member.avatarIcon %> fs-3" aria-hidden="true"></i><% } %></td>
+                  <td><%= member.name %></td><td><%= member.position %></td>
+                  <td><%= member.published ? 'عمومی' : 'خصوصی' %></td>
+                  <td><div class="d-flex gap-2">
+                    <a class="btn-ghost-sm" href="/sw-admin/team/<%= member._id %>/edit">ویرایش</a>
+                    <form action="/sw-admin/team/<%= member._id %>/delete" method="post" data-sw-confirm="عضو «<%= member.name %>» حذف شود؟">
+                      <input type="hidden" name="token" value="<%= teamToken %>">
+                      <button class="btn-ghost-sm text-danger" type="submit">حذف</button>
+                    </form>
+                  </div></td>
+                </tr>
+              <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</div>
+<%- include('partials/_scripts') %>

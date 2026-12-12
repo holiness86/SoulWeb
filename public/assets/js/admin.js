@@ -228,10 +228,12 @@
     var type = o.type || 'info', detail = o.detail || '', acts = o.actions || (o.action ? [o.action] : []);
     var ms = o.loading ? 0 : (o.ms != null ? o.ms : (detail || acts.length ? 6000 : 3800));
     var key = type + '|' + text;
-    if (!o.loading && key === lastKey && Date.now() - lastAt < 1200) return { close: function () {}, update: function () {}, done: function () {}, el: null };
+    if (!acts.length && !o.loading && key === lastKey && Date.now() - lastAt < 1200) return { close: function () {}, update: function () {}, done: function () {}, el: null };
     lastKey = key; lastAt = Date.now();
     if (!host || !host.isConnected) { host = el('div', 'sw-isl-host'); host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite'); body.appendChild(host); }
 
+    var surface = d.querySelector('dialog[open]') || body;
+    if (host.parentNode !== surface) surface.appendChild(host);
     var slot = el('div', 'sw-slot'), wrap = el('div'), n = el('div', 'sw-island ' + type);
     var ic = el('span', 'ic' + (o.loading ? ' spin' : '')), ico = el('i', 'bi bi-' + (o.icon || IC[type] || IC.info)); ic.appendChild(ico);
     var bd = el('div', 'bd'), t = el('div', 't', text), dtw = el('div', 'dtw'), din = el('div', 'dt-in'), dt = el('div', 'dt', detail);
@@ -252,19 +254,28 @@
     }
     dtw.appendChild(din); bd.appendChild(t); bd.appendChild(dtw); n.appendChild(ic); n.appendChild(bd);
     function mkBar() { if (bar) bar.remove(); if (!ms) return; bar = el('span', 'bar'); n.style.setProperty('--ms', ms + 'ms'); n.appendChild(bar); }
-    function arm() { if (!ms || closed) return; started = Date.now(); clearTimeout(timer); timer = setTimeout(close, remain); n.classList.remove('paused'); }
+    var hovered = false, focused = false;
+    function arm() { if (!ms || closed || hovered || focused || down || timer) return; started = Date.now(); clearTimeout(timer); timer = setTimeout(close, remain); n.classList.remove('paused'); }
     function pause() { if (!ms || closed || !timer) return; remain -= Date.now() - started; clearTimeout(timer); timer = 0; n.classList.add('paused'); }
     mkBar(); wrap.appendChild(n); slot.appendChild(wrap); host.appendChild(slot);
-    var live = $$('.sw-slot:not(.out)', host); while (live.length > 3) { var old = live.shift(); old.classList.remove('in'); old.classList.add('out'); (function (s) { setTimeout(function () { s.remove(); }, 340); })(old); }
+    var live = $$('.sw-slot:not(.out)', host);
+    while (live.length > 3) {
+      var index = live.findIndex(function (entry) { return entry !== slot && !entry.matches(':hover,:focus-within') && !entry.querySelector('.ab'); });
+      if (index < 0) break;
+      var old = live.splice(index, 1)[0]; old.classList.remove('in'); old.classList.add('out'); (function (s) { setTimeout(function () { s.remove(); }, 340); })(old);
+    }
     raf2(function () { slot.classList.add('in'); arm(); });
-    if (detail || acts.length) setTimeout(function () { if (!closed) n.classList.add('ex'); }, reduce ? 0 : 380);
+    if (acts.length) n.classList.add('ex');
+    else if (detail) setTimeout(function () { if (!closed) n.classList.add('ex'); }, reduce ? 0 : 380);
     haptic(type);
 
     n.tabIndex = 0;
-    n.addEventListener('pointerenter', pause); n.addEventListener('pointerleave', function () { if (!n.classList.contains('drag')) arm(); });
-    n.addEventListener('focus', pause); n.addEventListener('blur', arm);
+    n.addEventListener('pointerenter', function () { hovered = true; pause(); });
+    n.addEventListener('pointerleave', function () { hovered = false; arm(); });
+    n.addEventListener('focusin', function () { focused = true; pause(); });
+    n.addEventListener('focusout', function (e) { focused = n.contains(e.relatedTarget); if (!focused) arm(); });
     var moved = false, sy = 0, sx = 0, down = false;
-    n.addEventListener('pointerdown', function (e) { down = true; moved = false; sy = e.clientY; sx = e.clientX; pause(); try { n.setPointerCapture(e.pointerId); } catch (_) {} });
+    n.addEventListener('pointerdown', function (e) { if (e.target.closest('button,a')) return; down = true; moved = false; sy = e.clientY; sx = e.clientX; pause(); try { n.setPointerCapture(e.pointerId); } catch (_) {} });
     n.addEventListener('pointermove', function (e) {
       if (!down) return; var dy = Math.min(0, e.clientY - sy);
       if (dy < -4) { moved = true; n.classList.add('drag'); n.style.transform = 'translateY(' + dy + 'px) scale(' + (1 + dy / 500) + ')'; n.style.opacity = String(1 + dy / 120); }
@@ -280,7 +291,7 @@
       if (!detail && !acts.length) return close();
       n.classList.toggle('ex');
     });
-    n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); n.click(); } if (e.key === 'Escape') close(); });
+    n.addEventListener('keydown', function (e) { if (e.target === n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); n.click(); } if (e.key === 'Escape') close(); });
 
     function update(txt, p) {
       p = p || {};
@@ -288,7 +299,7 @@
       if (p.type) { n.classList.remove('info', 'success', 'error', 'warning'); n.classList.add(p.type); ico.className = 'bi bi-' + (p.icon || IC[p.type] || IC.info); haptic(p.type); }
       if (p.loading === false) ic.classList.remove('spin');
       if (p.detail != null) { dt.textContent = p.detail; if (p.detail) n.classList.add('ex'); }
-      if (p.ms != null) { ms = p.ms; remain = ms; mkBar(); arm(); }
+      if (p.ms != null) { clearTimeout(timer); timer = 0; ms = p.ms; remain = ms; mkBar(); arm(); }
     }
     return { close: close, update: update, el: n, done: function (txt, ty, det) { update(txt, { type: ty || 'success', loading: false, detail: det || '', ms: 3200 }); } };
   }
@@ -454,14 +465,43 @@
   addEventListener('offline', function () { offIsl = island('اتصال اینترنت قطع است', { type: 'warning', icon: 'wifi-off', ms: 0, detail: 'تا وصل‌شدن دوباره، ذخیره و دریافت اطلاعات انجام نمی‌شود.' }); });
   addEventListener('online', function () { if (offIsl) offIsl.close(); offIsl = null; island('دوباره آنلاین شدید', { type: 'success', icon: 'wifi' }); });
 
-  // پیام‌های redirect سرور (?success=… / ?error=…) → Island، سپس پاک‌کردن از آدرس
+  d.addEventListener('close', function (e) { if (host && e.target.contains(host)) body.appendChild(host); }, true);
+  function showResult(notice) {
+    if (!notice) return;
+    var opts = { type: notice.type || 'success' };
+    if (notice.undo) {
+      opts.ms = 8500;
+      opts.actions = [{ label: 'واگرد', fn: async function () {
+        try {
+          var response = await fetch('/sw-admin/actions/' + encodeURIComponent(notice.undo) + '/undo', {
+            method: 'POST', headers: { Accept: 'application/json', 'X-SW-Undo': '1' }
+          });
+          var result = await response.json();
+          if (!response.ok) throw Error(result.message || 'واگرد انجام نشد.');
+          var handled = !d.dispatchEvent(new CustomEvent('sw:undo', { detail: result, cancelable: true }));
+          if (handled) island(result.message, { type: 'success' });
+          else { sessionStorage.setItem('sw-undo-result', result.message); location.reload(); }
+        } catch (err) { island(err.message || 'واگرد انجام نشد.', { type: 'error' }); }
+      }}];
+    }
+    island(notice.message, opts);
+  }
+  function responseNotice(header) { if (header) showResult(JSON.parse(decodeURIComponent(header))); }
+  async function mutation(url, options) {
+    var response = await fetch(url, options);
+    if (response.redirected) throw Error('نشست شما پایان یافته است. دوباره وارد پنل شوید.');
+    if (response.ok) responseNotice(response.headers.get('X-SW-Notice'));
+    return response;
+  }
   function flashFromQuery() {
-    try {
-      var u = new URL(location.href), s = u.searchParams.get('success'), er = u.searchParams.get('error');
-      if (!s && !er) return;
-      if (s) island(s, { type: 'success' }); if (er) island(er, { type: 'error', ms: 6000 });
-      u.searchParams.delete('success'); u.searchParams.delete('error'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
-    } catch (_) {}
+    var data = d.querySelector('[data-action-notice]'), url = new URL(location.href);
+    if (data) showResult(JSON.parse(data.dataset.actionNotice));
+    else if (url.searchParams.has('error')) island(url.searchParams.get('error'), { type: 'error' });
+    var undone = sessionStorage.getItem('sw-undo-result');
+    if (undone) { sessionStorage.removeItem('sw-undo-result'); island(undone, { type: 'success' }); }
+    if (url.searchParams.has('success') || url.searchParams.has('error')) {
+      url.searchParams.delete('success'); url.searchParams.delete('error'); history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
   }
 
   /* ═══════════ ارتقای صفحات موجود ═══════════ */
@@ -562,7 +602,7 @@
   d.addEventListener('submit', function (e) {
     var f = e.target; if (!f.matches || !f.matches('form[data-validate]')) return;
     if (!validate(f)) { e.preventDefault(); e.stopImmediatePropagation(); $$('.sw-loading', f).forEach(function (b) { b.classList.remove('sw-loading'); }); return; }
-    if (f.hasAttribute('data-mock')) { e.preventDefault(); e.stopImmediatePropagation(); island(f.getAttribute('data-mock-msg') || 'ذخیره شد (حالت نمایشی)', { type: 'success', detail: 'هنوز Backend متصل نیست؛ داده‌ای به سرور ارسال نشد.' }); }
+    if (f.hasAttribute('data-mock')) { e.preventDefault(); e.stopImmediatePropagation(); island(f.getAttribute('data-mock-msg') || 'ذخیره شد (حالت نمایشی)', { type: 'info', detail: 'هنوز Backend متصل نیست؛ داده‌ای به سرور ارسال نشد.' }); }
   }, true);
 
   function setTheme(mode) {   // 'light' | 'dark' | 'auto'
@@ -570,6 +610,6 @@
     else { try { localStorage.removeItem('sol-theme'); } catch (_) {} applyTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
   }
 
-  window.SW = { setTheme: setTheme, toast: toast, island: island, loading: loading, confirm: confirmBox, h: h, fmt: fmt, chip: chip, csv: csv, table: table, validate: validate };
+  window.SW = { mutation: mutation, responseNotice: responseNotice, setTheme: setTheme, toast: toast, island: island, loading: loading, confirm: confirmBox, h: h, fmt: fmt, chip: chip, csv: csv, table: table, validate: validate };
   window.swNotify = function (m, type) { try { island(m, { type: type || 'error' }); } catch (_) { alert(m); } };
 })();

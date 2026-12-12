@@ -10,10 +10,10 @@
 
   // وضعیت‌ها (کلیدها باید با enum مدل Project یکی باشند)
   const statusMap = {
-    active   : { title: 'در حال انجام', badge: 'badge-inprog', dot: '#6447f4' },
+    active   : { title: 'در حال انجام', badge: 'badge-inprog', dot: 'var(--main-500)' },
     review   : { title: 'در ریویو',     badge: 'badge-review', dot: '#f59e0b' },
     done     : { title: 'تحویل‌شده',    badge: 'badge-done',   dot: '#22c55e' },
-    hold     : { title: 'متوقف',        badge: 'badge-hold',   dot: '#9899bc' },
+    hold     : { title: 'متوقف',        badge: 'badge-hold',   dot: 'var(--neutral-400)' },
     cancelled: { title: 'لغوشده',       badge: 'badge-hold',   dot: '#dc2626' }
   };
   const columns = Object.keys(statusMap);
@@ -463,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ───────── API وضعیت ───────── */
   function saveStatus(id, to) {
-    return fetch('/sw-admin/projects/' + id + '/status', {
+    return SW.mutation('/sw-admin/projects/' + id + '/status', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ status: to })
@@ -475,13 +475,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   function persist(card, from, to, undoable) {
-    return saveStatus(card.dataset.id, to).then(function () {
-      if (!undoable) return;
-      toast('به «' + STATUS[to].title + '» منتقل شد', {
-        type: 'success', detail: card.dataset.title, ms: 5000,
-        actions: [{ label: 'بازگردانی', fn: function () { moveCard(card, from); persist(card, to, from, false); } }]
-      });
-    }).catch(function (err) {
+    return saveStatus(card.dataset.id, to).catch(function (err) {
       moveCard(card, from);
       toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
     });
@@ -686,7 +680,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var title = (newCat.value || '').trim();
     if (!title) return;
     confirmCat.classList.add('sw-loading'); confirmCat.disabled = true;
-    fetch('/sw-admin/service-categories/add', {
+    SW.mutation('/sw-admin/service-categories/add', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ title: title })
@@ -699,7 +693,6 @@ document.addEventListener('DOMContentLoaded', function () {
       var opt = document.createElement('option'); opt.value = j.category._id; opt.textContent = j.category.title;
       fCategory.appendChild(opt); fCategory.value = j.category._id;
       newCat.value = ''; addCatBox.hidden = true; addCatBtn.setAttribute('aria-expanded', 'false');
-      toast('نوع پروژه اضافه شد', { type: 'success', detail: j.category.title });
     }).catch(function (err) {
       toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' });
     }).then(function () { confirmCat.classList.remove('sw-loading'); confirmCat.disabled = false; });

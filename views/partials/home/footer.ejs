@@ -1,7 +1,7 @@
 ﻿<footer class="home-footer">
   <div class="home-container">
     <div class="footer-grid">
-      <div class="footer-intro"><a class="home-brand" href="#home"><span class="brand-symbol" aria-hidden="true">s.</span>سُل وب</a><p>تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما وب‌سایت‌هایی می‌سازیم که نه‌تنها زیبا هستند، بلکه کسب‌وکار شما را متحول می‌کنند.</p>
+      <div class="footer-intro"><a class="home-brand" href="#home"><%- include('../brand', { onDark: true }) %></a><p>تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما وب‌سایت‌هایی می‌سازیم که نه‌تنها زیبا هستند، بلکه کسب‌وکار شما را متحول می‌کنند.</p>
         <div class="social-links">
           <% [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['whatsapp','واتساپ']].forEach(function(item) { const url = safeWebUrl((settings.socialLinks || {})[item[0]]); %>
             <% if (url) { %><a href="<%= url %>" class="icon-button" aria-label="<%= item[1] %>"><i class="bi bi-<%= item[0] %>" aria-hidden="true"></i></a><% } else { %><span class="icon-button social-placeholder" role="img" aria-label="<%= item[1] %>؛ آدرس ثبت نشده"><i class="bi bi-<%= item[0] %>" aria-hidden="true"></i></span><% } %>

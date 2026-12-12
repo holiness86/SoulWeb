@@ -17,6 +17,7 @@
   </script>
 
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
+  <%- include('partials/brand', { variant: 'head' }) %>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
 </head>
@@ -38,7 +39,7 @@
 
 <!-- ═══════════ Preloader ═══════════ -->
 <div id="preloader" aria-hidden="true">
-  <div class="preloader-logo">سُل وب</div>
+  <div class="preloader-logo"><%- include('partials/brand', { onDark: true, decorative: true }) %></div>
   <div class="preloader-orb"></div>
 </div>
 
@@ -49,7 +50,7 @@
   <div class="container header-flex">
 
     <div class="glass-segment seg-brand">
-      <a class="navbar-brand" href="/">سُل وب</a>
+      <a class="navbar-brand" href="/"><%- include('partials/brand') %></a>
     </div>
 
     <nav class="glass-segment seg-nav d-none d-lg-flex" aria-label="منوی اصلی">
@@ -209,7 +210,7 @@
     <div class="container">
       <div class="row g-5">
         <div class="col-lg-4">
-          <a href="/" class="footer-brand text-decoration-none">سُل وب</a>
+          <a href="/" class="footer-brand text-decoration-none"><%- include('partials/brand', { onDark: true }) %></a>
           <p>تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.</p>
         </div>
         <div class="col-6 col-lg-2">

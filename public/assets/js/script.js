@@ -71,7 +71,7 @@ $(function () {
     const rect = this.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
-    const bubbleColor = nextTheme === 'dark' ? '#10102a' : '#f7f7fb';
+    const bubbleColor = nextTheme === 'dark' ? 'var(--neutral-900)' : 'var(--neutral-50)';
 
     const maxDist = Math.hypot(
       Math.max(x, window.innerWidth - x),
@@ -430,7 +430,7 @@ $(function () {
   ═══════════════════════════════════════════ */
   function showToast(message, type) {
     type = type || 'info';
-    const colors = { success: 'var(--main-500)', error: '#ef4444', info: 'var(--accent-500)', warning: '#f59e0b' };
+    const colors = { success: 'var(--bs-success)', error: '#ef4444', info: 'var(--accent-500)', warning: '#f59e0b' };
     const icons  = { success: 'bi-check-circle-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill', warning: 'bi-exclamation-triangle-fill' };
 
     let $container = $('#toast-container');
@@ -470,6 +470,6 @@ $(function () {
   /* ═══════════════════════════════════════════
      Init Complete
   ═══════════════════════════════════════════ */
-  console.log('%c تیم سُل وب 🚀 Liquid Glass ', 'background:linear-gradient(135deg,#6447f4,#0090e8);color:#fff;font-size:14px;font-weight:bold;font-family: "YekanBakh", "Tahoma", sans-serif;padding:8px 16px;border-radius:8px;');
+  console.log('%c تیم سُل وب 🚀 Liquid Glass ', 'background:linear-gradient(135deg,var(--main-500),var(--accent-500));color:#fff;font-size:14px;font-weight:bold;font-family: "YekanBakh", "Tahoma", sans-serif;padding:8px 16px;border-radius:8px;');
 
 }); // end document.ready

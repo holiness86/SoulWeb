@@ -1,0 +1,7 @@
+<%- include('_media-field', { label: 'تصویر شاخص', fieldName: 'coverImage', profile, required,
+  original: safeItem.coverImage || '', current: safeItem.coverImage || '', submitted: '',
+  removeName: 'removeCoverImage', removeValue: '1', removed: false }) %>
+<div class="sw-field">
+  <label class="sol-label" for="coverImageAlt">متن جایگزین تصویر</label>
+  <input class="sol-input" name="coverImageAlt" id="coverImageAlt" maxlength="200" value="<%= safeItem.coverImageAlt || '' %>" placeholder="شرح کوتاه تصویر">
+</div>

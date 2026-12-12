@@ -1,0 +1,12 @@
+<%
+  const directory = '/assets/images/Logo/';
+  const mark = locals.variant === 'mark';
+%><% if (locals.variant === 'head') { %>
+  <link rel="icon" type="image/png" sizes="64x64" href="<%= directory %>favicon.png">
+  <link rel="stylesheet" href="/assets/css/brand.css">
+<% } else { %>
+  <img class="brand-logo<%= mark ? ' brand-logo--mark' : '' %><%= locals.onDark ? ' brand-logo--on-dark' : '' %>"
+       src="<%= directory + (mark ? 'Soulweb-Logo.webp' : 'SW-Soulweb-logo.webp') %>"
+       width="<%= mark ? 512 : 400 %>" height="<%= mark ? 512 : 265 %>"
+       alt="<%= locals.decorative ? '' : 'سُل وب' %>">
+<% } %>

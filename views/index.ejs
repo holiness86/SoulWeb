@@ -29,6 +29,7 @@
   </script>
   <link rel="preload" href="/assets/css/Fonts/YekanBakh-VF.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
+  <%- include('partials/brand', { variant: 'head' }) %>
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/assets/css/home.css">
   <script src="/assets/js/home.js" defer></script>
@@ -55,7 +56,7 @@
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="orbit orbit--outer"></div><div class="orbit orbit--inner"></div>
-        <div class="soul-mark"><div class="soul-mark__inner"><i class="bi bi-code-slash"></i></div></div>
+        <div class="soul-mark"><%- include('partials/brand', { variant: 'mark', decorative: true }) %></div>
         <div class="art-label art-label--top"><span class="art-icon"><i class="bi bi-check-lg"></i></span><span>پروژه تحویل داده شد!<small>از ایده تا تجربه‌ای ماندگار</small></span></div>
         <div class="art-label art-label--bottom"><span class="art-icon art-icon--star"><i class="bi bi-star-fill"></i></span><span>رضایت ۱۰۰٪<small>طراحی با دقت، توسعه با عشق</small></span></div>
         <span class="art-caption" lang="en" dir="ltr">DESIGNED WITH SOUL.</span>

@@ -51,12 +51,7 @@
         <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-folder2"></i></div><div><div class="pstat-val text-grad"><%= fa(categories.length) %></div><div class="pstat-lbl">دسته‌بندی</div></div></div>
       </div>
 
-      <% if (typeof notice !== 'undefined' && notice) { %>
-        <div class="login-alert" role="status" style="margin:0 0 1rem;<%= notice.type === 'success' ? 'background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 28%,transparent);color:var(--ok);' : '' %>">
-          <i class="bi <%= notice.type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill' %>"></i>
-          <span><%= notice.message %></span>
-        </div>
-      <% } %>
+      <% if (locals.notice) { %><span hidden data-action-notice="<%= JSON.stringify(notice) %>"></span><% } %>
 
       <!-- Filter / Search -->
       <div class="filter-bar fade-up fade-up-2" role="toolbar" aria-label="فیلتر مقالات">
@@ -196,15 +191,12 @@ document.addEventListener('DOMContentLoaded', function () {
   function setPublished(r, pub, undoable) {
     var prev = r.dataset.status === 'published';
     paint(r, pub); recount(); render();
-    return fetch('/sw-admin/blog/' + r.dataset.id + '/status', {
+    return SW.mutation('/sw-admin/blog/' + r.dataset.id + '/status', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ status: pub ? 'published' : 'draft' })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; });
-    }).then(function () {
-      if (!undoable) return;
-      toast(pub ? 'مقاله منتشر شد' : 'به پیش‌نویس برگشت', { type: 'success', detail: r.dataset.title, ms: 5000, actions: [{ label: 'بازگردانی', fn: function () { setPublished(r, prev, false); } }] });
     }).catch(function (err) {
       paint(r, prev); recount(); render(); toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
     });

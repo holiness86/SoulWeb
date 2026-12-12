@@ -1,0 +1,46 @@
+<dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title" data-profiles="<%= JSON.stringify(mediaProfiles) %>">
+  <header class="media-dialog-head">
+    <h2 class="panel-title" id="media-title">کتابخانه رسانه</h2>
+    <button type="button" class="btn-ghost-sm" data-close aria-label="بستن کتابخانه رسانه"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </header>
+  <div role="tablist" aria-label="بخش‌های کتابخانه رسانه" class="media-tabs">
+    <button type="button" role="tab" id="images-tab" aria-controls="images-panel">کتابخانه تصاویر</button>
+    <button type="button" role="tab" id="upload-tab" aria-controls="upload-panel">آپلود تصویر</button>
+  </div>
+  <section id="images-panel" role="tabpanel" aria-labelledby="images-tab">
+    <label class="sw-field"><span class="sol-label">جست‌وجوی تصاویر</span>
+      <input type="search" class="sol-input" data-search placeholder="نام فایل، متن جایگزین یا توضیحات">
+    </label>
+    <div class="media-choices" data-grid role="group" aria-label="تصاویر کتابخانه"></div>
+    <p data-list-status role="status"></p>
+    <button type="button" class="btn-ghost-sm" data-retry hidden>تلاش دوباره</button>
+    <details data-address hidden>
+      <summary>انتخاب با نشانی تصویر</summary>
+      <label class="sw-field"><span class="sol-label">نشانی تصویر</span><input class="sol-input" dir="ltr" maxlength="2048" data-url-input></label>
+      <button type="button" class="btn-ghost-sm" data-use-url>انتخاب این نشانی</button>
+      <p class="file-error" data-url-error role="alert"></p>
+    </details>
+  </section>
+  <section id="upload-panel" role="tabpanel" aria-labelledby="upload-tab" hidden>
+    <label class="file-drop">
+      <i class="bi bi-cloud-upload" aria-hidden="true"></i>
+      <span>فایل را اینجا رها کنید یا برای انتخاب کلیک کنید</span>
+      <small id="upload-hint"></small>
+      <input type="file" id="media-upload" aria-label="آپلود تصویر" aria-describedby="upload-hint upload-error">
+    </label>
+    <div data-metadata hidden>
+      <label class="sw-field"><span class="sol-label">متن جایگزین</span><input class="sol-input" data-alt maxlength="200"></label>
+      <label class="sw-field"><span class="sol-label">توضیحات تصویر</span><input class="sol-input" data-description maxlength="500"></label>
+    </div>
+    <progress data-progress max="100" aria-label="پیشرفت آپلود" hidden></progress>
+    <p class="file-error" role="alert" id="upload-error"></p>
+  </section>
+  <footer class="media-dialog-foot">
+    <span data-selection role="status" aria-live="polite"></span>
+    <div class="file-actions">
+      <button type="button" class="btn-ghost-sm" data-close>انصراف</button>
+      <button type="button" class="btn-sol-sm" data-confirm disabled>تأیید انتخاب</button>
+    </div>
+  </footer>
+</dialog>
+<script src="/assets/js/media-library.js"></script>

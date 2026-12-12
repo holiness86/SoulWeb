@@ -2,6 +2,7 @@ const mongoose = require('mongoose')
 const { randomUUID } = require('node:crypto')
 const { unlink } = require('node:fs/promises')
 const path = require('node:path')
+const uploadStorage = require('./upload-storage')
 const { isDeepStrictEqual } = require('node:util')
 
 const schema = new mongoose.Schema({
@@ -142,7 +143,7 @@ async function undo(req, res) {
       const deleted = await collection.findOneAndDelete(expected)
       if (!deleted) return conflict()
       if (receipt.model === 'Media' && deleted.url === '/uploads/media/' + deleted.filename && /^[a-f0-9-]{36}\.[a-z0-9]+$/i.test(deleted.filename)) {
-        await unlink(path.join(__dirname, 'public/uploads/media', deleted.filename)).catch(err => {
+        await unlink(path.join(uploadStorage.directory('media'), deleted.filename)).catch(err => {
           if (err.code !== 'ENOENT') throw err
         })
       }

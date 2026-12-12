@@ -10,6 +10,7 @@ const ejs        = require('ejs')
 const session    = require('express-session');
 const moment     = require('jalali-moment');
 const methodOverride = require('method-override');
+const uploadStorage = require('./upload-storage')
 // require('dotenv').config();
 
 const app = express()
@@ -19,6 +20,9 @@ const app = express()
 // ─────────────────────────────────────────
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, 'views'))
+app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
+// Missing uploads must not fall through to an obsolete copy in the deployment.
+app.use('/uploads', (req, res) => res.sendStatus(404))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
@@ -250,7 +254,8 @@ const DB_URL = 'mongodb://admin:pM8U6IsnbQBsnGspAg1f@soulwebdb-ttk-service:27017
 // const DB_URL = 'mongodb://localhost:27017/SoulWeb'
 const PORT   = 3000
 
-if (require.main === module) mongoose.connect(DB_URL)
+if (require.main === module) uploadStorage.initialize()
+  .then(() => mongoose.connect(DB_URL))
   .then(migrateTeamMembers)
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
@@ -260,7 +265,7 @@ if (require.main === module) mongoose.connect(DB_URL)
     })
   })
   .catch(err => {
-    console.error('DB connection failed ❌', err.message)
+    console.error('Server initialization failed ❌', err.message)
     process.exit(1)
   })
 
@@ -271,7 +276,8 @@ if (require.main === module) mongoose.connect(DB_URL)
 // ─────────────────────────────────────────
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'public/uploads/portfolio')
+    const dir = uploadStorage.directory('portfolio')
+    fs.mkdir(dir, { recursive: true }, err => cb(err, dir))
   },
   filename: function (req, file, cb) {
     const uniqueName = Date.now() + path.extname(file.originalname)
@@ -289,7 +295,7 @@ const upload = multer({
 })
 const blogStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = path.join(__dirname, 'public/uploads/blog')
+    const dir = uploadStorage.directory('blog')
     fs.mkdir(dir, { recursive: true }, err => cb(err, dir))
   },
   filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname).toLowerCase())
@@ -2780,7 +2786,7 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
 })
 
 // Site banners: uploads are appended atomically; each banner can be removed separately.
-const bannerDirectory = path.join(__dirname, 'public/uploads/banners')
+const bannerDirectory = uploadStorage.directory('banners')
 const bannerPages = ['about', 'home', 'services', 'contact']
 const bannerTypes = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }
 const bannerUpload = multer({

@@ -4,6 +4,7 @@ const { randomUUID } = require('node:crypto')
 const multer = require('multer')
 const mime = require('mime-types')
 const Media = require('./models/media.model')
+const uploadStorage = require('./upload-storage')
 
 const mediaTypes = 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml'
 const profiles = {
@@ -15,7 +16,7 @@ const profiles = {
 
 const storage = multer.diskStorage({
   destination: (req, file, done) => {
-    const dir = path.join(__dirname, 'public/uploads/media')
+    const dir = uploadStorage.directory('media')
     fs.mkdir(dir, { recursive: true }).then(() => done(null, dir), done)
   },
   filename: (req, file, done) => done(null, randomUUID() + '.' + (mime.extension(file.mimetype) || 'img'))
@@ -47,7 +48,7 @@ function parseUpload(req, res, next) {
 // Older cover uploads have a public URL but no Media document. Keep their URL and file intact.
 async function indexLegacyCovers() {
   for (const section of ['blog', 'portfolio']) {
-    const directory = path.join(__dirname, 'public/uploads', section)
+    const directory = uploadStorage.directory(section)
     const entries = await fs.readdir(directory, { withFileTypes: true }).catch(err => {
       if (err.code === 'ENOENT') return []
       throw err

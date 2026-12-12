@@ -20,6 +20,7 @@ test('banner routes handle uploads, append, deletion and failures without a live
   const routes = source.slice(source.indexOf('// Site banners:'), source.indexOf('// End site banner routes.'));
   vm.runInNewContext(routes, {
     app, fs, path, multer, Buffer, require, console, __dirname: directory,
+    uploadStorage: { directory: section => path.join(directory, 'persistent', section) },
     requireAdminAuth: (req, res, next) => req.headers.authorization === 'test' ? next() : res.sendStatus(401),
     Setting: { findOneAndUpdate: async (filter, update) => {
       if (fail) throw new Error('Database unavailable');
@@ -47,7 +48,7 @@ test('banner routes handle uploads, append, deletion and failures without a live
     return fetch(url, { method: 'POST', body, headers: options.anonymous ? {} : { authorization: 'test' }, redirect: 'manual' });
   };
   const isError = response => assert.match(response.headers.get('location'), /tab=site&error=/);
-  const files = () => fs.readdirSync(path.join(directory, 'public/uploads/banners'));
+  const files = () => fs.readdirSync(path.join(directory, 'persistent/banners'));
   assert.equal((await upload(1, { anonymous: true })).status, 401);
   assert.match((await upload(1)).headers.get('location'), /success=/);
   assert.equal(saved.banners.length, 1);

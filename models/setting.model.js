@@ -8,7 +8,8 @@ const settingSchema = new mongoose.Schema({
   favicon:     { type: String },
   banners: [{
     url: { type: String, required: true },
-    name: { type: String, default: '' }
+    name: { type: String, default: '' },
+    page: { type: String, enum: ['about', 'home', 'services', 'contact'], default: 'about' }
   }],
   email:       { type: String },
   phone:       { type: String },

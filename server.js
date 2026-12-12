@@ -2781,13 +2781,14 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
 
 // Site banners: uploads are appended atomically; each banner can be removed separately.
 const bannerDirectory = path.join(__dirname, 'public/uploads/banners')
+const bannerPages = ['about', 'home', 'services', 'contact']
 const bannerTypes = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }
 const bannerUpload = multer({
   storage: multer.diskStorage({
     destination: (req, file, cb) => fs.mkdir(bannerDirectory, { recursive: true }, err => cb(err, bannerDirectory)),
     filename: (req, file, cb) => cb(null, require('node:crypto').randomUUID() + bannerTypes[file.mimetype])
   }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 10, fields: 0 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 10, fields: 1, fieldSize: 100 },
   fileFilter: (req, file, cb) => cb(bannerTypes[file.mimetype] ? null : new Error('INVALID_IMAGE'), !!bannerTypes[file.mimetype])
 }).array('banners', 10)
 
@@ -2823,6 +2824,11 @@ app.post('/sw-admin/settings/banners', requireAdminAuth, (req, res) => {
       return bannerRedirect(res, 'error', 'آپلود انجام نشد؛ حداکثر ۱۰ تصویر JPG، PNG، WebP یا GIF و هر فایل تا ۵ مگابایت مجاز است.')
     }
     if (!files.length) return bannerRedirect(res, 'error', 'حداقل یک تصویر انتخاب کنید.')
+    const page = req.body.page === undefined ? 'about' : req.body.page
+    if (!bannerPages.includes(page)) {
+      await removeBannerFiles(files)
+      return bannerRedirect(res, 'error', 'صفحهٔ مقصد بنر نامعتبر است.')
+    }
     try {
       const valid = await Promise.all(files.map(validBannerImage))
       if (valid.some(value => !value)) {
@@ -2830,7 +2836,7 @@ app.post('/sw-admin/settings/banners', requireAdminAuth, (req, res) => {
         return bannerRedirect(res, 'error', 'محتوای یکی از فایل‌ها با نوع تصویر مطابقت ندارد؛ هیچ بنری اضافه نشد.')
       }
       await Setting.findOneAndUpdate({}, {
-        $push: { banners: { $each: files.map(file => ({ url: '/uploads/banners/' + file.filename, name: file.originalname })) } }
+        $push: { banners: { $each: files.map(file => ({ url: '/uploads/banners/' + file.filename, name: file.originalname, page })) } }
       }, { upsert: true, runValidators: true })
       return bannerRedirect(res, 'success', 'بنرها با موفقیت اضافه شدند.')
     } catch (error) {
@@ -2838,6 +2844,20 @@ app.post('/sw-admin/settings/banners', requireAdminAuth, (req, res) => {
       return bannerRedirect(res, 'error', 'ذخیره بنرها انجام نشد؛ دوباره تلاش کنید.')
     }
   })
+})
+
+app.post('/sw-admin/settings/banners/:id/page', requireAdminAuth, async (req, res) => {
+  if (!/^[a-f\d]{24}$/i.test(req.params.id) || !bannerPages.includes(req.body.page)) {
+    return bannerRedirect(res, 'error', 'بنر یا صفحهٔ مقصد نامعتبر است.')
+  }
+  try {
+    const setting = await Setting.findOneAndUpdate(
+      { 'banners._id': req.params.id }, { $set: { 'banners.$.page': req.body.page } }, { runValidators: true }
+    )
+    return bannerRedirect(res, setting ? 'success' : 'error', setting ? 'صفحهٔ نمایش بنر ذخیره شد.' : 'بنر پیدا نشد.')
+  } catch (err) {
+    return bannerRedirect(res, 'error', 'ذخیره صفحهٔ نمایش بنر انجام نشد.')
+  }
 })
 
 app.post('/sw-admin/settings/banners/:id/delete', requireAdminAuth, async (req, res) => {

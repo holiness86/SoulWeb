@@ -6,6 +6,7 @@
   const S = (typeof setting !== 'undefined' && setting) ? setting : {};
   const social = S.socialLinks || {};
   const seo = S.seo || {};
+  const bannerPages = { about: 'درباره ما', home: 'صفحه اصلی', services: 'خدمات', contact: 'تماس با ما' };
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const meUser = (typeof me !== 'undefined' && me) ? me : { name: (locals.adminUser && locals.adminUser.name) || '', email: '', role: '' };
   const ROLE = { admin: 'مدیر کل سیستم' };
@@ -99,6 +100,11 @@
               <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--main-500);"></i> تنظیمات سایت — بنرها</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
               <form action="/sw-admin/settings/banners" method="POST" enctype="multipart/form-data" id="bannerForm">
                 <div class="set-body">
+                  <label class="sol-label" for="bannerPage">صفحهٔ نمایش بنر</label>
+                  <select class="sol-input" name="page" id="bannerPage" required>
+                    <% Object.entries(bannerPages).forEach(function ([value, label]) { %><option value="<%= value %>"><%= label %></option><% }); %>
+                  </select>
+                  <p class="set-hint">بنر جایگزین بخش معرفی ابتدای صفحه می‌شود. چند بنر به‌صورت اسلایدر نمایش داده می‌شوند؛ بدون بنر، محتوای اصلی صفحه نمایش داده می‌شود.</p>
                   <label class="sol-label" for="bannerFiles">آپلود بنر جدید</label>
                   <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif" multiple required aria-describedby="bannerHint">
                   <p class="set-hint" id="bannerHint">یک یا چند تصویر انتخاب کنید؛ حداکثر ۱۰ فایل در هر نوبت و هر فایل تا ۵ مگابایت. فرمت‌های مجاز: JPG، PNG، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
@@ -114,6 +120,13 @@
                     <article class="site-banner-card">
                       <img src="<%= banner.url %>" alt="بنر <%= fa(index + 1) %>" loading="lazy">
                       <p class="cell-title"><%= banner.name || ('بنر ' + fa(index + 1)) %></p>
+                      <form action="/sw-admin/settings/banners/<%= banner._id %>/page" method="POST">
+                        <label class="sol-label" for="banner-page-<%= banner._id %>">صفحهٔ نمایش</label>
+                        <select class="sol-input" name="page" id="banner-page-<%= banner._id %>" required>
+                          <% Object.entries(bannerPages).forEach(function ([value, label]) { %><option value="<%= value %>" <%= (banner.page || 'about') === value ? 'selected' : '' %>><%= label %></option><% }); %>
+                        </select>
+                        <button class="btn-ghost-sm" type="submit">ذخیره صفحهٔ نمایش</button>
+                      </form>
                       <form action="/sw-admin/settings/banners/<%= banner._id %>/delete" method="POST" data-sw-confirm="این بنر حذف شود؟">
                         <button class="btn-danger-sm" type="submit" aria-label="حذف بنر <%= fa(index + 1) %>"><i class="bi bi-trash"></i> حذف بنر</button>
                       </form>

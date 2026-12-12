@@ -24,12 +24,14 @@ $(function () {
   ═══════════════════════════════════════════ */
   const $preloader = $('#preloader');
   if ($preloader.length) {
-    $(window).on('load', function () {
+    function dismissPreloader() {
       setTimeout(function () {
         $preloader.addClass('hidden');
         setTimeout(function () { $preloader.remove(); }, 600);
       }, 400);
-    });
+    }
+    if (document.readyState === 'complete') dismissPreloader();
+    else $(window).one('load', dismissPreloader);
   }
 
   /* ═══════════════════════════════════════════

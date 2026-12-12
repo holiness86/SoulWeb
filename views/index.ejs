@@ -1,3 +1,4 @@
+<% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'home' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
 ﻿<%
   const settings = locals.siteSetting || {};
   const seo = settings.seo || {};
@@ -33,13 +34,18 @@
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/assets/css/home.css">
   <script src="/assets/js/home.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/page-banners.css">
+  <script src="/assets/js/page-banners.js" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
   <div class="scroll-progress" aria-hidden="true"></div>
   <%- include('partials/home/header') %>
   <main id="main" tabindex="-1">
-    <section class="hero home-container" id="home" aria-labelledby="hero-title">
+    <% if (pageBanners.length) { %>
+<%- include('partials/page-banners', { pageBanners, pageKey: 'home', bannerTitle: 'سُل وب — طراحی وب‌سایت حرفه‌ای' }) %>
+<% } else { %>
+<section class="hero home-container" id="home" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="availability"><span aria-hidden="true"></span>آماده پروژه جدید هستیم!</p>
         <h1 id="hero-title">ما وب‌سایت‌هایی می‌سازیم که <em>روح دارند</em></h1>
@@ -62,6 +68,7 @@
         <span class="art-caption" lang="en" dir="ltr">DESIGNED WITH SOUL.</span>
       </div>
     </section>
+<% } %>
     <%- include('partials/home/services') %>
     <%- include('partials/home/workflow') %>
     <section class="metrics-section" id="stats" aria-label="سُل وب در یک نگاه">

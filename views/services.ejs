@@ -1,3 +1,4 @@
+<% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'services' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-bs-theme="light">
 <head>
@@ -19,6 +20,8 @@
   <%- include('partials/brand', { variant: 'head' }) %>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/page-banners.css">
+  <script src="/assets/js/page-banners.js" defer></script>
 </head>
 <body>
 
@@ -88,6 +91,9 @@
   </div>
 </header>
 
+<% if (pageBanners.length) { %>
+<%- include('partials/page-banners', { pageBanners, pageKey: 'services', bannerTitle: 'خدمات' }) %>
+<% } else { %>
 <section class="hero-section" style="min-height: 55vh; padding-bottom: var(--section-py);">
   <div class="floating-parallax hero-blob hero-blob-1" data-speed="0.12" aria-hidden="true"></div>
   <div class="floating-parallax hero-blob hero-blob-2" data-speed="0.18" aria-hidden="true"></div>
@@ -110,6 +116,7 @@
     </div>
   </div>
 </section>
+<% } %>
 
 <section class="services-section py-5 position-relative">
   <div class="floating-parallax float-soft float-a" data-speed="0.08" aria-hidden="true"></div>

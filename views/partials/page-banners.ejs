@@ -1,0 +1,17 @@
+<section class="page-banners <%= pageKey === 'home' ? 'page-banners--home' : '' %>" id="<%= pageKey === 'home' ? 'home' : 'page-banners' %>" aria-label="بنرهای <%= bannerTitle %>" data-page-banners>
+  <h1 class="banner-sr-only"><%= bannerTitle %></h1>
+  <div class="page-banner-slides">
+    <% pageBanners.forEach(function (banner, index) { %>
+      <div data-banner-slide role="group" aria-label="<%= (index + 1).toLocaleString('fa-IR') %> از <%= pageBanners.length.toLocaleString('fa-IR') %>">
+        <img src="<%= banner.url %>" alt="بنر <%= bannerTitle %> — <%= (index + 1).toLocaleString('fa-IR') %>" <%- index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async">
+      </div>
+    <% }); %>
+  </div>
+  <% if (pageBanners.length > 1) { %>
+    <div class="page-banner-controls" data-banner-controls hidden>
+      <button type="button" data-banner-prev aria-label="بنر قبلی">قبلی</button>
+      <span data-banner-status aria-live="polite" aria-atomic="true"></span>
+      <button type="button" data-banner-next aria-label="بنر بعدی">بعدی</button>
+    </div>
+  <% } %>
+</section>

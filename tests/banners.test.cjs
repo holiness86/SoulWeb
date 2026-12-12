@@ -13,6 +13,7 @@ const root = path.resolve(__dirname, '..');
 test('banner routes handle uploads, append, deletion and failures without a live database', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'soulweb-banners-'));
   const app = express();
+  app.use(express.urlencoded({ extended: false }));
   let saved = new Setting({ banners: [] });
   let fail = false;
   const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
@@ -26,6 +27,7 @@ test('banner routes handle uploads, append, deletion and failures without a live
       const found = saved.banners.id(filter['banners._id']);
       if (!found) return null;
       const previous = saved.toObject();
+      if (update.$set) { found.page = update.$set['banners.$.page']; await saved.validate(); return previous; }
       saved.banners.pull(found._id);
       return previous;
     } }
@@ -40,6 +42,7 @@ test('banner routes handle uploads, append, deletion and failures without a live
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
   const upload = async (count, options = {}) => {
     const body = new FormData();
+    if (options.page !== undefined) body.append('page', options.page);
     for (let i = 0; i < count; i++) body.append('banners', new Blob([options.data || png], { type: options.type || 'image/png' }), 'banner.png');
     return fetch(url, { method: 'POST', body, headers: options.anonymous ? {} : { authorization: 'test' }, redirect: 'manual' });
   };
@@ -48,9 +51,11 @@ test('banner routes handle uploads, append, deletion and failures without a live
   assert.equal((await upload(1, { anonymous: true })).status, 401);
   assert.match((await upload(1)).headers.get('location'), /success=/);
   assert.equal(saved.banners.length, 1);
+  assert.equal(saved.banners[0].page, 'about');
   const original = saved.banners[0].url;
-  await upload(2);
+  await upload(2, { page: 'home' });
   assert.equal(saved.banners.length, 3);
+  assert.equal(saved.banners[1].page, 'home');
   assert.equal(saved.banners[0].url, original);
   assert.equal(new Set(saved.banners.map(b => b.url)).size, 3);
   isError(await upload(0));
@@ -59,7 +64,22 @@ test('banner routes handle uploads, append, deletion and failures without a live
   isError(await upload(11));
   isError(await upload(1, { data: Buffer.alloc(5 * 1024 * 1024 + 1) }));
   assert.equal(files().length, 3);
+  isError(await upload(1, { page: 'invalid' }));
+  assert.equal(files().length, 3);
+  const move = (id, page, anonymous = false) => fetch(`${url}/${id}/page`, {
+    method: 'POST', body: new URLSearchParams({ page }), headers: anonymous ? {} : { authorization: 'test' }, redirect: 'manual'
+  });
+  const id = saved.banners[0]._id;
+  assert.equal((await move(id, 'contact', true)).status, 401);
+  isError(await move(id, 'invalid'));
+  isError(await move('bad-id', 'home'));
+  isError(await move('000000000000000000000000', 'home'));
+  assert.match((await move(id, 'services')).headers.get('location'), /success=/);
+  assert.equal(saved.banners[0].page, 'services');
+  assert.equal(saved.banners[0].url, original);
   fail = true;
+  isError(await move(id, 'about'));
+  assert.equal(saved.banners[0].page, 'services');
   isError(await upload(1));
   assert.equal(files().length, 3);
   fail = false;
@@ -68,6 +88,32 @@ test('banner routes handle uploads, append, deletion and failures without a live
   assert.equal(saved.banners.length, 2);
   assert.equal(files().length, 2);
   isError(await fetch(`${url}/invalid/delete`, { method: 'POST', headers: { authorization: 'test' }, redirect: 'manual' }));
+});
+
+test('public pages replace only their hero and retain fallback and legacy about banners', async () => {
+  const render = (file, banners) => ejs.renderFile(path.join(root, `views/${file}.ejs`), {
+    siteSetting: { banners }, members: [], portfolio: [], packages: []
+  });
+  const banner = { url: '/uploads/banners/abc-123.png', name: 'Banner' };
+  const fallback = await render('about', []);
+  assert.match(fallback, /داستان خلق یک ایده/);
+  assert.doesNotMatch(fallback, /data-page-banners/);
+  const legacy = await render('about', [banner]);
+  assert.match(legacy, /data-page-banners/);
+  assert.doesNotMatch(legacy, /داستان خلق یک ایده|درباره آژانس دیجیتال/);
+  assert.match(legacy, /ماموریت سُل وب/);
+  assert.match(legacy, /<h1 class="banner-sr-only">درباره ما/);
+  const moved = await render('about', [{ ...banner, page: 'home' }]);
+  assert.match(moved, /داستان خلق یک ایده/);
+  assert.doesNotMatch(moved, /data-page-banners/);
+  for (const [file, page] of [['index', 'home'], ['about', 'about'], ['services', 'services'], ['contact', 'contact']]) {
+    const html = await render(file, [{ ...banner, page }, { ...banner, url: '/uploads/banners/def-456.jpg', page }]);
+    assert.equal((html.match(/data-banner-slide\b/g) || []).length, 2);
+    assert.match(html, /data-banner-prev/);
+    assert.match(html, /data-banner-next/);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    assert.doesNotMatch(await render(file, [{ url: 'javascript:alert(1)', page }]), /data-page-banners/);
+  }
 });
 
 test('settings renders old records, multiple banners and escaped names', async () => {

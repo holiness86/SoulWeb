@@ -23,6 +23,7 @@ app.set('views', path.join(__dirname, 'views'))
 app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
 // Missing uploads must not fall through to an obsolete copy in the deployment.
 app.use('/uploads', (req, res) => res.sendStatus(404))
+app.get('/manifest.json', (req, res) => res.sendFile(path.join(__dirname, 'public', 'static', 'manifest.json')))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())

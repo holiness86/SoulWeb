@@ -120,9 +120,7 @@
         <h1 class="hero-title">
           درباره آژانس دیجیتال <span class="hero-title-accent">سُل وب</span>
         </h1>
-        <p class="hero-subtitle mx-auto">
-          ما روح و اصالت را به کدهای مرده تزریق می‌کنیم تا پلتفرمی پویا، سریع و فراتر از استانداردهای روز برای بیزینس شما بسازیم.
-        </p>
+        <p style="white-space: pre-line" class="hero-subtitle mx-auto"><% if (locals.siteSetting?.aboutIntro != null) { %><%= siteSetting.aboutIntro %><% } else { %>ما روح و اصالت را به کدهای مرده تزریق می‌کنیم تا پلتفرمی پویا، سریع و فراتر از استانداردهای روز برای بیزینس شما بسازیم.<% } %></p>
       </div>
     </div>
   </div>
@@ -141,9 +139,7 @@
           ماموریت سُل وب
         </span>
         <h2 class="fw-bold text-dark mb-4" style="line-height: 1.5;">دمیدن روحی تازه در کالبد وب‌سایت‌ها</h2>
-        <p class="text-muted fs-6" style="line-height: 1.9; text-align: justify;">
-          سُل وب به عنوان یک آژانس پریمیوم در حوزه طراحی و توسعه وب، با هدف پایان دادن به قالب‌های تکراری و آماده پا به میدان گذاشته است. تمرکز اصلی ما بر پیاده‌سازی زیرساخت‌های مهندسی‌شده با ساختار منظم <span class="text-main fw-bold">Node.js و معماری MVC</span> است. ما باور داریم که هر برند بزرگی نیاز به یک اثر هنری دیجیتال منحصربه‌فرد دارد که با سرعت خارق‌العاده و امنیت نفوذناپذیر، مخاطبانش را شیفته خود کند.
-        </p>
+        <p class="text-muted fs-6" style="white-space: pre-line; line-height: 1.9; text-align: justify;"><% if (locals.siteSetting?.aboutText != null) { %><%= siteSetting.aboutText %><% } else { %>سُل وب به عنوان یک آژانس پریمیوم در حوزه طراحی و توسعه وب، با هدف پایان دادن به قالب‌های تکراری و آماده پا به میدان گذاشته است. تمرکز اصلی ما بر پیاده‌سازی زیرساخت‌های مهندسی‌شده با ساختار منظم <span class="text-main fw-bold">Node.js و معماری MVC</span> است. ما باور داریم که هر برند بزرگی نیاز به یک اثر هنری دیجیتال منحصربه‌فرد دارد که با سرعت خارق‌العاده و امنیت نفوذناپذیر، مخاطبانش را شیفته خود کند.<% } %></p>
       </div>
       <div class="col-lg-6 reveal reveal-delay-1">
         <div class="card-sol card-tilt tilt-1 p-4">
@@ -238,7 +234,7 @@
       <div class="row g-5">
         <div class="col-lg-4">
           <a href="/" class="footer-brand text-decoration-none"><%- include('partials/brand', { onDark: true }) %></a>
-          <p>تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.</p>
+          <p style="white-space: pre-line"><%= locals.siteSetting?.footerText ?? 'تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.' %></p>
         </div>
         <div class="col-6 col-lg-2">
           <h6>خدمات</h6>
@@ -258,7 +254,7 @@
         <div class="col-lg-4">
           <h6>تماس با ما</h6>
           <ul class="footer-links mb-4">
-            <li><a href="mailto:hello@solweb.ir"><i class="bi bi-envelope"></i>hello@solweb.ir</a></li>
+            <li><a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>"><i class="bi bi-envelope"></i><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a></li>
           </ul>
           <div class="footer-trust">
             <div class="trust-badge"><i class="bi bi-patch-check-fill"></i> <span>اینماد</span></div>

@@ -188,7 +188,7 @@
             </div>
             <div>
               <h5 class="fw-bold mb-1">ارتباط ایمیلی</h5>
-              <a href="mailto:hello@solweb.ir" class="text-muted text-decoration-none fs-6">hello@solweb.ir</a>
+              <a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>" class="text-muted text-decoration-none fs-6"><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a>
             </div>
           </div>
 
@@ -218,7 +218,7 @@
       <div class="row g-5">
         <div class="col-lg-4">
           <a href="/" class="footer-brand text-decoration-none"><%- include('partials/brand', { onDark: true }) %></a>
-          <p>تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.</p>
+          <p style="white-space: pre-line"><%= locals.siteSetting?.footerText ?? 'تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.' %></p>
         </div>
         <div class="col-6 col-lg-2">
           <h6>خدمات</h6>
@@ -238,7 +238,7 @@
         <div class="col-lg-4">
           <h6>تماس با ما</h6>
           <ul class="footer-links mb-4">
-            <li><a href="mailto:hello@solweb.ir"><i class="bi bi-envelope"></i>hello@solweb.ir</a></li>
+            <li><a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>"><i class="bi bi-envelope"></i><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a></li>
           </ul>
           <div class="footer-trust">
             <div class="trust-badge"><i class="bi bi-patch-check-fill"></i> <span>اینماد</span></div>

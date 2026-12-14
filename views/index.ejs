@@ -2,7 +2,7 @@
 ﻿<%
   const settings = locals.siteSetting || {};
   const seo = settings.seo || {};
-  const pageTitle = seo.metaTitle || 'سُل وب — طراحی وب‌سایت حرفه‌ای';
+  const pageTitle = seo.metaTitle || ((settings.siteName || 'سُل وب') + ' — طراحی وب‌سایت حرفه‌ای');
   const pageDescription = seo.metaDescription || 'سُل وب؛ طراحی و توسعه وب‌سایت، فروشگاه اینترنتی و راهکارهای دیجیتال حرفه‌ای.';
   const projects = Array.isArray(locals.portfolio) ? locals.portfolio : [];
   const plans = Array.isArray(locals.packages) ? locals.packages : [];
@@ -16,6 +16,7 @@
   <meta name="color-scheme" content="light dark">
   <title><%= pageTitle %></title>
   <meta name="description" content="<%= pageDescription %>">
+  <% if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
   <meta name="robots" content="index,follow,max-image-preview:large">
   <% if (safeWebUrl(settings.siteUrl)) { %><link rel="canonical" href="<%= safeWebUrl(settings.siteUrl).replace(/\/$/, '') %>/"><% } %>
   <meta property="og:type" content="website">

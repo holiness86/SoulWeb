@@ -101,7 +101,7 @@
               <div class="set-body">
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteName">نام وب‌سایت</label><input class="sol-input" type="text" name="siteName" id="siteName" value="<%= S.siteName || '' %>" data-rule="required" autocomplete="off"></div>
-                  <div class="sw-field"><label class="sol-label" for="siteUrl">آدرس سایت</label><input class="sol-input" type="text" name="siteUrl" id="siteUrl" value="<%= S.siteUrl || '' %>" dir="ltr" placeholder="solweb.ir" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="siteUrl">آدرس سایت</label><input class="sol-input" type="text" name="siteUrl" id="siteUrl" value="<%= S.siteUrl || '' %>" dir="ltr" placeholder="https://solweb.ir" autocomplete="off"></div>
                 </div>
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteEmail">ایمیل تماس</label><input class="sol-input" type="email" name="email" id="siteEmail" value="<%= S.email || '' %>" dir="ltr" data-rule="email" autocomplete="off"></div>
@@ -110,15 +110,21 @@
                 <div class="sw-field"><label class="sol-label" for="siteAddress">آدرس</label><input class="sol-input" type="text" name="address" id="siteAddress" value="<%= S.address || '' %>" autocomplete="off"></div>
               </div>
 
+              <div class="set-body">
+                <div class="sw-field"><label class="sol-label" for="footerText">متن زیر لوگوی فوتر</label><textarea class="sol-input" name="footerText" id="footerText" rows="3"><%= S.footerText ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="aboutIntro">متن معرفی بالای صفحه درباره ما</label><textarea class="sol-input" name="aboutIntro" id="aboutIntro" rows="3"><%= S.aboutIntro ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="aboutText">متن مأموریت در صفحه درباره ما</label><textarea class="sol-input" name="aboutText" id="aboutText" rows="3"><%= S.aboutText ?? '' %></textarea></div>
+              </div>
+
               <div class="set-sub"><i class="bi bi-share"></i> شبکه‌های اجتماعی</div>
               <div class="set-body">
                 <div class="form-row two">
-                  <div class="sw-field"><label class="sol-label" for="socIg">اینستاگرام</label><input class="sol-input" type="text" name="social.instagram" id="socIg" value="<%= social.instagram || '' %>" dir="ltr" placeholder="instagram.com/…" autocomplete="off"></div>
-                  <div class="sw-field"><label class="sol-label" for="socTg">تلگرام</label><input class="sol-input" type="text" name="social.telegram" id="socTg" value="<%= social.telegram || '' %>" dir="ltr" placeholder="t.me/…" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="socIg">اینستاگرام</label><input class="sol-input" type="text" name="social.instagram" id="socIg" value="<%= social.instagram || '' %>" dir="ltr" placeholder="https://instagram.com/…" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="socTg">تلگرام</label><input class="sol-input" type="text" name="social.telegram" id="socTg" value="<%= social.telegram || '' %>" dir="ltr" placeholder="https://t.me/…" autocomplete="off"></div>
                 </div>
                 <div class="form-row two">
-                  <div class="sw-field"><label class="sol-label" for="socLi">لینکدین</label><input class="sol-input" type="text" name="social.linkedin" id="socLi" value="<%= social.linkedin || '' %>" dir="ltr" placeholder="linkedin.com/…" autocomplete="off"></div>
-                  <div class="sw-field"><label class="sol-label" for="socGh">گیت‌هاب</label><input class="sol-input" type="text" name="social.github" id="socGh" value="<%= social.github || '' %>" dir="ltr" placeholder="github.com/…" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="socLi">لینکدین</label><input class="sol-input" type="text" name="social.linkedin" id="socLi" value="<%= social.linkedin || '' %>" dir="ltr" placeholder="https://linkedin.com/…" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="socGh">گیت‌هاب</label><input class="sol-input" type="text" name="social.github" id="socGh" value="<%= social.github || '' %>" dir="ltr" placeholder="https://github.com/…" autocomplete="off"></div>
                 </div>
               </div>
 

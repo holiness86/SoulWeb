@@ -3057,7 +3057,7 @@ app.post('/sw-admin/settings/password', requireAdminAuth, async (req, res) => {
 
 app.post('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
   try {
-    const { siteName, siteUrl, email, phone, address,
+    const { siteName, siteUrl, email, phone, address, footerText, aboutIntro, aboutText,
             'social.instagram': instagram,
             'social.telegram' : telegram,
             'social.linkedin' : linkedin,
@@ -3067,7 +3067,7 @@ app.post('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
             'seo.keywords': keywords } = req.body
 
     const fields = {
-        siteName, siteUrl, email, phone, address,
+        siteName, siteUrl, email, phone, address, footerText, aboutIntro, aboutText,
         socialLinks: { instagram, telegram, linkedin, github },
         seo        : { metaTitle, metaDescription, keywords: String(keywords || '').split(/[,،]/).map(v => v.trim()).filter(Boolean) }
       }

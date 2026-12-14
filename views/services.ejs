@@ -241,7 +241,7 @@
 
         <div class="col-lg-4">
           <a href="/" class="footer-brand text-decoration-none"><%- include('partials/brand', { onDark: true }) %></a>
-          <p>تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.</p>
+          <p style="white-space: pre-line"><%= locals.siteSetting?.footerText ?? 'تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.' %></p>
           <div class="social-links mt-3">
             <a href="#" class="social-link" aria-label="اینستاگرام"><i class="bi bi-instagram"></i></a>
             <a href="#" class="social-link" aria-label="تلگرام"><i class="bi bi-telegram"></i></a>
@@ -272,7 +272,7 @@
         <div class="col-lg-4">
           <h6>تماس با ما</h6>
           <ul class="footer-links mb-4">
-            <li><a href="mailto:hello@solweb.ir"><i class="bi bi-envelope"></i>hello@solweb.ir</a></li>
+            <li><a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>"><i class="bi bi-envelope"></i><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a></li>
             <li><a href="#"><i class="bi bi-geo-alt"></i>آژانس دیجیتال سُل وب</a></li>
           </ul>
 

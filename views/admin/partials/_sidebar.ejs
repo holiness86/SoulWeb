@@ -33,7 +33,7 @@
       { page: 'packages',  href: '/sw-admin/packages',  icon: 'bi-box-seam-fill',   label: 'پکیج‌ها' },
       { page: 'reviews',   href: '/sw-admin/reviews',   icon: 'bi-star-fill',       label: 'نظرات' },
     ]},
-    ...(user.role === 'admin' ? [{ label: 'اعضای تیم', items: [
+    ...((locals.access ? access('team') : user.role === 'admin') ? [{ label: 'اعضای تیم', items: [
       { page: 'team', href: '/sw-admin/team', icon: 'bi-people-fill', label: 'همه اعضا' },
       { page: 'teamnew', href: '/sw-admin/team/new', icon: 'bi-person-plus', label: 'افزودن عضو' },
     ]}] : []),
@@ -51,9 +51,11 @@
   </a>
 
   <nav class="sidebar-nav">
-    <% nav.forEach(function(group){ %>
+    <% nav.forEach(function(group){
+      const items = group.items.filter(item => !locals.access || (item.page === 'teamnew' ? access('team') === 'edit' : access(item.page)))
+      if (!items.length) return; %>
       <span class="nav-label"><%= group.label %></span>
-      <% group.items.forEach(function(item){ %>
+      <% items.forEach(function(item){ %>
         <a href="<%= item.href %>" class="nav-item-sol <%= isActive(item.page) %>">
           <span class="nav-icon"><i class="bi <%= item.icon %>"></i></span>
           <span class="nav-text"><%= item.label %></span>

@@ -51,10 +51,47 @@ app.use(session({
   }
 }));
 
-function requireAdminAuth(req, res, next) {
+const accessPages = {
+  dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', clients: 'مشتریان',
+  tickets: 'تیکت‌ها', invoices: 'فاکتورها', reports: 'گزارش‌ها', blog: 'وبلاگ',
+  media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'پکیج‌ها',
+  reviews: 'نظرات', team: 'اعضای تیم', settings: 'تنظیمات'
+}
+
+async function requireAdminAuth(req, res, next) {
   if (!req.session || !req.session.user) {
     return res.redirect('/sw-admin/login');
   }
+  const user = await User.findOne({ _id: req.session.user.id, isActive: true }).select('role permissions').lean()
+  if (!user) {
+    delete req.session.user
+    return res.redirect('/sw-admin/login')
+  }
+  const owner = user.role === 'admin'
+  const access = page => owner ? 'edit' : user.permissions?.[page] ||
+    (!user.permissions && page !== 'team' ? 'edit' : undefined)
+  res.locals.access = access
+  res.locals.manageAccounts = owner
+  const path = req.originalUrl.split('?')[0].toLowerCase().replace(/^\/sw-admin(?=\/|$)/, '').replace(/\/+$/, '')
+  const section = path.split('/')[1] || 'dashboard'
+  let page = section
+  if (section === 'api') page = path === '/api/notifications' ? 'tickets' : path.startsWith('/api/media') ? 'media' : ''
+  if (section === 'blog-form' || section === 'categories') page = 'blog'
+  if (section === 'service-categories') page = access('projects') === 'edit' ? 'projects' : 'portfolio'
+  const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' ||
+    /^\/(team\/(new|[^/]+\/edit)|portfolio\/form)$/.test(path)
+  req.permissionPage = page
+  if (section === 'actions') return next() // The receipt identifies the page for undo.
+  if (!owner && (path === '/settings/accounts' || !Object.hasOwn(accessPages, page) ||
+      !access(page) || (write && access(page) !== 'edit'))) {
+    if (!path && !write) {
+      const first = Object.keys(accessPages).find(key => access(key))
+      if (first) return res.redirect('/sw-admin/' + first)
+    }
+    return res.status(403).send('شما به این بخش دسترسی ندارید.')
+  }
+  if (!access('tickets')) res.locals.ticketBadge = res.locals.notifCount = 0
+  res.locals.readOnly = access(page) === 'view'
   next();
 }
 
@@ -2694,8 +2731,6 @@ app.get('/sw-admin/reports' , requireAdminAuth , async (req, res) => {
 // ─────────────────────────────────────────
 const teamPath = '/sw-admin/team'
 app.use(teamPath, requireAdminAuth, async (req, res, next) => {
-  const allowed = await User.exists({ _id: req.session.user.id, role: 'admin', isActive: true })
-  if (!allowed) return res.status(403).send('مدیریت اعضای تیم فقط برای مدیر فعال مجاز است.')
   req.session.teamToken ||= randomUUID()
   if (req.method === 'POST' && req.body?.token !== req.session.teamToken) {
     return res.status(403).send('فرم منقضی شده است. صفحه را دوباره باز کنید.')
@@ -2793,9 +2828,32 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
     if (req.query.tab === 'team') return res.redirect('/sw-admin/team')
     const setting = (await Setting.findOne()) || (await Setting.create({}))
     const me = await User.findById(req.session.user.id).select('name email role').lean()
-    res.render('admin/Settings', { setting, me })
+    if (res.locals.manageAccounts) req.session.accountToken ||= randomUUID()
+    res.render('admin/Settings', { setting, me, accessPages, accountToken: req.session.accountToken })
   } catch (err) {
     res.status(500).send('خطا در بارگذاری تنظیمات')
+  }
+})
+
+app.post('/sw-admin/settings/accounts', requireAdminAuth, async (req, res) => {
+  const finish = (key, message) => res.redirect('/sw-admin/settings?tab=accounts&' + key + '=' + encodeURIComponent(message))
+  const { name, email, password, permissions, token } = req.body
+  if (!res.locals.manageAccounts || !token || token !== req.session.accountToken) return res.sendStatus(403)
+  if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== 'string' ||
+      password.length < 8 || Buffer.byteLength(password) > 72) return finish('error', 'نام، ایمیل و رمز عبور معتبر وارد کنید.')
+  const grants = {}
+  for (const page of Object.keys(accessPages)) {
+    const level = permissions?.[page]
+    if (level === 'edit' || level === 'view') grants[page] = level
+  }
+  if (!Object.keys(grants).length) return finish('error', 'برای حداقل یک صفحه دسترسی انتخاب کنید.')
+  try {
+    await User.create({ name, email, password, role: 'editor', permissions: grants })
+    req.actionNotice = { message: 'حساب عضو تیم ساخته شد.' }
+    return finish('success', 'حساب عضو تیم ساخته شد.')
+  } catch (err) {
+    return finish('error', err.code === 11000 ? 'این ایمیل قبلاً ثبت شده است.' : 'ساخت حساب انجام نشد.')
   }
 })
 

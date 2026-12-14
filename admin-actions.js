@@ -6,7 +6,7 @@ const uploadStorage = require('./upload-storage')
 const { isDeepStrictEqual } = require('node:util')
 
 const schema = new mongoose.Schema({
-  _id: String, owner: String, session: String, model: String, operation: String,
+  _id: String, owner: String, session: String, page: String, model: String, operation: String,
   key: mongoose.Schema.Types.ObjectId, version: Number, stamp: Date,
   previous: mongoose.Schema.Types.Mixed, unset: [String],
   expires: { type: Date, expires: 0 }
@@ -31,7 +31,7 @@ async function remember(req, Model, operation, doc, previous, unset) {
   req.actionNotice = { message }
   try {
     const receipt = await Receipt.create({ _id: randomUUID(), session: req.sessionID, owner: req.session.user.id,
-      model: Model.modelName, operation, key: doc._id, version: doc.__v, stamp: doc.updatedAt,
+      page: req.permissionPage, model: Model.modelName, operation, key: doc._id, version: doc.__v, stamp: doc.updatedAt,
       previous, unset, expires: new Date(Date.now() + 60 * 60 * 1000) })
     req.actionNotice.undo = receipt.id
   } catch (err) {
@@ -132,7 +132,7 @@ async function undo(req, res) {
   const receipt = await Receipt.findOne(filter).lean()
   const conflict = () => res.status(409).json({ message: 'واگرد ممکن نیست؛ داده تغییر کرده یا در حال استفاده است.' })
   if (!receipt) return res.status(410).json({ message: 'فرصت واگرد پایان یافته یا قبلاً استفاده شده است.' })
-  if (receipt.model === 'TeamMember' && !await mongoose.model('User').exists({ _id: req.session.user.id, role: 'admin', isActive: true })) return res.sendStatus(403)
+  if (!res.locals.manageAccounts && (!receipt.page || res.locals.access(receipt.page) !== 'edit')) return res.sendStatus(403)
   if (receipt.operation === 'create' && await used(receipt)) return conflict()
   if (!(await Receipt.deleteOne(filter)).deletedCount) return conflict()
   const collection = mongoose.model(receipt.model).collection

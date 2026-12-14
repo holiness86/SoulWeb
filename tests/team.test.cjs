@@ -91,4 +91,18 @@ test('team migration, access control, member forms and public rendering', { skip
   assert.equal((await Team.ordered()).length, 3)
   assert.doesNotMatch(await html('/about'), /علی شبانی/)
   assert.equal(await User.countDocuments(), 2)
+
+  const settings = await html('/sw-admin/settings?tab=accounts')
+  const accountToken = settings.match(/action="\/sw-admin\/settings\/accounts"[\s\S]*?name="token" value="([^"]+)"/)[1]
+  const create = await request('/sw-admin/settings/accounts', cookie, {
+    token: accountToken, name: 'Limited member', email: 'limited@example.test', password,
+    'permissions[tasks]': 'view', 'permissions[team]': 'edit'
+  })
+  assert.match(create.headers.get('location'), /success=/)
+  const limited = await login('limited@example.test')
+  assert.equal((await request('/sw-admin', limited)).headers.get('location'), '/sw-admin/tasks')
+  assert.equal((await request('/sw-admin/tasks', limited)).status, 200)
+  assert.equal((await request('/sw-admin/tasks', limited, {})).status, 403)
+  assert.equal((await request('/sw-admin/settings', limited)).status, 403)
+  assert.equal((await request(base + '/new', limited)).status, 200)
 })

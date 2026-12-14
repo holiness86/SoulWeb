@@ -255,6 +255,7 @@
         <input class="sol-input" id="taskTitle" name="title" data-rule="required" maxlength="140" required placeholder="مثلاً: ارسال پیش‌فاکتور" autocomplete="off">
       </div>
       <div class="sw-field">
+        <%- include('partials/_taskAssignee') %>
         <label class="sol-label" for="taskPri">اولویت</label>
         <select class="sol-select" id="taskPri" name="priority">
           <option value="low">کم</option>
@@ -314,7 +315,7 @@
       SW.mutation(form.action, {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ title: value, priority: priority.value })
+        body: JSON.stringify({ title: value, priority: priority.value, assignedTo: form.elements.assignedTo?.value })
       }).then(function (r) {
         if (r.redirected && r.url.indexOf('/login') > -1) { location.href = r.url; throw new Error('نشست شما پایان یافته است؛ دوباره وارد شوید'); }
         return r.json().catch(function () { return {}; }).then(function (j) {

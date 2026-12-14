@@ -3,6 +3,9 @@
   const mark = locals.variant === 'mark';
 %><% if (locals.variant === 'head') { %>
   <link rel="icon" type="image/png" sizes="64x64" href="<%= directory %>favicon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="theme-color" content="#165dce">
+  <link rel="apple-touch-icon" href="<%= directory %>Soulweb-Logo.png">
   <link rel="stylesheet" href="/assets/css/brand.css">
 <% } else { %>
   <img class="brand-logo<%= mark ? ' brand-logo--mark' : '' %><%= locals.onDark ? ' brand-logo--on-dark' : '' %>"

@@ -74,6 +74,7 @@
           <button type="submit" class="btn-sol-sm" id="taskAddBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
         </div>
         <div class="task-add-opts">
+          <%- include('partials/_taskAssignee') %>
           <select class="sol-select" name="priority" id="taskPri" aria-label="اولویت">
             <option value="low">اولویت: کم</option><option value="medium" selected>اولویت: متوسط</option><option value="high">اولویت: بالا</option>
           </select>
@@ -118,6 +119,7 @@
               <div class="task-main">
                 <span class="task-text <%= t.isDone ? 'done' : '' %>"><%= t.title %></span>
                 <div class="task-meta">
+                  <% if (t.assignedTo) { %><span><%= t.assignedTo.name %></span><% } %>
                   <% if (proj) { %><span class="task-proj"><i class="bi bi-kanban"></i> <%= proj %></span><% } %>
                   <span class="task-due <%= over ? 'over' : '' %>" data-due-label <%= t.dueDate ? '' : 'hidden' %>><i class="bi bi-calendar3"></i> <span><%= dueLabel(t) %></span></span>
                 </div>
@@ -253,6 +255,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var main = document.createElement('div'); main.className = 'task-main';
     var tx = document.createElement('span'); tx.className = 'task-text'; tx.textContent = task.title;
     var meta = document.createElement('div'); meta.className = 'task-meta';
+    if (task.person) { var name = document.createElement('span'); name.textContent = task.person; meta.appendChild(name); }
     if (projTitle) { var pr = document.createElement('span'); pr.className = 'task-proj'; var pi = document.createElement('i'); pi.className = 'bi bi-kanban'; pr.appendChild(pi); pr.appendChild(document.createTextNode(' ' + projTitle)); meta.appendChild(pr); }
     var dueEl = document.createElement('span'); dueEl.className = 'task-due'; dueEl.setAttribute('data-due-label', ''); dueEl.hidden = !task.due;
     var di = document.createElement('i'); di.className = 'bi bi-calendar3'; var ds = document.createElement('span'); ds.textContent = dueLabel(task.due); dueEl.appendChild(di); dueEl.appendChild(document.createTextNode(' ')); dueEl.appendChild(ds); meta.appendChild(dueEl);
@@ -272,7 +275,9 @@ document.addEventListener('DOMContentLoaded', function () {
     dueHidden.value = due.iso;
 
     var projSel = $('#taskProject'), projTitle = projSel && projSel.value ? projSel.selectedOptions[0].textContent : '';
-    var body = { title: text, priority: $('#taskPri').value, dueDate: due.iso, project: projSel ? projSel.value : '' };
+    var assignee = form.elements.assignedTo;
+    var person = assignee ? assignee.selectedOptions[0].textContent : '';
+    var body = { assignedTo: assignee?.value, title: text, priority: $('#taskPri').value, dueDate: due.iso, project: projSel ? projSel.value : '' };
     addBtn.classList.add('sw-loading'); addBtn.disabled = true;
     SW.mutation('/sw-admin/tasks', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
@@ -283,7 +288,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       })
       .then(function (j) {
-        var row = buildRow({ _id: j.task._id, title: j.task.title, priority: j.task.priority, due: j.task.dueDate ? new Date(j.task.dueDate).getTime() : 0 }, projTitle);
+        var row = buildRow({ person: person, _id: j.task._id, title: j.task.title, priority: j.task.priority, due: j.task.dueDate ? new Date(j.task.dueDate).getTime() : 0 }, projTitle);
         list.appendChild(row); var empty = $('#taskEmpty'); if (empty) empty.hidden = true;
         sortList(); recount(); apply(); row.classList.add('landed');
         title.value = ''; dueText.value = ''; title.focus();

@@ -69,7 +69,7 @@ async function requireAdminAuth(req, res, next) {
   }
   const owner = user.role === 'admin'
   const access = page => owner ? 'edit' : user.permissions?.[page] ||
-    (!user.permissions && page !== 'team' ? 'edit' : undefined)
+    (!user.permissions && page !== 'team' ? 'edit' : page === 'tasks' ? 'view' : undefined)
   res.locals.access = access
   res.locals.manageAccounts = owner
   const path = req.originalUrl.split('?')[0].toLowerCase().replace(/^\/sw-admin(?=\/|$)/, '').replace(/\/+$/, '')
@@ -81,9 +81,10 @@ async function requireAdminAuth(req, res, next) {
   const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' ||
     /^\/(team\/(new|[^/]+\/edit)|portfolio\/form)$/.test(path)
   req.permissionPage = page
+  const taskToggle = req.method === 'POST' && /^\/tasks\/[a-f\d]{24}\/toggle$/i.test(path)
   if (section === 'actions') return next() // The receipt identifies the page for undo.
   if (!owner && (/^\/settings\/accounts(?:\/|$)/.test(path) || !Object.hasOwn(accessPages, page) ||
-      !access(page) || (write && access(page) !== 'edit'))) {
+      !access(page) || (write && !taskToggle && access(page) !== 'edit'))) {
     if (!path && !write) {
       const first = Object.keys(accessPages).find(key => access(key))
       if (first) return res.redirect('/sw-admin/' + first)
@@ -408,6 +409,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
       projectsData,
       ticketsData,
       todayTasksData,
+      taskAssignees,
       chartProjects,
       paidRevenueData,
       pendingInvoices,
@@ -430,7 +432,8 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
         .limit(7)
         .lean(),
       Ticket.find().sort({ createdAt: -1 }).limit(5).lean(),
-      Task.find().sort({ createdAt: -1 }).limit(7).lean(),
+      Task.find(taskScope(req, res)).sort({ createdAt: -1 }).limit(7).lean(),
+      availableTaskAssignees(res),
       Project.find({ createdAt: { $gte: chartStart } })
         .select('createdAt')
         .lean(),
@@ -604,6 +607,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
       projects,
       tickets,
       todayTasks,
+      taskAssignees, taskUserId: req.session.user.id,
       todayFa
     });
 
@@ -2482,13 +2486,24 @@ app.post('/sw-admin/blog/:id/delete' , requireAdminAuth , async (req, res) => {
 // ─────────────────────────────────────────
 //  ADMIN — TASKS (AJAX-friendly)
 // ─────────────────────────────────────────
+function taskScope(req, res) {
+  return res.locals.manageAccounts ? {} : { assignedTo: req.session.user.id }
+}
+
+function availableTaskAssignees(res) {
+  return res.locals.manageAccounts
+    ? User.find({ isActive: true }).select('name email').sort({ name: 1 }).lean()
+    : []
+}
+
 app.get('/sw-admin/tasks' , requireAdminAuth , async (req, res) => {
   try {
-    const [tasks, projects] = await Promise.all([
-      Task.find().populate('project', 'title').sort({ createdAt: -1 }),
+    const [tasks, taskAssignees, projects] = await Promise.all([
+      Task.find(taskScope(req, res)).populate('assignedTo', 'name').populate('project', 'title').sort({ createdAt: -1 }),
+      availableTaskAssignees(res),
       Project.find({ status: { $ne: 'cancelled' } }).select('title').sort({ createdAt: -1 }).lean()
     ])
-    res.render('admin/Tasks', { tasks, projects })
+    res.render('admin/Tasks', { tasks, projects, taskAssignees, taskUserId: req.session.user.id })
   } catch (err) {
     res.status(500).send('خطا')
   }
@@ -2503,11 +2518,14 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
   try {
     const { title, priority, dueDate, project } = req.body
     const cleanTitle = typeof title === 'string' ? title.trim() : ''
-    const assignedTo = req.session.user?.id || req.session.user?._id
+    const creator = req.session.user.id
+    const assignedTo = req.body.assignedTo ?? creator
+    if (!res.locals.manageAccounts && assignedTo !== creator) return respondError(403, 'ارجاع وظیفه به دیگران فقط برای مدیر مجاز است')
 
     if (!cleanTitle) return respondError(400, 'عنوان وظیفه الزامی است')
     if (cleanTitle.length > 140) return respondError(400, 'عنوان وظیفه نباید بیشتر از ۱۴۰ نویسه باشد')
-    if (!assignedTo || !mongoose.Types.ObjectId.isValid(assignedTo)) return respondError(401, 'نشست کاربری معتبر نیست؛ دوباره وارد شوید')
+    if (typeof assignedTo !== 'string' || !mongoose.isObjectIdOrHexString(assignedTo) ||
+        !await User.exists({ _id: assignedTo, isActive: true })) return respondError(400, 'مسئول انتخاب‌شده معتبر نیست')
 
     let parsedDueDate = null
     if (typeof dueDate === 'string' && dueDate.trim()) {
@@ -2541,7 +2559,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
       dueDate: parsedDueDate,
       project: projectId,
       assignedTo,
-      createdBy: assignedTo
+      createdBy: creator
     })
 
     if (wantsJson) {
@@ -2568,7 +2586,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
 app.post('/sw-admin/tasks/:id/toggle' , requireAdminAuth , async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ success: false, message: 'شناسه وظیفه معتبر نیست' })
-    const task   = await Task.findById(req.params.id)
+    const task   = await Task.findOne({ _id: req.params.id, ...taskScope(req, res) })
     if (!task) return res.status(404).json({ success: false, message: 'وظیفه پیدا نشد' })
     task.isDone  = !task.isDone
     task.doneAt  = task.isDone ? new Date() : null
@@ -2582,7 +2600,7 @@ app.post('/sw-admin/tasks/:id/toggle' , requireAdminAuth , async (req, res) => {
 app.post('/sw-admin/tasks/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('شناسه وظیفه معتبر نیست')
-    const deleted = await actions.remove(req, Task, req.params.id)
+    const deleted = await actions.remove(req, Task, req.params.id, taskScope(req, res))
     if (!deleted) return res.status(404).send('وظیفه پیدا نشد')
     res.redirect(req.get('Referer') || '/sw-admin')
   } catch (err) {

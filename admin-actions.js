@@ -79,8 +79,8 @@ async function save(req, doc) {
 
 function create(req, Model, values) { return save(req, new Model(values)) }
 
-async function remove(req, Model, id) {
-  const before = await Model.findByIdAndDelete(id).lean()
+async function remove(req, Model, id, scope = {}) {
+  const before = await Model.findOneAndDelete({ _id: id, ...scope }).lean()
   if (!before) return null
   await remember(req, Model, 'delete', before, before)
   return before

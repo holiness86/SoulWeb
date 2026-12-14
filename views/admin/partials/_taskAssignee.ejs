@@ -1,0 +1,9 @@
+<% if (locals.taskAssignees && taskAssignees.length) { %>
+  <label class="sol-label">مسئول وظیفه
+    <select class="sol-select" name="assignedTo" required>
+      <% taskAssignees.forEach(function (user) { %>
+        <option value="<%= user._id %>" <%= String(user._id) === String(taskUserId) ? 'selected' : '' %>><%= user.name %> (<%= user.email %>)</option>
+      <% }); %>
+    </select>
+  </label>
+<% } %>

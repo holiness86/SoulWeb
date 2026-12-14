@@ -257,6 +257,17 @@ const PORT   = 3000
 if (require.main === module) uploadStorage.initialize()
   .then(() => mongoose.connect(DB_URL))
   .then(migrateTeamMembers)
+  .then(async () => {
+    await Client.createIndexes()
+    const indexes = await Client.collection.indexes()
+    if (indexes.some(index => index.name === 'email_1' && index.unique && index.key.email === 1 && Object.keys(index.key).length === 1)) {
+      try {
+        await Client.collection.dropIndex('email_1')
+      } catch (err) {
+        if (err.codeName !== 'IndexNotFound') throw err
+      }
+    }
+  })
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')
@@ -674,11 +685,14 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       return res.status(400).send('شناسه پروژه، مشتری یا نوع پروژه معتبر نیست')
     }
 
-    const [foundClient, foundCategory] = await Promise.all([
-      Client.exists({ _id: client, isActive: true }),
-      Category.exists({ _id: category, type: 'service', isActive: true })
+    const current = await Project.findById(req.params.id).select('client category').lean()
+    if (!current) return res.status(404).send('پروژه پیدا نشد')
+
+    const [validClient, validCategory] = await Promise.all([
+      String(current.client) === client || Client.exists({ _id: client, isActive: true }),
+      String(current.category) === category || Category.exists({ _id: category, type: 'service', isActive: true })
     ])
-    if (!foundClient || !foundCategory) {
+    if (!validClient || !validCategory) {
       return res.status(400).send('مشتری یا نوع پروژه انتخاب‌شده معتبر نیست')
     }
 

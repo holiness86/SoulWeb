@@ -14,7 +14,6 @@ const clientSchema = new mongoose.Schema({
   company: { type: String, trim: true },
   email: {
     type: String,
-    unique: true,
     lowercase: true,
     trim: true
   },
@@ -24,5 +23,11 @@ const clientSchema = new mongoose.Schema({
   notes: { type: String },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
+
+clientSchema.index({ email: 1 }, {
+  name: 'unique_nonempty_client_email',
+  unique: true,
+  partialFilterExpression: { email: { $type: 'string', $gt: '' } }
+});
 
 module.exports = mongoose.model('Client', clientSchema);

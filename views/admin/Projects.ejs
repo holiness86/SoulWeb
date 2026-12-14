@@ -624,15 +624,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     cb.checked = !!checked;
   }
-  function ensureCategory(id, title) {
-    if (!id) return;
-    var opt = Array.prototype.slice.call(fCategory.options).filter(function (o) { return o.value === id; })[0];
-    if (!opt) { opt = document.createElement('option'); opt.value = id; opt.textContent = title || id; fCategory.appendChild(opt); }
-    fCategory.value = id;
+  function selectCurrent(select, id, title) {
+    select.value = id || '';
+    if (id && select.value !== id) {
+      var option = new Option(title || id, id);
+      option.dataset.currentOnly = 'true';
+      select.add(option);
+      select.value = id;
+    }
   }
 
   function setMode(mode, data) {
     data = data || {}; clearErrors();
+    form.querySelectorAll('option[data-current-only]').forEach(function (option) { option.remove(); });
     if (mode === 'edit') {
       modalTitle.textContent = 'ویرایش پروژه';
       submitBtn.innerHTML = '<i class="bi bi-check-lg"></i> ذخیره تغییرات';
@@ -642,8 +646,9 @@ document.addEventListener('DOMContentLoaded', function () {
       fStart.value = fa(data.startDate || ''); fDeadline.value = fa(data.deadline || '');
       fProg.value = data.progress != null ? data.progress : 0;
       fStatus.value = data.status || 'active';
-      fClient.value = data.client || '';
-      resetTech(); ensureCategory(data.category, data.categoryTitle);
+      selectCurrent(fClient, data.client, data.clientName);
+      selectCurrent(fCategory, data.category, data.categoryTitle);
+      resetTech();
       (data.tech || []).forEach(function (t) { ensureTech(t, true); });
     } else {
       modalTitle.textContent = 'پروژه جدید';

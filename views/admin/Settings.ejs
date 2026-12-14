@@ -52,6 +52,27 @@
         <div class="settings-content">
           <% if (locals.manageAccounts) { %>
           <section class="tab-pane-sol" id="tab-accounts" role="tabpanel" hidden>
+            <div class="dash-panel">
+              <div class="panel-header"><h2 class="panel-title">حساب‌های کاربری</h2></div>
+              <div class="set-body">
+                <% accounts.forEach(account => { %>
+                <div class="set-row">
+                  <div>
+                    <div class="set-title"><%= account.name %></div>
+                    <div class="set-desc"><bdi><%= account.email %></bdi> · <%= account.role === 'admin' ? 'مدیر' : 'عضو تیم' %></div>
+                  </div>
+                  <% if (String(account._id) === String(me._id)) { %>
+                    <span class="set-desc">حساب فعلی شما</span>
+                  <% } else { %>
+                    <form action="/sw-admin/settings/accounts/<%= account._id %>/delete" method="post" data-sw-confirm="این حساب برای همیشه حذف شود؟">
+                      <input type="hidden" name="token" value="<%= accountToken %>">
+                      <button class="btn-danger-sm" type="submit" aria-label="حذف حساب <%= account.email %>">حذف حساب</button>
+                    </form>
+                  <% } %>
+                </div>
+                <% }) %>
+              </div>
+            </div>
             <form class="dash-panel" action="/sw-admin/settings/accounts" method="post">
               <div class="panel-header"><h2 class="panel-title">ساخت حساب عضو تیم</h2></div>
               <input type="hidden" name="token" value="<%= accountToken %>">

@@ -82,7 +82,7 @@ async function requireAdminAuth(req, res, next) {
     /^\/(team\/(new|[^/]+\/edit)|portfolio\/form)$/.test(path)
   req.permissionPage = page
   if (section === 'actions') return next() // The receipt identifies the page for undo.
-  if (!owner && (path === '/settings/accounts' || !Object.hasOwn(accessPages, page) ||
+  if (!owner && (/^\/settings\/accounts(?:\/|$)/.test(path) || !Object.hasOwn(accessPages, page) ||
       !access(page) || (write && access(page) !== 'edit'))) {
     if (!path && !write) {
       const first = Object.keys(accessPages).find(key => access(key))
@@ -2829,7 +2829,10 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
     const setting = (await Setting.findOne()) || (await Setting.create({}))
     const me = await User.findById(req.session.user.id).select('name email role').lean()
     if (res.locals.manageAccounts) req.session.accountToken ||= randomUUID()
-    res.render('admin/Settings', { setting, me, accessPages, accountToken: req.session.accountToken })
+    const accounts = res.locals.manageAccounts
+      ? await User.find().select('name email role').sort({ name: 1, _id: 1 }).lean()
+      : []
+    res.render('admin/Settings', { setting, me, accounts, accessPages, accountToken: req.session.accountToken })
   } catch (err) {
     res.status(500).send('خطا در بارگذاری تنظیمات')
   }
@@ -2854,6 +2857,23 @@ app.post('/sw-admin/settings/accounts', requireAdminAuth, async (req, res) => {
     return finish('success', 'حساب عضو تیم ساخته شد.')
   } catch (err) {
     return finish('error', err.code === 11000 ? 'این ایمیل قبلاً ثبت شده است.' : 'ساخت حساب انجام نشد.')
+  }
+})
+
+app.post('/sw-admin/settings/accounts/:id/delete', requireAdminAuth, async (req, res) => {
+  const token = req.body?.token
+  if (!res.locals.manageAccounts || !token || token !== req.session.accountToken) return res.sendStatus(403)
+  const finish = (key, message) => res.redirect('/sw-admin/settings?tab=accounts&' + key + '=' + encodeURIComponent(message))
+  const id = req.params.id
+  if (!mongoose.isObjectIdOrHexString(id)) return finish('error', 'شناسهٔ حساب نامعتبر است.')
+  if (id.toLowerCase() === String(req.session.user.id)) return finish('error', 'حساب فعلی شما قابل حذف نیست.')
+  try {
+    const result = await User.deleteOne({ _id: id })
+    if (!result.deletedCount) return finish('error', 'حساب پیدا نشد.')
+    req.actionNotice = { message: 'حساب کاربری حذف شد.' }
+    return finish('success', 'حساب کاربری حذف شد.')
+  } catch (err) {
+    return finish('error', 'حذف حساب انجام نشد.')
   }
 })
 

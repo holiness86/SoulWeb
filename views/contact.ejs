@@ -142,6 +142,7 @@
           <p class="text-muted fs-7 mb-4">فرم زیر را پر کنید؛ کارشناسان سُل وب کمتر از ۲۴ ساعت با شما تماس می‌گیرند.</p>
           
           <form action="/contact" method="POST" class="d-flex flex-column gap-4">
+            <div role="status" class="small" hidden></div>
             <div class="row g-3">
               <div class="col-md-6">
                 <label for="clientName" class="form-label fs-7 text-dark fw-bold mb-2">نام و نام خانوادگی</label>
@@ -153,6 +154,11 @@
               </div>
             </div>
 
+            <div>
+              <label for="clientEmail" class="form-label fs-7 text-dark fw-bold mb-2">ایمیل</label>
+              <input type="email" name="email" id="clientEmail" autocomplete="email" required dir="ltr"
+                     class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2 px-3 rounded-3 shadow-none">
+            </div>
             <div>
               <label for="projectType" class="form-label fs-7 text-dark fw-bold mb-2">نوع پروژه مدنظر</label>
               <select class="form-select bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="projectType" name="projectType">

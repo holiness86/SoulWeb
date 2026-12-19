@@ -58,11 +58,12 @@
     if (!response.ok) throw Error()
     return response.json()
   }
-  registration.then(async reg => {
+  async function connect(reg) {
     if (!reg) return
     const manager = reg.pushManager
     const current = await manager.getSubscription()
-    render(current && (await sync(current)).enabled || false)
+    if (status) status.textContent = ''
+    render(Boolean(current && (await sync(current)).enabled))
     button.onclick = async () => {
       button.disabled = true
       try {
@@ -83,10 +84,20 @@
         const state = subscription ? await sync(subscription, !active) : { enabled: false }
         render(state.enabled)
         if (subscription && !state.subscribed) await subscription.unsubscribe()
-        message(active ? 'اعلان‌ها روی این دستگاه فعال شدند.' : 'اعلان‌ها روی این دستگاه قطع شدند.')
+        message(active ? (tickets ? 'اعلان تیکت‌ها تا پایان این نشست فعال است.' : 'اعلان نمونه‌کارها فعال شد.') :
+          'اعلان‌های این بخش روی این دستگاه قطع شدند.')
       } catch {
         message('تغییر اعلان‌ها انجام نشد. اتصال و دسترسی مرورگر را بررسی کنید.')
       } finally { button.disabled = false }
     }
-  }).catch(() => message('دریافت وضعیت اعلان‌ها ممکن نشد.'))
+  }
+  function refresh() {
+    if (button.disabled || !navigator.onLine) return
+    registration.then(connect).catch(() => {
+      if (status) status.textContent = 'دریافت وضعیت اعلان‌ها ممکن نشد.'
+    })
+  }
+  window.addEventListener('online', refresh)
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
+  refresh()
 })()

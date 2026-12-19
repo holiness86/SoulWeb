@@ -1141,7 +1141,7 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       department: department || 'general',
       priority: ['urgent', 'medium', 'low'].includes(priority) ? priority : 'medium',
       status: 'open',
-      source: 'admin',
+      source: 'admin_created',
       messages: [{ sender: 'admin', body: body.trim() }]
     })
 
@@ -3091,12 +3091,20 @@ app.post('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
 // ─────────────────────────────────────────
 app.post('/contact' , async (req, res) => {
   try {
-    const { name, email, phone, subject, body, department } = req.body
+    const { name, email, phone, subject, body = req.body.message, department, projectType } = req.body
+    if (![name, email, body].every(value => typeof value === 'string' && value.trim()) ||
+        !/^[^\s@]+@[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ success: false, message: 'نام، ایمیل معتبر و متن پیام را وارد کنید.' })
+    }
+    const projects = new Map([
+      ['dedicated', 'توسعه اختصاصی'], ['ecommerce', 'فروشگاه آنلاین'],
+      ['wordpress', 'وب‌سایت وردپرس'], ['uiux', 'طراحی رابط کاربری']
+    ])
     await Ticket.create({
       requesterName : name,
       requesterEmail: email,
       requesterPhone: phone  || '',
-      subject       : subject || 'بدون موضوع',
+      subject       : subject || projects.get(projectType) || 'بدون موضوع',
       department    : department || 'general',
       priority      : 'medium',
       status        : 'open',
@@ -3113,7 +3121,7 @@ app.post('/contact' , async (req, res) => {
       title       : `تیکت جدید از ${name}`,
       icon        : 'bi-ticket-detailed-fill',
       colorVariant: 'warning'
-    })
+    }).catch(error => console.warn('Ticket activity failed', error.name))
 
     res.json({ success: true, message: 'تیکت شما با موفقیت ثبت شد' })
   } catch (err) {
@@ -3716,13 +3724,8 @@ app.get('/services', async (req, res) => {
     res.render('services', { siteSetting: await Setting.findOne().lean() });
 });
 
-app.get('/portfolio', (req, res) => {
-    res.render('portfolio'); 
-});
-
-app.get('/packages', (req, res) => {
-    res.render('packages');
-});
+app.get('/portfolio', (req, res) => res.redirect('/#portfolio'))
+app.get('/packages', (req, res) => res.redirect('/#packages'))
 
 app.get('/about', async (req, res) => {
     const [siteSetting, members] = await Promise.all([

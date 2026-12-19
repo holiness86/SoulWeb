@@ -5,7 +5,7 @@ const User = require('./models/user.model')
 
 const Device = mongoose.model('PushDevice', new mongoose.Schema({
   _id: String, endpoint: String, keys: { auth: String, p256dh: String },
-  portfolio: Boolean, user: mongoose.Schema.Types.ObjectId, session: String,
+  portfolio: Boolean, user: mongoose.Schema.Types.ObjectId, session: String, ticketUntil: Date,
   expires: { type: Date, expires: 0 }
 }, { timestamps: true }))
 const Credentials = mongoose.model('PushCredentials', new mongoose.Schema({
@@ -58,11 +58,13 @@ function install(app) {
     if (!device || !['tickets', 'portfolio'].includes(topic)) return res.sendStatus(400)
     const id = req.session.user?.id
     if (topic === 'tickets' && !await hasAccess(id)) return res.sendStatus(403)
+    const session = hash(req.sessionID)
+    const ticketUntil = req.session.cookie.expires
     const filter = { _id: device._id, 'keys.auth': device.keys.auth, 'keys.p256dh': device.keys.p256dh }
     let record
     if (typeof enabled === 'boolean') {
       const fields = topic === 'portfolio' ? { portfolio: enabled } :
-        { user: enabled ? id : null, session: enabled ? hash(req.sessionID) : null }
+        { user: enabled ? id : null, session: enabled ? session : null, ticketUntil: enabled ? ticketUntil : null }
       try {
         record = await Device.findOneAndUpdate(filter, {
           $set: { ...fields, endpoint: device.endpoint, expires: new Date(Date.now() + 180 * 86400000) }
@@ -79,8 +81,9 @@ function install(app) {
       }
     }
     res.json({
-      enabled: topic === 'portfolio' ? !!record?.portfolio : String(record?.user || '') === id?.toString(),
-      subscribed: !!(record?.portfolio || record?.user)
+      enabled: topic === 'portfolio' ? !!record?.portfolio :
+        record?.session === session && String(record.user) === String(id) && record.ticketUntil > new Date(),
+      subscribed: Boolean(record?.portfolio || (record?.user && record.ticketUntil > new Date()))
     })
   })
 }
@@ -90,7 +93,7 @@ async function deliver(tickets, title) {
   const payload = JSON.stringify(tickets ?
     { title: 'تیکت جدید', body: 'پیام تازه‌ای در پنل سُل وب دارید.', url: '/sw-admin/tickets' } :
     { title: 'نمونه‌کار جدید سُل وب', body: title.slice(0, 120), url: '/#portfolio' })
-  const filter = tickets ? { user: { $ne: null } } : { portfolio: true }
+  const filter = tickets ? { user: { $ne: null }, ticketUntil: { $gt: new Date() } } : { portfolio: true }
   await Device.find({ ...filter, expires: { $gt: new Date() } }).lean().cursor().eachAsync(async device => {
     if (tickets && !await hasAccess(device.user)) return
     try {
@@ -103,6 +106,6 @@ async function deliver(tickets, title) {
 }
 module.exports = {
   install,
-  logout: req => Device.updateMany({ session: hash(req.sessionID) }, { $unset: { user: 1, session: 1 } }),
+  logout: req => Device.updateMany({ session: hash(req.sessionID) }, { $unset: { user: 1, session: 1, ticketUntil: 1 } }),
   notify: title => deliver(title === undefined, title).catch(error => console.warn('Push error', error.name))
 }

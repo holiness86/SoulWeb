@@ -475,3 +475,29 @@ $(function () {
   console.log('%c تیم سُل وب 🚀 Liquid Glass ', 'background:linear-gradient(135deg,var(--main-500),var(--accent-500));color:#fff;font-size:14px;font-weight:bold;font-family: "YekanBakh", "Tahoma", sans-serif;padding:8px 16px;border-radius:8px;');
 
 }); // end document.ready
+;(() => {
+  const form = document.querySelector('form[action="/contact"]')
+  if (!form) return
+  const status = form.querySelector('[role=status]')
+  const submit = form.querySelector('[type=submit]')
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    if (submit.disabled) return
+    submit.disabled = true
+    status.hidden = false
+    status.textContent = 'در حال ارسال پیام…'
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST', body: new URLSearchParams(new FormData(form))
+      })
+      const result = await response.json()
+      if (response.ok && result.success) form.reset()
+      status.textContent = result.message
+    } catch {
+      status.textContent = 'ثبت پیام تأیید نشد. اتصال اینترنت را بررسی کنید. متن پیام در فرم باقی مانده است.'
+    } finally {
+      submit.disabled = false
+      status.scrollIntoView({ block: 'nearest' })
+    }
+  })
+})()

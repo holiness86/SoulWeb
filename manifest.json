@@ -115,6 +115,11 @@
   ],
   "shortcuts": [
     {
+      "name": "مشاهدهٔ پکیج‌های طراحی سایت",
+      "short_name": "پکیج‌ها",
+      "url": "/#packages"
+    },
+    {
       "name": "مشاهدهٔ نمونه‌کارها",
       "short_name": "نمونه‌کارها",
       "url": "/#portfolio"

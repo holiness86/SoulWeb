@@ -23,7 +23,8 @@ app.set('views', path.join(__dirname, 'views'))
 app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
 // Missing uploads must not fall through to an obsolete copy in the deployment.
 app.use('/uploads', (req, res) => res.sendStatus(404))
-app.get('/manifest.json', (req, res) => res.sendFile(path.join(__dirname, 'public', 'static', 'manifest.json')))
+app.get(['/manifest.json', '/static/manifest.json', '/static/manifest.webmanifest'], (req, res) =>
+  res.type('application/manifest+json').sendFile(path.join(__dirname, 'public', 'static', 'manifest.json')))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
@@ -142,6 +143,8 @@ const normalizeProgress = (value) => {
 //  MODELS
 // ─────────────────────────────────────────
 const User      = require('./models/user.model')
+const push = require('./push')
+push.install(app)
 const Client    = require('./models/client.model')
 const Project   = require('./models/project.model')
 const Invoice   = require('./models/invoice.model')
@@ -367,7 +370,7 @@ const blogUpload = multer({
 app.get('/', async (req, res) => {
   try {
     const [portfolio, packages, siteSetting] = await Promise.all([
-      Portfolio.find().sort({ order: 1 }),
+      Portfolio.find({ isPublished: true }).sort({ order: 1 }),
       Package.find({ isActive: true }).sort({ order: 1, createdAt: -1 }),
       Setting.findOne().lean()
     ]);
@@ -3103,6 +3106,7 @@ app.post('/contact' , async (req, res) => {
         body
       }]
     })
+    push.notify()
 
     await Activity.create({
       type        : 'ticket_created',
@@ -3421,7 +3425,8 @@ app.post('/sw-admin/login', async (req, res) => {
   }
 });
 
-app.post('/sw-admin/logout', (req, res) => {
+app.post('/sw-admin/logout', async (req, res) => {
+  await push.logout(req).catch(() => console.warn('Push logout failed'))
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
     res.redirect('/sw-admin/login');

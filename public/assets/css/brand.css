@@ -91,4 +91,12 @@
 }
 .brand-logo--mark { width: var(--logo-width, 2.75rem); }
 .brand-logo--on-dark { --logo-tone: brightness(1.55); }
+[data-pwa] [hidden], [data-pwa="tickets"]:has([hidden]) { display: none !important; }
+[data-pwa="portfolio"] { display:flex; flex-wrap:wrap; gap:.65rem; justify-content:center; align-items:center; }
+[data-pwa="portfolio"] button {
+  margin-block: 1rem; border: 1px solid #ffffff55; padding: .6rem 1rem;
+  border-radius: .85rem; background: #165dce; color:white; cursor:pointer; font:inherit; font-size:.875rem;
+}
+[data-pwa="portfolio"] button:hover { background:#104da9; }
+[data-pwa="portfolio"] [role=status]:not(:empty) { width:100%; text-align:center; color:white; padding:0 1rem 1rem; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }

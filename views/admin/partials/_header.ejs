@@ -41,6 +41,9 @@
 
   <!-- Actions -->
   <div class="header-actions">
+    <% if (locals.access && locals.access('tickets')) { %>
+      <span data-pwa="tickets"><button type="button" class="hdr-btn" data-push hidden title="اعلان تیکت‌ها" aria-label="اعلان تیکت‌ها"><i class="bi bi-phone-vibrate"></i></button></span>
+    <% } %>
     <button class="hdr-btn" title="اعلان‌ها">
       <i class="bi bi-bell-fill"></i>
       <% if(locals.notifCount > 0){ %><span class="hdr-notif-dot"></span><% } %>

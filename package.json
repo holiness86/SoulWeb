@@ -29,7 +29,7 @@
     "jalali-moment": "^3.3.11",
     "method-override": "^3.0.0",
     "mime-types": "^3.0.2",
-    "mongoose": "^9.7.0",
+    "mongoose": "^9.13.6",
     "multer": "^2.1.1",
     "nodemon": "^3.1.14",
     "puppeteer-core": "^25.1.0"

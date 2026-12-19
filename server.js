@@ -11,7 +11,7 @@ const session    = require('express-session');
 const moment     = require('jalali-moment');
 const methodOverride = require('method-override');
 const uploadStorage = require('./upload-storage')
-// require('dotenv').config();
+require('dotenv').config();
 
 const app = express()
 
@@ -40,14 +40,17 @@ async function launchBrowser() {
     ]
   })
 }
-
+if(process.env.NODE_ENV==='production'){
+  app.set('trust proxy',1)
+}
 app.use(session({
-  secret: 'soulweb-super-secret-key',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false, // اگر https داشتی true کن
+    secure: process.env.NODE_ENV==='production',
     httpOnly: true,
+    sameSite:'lax',
     maxAge: 1000 * 60 * 60 * 24 // 1 day
   }
 }));
@@ -289,9 +292,9 @@ app.get('/sw-admin/api/notifications', requireAdminAuth, async (req, res) => {
 // ─────────────────────────────────────────
 //  DB + SERVER START
 // ─────────────────────────────────────────
-const DB_URL = 'mongodb://admin:pM8U6IsnbQBsnGspAg1f@soulwebdb-ttk-service:27017/admin'
-// const DB_URL = 'mongodb://localhost:27017/SoulWeb'
-const PORT   = 3000
+// const DB_URL = 'mongodb://admin:pM8U6IsnbQBsnGspAg1f@soulwebdb-ttk-service:27017/admin'
+const DB_URL = process.env.MONGO_URL
+const PORT   = process.env.PORT||3000
 
 if (require.main === module) uploadStorage.initialize()
   .then(() => mongoose.connect(DB_URL))

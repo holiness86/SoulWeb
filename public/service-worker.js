@@ -1,4 +1,4 @@
-const cacheName = 'soulweb-static-v1'
+const cacheName = 'soulweb-static-v2'
 const offline = '/static/offline.html'
 const files = [offline, '/manifest.json', '/assets/js/pwa.js', '/assets/css/brand.css',
   ...['180', '192', '512', 'maskable-512'].map(size => '/static/icon-' + size + '.png')]

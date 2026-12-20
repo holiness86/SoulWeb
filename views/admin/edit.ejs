@@ -1,0 +1,23 @@
+<%- include('../layouts/admin', { pageTitle:form.title }) %>
+<form method="post" class="dash-panel p-4 d-grid gap-3" action="/sw-admin/<%= section %>/<%= record.id %>/update">
+  <% if (locals.error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
+  <label><%= form.label %>
+    <textarea class="sol-input" name="<%= form.field %>" maxlength="<%= form.max %>" <%= section === 'invoices' ? '' : 'required' %>><%= record[form.field] %></textarea>
+  </label>
+  <% if (section === 'tasks') { %>
+    <label>اولویت<select name="priority" class="sol-select">
+      <% for (const [value,label] of [['low','کم'],['medium','متوسط'],['high','زیاد']]) { %>
+        <option value="<%= value %>" <%= record.priority === value ? 'selected' : '' %>><%= label %></option>
+      <% } %>
+    </select></label>
+  <% } %>
+  <% if (section === 'invoices' && record.status === 'draft') record.items.forEach((item,i) => { %>
+    <div class="row g-2">
+      <label class="col-md-6">شرح<input class="sol-input" required name="items[<%= i %>][description]" value="<%= item.description %>"></label>
+      <label class="col-md-3">تعداد<input class="sol-input" type="number" min="1" required name="items[<%= i %>][quantity]" value="<%= item.quantity %>"></label>
+      <label class="col-md-3">مبلغ واحد<input class="sol-input" type="number" min="1" required name="items[<%= i %>][unitPrice]" value="<%= item.unitPrice %>"></label>
+    </div>
+  <% }) %>
+  <div><button class="btn-sol-sm">ذخیره تغییرات</button> <a class="btn-ghost-sm" href="/sw-admin/<%= section %>">انصراف</a></div>
+</form>
+<%- include('partials/_footer') %>

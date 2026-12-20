@@ -1,5 +1,5 @@
 <% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'home' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
-﻿<%
+<%
   const settings = locals.siteSetting || {};
   const seo = settings.seo || {};
   const pageTitle = seo.metaTitle || ((settings.siteName || 'سُل وب') + ' — طراحی وب‌سایت حرفه‌ای');
@@ -8,20 +8,9 @@
   const plans = Array.isArray(locals.packages) ? locals.packages : [];
   const safeWebUrl = value => /^https?:\/\//i.test(String(value || '').trim()) ? String(value).trim() : '';
 %>
-<!DOCTYPE html>
-<html lang="fa" dir="rtl" data-bs-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<%- include('layouts/head', {pageTitle, pageDescription}) %>
   <meta name="color-scheme" content="light dark">
-  <title><%= pageTitle %></title>
-  <meta name="description" content="<%= pageDescription %>">
   <% if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
-  <meta name="robots" content="index,follow,max-image-preview:large">
-  <% if (safeWebUrl(settings.siteUrl)) { %><link rel="canonical" href="<%= safeWebUrl(settings.siteUrl).replace(/\/$/, '') %>/"><% } %>
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="<%= pageTitle %>">
-  <meta property="og:description" content="<%= pageDescription %>">
   <script>
     try {
       var savedTheme = localStorage.getItem('sol-theme');

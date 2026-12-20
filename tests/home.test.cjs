@@ -62,9 +62,9 @@ test('all homepage static resources exist and local page links resolve to projec
   for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g)) {
     assert.ok(fs.existsSync(path.join(root, 'public', match[1])), `Missing resource: ${match[1]}`);
   }
-  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  const server = fs.readFileSync(path.join(root, 'routes/public.js'), 'utf8');
   for (const match of html.matchAll(/href="(\/[^"#?]*)"/g)) {
-    if (match[1].startsWith('/assets/')) continue;
+    if (match[1] === '/manifest.json' || fs.existsSync(path.join(root, 'public', match[1])) && match[1] !== '/') continue;
     assert.ok(server.includes(`app.get('${match[1]}'`), `Missing route: ${match[1]}`);
   }
   const css = fs.readFileSync(path.join(root, 'public/assets/css/home.css'),'utf8');

@@ -77,7 +77,7 @@
               </div>
 
               <label class="sol-label" for="contentInput">متن کامل مقاله <span class="feat-count" id="wordCount">۰ کلمه</span></label>
-              <div id="quillEditor" class="pf-quill"><%- content %></div>
+              <div id="quillEditor" class="pf-quill"><%- richText(content) %></div>
               <textarea name="content" id="contentInput" class="sol-input pf-desc-fallback" rows="14" hidden><%= content %></textarea>
             </div>
 

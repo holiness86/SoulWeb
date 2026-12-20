@@ -140,7 +140,8 @@
                         <% } else if (e === 'sent' || e === 'overdue') { %><button type="button" class="btn-icon ok" title="ثبت پرداخت" aria-label="ثبت پرداخت" data-inv-act="paid"><i class="bi bi-check2-circle"></i></button><% } %>
                       </span>
                       <a href="/sw-admin/invoices/<%= inv._id %>/pdf" class="btn-icon" title="دانلود PDF" aria-label="دانلود PDF" target="_blank" rel="noopener"><i class="bi bi-download"></i></a>
-                      <form action="/sw-admin/invoices/<%= inv._id %>/delete" method="POST" data-sw-confirm="آیا از حذف فاکتور «<%= inv.invoiceNumber || '' %>» مطمئن هستید؟ این کار قابل بازگشت نیست.">
+                      <% if (!locals.readOnly) { %><a class="btn-icon" href="/sw-admin/invoices/<%= inv._id %>/edit" aria-label="ویرایش"><i class="bi bi-pencil"></i></a><% } %>
+              <form action="/sw-admin/invoices/<%= inv._id %>/delete" method="POST" data-sw-confirm="آیا از حذف فاکتور «<%= inv.invoiceNumber || '' %>» مطمئن هستید؟ این کار قابل بازگشت نیست.">
                         <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف"><i class="bi bi-trash"></i></button>
                       </form>
                     </div>

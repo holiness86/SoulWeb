@@ -7,7 +7,7 @@ const activitySchema = new mongoose.Schema({
       'project_created', 'project_done', 'project_updated',
       'client_added',
       'invoice_paid', 'invoice_sent',
-      'message_received',
+      'message_received', 'ticket_created',
       'review_added',
       'task_done'
     ],

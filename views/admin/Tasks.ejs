@@ -125,6 +125,7 @@
                 </div>
               </div>
               <span class="pri <%= t.priority || 'medium' %>"><%= PRI[t.priority] || PRI.medium %></span>
+              <% if (!locals.readOnly) { %><a class="btn-icon" href="/sw-admin/tasks/<%= t._id %>/edit" aria-label="ویرایش"><i class="bi bi-pencil"></i></a><% } %>
               <form action="/sw-admin/tasks/<%= t._id %>/delete" method="POST" class="task-del" data-sw-confirm="وظیفه «<%= t.title || '' %>» حذف شود؟">
                 <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف وظیفه"><i class="bi bi-trash"></i></button>
               </form>
@@ -263,7 +264,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var pri = document.createElement('span'); pri.className = 'pri ' + task.priority; pri.textContent = PRI[task.priority] || PRI.medium;
     var del = document.createElement('form'); del.action = '/sw-admin/tasks/' + task._id + '/delete'; del.method = 'POST'; del.className = 'task-del'; del.setAttribute('data-sw-confirm', 'وظیفه «' + task.title + '» حذف شود؟');
     var db = document.createElement('button'); db.type = 'submit'; db.className = 'btn-icon danger'; db.title = 'حذف'; db.setAttribute('aria-label', 'حذف وظیفه'); var dbi = document.createElement('i'); dbi.className = 'bi bi-trash'; db.appendChild(dbi); del.appendChild(db);
-    [chk, main, pri, del].forEach(function (n) { el.appendChild(n); });
+    var edit = document.createElement('a'); edit.className = 'btn-icon bi bi-pencil'; edit.href = '/sw-admin/tasks/' + task._id + '/edit'; edit.setAttribute('aria-label','ویرایش');
+    [chk, main, pri, edit, del].forEach(function (n) { el.appendChild(n); });
     return el;
   }
 

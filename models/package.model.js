@@ -7,8 +7,9 @@ const packageSchema = new mongoose.Schema({
     trim: true    // e.g. "پکیج طلایی"
   },
   slug:        { type: String, unique: true },   // for URL
+  label:       { type: String, trim: true },
   description: { type: String },
-  price:       { type: Number, required: true },
+  price:       { type: Number, required: true, min: 0 },
   currency:    { type: String, default: 'IRR' },
   duration:    { type: String },                 // e.g. "۱۴ روز کاری"
   features: [{ type: String }],                  // list of included features

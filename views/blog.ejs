@@ -1,0 +1,25 @@
+<%- include('layouts/public', {route:'/blog', pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب', pageDescription:post?.excerpt || 'نوشته‌های تیم سُل وب درباره طراحی و توسعه وب'}) %>
+<section class="container blog-page">
+  <% if (post) { %>
+    <article class="mx-auto">
+      <a href="/blog"><i class="bi bi-arrow-right"></i> همه نوشته‌ها</a>
+      <h1 class="my-4"><%= post.title %></h1>
+      <p class="mb-4"><%= post.author %> · <%= post.createdAt.toLocaleDateString('fa-IR') %></p>
+      <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt %>"><% } %>
+      <div class="article-body"><%- post.body %></div>
+    </article>
+  <% } else { %>
+    <h1 class="mb-5">وبلاگ سُل وب</h1>
+    <% if (!posts.length) { %><p>هنوز نوشته‌ای منتشر نشده است.</p><a href="/services">آشنایی با خدمات ما</a><% } %>
+    <div class="row g-4">
+      <% for (const item of posts) { %>
+        <div class="col-md-6 col-lg-4"><article class="card rounded-4 overflow-hidden h-100">
+          <% if (/^\/uploads\//.test(item.coverImage)) { %><img class="card-img-top" src="<%= item.coverImage %>" alt="<%= item.coverImageAlt %>" loading="lazy"><% } %>
+          <div class="card-body p-4"><h2 class="h4"><a class="stretched-link" href="/blog/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a></h2>
+          <p><%= item.excerpt %></p></div>
+        </article></div>
+      <% } %>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

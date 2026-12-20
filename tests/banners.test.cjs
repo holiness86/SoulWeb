@@ -16,7 +16,7 @@ test('banner routes handle uploads, append, deletion and failures without a live
   app.use(express.urlencoded({ extended: false }));
   let saved = new Setting({ banners: [] });
   let fail = false;
-  const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  const source = fs.readFileSync(path.join(root, 'routes/settings.js'), 'utf8');
   const routes = source.slice(source.indexOf('// Site banners:'), source.indexOf('// End site banner routes.'));
   vm.runInNewContext(routes, {
     app, fs, path, multer, Buffer, require, console, __dirname: directory,

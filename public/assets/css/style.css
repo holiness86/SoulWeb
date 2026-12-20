@@ -1415,3 +1415,9 @@ html.cursor-hover .cursor-dot { width: 0; height: 0; }
 }
 
 body.sw-ios a:is(.msg-item,.feed-item,.stat-card-dash){color:inherit;text-decoration:none}
+.blog-page { padding-block: 10rem 6rem; min-height: 65vh; overflow-wrap: anywhere }
+.blog-page article { max-width: 48rem; line-height: 2.1 }
+.blog-page img { max-width: 100%; height: auto }
+.blog-page .card-img-top { aspect-ratio: 16/9; object-fit: cover }
+.article-body { overflow-x: auto; white-space: pre-line }
+#consult { scroll-margin-top: 8rem }

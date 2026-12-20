@@ -1,0 +1,3 @@
+<% for (const [url, label] of [['/','صفحه اصلی'],['/services','خدمات'],['/portfolio','نمونه کارها'],['/packages','پکیج‌ها'],['/blog','وبلاگ'],['/about','درباره ما'],['/contact','تماس با ما']]) { %>
+  <li><a href="<%= url %>" <% if (route === url) { %>class="active" aria-current="page"<% } %>><%= label %></a></li>
+<% } %>

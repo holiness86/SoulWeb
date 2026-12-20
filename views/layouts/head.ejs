@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    let base = locals.origin || 'https://solweb.ir'
+    try {
+      const url = new URL(locals.siteSetting?.siteUrl || base)
+      if (['http:', 'https:'].includes(url.protocol)) base = url.origin
+    } catch {}
+    const canonical = base.replace(/\/$/, '') + (locals.pagePath || locals.route || '/')
+    const summary = locals.pageDescription || pageTitle
+  %>
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= summary %>">
+  <meta name="robots" content="<%= locals.privatePage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' %>">
+  <link rel="canonical" href="<%= canonical %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:type" content="<%= locals.post ? 'article' : 'website' %>">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= summary %>">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:image" content="<%= base + (/^\/uploads\//.test(locals.post?.coverImage) ? post.coverImage : '/static/icon-180.png') %>">

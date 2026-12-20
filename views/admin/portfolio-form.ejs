@@ -65,7 +65,7 @@
 
             <div class="pf-editor-box">
               <label class="sol-label" for="descriptionInput">توضیحات کامل پروژه</label>
-              <div id="quillEditor" class="pf-quill"><%- safeItem.description || '' %></div>
+              <div id="quillEditor" class="pf-quill"><%- richText(safeItem.description) %></div>
               <textarea name="description" id="descriptionInput" class="sol-input pf-desc-fallback" rows="12" hidden><%= safeItem.description || '' %></textarea>
             </div>
 

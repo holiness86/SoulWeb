@@ -143,6 +143,7 @@
                 <select class="sol-select tk-sel" id="tkStatus" aria-label="وضعیت">
                   <% Object.keys(STATUS).forEach(function (k) { %><option value="<%= k %>"><%= STATUS[k] %></option><% }); %>
                 </select>
+                <a id="tkEdit" class="btn-icon" aria-label="ویرایش موضوع"><i class="bi bi-pencil"></i></a>
                 <form method="POST" id="tkDeleteForm" data-sw-confirm="این تیکت و همه پیام‌هایش حذف شود؟ این کار قابل بازگشت نیست.">
                   <button type="submit" class="btn-icon danger" title="حذف تیکت" aria-label="حذف تیکت"><i class="bi bi-trash"></i></button>
                 </form>
@@ -307,6 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#tkContact').textContent = [t.email, t.phone ? fa(t.phone) : ''].filter(Boolean).join(' · ');
     $('#tkSubject').textContent = t.subject; $('#tkSource').textContent = t.source;
     statusSel.value = t.status; prioSel.value = t.priority;
+    $('#tkEdit').href = '/sw-admin/tickets/' + t.id + '/edit';
     $('#tkDeleteForm').action = '/sw-admin/tickets/' + t.id + '/delete';
   }
   function select(id, fromUser) {

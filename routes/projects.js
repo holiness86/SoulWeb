@@ -1,0 +1,299 @@
+const mongoose   = require('mongoose')
+const ExcelJS    = require('exceljs')
+const Client    = require('../models/client.model')
+const Project   = require('../models/project.model')
+const Category  = require('../models/category')
+const actions = require('../admin-actions')
+const { requireAdminAuth } = require('../middlewares/auth')
+const { normalizeDate, normalizeTechStack, normalizeProgress } = require('../controllers/normalize')
+const app = require('express').Router()
+
+// ─────────────────────────────────────────
+//  ADMIN — PROJECTS
+// ─────────────────────────────────────────
+app.get('/sw-admin/projects', requireAdminAuth, async (req, res) => {
+  try {
+
+    const { status, search } = req.query
+    const filter = {}
+
+    if (status) filter.status = status
+    if (search) filter.title = { $regex: search, $options: 'i' }
+
+    const projects = await Project.find(filter)
+      .populate('client', 'name company')
+      .populate('category', 'title slug')
+      .sort({ createdAt: -1 })
+      .lean()
+
+    const clients = await Client.find({ isActive: true })
+      .sort({ name: 1 })
+      .lean()
+
+    const serviceCategories = await Category.find({ type: 'service', isActive: true }).sort({ order: 1, title: 1 }).lean()
+const kanbanColumns = [
+  { key: 'todo', title: 'در انتظار' },
+  { key: 'inprogress', title: 'در حال انجام' },
+  { key: 'review', title: 'در حال بررسی' },
+  { key: 'done', title: 'انجام‌شده' }
+];
+
+const defaultTechOptions = ['HTML', 'CSS', 'JavaScript', 'Node.js', 'React', 'MongoDB'];
+
+res.render('admin/Projects', {
+  projects,
+  clients,
+  serviceCategories,
+  kanbanColumns,
+  defaultTechOptions,
+  query: req.query
+});
+
+  } catch (err) {
+    console.error(err)
+    res.status(500).render('500')
+  }
+})
+
+app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => {
+  try {
+    const {
+      title,
+      client,
+      category,
+      status,
+      progress,
+      startDate,
+      deadline,
+      techStack,
+      description
+    } = req.body
+
+    if (!title || !String(title).trim() || !client || !category) {
+      return res.status(400).send('نام پروژه، مشتری و نوع پروژه الزامی هستند')
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id) ||
+        !mongoose.Types.ObjectId.isValid(client) ||
+        !mongoose.Types.ObjectId.isValid(category)) {
+      return res.status(400).send('شناسه پروژه، مشتری یا نوع پروژه معتبر نیست')
+    }
+
+    const current = await Project.findById(req.params.id).select('client category').lean()
+    if (!current) return res.status(404).send('پروژه پیدا نشد')
+
+    const [validClient, validCategory] = await Promise.all([
+      String(current.client) === client || Client.exists({ _id: client, isActive: true }),
+      String(current.category) === category || Category.exists({ _id: category, type: 'service', isActive: true })
+    ])
+    if (!validClient || !validCategory) {
+      return res.status(400).send('مشتری یا نوع پروژه انتخاب‌شده معتبر نیست')
+    }
+
+    const parsedStartDate = normalizeDate(startDate)
+    const parsedDeadline  = normalizeDate(deadline)
+
+    if (startDate && !parsedStartDate) {
+      return res.status(400).send('تاریخ شروع نامعتبر است')
+    }
+    if (deadline && !parsedDeadline) {
+      return res.status(400).send('تاریخ ددلاین نامعتبر است')
+    }
+
+    const updatedProject = await actions.change(req, Project, req.params.id, {
+      title: title.trim(),
+      client,
+      category,
+      status: ['active', 'review', 'done', 'hold', 'cancelled'].includes(status) ? status : 'active',
+      progress: normalizeProgress(progress),
+      startDate: parsedStartDate,
+      deadline: parsedDeadline,
+      techStack: normalizeTechStack(techStack),
+      description: description ? description.trim() : ''
+    }, { returnDocument: 'after', runValidators: true })
+
+    if (!updatedProject) return res.status(404).send('پروژه پیدا نشد')
+
+    res.redirect('/sw-admin/projects')
+  } catch (err) {
+    console.error('Project update error:', err)
+    res.status(500).render('500')
+  }
+})
+
+app.post('/sw-admin/projects/:id/delete' , requireAdminAuth , async (req, res) => {
+  try {
+
+    if (!await actions.remove(req, Project, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
+    res.redirect('/sw-admin/projects')
+  } catch (err) {
+    console.error(err)
+    res.status(500).render('500')
+  }
+})
+
+app.post('/sw-admin/projects/:id/status', requireAdminAuth, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const allowed = ['active', 'review', 'done', 'hold', 'cancelled'];
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, message: 'وضعیت نامعتبر است' });
+    }
+
+    const project = await actions.change(req, Project,
+      req.params.id,
+      { status },
+      { returnDocument: 'after' }
+    );
+
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'پروژه پیدا نشد' });
+    }
+
+    res.json({ success: true, status: project.status });
+  } catch (err) {
+    console.error('Project status error:', err);
+    res.status(500).json({ success: false, message: 'خطا در تغییر وضعیت پروژه' });
+  }
+});
+app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
+  try {
+    const {
+      title,
+      client,
+      category,
+      startDate,
+      deadline,
+      techStack,
+      description,
+      progress          // ← اضافه شد
+    } = req.body
+
+    if (!title || !String(title).trim() || !client || !category) {
+      return res.status(400).send('نام پروژه، مشتری و نوع پروژه الزامی هستند')
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(client) || !mongoose.Types.ObjectId.isValid(category)) {
+      return res.status(400).send('شناسه مشتری یا نوع پروژه معتبر نیست')
+    }
+    const [foundClient, foundCategory] = await Promise.all([
+      Client.exists({ _id: client, isActive: true }),
+      Category.exists({ _id: category, type: 'service', isActive: true })
+    ])
+    if (!foundClient || !foundCategory) return res.status(400).send('مشتری یا نوع پروژه انتخاب‌شده معتبر نیست')
+
+    const parsedStartDate = normalizeDate(startDate)
+    const parsedDeadline  = normalizeDate(deadline)
+
+    if (startDate && !parsedStartDate) {
+      return res.status(400).send('تاریخ شروع نامعتبر است')
+    }
+    if (deadline && !parsedDeadline) {
+      return res.status(400).send('تاریخ ددلاین نامعتبر است')
+    }
+
+    await actions.create(req, Project, {
+      title: title.trim(),
+      client,
+      category,
+      startDate: parsedStartDate,
+      deadline: parsedDeadline,
+      techStack: normalizeTechStack(techStack),
+      description: description ? description.trim() : '',
+      status: 'active',
+      progress: normalizeProgress(progress),
+      createdBy: req.session.user.id || req.session.user._id
+    })
+
+    res.redirect('/sw-admin/projects')
+  } catch (err) {
+    console.error('Project create error:', err)
+    res.status(500).render('500')
+  }
+})
+
+// خرجی اکسل پروژه ها
+app.get('/sw-admin/projects/export' , requireAdminAuth , async (req, res) => {
+  try {
+
+    const projects = await Project.find()
+      .populate('client', 'name company')
+      .populate('category', 'title')
+      .sort({ createdAt: -1 })
+      .lean()
+
+    const workbook = new ExcelJS.Workbook()
+    const sheet = workbook.addWorksheet('Projects')
+
+    sheet.columns = [
+      { header: 'نام پروژه', key: 'title', width: 30 },
+      { header: 'مشتری', key: 'client', width: 25 },
+      { header: 'نوع پروژه', key: 'category', width: 25 },
+      { header: 'وضعیت', key: 'status', width: 18 },
+      { header: 'پیشرفت', key: 'progress', width: 12 },
+      { header: 'ددلاین', key: 'deadline', width: 18 },
+      { header: 'تکنولوژی', key: 'tech', width: 35 }
+    ]
+
+    const statusMap = {
+      active: 'در حال انجام',
+      review: 'در ریویو',
+      done: 'تحویل شده',
+      hold: 'متوقف',
+      cancelled: 'لغو شده'
+    }
+
+    projects.forEach(p => {
+
+      const clientName =
+        p.client?.company ||
+        p.client?.name ||
+        'بدون مشتری'
+
+      const categoryTitle =
+        p.category?.title ||
+        'بدون نوع'
+
+      const tech =
+        Array.isArray(p.techStack)
+          ? p.techStack.join(' · ')
+          : ''
+
+      sheet.addRow({
+        title: p.title || '',
+        client: clientName,
+        category: categoryTitle,
+        status: statusMap[p.status] || '',
+        progress: `${p.progress || 0}%`,
+        deadline: p.deadline
+          ? new Date(p.deadline).toLocaleDateString('fa-IR')
+          : '',
+        tech
+      })
+
+    })
+
+    sheet.getRow(1).font = { bold: true }
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=projects.xlsx'
+    )
+
+    await workbook.xlsx.write(res)
+
+    res.end()
+
+  } catch (err) {
+    console.error(err)
+    res.status(500).render('500')
+  }
+})
+
+module.exports = app

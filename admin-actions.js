@@ -57,7 +57,7 @@ async function recordChange(req, Model, before, doc) {
 async function change(req, Model, id, fields, options = {}) {
   const before = await Model.findById(id).lean()
   if (!before) return null
-  const doc = await Model.findOneAndUpdate(guard(before), { ...fields, $inc: { __v: 1 } }, { ...options, new: true })
+  const doc = await Model.findOneAndUpdate(guard(before), { ...fields, $inc: { __v: 1 } }, { runValidators: true, ...options, returnDocument: 'after' })
   if (!doc) throw Error('رکورد هم‌زمان تغییر کرد.')
   return recordChange(req, Model, before, doc)
 }
@@ -204,4 +204,4 @@ function notices(req, res, next) {
   }
   next()
 }
-module.exports = { change, create, save, remove, removeMember, undo, notices }
+module.exports = { used, change, create, save, remove, removeMember, undo, notices }

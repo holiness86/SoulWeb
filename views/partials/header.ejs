@@ -1,0 +1,33 @@
+<header class="site-header" id="siteHeader">
+  <div class="container header-flex">
+
+    <div class="glass-segment seg-brand">
+      <a class="navbar-brand" href="/"><%- include('./brand') %></a>
+    </div>
+
+    <nav class="glass-segment seg-nav d-none d-lg-flex" aria-label="منوی اصلی">
+      <ul class="nav-pills-liquid"><%- include('./nav') %></ul>
+    </nav>
+
+    <div class="glass-segment seg-actions">
+      <button class="btn-theme-toggle" id="themeToggle" aria-label="تغییر تم">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+      <a href="/contact" class="btn btn-main btn-sm d-none d-lg-inline-flex align-items-center gap-1">
+        مشاوره رایگان
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <button class="navbar-toggler d-lg-none" type="button"
+              data-bs-toggle="collapse" data-bs-target="#mobileNavPanel"
+              aria-controls="mobileNavPanel" aria-expanded="false" aria-label="باز کردن منو">
+        <i class="bi bi-list" style="font-size:1.3rem;"></i>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- پنل موبایل -->
+  <div class="collapse mobile-nav-panel glass-segment" id="mobileNavPanel">
+    <ul class="mobile-nav-links"><%- include('./nav') %></ul>
+  </div>
+</header>

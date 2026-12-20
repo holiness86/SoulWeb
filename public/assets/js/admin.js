@@ -256,7 +256,7 @@
     function mkBar() { if (bar) bar.remove(); if (!ms) return; bar = el('span', 'bar'); n.style.setProperty('--ms', ms + 'ms'); n.appendChild(bar); }
     var hovered = false, focused = false;
     function arm() { if (!ms || closed || hovered || focused || down || timer) return; started = Date.now(); clearTimeout(timer); timer = setTimeout(close, remain); n.classList.remove('paused'); }
-    function pause() { if (!ms || closed || !timer) return; remain -= Date.now() - started; clearTimeout(timer); timer = 0; n.classList.add('paused'); }
+    function pause() { if (!ms || closed) return; if (timer) remain -= Date.now() - started; clearTimeout(timer); timer = 0; n.classList.add('paused'); }
     mkBar(); wrap.appendChild(n); slot.appendChild(wrap); host.appendChild(slot);
     var live = $$('.sw-slot:not(.out)', host);
     while (live.length > 3) {

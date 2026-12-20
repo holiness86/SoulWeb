@@ -1,0 +1,285 @@
+const mongoose   = require('mongoose')
+const Client    = require('../models/client.model')
+const Project   = require('../models/project.model')
+const Invoice   = require('../models/invoice.model')
+const Ticket    = require('../models/Ticket.model')
+const Portfolio = require('../models/portfolio.model')
+const Review    = require('../models/review.model')
+const Category  = require('../models/category')
+const actions = require('../admin-actions')
+const { requireAdminAuth } = require('../middlewares/auth')
+const { toEnglishDigits } = require('../controllers/normalize')
+const app = require('express').Router()
+
+// ─────────────────────────────────────────
+//  ADMIN — CLIENTS
+// ─────────────────────────────────────────
+
+app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
+  try {
+    const page = Math.max(parseInt(req.query.page) || 1, 1)
+    const limit = 6
+    const skip = (page - 1) * limit
+
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
+    const status = ['active', 'inactive'].includes(req.query.status) ? req.query.status : 'all'
+
+    const filter = {}
+    if (status === 'active') filter.isActive = true
+    if (status === 'inactive') filter.isActive = false
+    if (q) {
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+      filter.$or = [{ name: rx }, { company: rx }, { email: rx }, { phone: rx }]
+    }
+
+    const sevenDaysAgo = new Date()
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+
+    const [
+      clientsCount, activeClientsCount, newClientsThisWeekCount,
+      filteredCount, clients, categories
+    ] = await Promise.all([
+      Client.countDocuments(),
+      Client.countDocuments({ isActive: true }),
+      Client.countDocuments({ createdAt: { $gte: sevenDaysAgo } }),
+      Client.countDocuments(filter),
+      Client.find(filter)
+        .populate('category', 'title slug icon color gradient')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Category.find({ type: 'service', isActive: true }).sort({ order: 1 }).lean()
+    ])
+
+    const clientsWithProjects = await Promise.all(
+      clients.map(async (client) => {
+        const projectsCount = await Project.countDocuments({ client: client._id })
+        const lastProject = await Project.findOne({ client: client._id })
+          .sort({ createdAt: -1 })
+          .select('title')
+          .lean()
+
+        return { ...client, projectsCount, projectTitle: lastProject ? lastProject.title : '---' }
+      })
+    )
+
+    const totalPages = Math.ceil(filteredCount / limit)
+
+    const notices = {
+      error: {
+        name_required: 'نام مشتری الزامی است',
+        email_invalid: 'ایمیل واردشده معتبر نیست',
+        email_taken: 'این ایمیل قبلاً برای مشتری دیگری ثبت شده است',
+        category_invalid: 'دسته‌بندی انتخاب‌شده معتبر نیست',
+        client_missing: 'مشتری پیدا نشد',
+        client_has_records: 'این مشتری در پروژه، فاکتور یا محتوای دیگری استفاده شده؛ برای حفظ ارتباط داده‌ها او را غیرفعال کنید',
+        save_failed: 'ذخیره اطلاعات مشتری انجام نشد'
+      }
+    }
+
+    res.render('admin/Clients', {
+      clients: clientsWithProjects,
+      categories,
+      clientsCount,
+      activeClientsCount,
+      newClientsThisWeekCount,
+      filteredCount,
+      filters: { q, status },
+      currentPage: page,
+      totalPages,
+      limit,
+      startItem: filteredCount === 0 ? 0 : skip + 1,
+      endItem: Math.min(skip + limit, filteredCount),
+      notice: req.query.error && notices.error[req.query.error]
+          ? { type: 'error', message: notices.error[req.query.error] }
+          : null
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).render('500')
+  }
+})
+
+app.post('/sw-admin/clients' , requireAdminAuth , async (req, res) => {
+  try {
+    const { name, company, email, phone, address, notes, avatar, category } = req.body
+
+    const cleanName = String(name || '').trim()
+    const cleanEmail = String(email || '').trim().toLowerCase()
+    if (!cleanName) return res.redirect('/sw-admin/clients?error=name_required')
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.redirect('/sw-admin/clients?error=email_invalid')
+    }
+    if (category && (!mongoose.Types.ObjectId.isValid(category) || !await Category.exists({ _id: category, type: 'service', isActive: true }))) {
+      return res.redirect('/sw-admin/clients?error=category_invalid')
+    }
+
+    await actions.create(req, Client, {
+      name: cleanName,
+      company: String(company || '').trim(),
+      email: cleanEmail || undefined,
+      phone: toEnglishDigits(String(phone || '').trim()),
+      address: String(address || '').trim(),
+      notes: String(notes || '').trim(),
+      avatar: avatar || undefined,
+      category: category || null
+    })
+
+    res.redirect('/sw-admin/clients?success=created')
+  } catch (err) {
+    console.error(err)
+    if (err.code === 11000) return res.redirect('/sw-admin/clients?error=email_taken')
+    res.redirect('/sw-admin/clients?error=save_failed')
+  }
+})
+
+app.post('/sw-admin/clients/:id/delete' , requireAdminAuth , async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.redirect('/sw-admin/clients?error=client_missing')
+    const clientId = req.params.id
+    const linkedRecords = await Promise.all([
+      Project.exists({ client: clientId }),
+      Invoice.exists({ client: clientId }),
+      Ticket.exists({ client: clientId }),
+      Review.exists({ client: clientId }),
+      Portfolio.exists({ client: clientId })
+    ])
+    if (linkedRecords.some(Boolean)) return res.redirect('/sw-admin/clients?error=client_has_records')
+    const deleted = await actions.remove(req, Client, req.params.id)
+    res.redirect(deleted ? '/sw-admin/clients?success=deleted' : '/sw-admin/clients?error=client_missing')
+  } catch (err) {
+    res.status(500).render('500')
+  }
+})
+
+app.get('/sw-admin/clients/export' , requireAdminAuth , async (req, res) => {
+  try {
+    const clients = await Client.find()
+      .populate('category', 'title')
+      .sort({ createdAt: -1 })
+      .lean()
+
+    const csvCell = value => {
+      let text = value == null ? '' : String(value)
+      // Keep spreadsheet apps from treating user-entered text as a formula.
+      if (/^[\t\r ]*[=+@-]/.test(text)) text = `'${text}`
+      return `"${text.replace(/"/g, '""')}"`
+    }
+    const rows = [[
+      'نام', 'شرکت', 'ایمیل', 'تلفن', 'دسته‌بندی', 'آدرس', 'یادداشت', 'وضعیت', 'تاریخ ثبت'
+    ]]
+    clients.forEach(client => rows.push([
+      client.name,
+      client.company,
+      client.email,
+      client.phone,
+      client.category?.title,
+      client.address,
+      client.notes,
+      client.isActive ? 'فعال' : 'غیرفعال',
+      client.createdAt ? new Date(client.createdAt).toLocaleDateString('fa-IR') : ''
+    ]))
+    const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    res.setHeader('Content-Disposition', "attachment; filename=clients.csv; filename*=UTF-8''clients.csv")
+
+    res.send('\uFEFF' + csv)
+  } catch (err) {
+    console.error(err)
+    res.status(500).render('500')
+  }
+})
+
+app.post('/sw-admin/clients/:id/update', requireAdminAuth, async (req, res) => {
+  try {
+    const { name, company, email, phone, address, notes, category, isActive } = req.body;
+    const cleanName = String(name || '').trim()
+    const cleanEmail = String(email || '').trim().toLowerCase()
+
+    if (!cleanName) return res.redirect('/sw-admin/clients?error=name_required')
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.redirect('/sw-admin/clients?error=client_missing')
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return res.redirect('/sw-admin/clients?error=email_invalid')
+    if (category && (!mongoose.Types.ObjectId.isValid(category) || !await Category.exists({ _id: category, type: 'service', isActive: true }))) {
+      return res.redirect('/sw-admin/clients?error=category_invalid')
+    }
+
+    const updateData = {
+      $set: {
+        name: cleanName,
+        company: String(company || '').trim(),
+        phone: toEnglishDigits(String(phone || '').trim()),
+        address: String(address || '').trim(),
+        notes: String(notes || '').trim(),
+        category: category || null,
+        isActive: isActive === 'on'
+      }
+    }
+    if (cleanEmail) updateData.$set.email = cleanEmail
+    else updateData.$unset = { email: 1 }
+
+    const client = await actions.change(req, Client, req.params.id, updateData, {
+      returnDocument: 'after',
+      runValidators: true
+    });
+
+    if (!client) return res.redirect('/sw-admin/clients?error=client_missing')
+
+    res.redirect('/sw-admin/clients?success=updated')
+  } catch (err) {
+    console.error('Edit client error:', err);
+
+    if (err.code === 11000) {
+      return res.redirect('/sw-admin/clients?error=email_taken')
+    }
+
+    res.redirect('/sw-admin/clients?error=save_failed')
+  }
+});
+app.post('/clients/:id', requireAdminAuth, actions.notices, async (req, res) => {
+  try {
+    const { name, company, email, phone, address, notes } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.redirect('/sw-admin/clients?error=نام مشتری الزامی است');
+    }
+
+    const updateData = {
+      name: name.trim(),
+      company: company ? company.trim() : '',
+      email: email ? email.trim().toLowerCase() : undefined,
+      phone: phone ? phone.trim() : '',
+      address: address ? address.trim() : '',
+      notes: notes ? notes.trim() : ''
+    };
+
+    // اگه ایمیل خالی فرستاده بشه، حذفش کن که unique index رو خراب نکنه
+    if (!updateData.email) {
+      delete updateData.email;
+      updateData.$unset = { email: 1 };
+    }
+
+    const client = await actions.change(req, Client,
+      req.params.id,
+      updateData,
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!client) {
+      return res.redirect('/sw-admin/clients?error=مشتری پیدا نشد');
+    }
+
+    res.redirect('/sw-admin/clients?success=اطلاعات مشتری با موفقیت به‌روزرسانی شد');
+  } catch (err) {
+    console.error('Edit client error:', err);
+
+    if (err.code === 11000) {
+      return res.redirect('/sw-admin/clients?error=این ایمیل قبلاً برای مشتری دیگری ثبت شده');
+    }
+
+    res.redirect('/sw-admin/clients?error=خطا در به‌روزرسانی اطلاعات مشتری');
+  }
+});
+
+module.exports = app

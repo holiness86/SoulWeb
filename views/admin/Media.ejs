@@ -4,13 +4,23 @@
 <%- include('partials/_header', { breadcrumbs: [{label:'داشبورد',href:'/sw-admin'},{label:'کتابخانه رسانه'}] }) %>
 <main class="page-content"><div class="page-header"><div><h1 class="page-title">کتابخانه رسانه</h1><p class="page-subtitle">تصاویر وب‌سایت را بارگذاری کنید و متن جایگزین و توضیحاتشان را نگه دارید.</p></div></div>
 <button type="button" class="btn-sol-sm mb-3" id="manage-images"><i class="bi bi-images" aria-hidden="true"></i> افزودن یا انتخاب تصویر</button>
-<div class="media-grid" id="mediaGrid"><% items.forEach(function(item){ %><article class="media-card" data-id="<%= item._id %>"><img src="<%= item.url %>" alt="<%= item.alt || '' %>" loading="lazy" decoding="async"><div class="media-card-body"><div class="cell-title" title="<%= item.originalName %>"><%= item.originalName || item.filename %></div><label class="sw-field"><span class="sol-label">Alt</span><input class="sol-input" data-alt maxlength="200" value="<%= item.alt || '' %>"></label><label class="sw-field"><span class="sol-label">توضیحات</span><textarea class="sol-input" data-description rows="2" maxlength="500"><%= item.description || '' %></textarea></label><button class="btn-ghost-sm" type="button" data-media-save>ذخیره توضیحات</button></div></article><% }); %><% if(!items.length){ %><div class="sw-empty">هنوز تصویری در کتابخانه نیست.</div><% } %></div>
+<div class="media-grid" id="mediaGrid"><% items.forEach(function(item){ %><article class="media-card" data-id="<%= item._id %>"><img src="<%= item.url %>" alt="<%= item.alt || '' %>" loading="lazy" decoding="async"><div class="media-card-body"><div class="cell-title" title="<%= item.originalName %>"><%= item.originalName || item.filename %></div><label class="sw-field"><span class="sol-label">Alt</span><input class="sol-input" data-alt maxlength="200" value="<%= item.alt || '' %>"></label><label class="sw-field"><span class="sol-label">توضیحات</span><textarea class="sol-input" data-description rows="2" maxlength="500"><%= item.description || '' %></textarea></label><button class="btn-ghost-sm" type="button" data-media-save>ذخیره توضیحات</button>
+  <form method="post" action="/sw-admin/media/<%= item._id %>/delete" data-sw-confirm="تصویر از کتابخانه حذف شود؟">
+    <button class="btn-ghost-sm text-danger">حذف از کتابخانه</button>
+  </form>
+  </div></article><% }); %><% if(!items.length){ %><div class="sw-empty">هنوز تصویری در کتابخانه نیست.</div><% } %></div>
 </main></div></div>
 <%- include('partials/_media-dialog') %>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
   const grid = document.getElementById('mediaGrid');
-  function card(m){var a=document.createElement('article');a.className='media-card';a.dataset.id=m._id;a.innerHTML='<img loading="lazy" decoding="async"><div class="media-card-body"><div class="cell-title"></div><label class="sw-field"><span class="sol-label">Alt</span><input class="sol-input" data-alt maxlength="200"></label><label class="sw-field"><span class="sol-label">توضیحات</span><textarea class="sol-input" data-description rows="2" maxlength="500"></textarea></label><button class="btn-ghost-sm" type="button" data-media-save>ذخیره توضیحات</button></div>';a.querySelector('img').src=m.url;a.querySelector('img').alt=m.alt||'';a.querySelector('.cell-title').textContent=m.originalName||m.filename;a.querySelector('[data-alt]').value=m.alt||'';a.querySelector('[data-description]').value=m.description||'';return a}
+  function card(m){var a=document.createElement('article');a.className='media-card';a.dataset.id=m._id;a.innerHTML='<img loading="lazy" decoding="async"><div class="media-card-body"><div class="cell-title"></div><label class="sw-field"><span class="sol-label">Alt</span><input class="sol-input" data-alt maxlength="200"></label><label class="sw-field"><span class="sol-label">توضیحات</span><textarea class="sol-input" data-description rows="2" maxlength="500"></textarea></label><button class="btn-ghost-sm" type="button" data-media-save>ذخیره توضیحات</button></div>';a.querySelector('img').src=m.url;a.querySelector('img').alt=m.alt||'';a.querySelector('.cell-title').textContent=m.originalName||m.filename;a.querySelector('[data-alt]').value=m.alt||'';a.querySelector('[data-description]').value=m.description||'';const remove=document.createElement('form')
+    remove.method='post'
+    remove.action='/sw-admin/media/'+m._id+'/delete'
+    remove.dataset.swConfirm='تصویر از کتابخانه حذف شود؟'
+    remove.innerHTML='<button class="btn-ghost-sm text-danger">حذف از کتابخانه</button>'
+    a.querySelector('.media-card-body').append(remove)
+    return a}
   let selected = null;
   document.addEventListener('media-upload-undone', ({ detail }) => {
     grid.querySelector('[data-id="' + CSS.escape(detail._id) + '"]')?.remove();

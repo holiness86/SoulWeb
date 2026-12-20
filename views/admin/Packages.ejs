@@ -1,7 +1,7 @@
 <%# views/admin/Packages.ejs — مدیریت پکیج‌ها
     ورودی‌ها از server.js: packages
     روت‌ها: POST /sw-admin/packages/save (افزودن/ویرایش) · /:id/toggle (JSON) · /:id/delete
-    نکته: فیلد duration در مدل برای نام آیکون Bootstrap (bi-…) استفاده می‌شود و slug برای برچسب نمایشی؛ قیمت به «میلیون تومان» است. %>
+    نکته: فیلد duration در مدل برای نام آیکون Bootstrap (bi-…) استفاده می‌شود و label برای برچسب نمایشی؛ قیمت به «میلیون تومان» است. %>
 <%
   const list = Array.isArray(packages) ? packages : [];
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
@@ -15,7 +15,7 @@
   const best         = list.reduce((m, p) => ((Number(p.sales) || 0) > (m ? Number(m.sales) || 0 : 0) ? p : m), null);
 
   const payload = (p) => JSON.stringify({
-    id: String(p._id), name: p.name || '', slug: p.slug || '', price: p.price ?? '', icon: p.duration || '',
+    id: String(p._id), name: p.name || '', slug: p.label ?? p.slug ?? '', price: p.price ?? '', icon: p.duration || '',
     description: p.description || '', features: (p.features || []).join('\n'),
     featured: !!p.isFeatured, sales: Number(p.sales) || 0, views: Number(p.views) || 0
   });
@@ -61,7 +61,7 @@
         <% list.forEach(function (p, i) { %>
           <article class="pkg-admin-card <%= p.isFeatured ? 'featured' : '' %> <%= p.isActive ? '' : 'is-off' %>" style="--i:<%= Math.min(i, 8) %>" data-package="<%= payload(p) %>">
             <div class="pkg-admin-top">
-              <span class="pkg-admin-badge <%= p.isFeatured ? 'featured' : '' %>"><%= p.isFeatured ? 'پرطرفدار ⭐' : (p.slug || 'پکیج') %></span>
+              <span class="pkg-admin-badge <%= p.isFeatured ? 'featured' : '' %>"><%= p.isFeatured ? 'پرطرفدار ⭐' : ((p.label ?? p.slug) || 'پکیج') %></span>
               <label class="sw-toggle" title="فعال / غیرفعال">
                 <input type="checkbox" data-pkg-toggle aria-label="فعال بودن پکیج <%= p.name %>" <%= p.isActive ? 'checked' : '' %>>
                 <span class="sw-slider"></span>

@@ -20,7 +20,7 @@ async function credentials() {
     return { publicKey, privateKey }
   }
   return Credentials.findOneAndUpdate({ _id: 'v1' },
-    { $setOnInsert: webpush.generateVAPIDKeys() }, { upsert: true, new: true }).lean()
+    { $setOnInsert: webpush.generateVAPIDKeys() }, { upsert: true, returnDocument: 'after' }).lean()
 }
 const subject = () => process.env.VAPID_SUBJECT || 'https://solweb.ir'
 function keys() {
@@ -68,7 +68,7 @@ function install(app) {
       try {
         record = await Device.findOneAndUpdate(filter, {
           $set: { ...fields, endpoint: device.endpoint, expires: new Date(Date.now() + 180 * 86400000) }
-        }, { upsert: enabled, new: true }).lean()
+        }, { upsert: enabled, returnDocument: 'after' }).lean()
       } catch (error) {
         if (error.code === 11000) return res.sendStatus(409)
         throw error

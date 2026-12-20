@@ -71,7 +71,7 @@
           <label class="sol-label" for="email">ایمیل</label>
           <div class="input-wrap">
             <i class="bi bi-envelope" aria-hidden="true"></i>
-            <input class="sol-input" id="email" name="email" type="email" inputmode="email" dir="ltr"
+            <input class="sol-input" id="email" name="email" required type="email" inputmode="email" dir="ltr"
                    autocomplete="username" autocapitalize="none" spellcheck="false"
                    placeholder="name@example.com" data-rule="required|email"
                    value="<%= locals.email || '' %>">
@@ -82,7 +82,7 @@
           <label class="sol-label" for="password">رمز عبور</label>
           <div class="input-wrap">
             <i class="bi bi-lock" aria-hidden="true"></i>
-            <input class="sol-input" id="password" name="password" type="password" dir="ltr"
+            <input class="sol-input" id="password" name="password" required type="password" dir="ltr"
                    autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید"
                    data-rule="required">
             <button type="button" class="login-eye" id="togglePassword" aria-label="نمایش رمز عبور" aria-pressed="false">

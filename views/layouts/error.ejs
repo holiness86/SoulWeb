@@ -1,0 +1,8 @@
+<% const message = code === 404 ? 'صفحه پیدا نشد' : code >= 500 ? 'خطایی در سرور رخ داد' : 'درخواست معتبر نیست' %>
+<%- include('public', {route:'', pageTitle:message + ' — سُل وب', privatePage:true}) %>
+<section class="container blog-page text-center">
+  <p class="display-1 text-primary"><%= code %></p>
+  <h1 class="mb-4"><%= message %></h1>
+  <a class="btn btn-main" href="/">بازگشت به صفحه اصلی</a>
+</section>
+<%- include('../partials/footer') %>

@@ -57,6 +57,10 @@ test('media feedback, keyboard focus, undo persistence and stale receipts', {
   await page.evaluate(() => {
     window.pauseNotice = SW.island('مکث اعلان', { ms: 8500 }); window.pauseNotice.el.id = 'pause-test'
   })
+  // Wait for the stacked notifications to finish sliding before locating the pointer.
+  await page.waitForSelector('.sw-slot.in #pause-test')
+  await page.evaluate(() => Promise.all(document.querySelector('.sw-isl-host')
+    .getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))))
   await page.locator('#pause-test').hover()
   await page.waitForSelector('#pause-test.paused')
   await page.evaluate(() => window.pauseNotice.update(null, { ms: 550 }))

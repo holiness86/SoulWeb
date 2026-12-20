@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema({
     required: true,
     unique: true,
     lowercase: true,
+    match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     trim: true
   },
   password: {

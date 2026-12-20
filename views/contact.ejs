@@ -1,102 +1,6 @@
 <% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'contact' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
-<!DOCTYPE html>
-<html lang="fa" dir="rtl" data-bs-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تماس با ما — سُل وب</title>
-  <meta name="description" content="برای مشاوره و شروع پروژه طراحی وب‌سایت با سُل وب در تماس باشید."><meta name="robots" content="index,follow"><link rel="canonical" href="<%= (siteSetting && siteSetting.siteUrl ? siteSetting.siteUrl.replace(/\/$/, '') : '') %>/contact">
+<%- include('layouts/public', {"route":"/contact","pageTitle":"تماس با ما — سُل وب","pageDescription":"برای مشاوره و شروع پروژه طراحی وب‌سایت با سُل وب در تماس باشید."} ) %>
 
-  <!-- جلوگیری از پرش رنگی تم هنگام لود (Anti-FOUC) -->
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('sol-theme') || 'light';
-        document.documentElement.setAttribute('data-bs-theme', t);
-      } catch (e) {}
-    })();
-  </script>
-
-  <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
-  <%- include('partials/brand', { variant: 'head' }) %>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/assets/css/page-banners.css">
-  <script src="/assets/js/page-banners.js" defer></script>
-</head>
-<body>
-
-<!-- ═══════════ SVG Defs مشترک ═══════════ -->
-<svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="goo-filter">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
-      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo" />
-      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-    </filter>
-  </defs>
-</svg>
-
-<!-- ═══════════ Scroll Progress ═══════════ -->
-<div id="scrollProgress" aria-hidden="true"></div>
-
-<!-- ═══════════ Preloader ═══════════ -->
-<div id="preloader" aria-hidden="true">
-  <div class="preloader-logo"><%- include('partials/brand', { onDark: true, decorative: true }) %></div>
-  <div class="preloader-orb"></div>
-</div>
-
-<!-- ═══════════════════════════════════════
-     HEADER — Segmented Liquid Glass Navbar
-═══════════════════════════════════════ -->
-<header class="site-header" id="siteHeader">
-  <div class="container header-flex">
-
-    <div class="glass-segment seg-brand">
-      <a class="navbar-brand" href="/"><%- include('partials/brand') %></a>
-    </div>
-
-    <nav class="glass-segment seg-nav d-none d-lg-flex" aria-label="منوی اصلی">
-      <ul class="nav-pills-liquid">
-        <li><a href="/" data-cursor-hover>صفحه اصلی</a></li>
-        <li><a href="/services" data-cursor-hover>خدمات</a></li>
-        <li><a href="/portfolio" data-cursor-hover>نمونه کارها</a></li>
-        <li><a href="/packages" data-cursor-hover>پکیج‌ها</a></li>
-        <li><a href="/about" data-cursor-hover>درباره ما</a></li>
-        <li><a href="/contact" class="active" data-cursor-hover>تماس با ما</a></li>
-      </ul>
-    </nav>
-
-    <div class="glass-segment seg-actions">
-      <button class="btn-theme-toggle" id="themeToggle" aria-label="تغییر تم">
-        <i class="bi bi-moon-stars-fill"></i>
-      </button>
-      <a href="/contact" class="btn btn-main btn-sm d-none d-lg-inline-flex align-items-center gap-1">
-        مشاوره رایگان
-        <i class="bi bi-arrow-left"></i>
-      </a>
-      <button class="navbar-toggler d-lg-none" type="button"
-              data-bs-toggle="collapse" data-bs-target="#mobileNavPanel"
-              aria-controls="mobileNavPanel" aria-expanded="false" aria-label="باز کردن منو">
-        <i class="bi bi-list" style="font-size:1.3rem;"></i>
-      </button>
-    </div>
-
-  </div>
-
-  <!-- پنل موبایل -->
-  <div class="collapse mobile-nav-panel glass-segment" id="mobileNavPanel">
-    <ul class="mobile-nav-links">
-      <li><a href="/">صفحه اصلی</a></li>
-      <li><a href="/services">خدمات</a></li>
-      <li><a href="/portfolio">نمونه کارها</a></li>
-      <li><a href="/packages">پکیج‌ها</a></li>
-      <li><a href="/about">درباره ما</a></li>
-      <li><a href="/contact" class="active">تماس با ما</a></li>
-      <li><a href="/contact" class="btn btn-main w-100 justify-content-center mt-2">مشاوره رایگان <i class="bi bi-arrow-left"></i></a></li>
-    </ul>
-  </div>
-</header>
 
 <!-- ═══════════════════════════════════════
      INNER HERO SECTION
@@ -141,22 +45,22 @@
           <h3 class="fw-bold text-dark mb-2">ارسال پیام مستقیم</h3>
           <p class="text-muted fs-7 mb-4">فرم زیر را پر کنید؛ کارشناسان سُل وب کمتر از ۲۴ ساعت با شما تماس می‌گیرند.</p>
           
-          <form action="/contact" method="POST" class="d-flex flex-column gap-4">
-            <div role="status" class="small" hidden></div>
+          <form id="consult" action="/contact" method="POST" class="d-flex flex-column gap-4">
+            <div role="status" class="small" <%= locals.feedback ? "" : "hidden" %>><%= locals.feedback %></div>
             <div class="row g-3">
               <div class="col-md-6">
                 <label for="clientName" class="form-label fs-7 text-dark fw-bold mb-2">نام و نام خانوادگی</label>
-                <input type="text" class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="clientName" name="name" required placeholder="مثال: علی شبانی">
+                <input type="text" class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="clientName" name="name" maxlength="100" required placeholder="مثال: علی شبانی">
               </div>
               <div class="col-md-6">
                 <label for="clientPhone" class="form-label fs-7 text-dark fw-bold mb-2">شماره تماس</label>
-                <input type="tel" class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none text-start" id="clientPhone" name="phone" required placeholder="۰۹۱۲۳۴۵۶۷۸۹">
+                <input type="tel" class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none text-start" id="clientPhone" name="phone" required pattern="[+0-9۰-۹٠-٩ ()\-]{7,20}" title="شماره تماس ۷ تا ۲۰ کاراکتر" placeholder="۰۹۱۲۳۴۵۶۷۸۹">
               </div>
             </div>
 
             <div>
               <label for="clientEmail" class="form-label fs-7 text-dark fw-bold mb-2">ایمیل</label>
-              <input type="email" name="email" id="clientEmail" autocomplete="email" required dir="ltr"
+              <input type="email" name="email" maxlength="254" pattern=".+@.+[.].+" id="clientEmail" autocomplete="email" required dir="ltr"
                      class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2 px-3 rounded-3 shadow-none">
             </div>
             <div>
@@ -171,7 +75,7 @@
 
             <div>
               <label for="clientMessage" class="form-label fs-7 text-dark fw-bold mb-2">شرح مختصر ایده یا پروژه</label>
-              <textarea class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="clientMessage" name="message" rows="4" required placeholder="درباره بیزینس و فیچرهای مدنظرتان بنویسید..."></textarea>
+              <textarea class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="clientMessage" name="message" maxlength="5000" rows="4" required placeholder="درباره بیزینس و فیچرهای مدنظرتان بنویسید..."></textarea>
             </div>
 
             <div class="mt-2">
@@ -218,55 +122,4 @@
 <!-- ═══════════════════════════════════════
      FOOTER
 ═══════════════════════════════════════ -->
-<footer class="footer-sol">
-  <div class="footer-inner">
-    <div class="container">
-      <div class="row g-5">
-        <div class="col-lg-4">
-          <a href="/" class="footer-brand text-decoration-none"><%- include('partials/brand', { onDark: true }) %></a>
-          <p style="white-space: pre-line"><%= locals.siteSetting?.footerText ?? 'تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.' %></p>
-        </div>
-        <div class="col-6 col-lg-2">
-          <h6>خدمات</h6>
-          <ul class="footer-links">
-            <li><a href="/services"><i class="bi bi-chevron-left"></i>توسعه وب اختصاصی</a></li>
-            <li><a href="/services"><i class="bi bi-chevron-left"></i>رابط کاربری مایع</a></li>
-          </ul>
-        </div>
-        <div class="col-6 col-lg-2">
-          <h6>دسترسی سریع</h6>
-          <ul class="footer-links">
-            <li><a href="/"><i class="bi bi-chevron-left"></i>صفحه اصلی</a></li>
-            <li><a href="/portfolio"><i class="bi bi-chevron-left"></i>نمونه کارها</a></li>
-            <li><a href="/packages"><i class="bi bi-chevron-left"></i>پکیج‌ها</a></li>
-          </ul>
-        </div>
-        <div class="col-lg-4">
-          <h6>تماس با ما</h6>
-          <ul class="footer-links mb-4">
-            <li><a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>"><i class="bi bi-envelope"></i><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a></li>
-          </ul>
-          <div class="footer-trust">
-            <div class="trust-badge"><i class="bi bi-patch-check-fill"></i> <span>اینماد</span></div>
-            <div class="trust-badge"><i class="bi bi-lock-fill"></i> <span>پرداخت امن</span></div>
-          </div>
-        </div>
-      </div>
-      <hr class="footer-divider" />
-      <div class="d-flex justify-content-between align-items-center">
-        <p style="font-size:.825rem;margin:0;color:rgba(255,255,255,.4);">© ۱۴۰۵ آژانس سُل وب. تمامی حقوق محفوظ است.</p>
-      </div>
-    </div>
-  </div>
-  <%- include('partials/pwa') %>
-</footer>
-
-<!-- ═══════════ Back To Top ═══════════ -->
-<button id="backToTop" aria-label="رفتن به بالای صفحه"><i class="bi bi-chevron-up"></i></button>
-
-<!-- ═══════════ Scripts ═══════════ -->
-<script src="/assets/js/jquery-3.7.1.min.js"></script>
-<script src="/assets/js/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/script.js"></script>
-</body>
-</html>
+<%- include('partials/footer') %>

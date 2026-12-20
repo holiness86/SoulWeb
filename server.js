@@ -376,8 +376,8 @@ app.get('/', async (req, res) => {
     ]);
 
     res.render('index', {
-      projects:portfolio,
-      plans:packages,
+      portfolio,
+      packages,
       siteSetting
     });
 

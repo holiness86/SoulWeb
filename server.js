@@ -11,10 +11,7 @@ const mediaLibrary = require('./media-library')
 const actions = require('./admin-actions')
 const { requireAdminAuth } = require('./middlewares/auth')
 const production = process.env.NODE_ENV === 'production'
-if (production && (!process.env.SESSION_SECRET || !process.env.MONGO_URL)) {
-  throw new Error('Production requires SESSION_SECRET and MONGO_URL')
-}
-const DB_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/SoulWeb'
+const mongoUrl = require('./mongo-url')
 const PORT = process.env.PORT || 3000
 const app = express()
 
@@ -44,7 +41,10 @@ app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(methodOverride('_method'))
 if (production) app.set('trust proxy', 1)
-app.use(require('./middlewares/session')({ production, mongoUrl: require.main === module ? DB_URL : null }))
+const createSession = require('./middlewares/session')
+const sessions = express.Router()
+if (require.main !== module) sessions.use(createSession({ production }))
+app.use(sessions)
 app.use(require('./middlewares/flash'))
 app.use(require('./routes/public'))
 push.install(app)
@@ -72,8 +72,15 @@ app.use((req, res) => res.status(404).render('404'))
 app.use(require('./middlewares/error'))
 module.exports = app
 
-if (require.main === module) uploadStorage.initialize()
-  .then(() => mongoose.connect(DB_URL))
+async function initialize() {
+  const uri = mongoUrl()
+  if (production && !process.env.SESSION_SECRET) throw new Error('Production requires SESSION_SECRET')
+  await uploadStorage.initialize()
+  await mongoose.connect(uri)
+  sessions.use(createSession({ production, client: mongoose.connection.getClient() }))
+}
+
+if (require.main === module) initialize()
   .then(migrateTeamMembers)
   .then(async () => {
     await Client.createIndexes()

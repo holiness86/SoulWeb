@@ -2,9 +2,9 @@ const session = require('express-session')
 const { MongoStore } = require('connect-mongo')
 const { randomBytes } = require('node:crypto')
 
-module.exports = ({ production, mongoUrl }) => session({
+module.exports = ({ production, client }) => session({
   secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-  store: mongoUrl ? MongoStore.create({ mongoUrl }) : undefined,
+  store: client ? MongoStore.create({ client }) : undefined,
   resave: false,
   saveUninitialized: false,
   cookie: {

@@ -1,8 +1,9 @@
-const cacheName = 'soulweb-static-v3'
+const cacheName = 'soulweb-static-v4-' + (self.assetRevision || 'local')
 const offline = '/static/offline.html'
-const pages = ['/', '/services', '/about', '/contact']
+const pages = ['/', '/services', '/about', '/contact', '/blog']
 const core = [offline, '/manifest.json', '/assets/js/pwa.js', '/assets/css/brand.css',
-  '/static/icon-180.png', '/static/icon-192.png', '/static/icon-512.png']
+  '/static/icon-180.png', '/static/icon-192.png', '/static/icon-512.png',
+  '/static/icon-maskable-192.png', '/static/icon-maskable-512.png']
 const assets = [
   ...['home', 'style', 'bootstrap.rtl.min', 'page-banners'].map(name => '/assets/css/' + name + '.css'),
   ...['home', 'script', 'page-banners', 'bootstrap.bundle.min', 'jquery-3.7.1.min'].map(name => '/assets/js/' + name + '.js'),
@@ -42,13 +43,16 @@ self.addEventListener('activate', event => {
 
 async function navigate(request, url) {
   const path = url.pathname.replace(/\/$/, '') || '/'
-  const isPublic = pages.includes(path) && !url.search
+  const article = /^\/blog\/[^/]+$/.test(path)
+  const isPublic = !url.search && (pages.includes(path) || article)
   const cache = await caches.open(cacheName).catch(() => null)
   try {
     const response = await fetch(request)
+    if (cache && isPublic && [404, 410].includes(response.status)) await cache.delete(path)
     if (cache && isPublic && response.headers.get('Content-Type')?.includes('text/html')) {
       if (response.status >= 500) return await cache.match(path) || response
       await storeResponse(cache, path, response)
+      if (article) await limit(cache, '/blog/', 24)
     }
     return response
   } catch {
@@ -60,41 +64,64 @@ async function navigate(request, url) {
   }
 }
 
+async function limit(cache, prefix, count) {
+  const keys = (await cache.keys()).filter(key => new URL(key.url).pathname.startsWith(prefix))
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - count)).map(key => cache.delete(key)))
+}
+
+async function cacheFirst(request, key) {
+  const cache = await caches.open(cacheName).catch(() => null)
+  const saved = await cache?.match(key)
+  if (saved) return saved
+  const response = await fetch(request)
+  if (cache && !response.headers.get('Content-Type')?.includes('text/html')) {
+    await storeResponse(cache, key, response)
+  }
+  return response
+}
+
+// Uploaded covers can change independently of a deployment.
+async function image(request, path) {
+  const cache = await caches.open(cacheName).catch(() => null)
+  try {
+    const response = await fetch(request)
+    if (cache) {
+      if ([404, 410].includes(response.status)) await cache.delete(path)
+      const size = Number(response.headers.get('Content-Length'))
+      if (size > 0 && size <= 3145728 && response.headers.get('Content-Type')?.startsWith('image/')) {
+        await storeResponse(cache, path, response)
+        await limit(cache, '/uploads/', 32)
+      }
+    }
+    return response
+  } catch {
+    return await cache?.match(path) || Response.error()
+  }
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== location.origin ||
       request.headers.has('Range') || request.headers.has('Authorization')) return
+  const path = url.pathname
   if (request.mode === 'navigate') {
     event.respondWith(navigate(request, url))
     return
   }
-  const path = url.pathname
-  const publicImage = request.destination === 'image' &&
-    /^\/uploads\/(portfolio|banners)\/[\w.-]+\.(png|jpe?g|gif|webp|avif)$/i.test(path) &&
-    pages.includes(new URL(request.referrer || '/', location.origin).pathname)
-  if (!core.includes(path) && !assets.includes(path) &&
-      !publicImage && !/^\/static\/icon-(maskable-)?\d+\.png$/.test(path)) return
-  if (url.search && !path.endsWith('.woff2')) return
-  event.respondWith((async () => {
-    const cache = await caches.open(cacheName).catch(() => null)
-    try {
-      const response = await fetch(request)
-      if (cache && publicImage) {
-        const size = Number(response.headers.get('Content-Length'))
-        if (response.status === 404 || response.status === 410) await cache.delete(path)
-        if (size > 0 && size <= 3145728 && response.headers.get('Content-Type')?.startsWith('image/')) {
-          await storeResponse(cache, path, response)
-          const images = (await cache.keys()).filter(key => new URL(key.url).pathname.startsWith('/uploads/'))
-          await Promise.all(images.slice(0, Math.max(0, images.length - 32)).map(key => cache.delete(key)))
-        }
-      } else if (cache) await storeResponse(cache, path, response)
-      return response
-    } catch {
-      return await cache?.match(path) || Response.error()
-    }
-  })())
+  if (core.includes(path) || /^\/(assets|static)\/.+\.(css|js|woff2?|ttf|svg|png|jpe?g|gif|webp|avif|ico)$/i.test(path)) {
+    const key = path.endsWith('.woff2') ? path : url.href
+    event.respondWith(cacheFirst(request, key))
+    return
+  }
+  if (request.destination !== 'image' || url.search || !request.referrer ||
+      !/^\/uploads\/(portfolio|banners|blog|media)\/[\w.-]+\.(png|jpe?g|gif|webp|avif)$/i.test(path)) return
+  const source = new URL(request.referrer)
+  if (source.origin === location.origin && (pages.includes(source.pathname) || source.pathname.startsWith('/blog/'))) {
+    event.respondWith(image(request, path))
+  }
 })
+
 self.addEventListener('push', event => {
   let data
   try { data = event.data?.json() } catch {}

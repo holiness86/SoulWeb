@@ -1,14 +1,12 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#165dce">
-<title>سُل وب | بدون اتصال</title>
+<%- include('layouts/head', {pageTitle: 'سُل وب | بدون اتصال', pageDescription: 'اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.', privatePage: true}) %>
 <style>
 body{margin:0;display:grid;place-items:center;min-height:100vh;text-align:center;font:16px/2 Tahoma,sans-serif;color:#142545;background:#f4f7ff}
 main{padding:2rem}img,button{border-radius:1rem}button{background:#165dce;color:white;font:inherit;border:0;padding:.4rem 1.6rem;cursor:pointer}
 </style>
+</head>
+<body>
 <main><img src="/static/icon-192.png" width="92" height="92" alt="سُل وب">
 <h1>اتصال برقرار نشد</h1><p>اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</p>
-<button onclick="location.reload()">تلاش دوباره</button></main>
+<button onclick="location.reload()">تلاش دوباره</button> <a href="/">صفحه اصلی</a></main>
+</body>
 </html>

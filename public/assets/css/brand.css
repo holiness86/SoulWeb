@@ -100,3 +100,30 @@
 [data-pwa="portfolio"] button:hover { background:#104da9; }
 [data-pwa="portfolio"] [role=status]:not(:empty) { width:100%; text-align:center; color:white; padding:0 1rem 1rem; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+[data-install][hidden] { display:none !important }
+.sw-install {
+  display:inline-flex; gap:.35rem; align-items:center; justify-content:center;
+  min-width:40px; min-height:40px; padding:.45rem .8rem; border-radius:2rem;
+  background:#165dce; color:white; font:inherit; font-weight:600; font-size:.875rem;
+  cursor:pointer; border:0; white-space:nowrap;
+}
+.sw-install:hover { background:#104da9 }
+.sw-install:focus-visible { outline:3px solid #639fff; outline-offset:3px }
+.sw-install-help {
+  width:min(90vw,25rem); color:var(--bs-body-color,#142545);
+  background:var(--bs-body-bg,white); border:0; padding:1.6rem; border-radius:1.5rem;
+  line-height:2; margin:auto; box-shadow:0 12px 50px #06183233;
+}
+.sw-install-help::backdrop { background:#091e4166 }
+.sw-install-help h2 { font-size:1.25rem; font-weight:700 }
+.admin-header .sw-install span { display:none }
+@media (max-width:1199px) {
+  header .sw-install { padding:.35rem }
+  header .sw-install span { display:none }
+}
+@media (max-width:480px) {
+  .admin-header .header-actions { gap:.2rem }
+  .admin-header .sw-install { min-width:34px; min-height:34px }
+}
+@media (display-mode:standalone) { [data-install] { display:none !important } }

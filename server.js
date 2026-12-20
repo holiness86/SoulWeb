@@ -2,18 +2,14 @@ require('dotenv').config({ quiet: true })
 const express    = require('express')
 const mongoose   = require('mongoose')
 const path       = require('path')
-const session    = require('express-session');
 const methodOverride = require('method-override');
 const uploadStorage = require('./upload-storage')
 const push = require('./push')
 const Client    = require('./models/client.model')
-const Ticket    = require('./models/Ticket.model')
 const migrateTeamMembers = require('./migrations/team-members')
 const mediaLibrary = require('./media-library')
 const actions = require('./admin-actions')
-const { MongoStore } = require('connect-mongo')
 const { requireAdminAuth } = require('./middlewares/auth')
-const { randomBytes } = require('node:crypto')
 const production = process.env.NODE_ENV === 'production'
 if (production && (!process.env.SESSION_SECRET || !process.env.MONGO_URL)) {
   throw new Error('Production requires SESSION_SECRET and MONGO_URL')
@@ -25,14 +21,9 @@ const app = express()
 // ─────────────────────────────────────────
 //  MIDDLEWARE
 // ─────────────────────────────────────────
+app.locals.themeColor = require('./public/manifest.json').theme_color
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, 'views'))
-app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
-// Missing uploads must not fall through to an obsolete copy in the deployment.
-app.use('/uploads', (req, res) => res.status(404).render('404', { pagePath: req.originalUrl.split('?')[0] }))
-app.get(['/manifest.json', '/static/manifest.json', '/static/manifest.webmanifest'], (req, res) =>
-  res.type('application/manifest+json').sendFile(path.join(__dirname, 'manifest.json')))
-app.use(express.static(path.join(__dirname, 'public')))
 app.disable('x-powered-by')
 app.use((req, res, next) => {
   res.locals.pagePath = req.path
@@ -40,25 +31,20 @@ app.use((req, res, next) => {
   if (req.get('sec-fetch-site') === 'cross-site' && !['GET','HEAD'].includes(req.method)) return res.sendStatus(403)
   next()
 })
+app.use(['/sw-admin', '/api', '/clients'], (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store')
+  next()
+})
+app.use(require('./routes/pwa'))
+app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
+// Missing uploads must not fall through to an obsolete copy in the deployment.
+app.use('/uploads', (req, res) => res.status(404).render('404', { pagePath: req.originalUrl.split('?')[0] }))
+app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(methodOverride('_method'))
-if(process.env.NODE_ENV==='production'){
-  app.set('trust proxy',1)
-}
-app.use(session({
-  secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-  store: require.main === module ? MongoStore.create({ mongoUrl: DB_URL }) : undefined,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.NODE_ENV==='production',
-    httpOnly: true,
-    sameSite:'lax',
-    maxAge: 1000 * 60 * 60 * 24 // 1 day
-  }
-}));
-
+if (production) app.set('trust proxy', 1)
+app.use(require('./middlewares/session')({ production, mongoUrl: require.main === module ? DB_URL : null }))
 app.use(require('./middlewares/flash'))
 app.use(require('./routes/public'))
 push.install(app)
@@ -66,44 +52,7 @@ app.locals.richText = require('./controllers/rich-text')
 app.locals.mediaProfiles = mediaLibrary.profiles
 app.use('/sw-admin', actions.notices)
 app.post('/sw-admin/actions/:token/undo', requireAdminAuth, actions.undo)
-
-
-// ─────────────────────────────────────────
-// ADMIN LOCALS — اطلاعات مشترک هدر و سایدبار
-// ─────────────────────────────────────────
-
-app.use('/sw-admin', async (req, res, next) => {
-    const admin = req.session?.user;
-
-    if (!admin) return next();
-
-    try {
-        const name = String(admin.name || 'مدیر').trim();
-        const words = name.split(/\s+/).filter(Boolean);
-
-        res.locals.adminUser = {
-            name: name,
-            role: admin.role || 'مدیر',
-            initials: words.slice(0, 2).map(w => w[0]).join('')
-        };
-
-        const openTickets = await Ticket.countDocuments({
-            status: 'open'
-        });
-
-        res.locals.ticketBadge = openTickets;
-        res.locals.notifCount = openTickets;
-
-    } catch (err) {
-        console.error('Admin locals error:', err);
-
-        res.locals.ticketBadge = 0;
-        res.locals.notifCount = 0;
-    }
-
-    next();
-});
-
+app.use('/sw-admin', require('./middlewares/admin'))
 
 app.use(require('./routes/dashboard'))
 app.use(require('./routes/projects'))

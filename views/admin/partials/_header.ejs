@@ -41,6 +41,7 @@
 
   <!-- Actions -->
   <div class="header-actions">
+    <%- include('../../partials/install') %>
     <% if (locals.access && locals.access('tickets')) { %>
       <span data-pwa="tickets"><button type="button" class="hdr-btn" data-push hidden title="اعلان تیکت‌ها" aria-label="اعلان تیکت‌ها"><i class="bi bi-phone-vibrate"></i></button></span>
     <% } %>

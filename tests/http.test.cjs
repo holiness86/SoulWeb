@@ -45,8 +45,11 @@ test('production entry point, public pages, admin navigation and writes', { time
   }
   const links = new Set()
   const checkPage = async (path, code = 200) => {
-    const html = await (await request(path, null, code)).text()
-    for (const tag of ['<title>', 'name="description"', 'name="viewport"', 'rel="canonical"', 'property="og:title"', 'property="og:url"']) {
+    const response = await request(path, null, code)
+    if (path.startsWith('/sw-admin')) assert.match(response.headers.get('cache-control'), /no-store/)
+    const html = await response.text()
+    assert.match(html, /data-install/, path)
+    for (const tag of ['<title>', 'name="description"', 'name="viewport"', 'name="theme-color"', 'name="apple-mobile-web-app-capable"', 'rel="apple-touch-icon"', 'rel="manifest"', '/assets/js/pwa.js', 'rel="canonical"', 'property="og:title"', 'property="og:url"']) {
       assert.equal(html.split('</head>')[0].split(tag).length, 2, path + ' ' + tag)
     }
     for (const [,url] of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) if (!url.startsWith('//')) links.add(url)

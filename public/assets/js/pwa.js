@@ -1,33 +1,88 @@
 (() => {
-  if (!window.isSecureContext || !('serviceWorker' in navigator)) return
-  const registration = navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' })
-    .then(() => navigator.serviceWorker.ready).catch(() => null)
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const mode = matchMedia('(display-mode: standalone)')
+  const supported = window.isSecureContext && 'serviceWorker' in navigator
+  const installs = document.querySelectorAll('[data-install]')
+  let standalone = Boolean(navigator.standalone || mode.matches)
+  let pending = null
+  let busy = false
+  let registrationFailed = false
+
+  function updateButtons() {
+    for (const button of installs) {
+      button.hidden = standalone
+      button.disabled = busy
+    }
+  }
+
+  function help() {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'sw-install-help'
+    dialog.setAttribute('aria-labelledby', 'install-heading')
+    const heading = document.createElement('h2')
+    heading.id = 'install-heading'
+    heading.textContent = 'نصب سُل وب'
+    const message = document.createElement('p')
+    if (!window.isSecureContext) message.textContent = 'برای نصب، نشانی سایت را با HTTPS باز کنید.'
+    else if (registrationFailed) message.textContent = 'آماده‌سازی برنامه انجام نشد. اتصال را بررسی و صفحه را دوباره بارگذاری کنید.'
+    else if (ios) message.textContent = 'در Safari روی دکمهٔ اشتراک‌گذاری بزنید، «افزودن به صفحهٔ اصلی» (Add to Home Screen) و سپس «افزودن» را انتخاب کنید.'
+    else message.textContent = 'از منوی مرورگر «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را انتخاب کنید. اگر این گزینه را نمی‌بینید، نصب قبلی برنامه را بررسی کنید یا سایت را در Chrome یا Edge باز کنید.'
+    const close = document.createElement('button')
+    close.type = 'button'
+    close.className = 'sw-install'
+    close.textContent = 'متوجه شدم'
+    close.onclick = () => dialog.close()
+    dialog.append(heading, message, close)
+    dialog.onclose = () => dialog.remove()
+    document.body.append(dialog)
+    dialog.showModal()
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    if (!installs.length || standalone) return
+    event.preventDefault()
+    pending = event
+    updateButtons()
+  })
+  window.addEventListener('appinstalled', () => {
+    standalone = true
+    pending = null
+    updateButtons()
+  })
+  mode.addEventListener?.('change', event => {
+    standalone = Boolean(navigator.standalone || event.matches)
+    updateButtons()
+  })
+  for (const button of installs) button.addEventListener('click', async () => {
+    if (busy || standalone) return
+    if (!pending) return help()
+    const prompt = pending
+    pending = null
+    busy = true
+    updateButtons()
+    try {
+      await prompt.prompt()
+      if ((await prompt.userChoice)?.outcome === 'accepted') standalone = true
+    } catch { help() }
+    finally { busy = false; updateButtons() }
+  })
+  updateButtons()
+  if (!supported) return
+  const registration = navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+    .then(() => navigator.serviceWorker.ready)
+    .catch(error => {
+      registrationFailed = true
+      console.warn('Service worker registration failed', error)
+      return null
+    })
+
   const controls = document.querySelector('[data-pwa]')
   if (!controls) return
   const topic = controls.dataset.pwa
   const tickets = topic === 'tickets'
   const button = controls.querySelector('[data-push]')
-  const install = controls.querySelector('[data-install]')
   const status = controls.querySelector('[role=status]')
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
-
-  if (install && !standalone) {
-    window.addEventListener('beforeinstallprompt', event => {
-      event.preventDefault()
-      install.hidden = false
-      install.onclick = async () => {
-        install.hidden = true
-        await event.prompt()
-      }
-    })
-    window.addEventListener('appinstalled', () => { install.hidden = true })
-    if (ios) {
-      install.hidden = false
-      install.onclick = () => { status.textContent = 'از منوی اشتراک‌گذاری، افزودن به صفحهٔ اصلی (Add to Home Screen) را انتخاب کنید و برنامه را از آنجا باز کنید.' }
-    }
-  }
   if (ios && !standalone && tickets) {
     button.hidden = false
     button.onclick = () => alert('برای اعلان‌ها، از منوی اشتراک‌گذاری «افزودن به صفحهٔ اصلی» را بزنید و برنامه را از آنجا باز کنید.')

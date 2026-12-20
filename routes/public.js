@@ -22,6 +22,8 @@ app.get('/about', async (req, res) => {
 });
 
 app.get('/contact', async (req, res) => {
-    res.render('contact', { feedback: req.flash('contact'), siteSetting: await Setting.findOne().lean() });
+    const feedback = req.flash('contact')
+    if (feedback) res.set('Cache-Control', 'private, no-store')
+    res.render('contact', { feedback, siteSetting: await Setting.findOne().lean() });
 });
 module.exports = app

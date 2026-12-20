@@ -19,7 +19,17 @@ const packageSchema = new mongoose.Schema({
   },
   isActive:    { type: Boolean, default: true },
   isFeatured:  { type: Boolean, default: false },
-  order:       { type: Number, default: 0 }
+  order:       { type: Number, default: 0 },
+  sales:{
+    type:Number,
+    default:0,
+    min:0,
+  },
+  views:{
+    type:Number,
+    default:0,
+    min:0,
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Package', packageSchema);

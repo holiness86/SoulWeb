@@ -22,7 +22,20 @@ const portfolioSchema = new mongoose.Schema({
   liveUrl:   { type: String },
   isPublished: { type: Boolean, default: false },
   isFeatured:  { type: Boolean, default: false },
-  order:       { type: Number, default: 0 }        // display sort order
+  order:       { type: Number, default: 0 }  ,      // display sort order
+  views:{
+    type:Number,
+    default:0,
+    min:0,
+  },
+  seoKeywords:{
+    type:String,
+    trim:true
+  },metaDescription:{
+    type:String,
+    trim:true,
+    maxlength:160
+  }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Portfolio', portfolioSchema);

@@ -1,77 +1,17 @@
-<% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'home' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
 <%
   const settings = locals.siteSetting || {};
   const seo = settings.seo || {};
-  const pageTitle = seo.metaTitle || ((settings.siteName || 'سُل وب') + ' — طراحی وب‌سایت حرفه‌ای');
-  const pageDescription = seo.metaDescription || 'سُل وب؛ طراحی و توسعه وب‌سایت، فروشگاه اینترنتی و راهکارهای دیجیتال حرفه‌ای.';
+  const pageTitle = seo.metaTitle || ((settings.siteName || 'سُل وب') + ' — طراحی و توسعه وب‌سایت');
+  const pageDescription = seo.metaDescription || 'سُل وب؛ طراحی و توسعه وب‌سایت، فروشگاه اینترنتی و راهکارهای دیجیتال.';
   const projects = Array.isArray(locals.portfolio) ? locals.portfolio : [];
   const plans = Array.isArray(locals.packages) ? locals.packages : [];
   const safeWebUrl = value => /^https?:\/\//i.test(String(value || '').trim()) ? String(value).trim() : '';
 %>
-<%- include('layouts/head', {pageTitle, pageDescription}) %>
-  <meta name="color-scheme" content="light dark">
-  <% if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
-  <script>
-    try {
-      var savedTheme = localStorage.getItem('sol-theme');
-      document.documentElement.dataset.bsTheme = savedTheme === 'dark' || savedTheme === 'light'
-        ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch (_) {}
-  </script>
-  <link rel="preload" href="/assets/css/Fonts/YekanBakh-VF.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
-  <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/assets/css/home.css">
-  <script src="/assets/js/home.js" defer></script>
-  <link rel="stylesheet" href="/assets/css/page-banners.css">
-  <script src="/assets/js/page-banners.js" defer></script>
-</head>
-<body class="home-page">
-  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-  <%- include('partials/home/header') %>
-  <main id="main" tabindex="-1">
-    <% if (pageBanners.length) { %>
-<%- include('partials/page-banners', { pageBanners, pageKey: 'home', bannerTitle: 'سُل وب — طراحی وب‌سایت حرفه‌ای' }) %>
-<% } else { %>
-<section class="hero home-container" id="home" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="availability"><span aria-hidden="true"></span>آماده پروژه جدید هستیم!</p>
-        <h1 id="hero-title">ما وب‌سایت‌هایی می‌سازیم که <em>روح دارند</em></h1>
-        <p class="hero-description">وب‌سایت‌هایی مبتنی بر آخرین فناوری‌ها، با طراحی بی‌نظیر و عملکردی که کسب‌وکار شما را متحول می‌کند.</p>
-        <div class="button-group">
-          <a class="home-button home-button--primary" href="#portfolio">نمونه کارها <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></a>
-          <a class="home-button home-button--outline" href="/contact">مشاوره رایگان <i class="bi bi-chat-dots" aria-hidden="true"></i></a>
-        </div>
-        <dl class="hero-stats">
-          <% [['+۱۵۰','پروژه موفق'],['+۸۰','مشتری راضی'],['۵ سال','تجربه'],['۹۸٪','رضایت مشتری']].forEach(function(stat) { %>
-            <div><dt><%= stat[1] %></dt><dd><%= stat[0] %></dd></div>
-          <% }); %>
-        </dl>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit--outer"></div><div class="orbit orbit--inner"></div>
-        <div class="soul-mark"><%- include('partials/brand', { variant: 'mark', decorative: true }) %></div>
-        <div class="art-label art-label--top"><span class="art-icon"><i class="bi bi-check-lg"></i></span><span>پروژه تحویل داده شد!<small>از ایده تا تجربه‌ای ماندگار</small></span></div>
-        <div class="art-label art-label--bottom"><span class="art-icon art-icon--star"><i class="bi bi-star-fill"></i></span><span>رضایت ۱۰۰٪<small>طراحی با دقت، توسعه با عشق</small></span></div>
-        <span class="art-caption" lang="en" dir="ltr">DESIGNED WITH SOUL.</span>
-      </div>
-    </section>
-<% } %>
-    <%- include('partials/home/services') %>
-    <%- include('partials/home/workflow') %>
-    <section class="metrics-section" id="stats" aria-label="سُل وب در یک نگاه">
-      <dl class="home-container metrics-grid">
-        <% [['trophy','+۱۵۰','پروژه موفق'],['people','+۸۰','مشتری راضی'],['calendar-check','۵ سال','تجربه'],['hand-thumbs-up','۹۸٪','رضایت مشتری']].forEach(function(stat) { %>
-          <div data-reveal><i class="bi bi-<%= stat[0] %>" aria-hidden="true"></i><dt><%= stat[2] %></dt><dd><%= stat[1] %></dd></div>
-        <% }); %>
-      </dl>
-    </section>
-    <%- include('partials/home/portfolio', { projects, safeWebUrl }) %>
-    <%- include('partials/home/packages', { plans }) %>
-    <%- include('partials/home/testimonials') %>
-  </main>
-  <%- include('partials/home/footer', { settings, safeWebUrl }) %>
-  <a class="back-to-top" href="#home" aria-label="رفتن به بالای صفحه"><i class="bi bi-chevron-up" aria-hidden="true"></i></a>
-</body>
-</html>
+<%- include('layouts/public', {route:'/',pageTitle,pageDescription}) %>
+<%- include('partials/hero', {pageKey:'home',label:pageTitle}) %>
+<%- include('partials/home/services') %>
+<%- include('partials/home/workflow') %>
+<%- include('partials/home/portfolio', {projects,safeWebUrl}) %>
+<%- include('partials/home/packages', {plans}) %>
+<%- include('partials/home/testimonials') %>
+<%- include('partials/footer') %>

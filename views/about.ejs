@@ -1,134 +1,47 @@
-<% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'about' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
-<%- include('layouts/public', {"route":"/about","pageTitle":"درباره ما — سُل وب","pageDescription":"با تیم سُل وب، رویکرد ما و تجربه‌مان در ساخت محصولات دیجیتال آشنا شوید."} ) %>
-
-
-<!-- ═══════════════════════════════════════
-     INNER HERO SECTION
-═══════════════════════════════════════ -->
-<% if (pageBanners.length) { %>
-<%- include('partials/page-banners', { pageBanners, pageKey: 'about', bannerTitle: 'درباره ما' }) %>
-<% } else { %>
-<section class="hero-section" style="min-height: 55vh; padding-bottom: var(--section-py);">
-  <div class="floating-parallax hero-blob hero-blob-1" data-speed="0.1" aria-hidden="true"></div>
-  <div class="floating-parallax hero-blob hero-blob-2" data-speed="0.14" aria-hidden="true"></div>
-  <div class="hero-dots" aria-hidden="true"></div>
-
-  <div class="container text-center">
-    <div class="row py-5">
-      <div class="col-lg-8 hero-content mx-auto">
-        <div class="hero-badge mx-auto">
-          <span class="badge-dot"></span>
-          داستان خلق یک ایده
-        </div>
-        <h1 class="hero-title">
-          درباره آژانس دیجیتال <span class="hero-title-accent">سُل وب</span>
-        </h1>
-        <p style="white-space: pre-line" class="hero-subtitle mx-auto"><% if (locals.siteSetting?.aboutIntro != null) { %><%= siteSetting.aboutIntro %><% } else { %>ما روح و اصالت را به کدهای مرده تزریق می‌کنیم تا پلتفرمی پویا، سریع و فراتر از استانداردهای روز برای بیزینس شما بسازیم.<% } %></p>
-      </div>
+<%- include('layouts/public', {route:'/about',pageTitle:'درباره تیم سُل وب',pageDescription:'با اعضای تیم سُل وب و شیوه همکاری ما در طراحی و پیاده‌سازی وب‌سایت آشنا شوید.'}) %>
+<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'تیم',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'ما طراح و توسعه‌دهنده وب هستیم. روی سایت‌های معرفی خدمات، فروشگاه‌های اینترنتی و ابزارهای مدیریت کسب‌وکار کار می‌کنیم.'}) %>
+<section class="home-section home-container">
+  <div class="row align-items-center gx-4 gx-lg-5 gy-5">
+    <div class="col-lg-6">
+      <span class="eyebrow">شیوه همکاری</span>
+      <h2 class="mb-3">طراحی را از کار روزمره شما شروع می‌کنیم</h2>
+      <p class="prose"><%= locals.siteSetting?.aboutText || 'برای طراحی یک فروشگاه، هم مسیر خرید مشتری را بررسی می‌کنیم، هم کاری را که تیم شما بعد از ثبت سفارش انجام می‌دهد. این دو مسیر مشخص می‌کنند چه صفحه‌هایی بسازیم و چه اطلاعاتی در پنل مدیریت نمایش دهیم.' %></p>
+      <a class="text-link mt-3" href="/#how">مراحل همکاری <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+    </div>
+    <div class="col-lg-6">
+      <% for (const [icon,title,copy] of [['phone','طراحی برای اندازه‌های مختلف','چیدمان صفحه را با فضای موبایل، تبلت و دسکتاپ تطبیق می‌دهیم.'],['layout-sidebar','مدیریت محتوا','با هم مشخص می‌کنیم کدام بخش‌ها باید از پنل قابل تغییر باشند.'],['chat-square-text','بازبینی با شما','پیش از انتشار، مسیرهای اصلی سایت را با هم مرور می‌کنیم.']]) { %>
+        <div class="d-flex gap-3 align-items-start value-row"><span class="service-icon flex-shrink-0"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h3><%= title %></h3><p><%= copy %></p></div></div>
+      <% } %>
     </div>
   </div>
 </section>
-<% } %>
-
-<!-- ═══════════════════════════════════════
-     ABOUT CONTENT & CORE VALUES
-═══════════════════════════════════════ -->
-<section class="about-section py-5 position-relative">
-  <div class="container py-4">
-    <div class="row g-5 align-items-center">
-      <div class="col-lg-6 reveal">
-        <span class="section-tag mb-3">
-          <i class="bi bi-shield-check"></i>
-          ماموریت سُل وب
-        </span>
-        <h2 class="fw-bold text-dark mb-4" style="line-height: 1.5;">دمیدن روحی تازه در کالبد وب‌سایت‌ها</h2>
-        <p class="text-muted fs-6" style="white-space: pre-line; line-height: 1.9; text-align: justify;"><% if (locals.siteSetting?.aboutText != null) { %><%= siteSetting.aboutText %><% } else { %>سُل وب به عنوان یک آژانس پریمیوم در حوزه طراحی و توسعه وب، با هدف پایان دادن به قالب‌های تکراری و آماده پا به میدان گذاشته است. تمرکز اصلی ما بر پیاده‌سازی زیرساخت‌های مهندسی‌شده با ساختار منظم <span class="text-main fw-bold">Node.js و معماری MVC</span> است. ما باور داریم که هر برند بزرگی نیاز به یک اثر هنری دیجیتال منحصربه‌فرد دارد که با سرعت خارق‌العاده و امنیت نفوذناپذیر، مخاطبانش را شیفته خود کند.<% } %></p>
-      </div>
-      <div class="col-lg-6 reveal reveal-delay-1">
-        <div class="card-sol card-tilt tilt-1 p-4">
-          <div class="row g-4">
-            <div class="col-6">
-              <div class="p-3 border-start border-main border-3">
-                <h3 class="fw-bold text-main mb-1">۱۰۰٪</h3>
-                <p class="text-muted fs-7 mb-0">کدنویسی اختصاصی</p>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="p-3 border-start border-main border-3">
-                <h3 class="fw-bold text-main mb-1">A+</h3>
-                <p class="text-muted fs-7 mb-0">گرید پرفورمنس و سرعت</p>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="p-3 border-start border-main border-3">
-                <h3 class="fw-bold text-main mb-1">UI/UX</h3>
-                <p class="text-muted fs-7 mb-0">طراحی شیشه‌ای مایع</p>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="p-3 border-start border-main border-3">
-                <h3 class="fw-bold text-main mb-1">۲۴/۷</h3>
-                <p class="text-muted fs-7 mb-0">پشتیبانی و مانیتورینگ</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════
-     TEAM MEMBERS SECTION
-═══════════════════════════════════════ -->
-<% if (members.length) { %>
-<section class="team-section py-5 bg-soft">
-  <div class="container py-5">
-    <div class="text-center mb-5 reveal">
-      <span class="section-tag">
-        <i class="bi bi-people-fill"></i>
-        تیم ما
-      </span>
-      <h2 class="section-title">معماران اصلی سُل وب</h2>
-      <p class="section-subtitle mx-auto">تخصص، تعهد و نوآوری در کنار هم برای خلق بهترین‌ها</p>
-    </div>
-
+<section class="home-section home-section--tinted">
+  <div class="home-container">
+    <header class="section-heading"><h2>اعضای تیم</h2></header>
     <div class="row g-4 justify-content-center">
-      <% members.forEach((member, index) => { %>
-        <div class="col-md-5 col-lg-4 reveal reveal-delay-<%= index % 2 + 1 %>">
-          <div class="card-sol card-tilt tilt-<%= index % 2 + 2 %> h-100 text-center" data-cursor-hover>
-            <div class="mx-auto rounded-circle overflow-hidden mb-4 d-flex align-items-center justify-content-center" style="width:120px;height:120px;background:linear-gradient(135deg,var(--main-400),var(--main-600));color:#fff;">
-              <% const image = safeImage(member.image); if (image) { %>
-                <img class="w-100 h-100 object-fit-cover" src="<%= image %>" alt="<%= member.name %>" loading="lazy">
-              <% } else { %><i class="bi bi-<%= member.avatarIcon %>" style="font-size:3.5rem" aria-hidden="true"></i><% } %>
+      <% for (const member of locals.members || []) { const image = safeImage(member.image) %>
+        <div class="col-md-6 col-lg-4">
+          <article class="service-card h-100 text-center align-items-center" data-reveal>
+            <div class="team-avatar mb-3">
+              <% if (image) { %><img width="104" height="104" src="<%= image %>" alt="<%= member.name %>" loading="lazy" decoding="async">
+              <% } else { %><i class="bi bi-<%= member.avatarIcon %>" aria-hidden="true"></i><% } %>
             </div>
-            <h4 class="fw-bold text-dark"><%= member.name %></h4>
-            <p class="text-main fw-semibold fs-7 mb-3"><%= member.position %></p>
-            <% if (member.bio) { %><p class="text-muted fs-7"><%= member.bio %></p><% } %>
-            <% if (member.skills.length) { %>
-              <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-2" aria-label="مهارت‌ها">
-                <% member.skills.forEach(skill => { %><li class="badge text-bg-light"><%= skill %></li><% }) %>
-              </ul>
-            <% } %>
-            <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-              <% member.contacts.forEach(contact => { const href = contactHref(contact.value); %>
-                <% if (href) { %>
-                  <a class="social-link btn-sm" href="<%= href %>" aria-label="<%= contact.title %>" title="<%= contact.title %>"><i class="bi bi-<%= contact.icon %>"></i></a>
-                <% } else { %>
-                  <span title="<%= contact.title %>"><i class="bi bi-<%= contact.icon %>" aria-hidden="true"></i> <%= contact.title %><% if (contact.value !== '#') { %> · <bdi><%= contact.value %></bdi><% } %></span>
-                <% } %>
-              <% }) %>
+            <h3><%= member.name %></h3><span class="eyebrow"><%= member.position %></span>
+            <% if (member.bio) { %><p><%= member.bio %></p><% } %>
+            <% if (member.skills?.length) { %><ul class="list-unstyled d-flex flex-wrap justify-content-center gap-2" aria-label="مهارت‌ها">
+              <% for (const skill of member.skills) { %><li class="skill"><%= skill %></li><% } %>
+            </ul><% } %>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mt-auto">
+              <% for (const item of member.contacts || []) { const href = contactHref(item.value)
+                if (href) { %><a class="icon-button" href="<%= href %>" aria-label="<%= item.title + '، ' + member.name %>"><i class="bi bi-<%= item.icon %>" aria-hidden="true"></i></a>
+                <% } else if (item.value !== '#') { %><span><%= item.title %> <bdi><%= item.value %></bdi></span><% }
+              } %>
             </div>
-          </div>
+          </article>
         </div>
-      <% }) %>
-
+      <% } %>
     </div>
+    <% if (!locals.members?.length) { %><%- include('partials/empty',{icon:'people',text:'هنوز معرفی اعضای تیم منتشر نشده است.',url:'/contact',action:'ارتباط با تیم'}) %><% } %>
   </div>
 </section>
-<% } %>
-
-<!-- ═══════════════════════════════════════
-     FOOTER
-═══════════════════════════════════════ -->
 <%- include('partials/footer') %>

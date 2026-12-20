@@ -1,3 +1,4 @@
-<% for (const [url, label] of [['/','صفحه اصلی'],['/services','خدمات'],['/portfolio','نمونه کارها'],['/packages','پکیج‌ها'],['/blog','وبلاگ'],['/about','درباره ما'],['/contact','تماس با ما']]) { %>
-  <li><a href="<%= url %>" <% if (route === url) { %>class="active" aria-current="page"<% } %>><%= label %></a></li>
+<% const home = route === '/' ? '' : '/'
+  for (const [url, label] of [[home+'#home','خانه'],['/services','خدمات'],[home+'#portfolio','نمونه‌کارها'],[home+'#packages','پکیج‌ها'],['/blog','وبلاگ'],['/about','درباره ما'],['/contact','تماس']]) { %>
+  <a href="<%= url %>" <% if (url === route || url === '#home') { %>aria-current="page"<% } %>><%= label %></a>
 <% } %>

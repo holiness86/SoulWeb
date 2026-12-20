@@ -1,5 +1,4 @@
-.page-banners{padding-top:calc(var(--header-h, 90px) + 24px);background:var(--color-bg, #fff)}
-.page-banners--home{padding-top:24px}
+.page-banners{padding-top:24px;background:var(--color-bg, #fff)}
 .page-banner-slides img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
 .page-banners [hidden]{display:none!important}
 .page-banner-controls{display:flex;justify-content:center;align-items:center;gap:20px;padding:16px;background:var(--color-bg, #fff);color:var(--color-text-primary, #172554)}

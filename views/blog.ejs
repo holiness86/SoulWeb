@@ -1,25 +1,33 @@
-<%- include('layouts/public', {route:'/blog', pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب', pageDescription:post?.excerpt || 'نوشته‌های تیم سُل وب درباره طراحی و توسعه وب'}) %>
-<section class="container blog-page">
-  <% if (post) { %>
-    <article class="mx-auto">
-      <a href="/blog"><i class="bi bi-arrow-right"></i> همه نوشته‌ها</a>
-      <h1 class="my-4"><%= post.title %></h1>
-      <p class="mb-4"><%= post.author %> · <%= post.createdAt.toLocaleDateString('fa-IR') %></p>
-      <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt %>"><% } %>
-      <div class="article-body"><%- post.body %></div>
-    </article>
-  <% } else { %>
-    <h1 class="mb-5">وبلاگ سُل وب</h1>
-    <% if (!posts.length) { %><p>هنوز نوشته‌ای منتشر نشده است.</p><a href="/services">آشنایی با خدمات ما</a><% } %>
-    <div class="row g-4">
+<% const dateOf = item => item.publishedAt || item.createdAt
+   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'یادداشت‌های تیم سُل وب درباره انتخاب امکانات، طراحی و توسعه وب‌سایت.' %>
+<%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
+<% if (post) { %>
+  <article class="home-container reading home-section">
+    <a class="text-link" href="/blog"><i class="bi bi-arrow-right" aria-hidden="true"></i>همه نوشته‌ها</a>
+    <h1 class="my-4"><%= post.title %></h1>
+    <p class="byline mb-4"><%= post.author %> · <time datetime="<%= dateOf(post).toISOString() %>"><%= dateOf(post).toLocaleDateString('fa-IR') %></time></p>
+    <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4 w-100" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt || '' %>" fetchpriority="high"><% } %>
+    <div class="article-body"><%- post.body %></div>
+  </article>
+<% } else { %>
+  <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'یادداشت‌های',accent:'سُل وب',intro}) %>
+  <section class="home-container home-section" aria-label="نوشته‌ها">
+    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز نوشته‌ای منتشر نشده است.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
+    <div class="portfolio-grid">
       <% for (const item of posts) { %>
-        <div class="col-md-6 col-lg-4"><article class="card rounded-4 overflow-hidden h-100">
-          <% if (/^\/uploads\//.test(item.coverImage)) { %><img class="card-img-top" src="<%= item.coverImage %>" alt="<%= item.coverImageAlt %>" loading="lazy"><% } %>
-          <div class="card-body p-4"><h2 class="h4"><a class="stretched-link" href="/blog/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a></h2>
-          <p><%= item.excerpt %></p></div>
-        </article></div>
+        <article class="project-card position-relative" data-reveal>
+          <div class="project-image">
+            <% if (/^\/uploads\//.test(item.coverImage)) { %><img src="<%= item.coverImage %>" alt="<%= item.coverImageAlt || '' %>" loading="lazy" decoding="async">
+            <% } else { %><i class="bi bi-journal-text" aria-hidden="true"></i><% } %>
+          </div>
+          <div class="project-body">
+            <% if (dateOf(item)) { %><time class="card-label" datetime="<%= dateOf(item).toISOString() %>"><%= dateOf(item).toLocaleDateString('fa-IR') %></time><% } %>
+            <h2 class="h5 my-2"><a class="stretched-link" href="/blog/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a></h2>
+            <p><%= item.excerpt %></p>
+          </div>
+        </article>
       <% } %>
     </div>
-  <% } %>
-</section>
+  </section>
+<% } %>
 <%- include('partials/footer') %>

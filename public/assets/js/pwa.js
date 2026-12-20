@@ -17,26 +17,31 @@
   }
 
   function help() {
+    if (document.querySelector('.sw-install-help[open]')) return
     const dialog = document.createElement('dialog')
     dialog.className = 'sw-install-help'
+    dialog.setAttribute('aria-describedby', 'install-instructions')
     dialog.setAttribute('aria-labelledby', 'install-heading')
     const heading = document.createElement('h2')
     heading.id = 'install-heading'
     heading.textContent = 'نصب سُل وب'
     const message = document.createElement('p')
+    message.id = 'install-instructions'
     if (!window.isSecureContext) message.textContent = 'برای نصب، نشانی سایت را با HTTPS باز کنید.'
     else if (registrationFailed) message.textContent = 'آماده‌سازی برنامه انجام نشد. اتصال را بررسی و صفحه را دوباره بارگذاری کنید.'
     else if (ios) message.textContent = 'در Safari روی دکمهٔ اشتراک‌گذاری بزنید، «افزودن به صفحهٔ اصلی» (Add to Home Screen) و سپس «افزودن» را انتخاب کنید.'
     else message.textContent = 'از منوی مرورگر «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را انتخاب کنید. اگر این گزینه را نمی‌بینید، نصب قبلی برنامه را بررسی کنید یا سایت را در Chrome یا Edge باز کنید.'
     const close = document.createElement('button')
     close.type = 'button'
+    close.autofocus = true
     close.className = 'sw-install'
     close.textContent = 'متوجه شدم'
     close.onclick = () => dialog.close()
     dialog.append(heading, message, close)
     dialog.onclose = () => dialog.remove()
     document.body.append(dialog)
-    dialog.showModal()
+    if (typeof dialog.showModal === 'function') dialog.showModal()
+    else { dialog.remove(); window.alert(message.textContent) }
   }
 
   window.addEventListener('beforeinstallprompt', event => {
@@ -121,6 +126,7 @@
     render(Boolean(current && (await sync(current)).enabled))
     button.onclick = async () => {
       button.disabled = true
+      button.setAttribute('aria-busy', 'true')
       try {
         if (!active && Notification.permission !== 'granted' &&
             await Notification.requestPermission() !== 'granted') {
@@ -143,7 +149,7 @@
           'اعلان‌های این بخش روی این دستگاه قطع شدند.')
       } catch {
         message('تغییر اعلان‌ها انجام نشد. اتصال و دسترسی مرورگر را بررسی کنید.')
-      } finally { button.disabled = false }
+      } finally { button.disabled = false; button.removeAttribute('aria-busy') }
     }
   }
   function refresh() {

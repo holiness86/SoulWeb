@@ -3,19 +3,17 @@
   <div class="home-container">
     <header class="section-heading" data-reveal>
       <span class="eyebrow">نظرات مشتریان</span>
-      <h2 id="testimonials-title">تجربه همکاری با ما</h2>
-
+      <h2 id="testimonials-title">مشتریان درباره همکاری چه می‌گویند؟</h2>
     </header>
     <div class="testimonial-grid">
       <% reviews.forEach(function (item) { %>
         <figure class="testimonial-card" data-reveal>
-          <div class="rating" aria-label="<%= item.rating %> از ۵"><%= '★'.repeat(item.rating) %></div>
+          <div class="rating" role="img" aria-label="<%= item.rating %> از ۵"><%= '★'.repeat(item.rating) %></div>
           <blockquote><%= item.text %></blockquote>
           <figcaption><span class="avatar" aria-hidden="true"><%= (item.authorName || 'م').slice(0,1) %></span><span><strong><%= item.authorName || 'مشتری' %></strong><small><%= item.authorRole %></small></span></figcaption>
         </figure>
       <% }); %>
     </div>
-
   </div>
 </section>
 <% } %>

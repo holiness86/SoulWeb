@@ -1,0 +1,14 @@
+<% const pageBanners = (locals.siteSetting?.banners || []).filter(b => (b.page || 'about') === pageKey && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(b.url || '')) %>
+<% if (pageBanners.length) { %>
+  <%- include('page-banners',{pageBanners, pageKey, bannerTitle: label}) %>
+<% } else if (pageKey === 'home') { %>
+  <%- include('home/hero') %>
+<% } else { %>
+  <section class="inner-hero text-center" aria-labelledby="page-title">
+    <div class="home-container">
+      <span class="inner-label"><%= label %></span>
+      <h1 id="page-title"><%= title %> <em><%= accent %></em></h1>
+      <p><%= intro %></p>
+    </div>
+  </section>
+<% } %>

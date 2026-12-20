@@ -1,0 +1,7 @@
+<% const info = locals.siteSetting || {} %>
+<ul class="footer-links contact-links">
+  <% if (info.phone) { %><li><a href="tel:<%= info.phone %>"><i class="bi bi-telephone" aria-hidden="true"></i><bdi><%= info.phone %></bdi></a></li><% } %>
+  <% if (info.email) { %><li><a href="mailto:<%= info.email %>"><i class="bi bi-envelope" aria-hidden="true"></i><bdi><%= info.email %></bdi></a></li><% } %>
+  <% if (info.address) { %><li><i class="bi bi-geo-alt" aria-hidden="true"></i><%= info.address %></li><% } %>
+  <% if (!locals.hideForm) { %><li><a href="/contact#consult"><i class="bi bi-chat-dots" aria-hidden="true"></i>فرم تماس با تیم</a></li><% } %>
+</ul>

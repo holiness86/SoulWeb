@@ -1,12 +1,11 @@
-<%- include('layouts/head', {pageTitle: 'سُل وب | بدون اتصال', pageDescription: 'اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.', privatePage: true}) %>
-<style>
-body{margin:0;display:grid;place-items:center;min-height:100vh;text-align:center;font:16px/2 Tahoma,sans-serif;color:#142545;background:#f4f7ff}
-main{padding:2rem}img,button{border-radius:1rem}button{background:#165dce;color:white;font:inherit;border:0;padding:.4rem 1.6rem;cursor:pointer}
-</style>
-</head>
-<body>
-<main><img src="/static/icon-192.png" width="92" height="92" alt="سُل وب">
-<h1>اتصال برقرار نشد</h1><p>اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</p>
-<button onclick="location.reload()">تلاش دوباره</button> <a href="/">صفحه اصلی</a></main>
-</body>
-</html>
+<%- include('layouts/public',{route:'',pageTitle:'سُل وب | بدون اتصال',pageDescription:'در حال حاضر دسترسی به شبکه برقرار نیست.',privatePage:true}) %>
+<section class="home-container status-page">
+  <i class="bi bi-wifi-off display-3" aria-hidden="true"></i>
+  <h1>اتصال برقرار نشد</h1>
+  <p>نسخه آفلاین این صفحه در دسترس نیست. پس از اتصال دوباره تلاش کنید.</p>
+  <div class="button-group justify-content-center">
+    <button class="home-button home-button--primary" type="button" data-reload>تلاش دوباره</button>
+    <a class="home-button home-button--outline" href="/">صفحه اصلی</a>
+  </div>
+</section>
+<%- include('partials/footer') %>

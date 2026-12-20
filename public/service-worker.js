@@ -6,7 +6,7 @@ const core = [offline, '/manifest.json', '/assets/js/pwa.js', '/assets/css/brand
   '/static/icon-maskable-192.png', '/static/icon-maskable-512.png']
 const assets = [
   ...['home', 'style', 'bootstrap.rtl.min', 'page-banners'].map(name => '/assets/css/' + name + '.css'),
-  ...['home', 'script', 'page-banners', 'bootstrap.bundle.min', 'jquery-3.7.1.min'].map(name => '/assets/js/' + name + '.js'),
+  ...['home', 'script', 'page-banners'].map(name => '/assets/js/' + name + '.js'),
   '/assets/css/Fonts/YekanBakh-VF.ttf',
   '/assets/css/icons-1.13.1/font/bootstrap-icons.min.css',
   '/assets/css/icons-1.13.1/font/fonts/bootstrap-icons.woff2',

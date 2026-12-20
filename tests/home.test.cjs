@@ -14,7 +14,7 @@ test('empty collections render useful content and navigation without JavaScript'
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /<main id="main" tabindex="-1">/);
   assert.match(html, /<details class="mobile-menu">/);
-  assert.match(html, /نمونه‌کارها به‌زودی/);
+  assert.match(html, /نمونه‌کاری برای نمایش نداریم/);
   assert.match(html, /برای انتخاب راهکار مناسب/);
   assert.doesNotMatch(html, /id="preloader"|href="#"|\.html["']/);
   for (const match of html.matchAll(/href="#([^"]+)"/g)) {
@@ -35,7 +35,7 @@ test('project data, category filtering and package features survive rendering', 
   assert.match(html, /<p>متن توضیح<\/p>/);
   assert.match(html, /package-card--featured/);
   assert.match(html, /پرداخت آنلاین/);
-  assert.match(html, /aria-label="مشاوره رایگان برای پکیج ویژه"/);
+  assert.match(html, /aria-label="درخواست مشاوره برای پکیج ویژه"/);
 });
 
 test('untrusted data is escaped and executable project/media URLs are rejected', async () => {

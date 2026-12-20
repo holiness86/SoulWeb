@@ -1,34 +1,17 @@
-<header class="site-header" id="siteHeader">
-  <div class="container header-flex">
-
-    <div class="glass-segment seg-brand">
-      <a class="navbar-brand" href="/"><%- include('./brand') %></a>
+<header class="home-header" id="siteHeader">
+  <div class="home-container header-inner">
+    <a class="home-brand" href="<%= route === '/' ? '#home' : '/' %>" aria-label="سُل وب، صفحهٔ اصلی"><%- include('brand') %></a>
+    <nav class="desktop-nav" aria-label="منوی اصلی"><%- include('nav') %></nav>
+    <div class="header-actions">
+      <%- include('install') %>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="حالت تاریک" aria-pressed="false" hidden><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+      <a class="home-button home-button--primary header-cta" href="/contact#consult">گفت‌وگو درباره پروژه</a>
+      <details class="mobile-menu">
+        <summary class="icon-button" aria-label="منوی اصلی"><i class="bi bi-list" aria-hidden="true"></i></summary>
+        <nav aria-label="منوی موبایل"><%- include('nav') %>
+          <a class="home-button home-button--primary" href="/contact#consult">گفت‌وگو درباره پروژه</a>
+        </nav>
+      </details>
     </div>
-
-    <nav class="glass-segment seg-nav d-none d-lg-flex" aria-label="منوی اصلی">
-      <ul class="nav-pills-liquid"><%- include('./nav') %></ul>
-    </nav>
-
-    <div class="glass-segment seg-actions">
-      <%- include('./install') %>
-      <button class="btn-theme-toggle" id="themeToggle" aria-label="تغییر تم">
-        <i class="bi bi-moon-stars-fill"></i>
-      </button>
-      <a href="/contact" class="btn btn-main btn-sm d-none d-lg-inline-flex align-items-center gap-1">
-        مشاوره رایگان
-        <i class="bi bi-arrow-left"></i>
-      </a>
-      <button class="navbar-toggler d-lg-none" type="button"
-              data-bs-toggle="collapse" data-bs-target="#mobileNavPanel"
-              aria-controls="mobileNavPanel" aria-expanded="false" aria-label="باز کردن منو">
-        <i class="bi bi-list" style="font-size:1.3rem;"></i>
-      </button>
-    </div>
-
-  </div>
-
-  <!-- پنل موبایل -->
-  <div class="collapse mobile-nav-panel glass-segment" id="mobileNavPanel">
-    <ul class="mobile-nav-links"><%- include('./nav') %></ul>
   </div>
 </header>

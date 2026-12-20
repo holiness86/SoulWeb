@@ -3,16 +3,15 @@
   'use strict';
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = matchMedia('(hover: hover) and (pointer: fine)');
   const themeButton = document.getElementById('themeToggle');
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
   function syncTheme(theme) {
     root.dataset.bsTheme = theme;
     themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
-    themeButton.setAttribute('aria-label', theme === 'dark' ? 'فعال کردن تم روشن' : 'فعال کردن تم تاریک');
     themeButton.querySelector('i').className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
   }
+  themeButton.hidden = false;
   syncTheme(root.dataset.bsTheme);
   themeButton.addEventListener('click', () => {
     const theme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
@@ -91,22 +90,25 @@
       revealObserver.observe(element);
       element.addEventListener('animationend', () => element.classList.remove('reveal-enter'), { once: true });
     });
-    new IntersectionObserver(entries => {
+    if (art) new IntersectionObserver(entries => {
       art.classList.toggle('is-in-view', entries[0].isIntersecting && !motion.matches);
     }).observe(art);
   }
   motion.addEventListener('change', () => {
     if (motion.matches) {
       document.querySelectorAll('.reveal-enter').forEach(element => element.classList.remove('reveal-enter'));
-      art.classList.remove('is-in-view');
+      art?.classList.remove('is-in-view');
     }
   });
 
   // Only one frame is scheduled for a batch of scroll/resize events.
+  document.querySelector('[data-reload]')?.addEventListener('click', () => location.reload());
+  const back = document.querySelector('.back-to-top');
   const progress = document.querySelector('.scroll-progress');
   let scrollFrame = 0;
   function updateProgress() {
     scrollFrame = 0;
+    back.hidden = scrollY < innerHeight;
     const range = root.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${range > 0 ? Math.max(0, Math.min(1, scrollY / range)) : 0})`;
   }
@@ -118,38 +120,17 @@
   addEventListener('load', queueProgress);
   updateProgress();
 
-  // The CSS cursor always works independently. This halo is purely decorative.
-  const halo = document.createElement('div');
-  halo.className = 'cursor-halo';
-  halo.setAttribute('aria-hidden', 'true');
-  document.body.append(halo);
-  let cursorFrame = 0;
-  let x = 0;
-  let y = 0;
-  let interactive = false;
-  function hideHalo() {
-    cancelAnimationFrame(cursorFrame);
-    cursorFrame = 0;
-    halo.classList.remove('is-visible', 'is-pressed');
+  function imageFallback(image) {
+    if (!(image instanceof HTMLImageElement) || !image.closest('.project-image,.team-avatar')) return;
+    if (image.hidden) return;
+    image.hidden = true;
+    const fallback = document.createElement('i');
+    fallback.className = 'bi bi-image';
+    fallback.setAttribute('aria-hidden', 'true');
+    image.after(fallback);
   }
-  document.addEventListener('pointermove', event => {
-    if (!pointer.matches || motion.matches || event.pointerType !== 'mouse') return hideHalo();
-    // Leave selection and form entry completely unobstructed.
-    if (event.target.closest('p,h1,h2,h3,blockquote,input,textarea,[contenteditable="true"]') || event.buttons) return hideHalo();
-    x = event.clientX;
-    y = event.clientY;
-    interactive = !!event.target.closest('a,button,summary');
-    if (!cursorFrame) cursorFrame = requestAnimationFrame(() => {
-      cursorFrame = 0;
-      halo.style.transform = `translate3d(${x}px,${y}px,0) scale(${interactive ? 1.35 : 1})`;
-      halo.classList.add('is-visible');
-    });
-  }, { passive: true });
-  document.addEventListener('pointerdown', hideHalo, { passive: true });
-  document.addEventListener('pointerleave', hideHalo);
-  document.addEventListener('keydown', hideHalo);
-  addEventListener('blur', hideHalo);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) hideHalo(); });
-  pointer.addEventListener('change', hideHalo);
-  motion.addEventListener('change', hideHalo);
+  document.addEventListener('error', event => imageFallback(event.target), true);
+  document.querySelectorAll('.project-image img,.team-avatar img').forEach(image => {
+    if (image.complete && !image.naturalWidth) imageFallback(image);
+  });
 })();

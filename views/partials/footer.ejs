@@ -1,54 +1,36 @@
 </main>
-<footer class="footer-sol">
-  <div class="footer-inner">
-    <div class="container">
-      <div class="row g-5">
-        <div class="col-lg-4">
-          <a href="/" class="footer-brand text-decoration-none"><%- include('./brand', { onDark: true }) %></a>
-          <p style="white-space: pre-line"><%= locals.siteSetting?.footerText ?? 'تیم سُل وب روح وب‌سایت‌ها را می‌آفریند. ما پلتفرم‌هایی توسعه می‌دهیم که نه‌تنها هویت بصری منحصربه‌فردی دارند، بلکه بیزینس شما را متحول می‌کنند.' %></p>
-        </div>
-        <div class="col-6 col-lg-2">
-          <h6>خدمات</h6>
-          <ul class="footer-links">
-            <li><a href="/services"><i class="bi bi-chevron-left"></i>توسعه وب اختصاصی</a></li>
-            <li><a href="/services"><i class="bi bi-chevron-left"></i>رابط کاربری مایع</a></li>
-          </ul>
-        </div>
-        <div class="col-6 col-lg-2">
-          <h6>دسترسی سریع</h6>
-          <ul class="footer-links">
-            <li><a href="/blog">وبلاگ</a></li>
-            <li><a href="/"><i class="bi bi-chevron-left"></i>صفحه اصلی</a></li>
-            <li><a href="/portfolio"><i class="bi bi-chevron-left"></i>نمونه کارها</a></li>
-            <li><a href="/packages"><i class="bi bi-chevron-left"></i>پکیج‌ها</a></li>
-          </ul>
-        </div>
-        <div class="col-lg-4">
-          <h6>تماس با ما</h6>
-          <ul class="footer-links mb-4">
-            <li><a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>"><i class="bi bi-envelope"></i><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a></li>
-          </ul>
-          <div class="footer-trust">
-            <div class="trust-badge"><i class="bi bi-patch-check-fill"></i> <span>اینماد</span></div>
-            <div class="trust-badge"><i class="bi bi-lock-fill"></i> <span>پرداخت امن</span></div>
-          </div>
+<footer class="home-footer">
+  <div class="home-container">
+    <div class="footer-grid">
+      <div class="footer-intro">
+        <a class="home-brand" href="/"><%- include('brand', {onDark:true}) %></a>
+        <p><%= locals.siteSetting?.footerText || 'سُل وب، تیم طراحی رابط کاربری و توسعه وب‌سایت و فروشگاه اینترنتی.' %></p>
+        <div class="social-links">
+          <% for (const [key,label] of [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['github','گیت‌هاب']]) {
+            const url = locals.siteSetting?.socialLinks?.[key]
+            if (/^https?:\/\//i.test(url)) { %>
+            <a href="<%= url %>" class="icon-button" aria-label="<%= label %>"><i class="bi bi-<%= key %>" aria-hidden="true"></i></a>
+          <% } } %>
         </div>
       </div>
-      <hr class="footer-divider" />
-      <div class="d-flex justify-content-between align-items-center">
-        <p style="font-size:.825rem;margin:0;color:rgba(255,255,255,.4);">© ۱۴۰۵ آژانس سُل وب. تمامی حقوق محفوظ است.</p>
-      </div>
+      <nav aria-label="خدمات"><h2>خدمات</h2><ul class="footer-links">
+        <li><a href="/services#custom">توسعه اختصاصی</a></li>
+        <li><a href="/services#wordpress">وردپرس</a></li>
+        <li><a href="/services#store">فروشگاه اینترنتی</a></li>
+        <li><a href="/services#design">طراحی رابط کاربری</a></li>
+      </ul></nav>
+      <nav aria-label="دسترسی سریع"><h2>سُل وب</h2><ul class="footer-links">
+        <li><a href="/#portfolio">نمونه‌کارها</a></li><li><a href="/#packages">پکیج‌ها</a></li>
+        <li><a href="/blog">وبلاگ</a></li><li><a href="/about">درباره ما</a></li>
+      </ul></nav>
+      <div><h2>ارتباط با ما</h2><%- include('contact-links') %></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <%= new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric'}).format(new Date()) %> سُل وب</p>
+      <%- include('pwa') %>
     </div>
   </div>
-  <%- include('./pwa') %>
 </footer>
-
-<!-- ═══════════ Back To Top ═══════════ -->
-<button id="backToTop" aria-label="رفتن به بالای صفحه"><i class="bi bi-chevron-up"></i></button>
-
-<!-- ═══════════ Scripts ═══════════ -->
-<script src="/assets/js/jquery-3.7.1.min.js"></script>
-<script src="/assets/js/bootstrap.bundle.min.js"></script>
-<script src="/assets/js/script.js"></script>
+<a class="back-to-top" href="#top" aria-label="بازگشت به بالای صفحه" hidden><i class="bi bi-chevron-up" aria-hidden="true"></i></a>
 </body>
 </html>

@@ -94,15 +94,15 @@ test('public pages replace only their hero and retain fallback and legacy about 
   });
   const banner = { url: '/uploads/banners/abc-123.png', name: 'Banner' };
   const fallback = await render('about', []);
-  assert.match(fallback, /داستان خلق یک ایده/);
+  assert.match(fallback, /id="page-title"/);
   assert.doesNotMatch(fallback, /data-page-banners/);
   const legacy = await render('about', [banner]);
   assert.match(legacy, /data-page-banners/);
-  assert.doesNotMatch(legacy, /داستان خلق یک ایده|درباره آژانس دیجیتال/);
-  assert.match(legacy, /ماموریت سُل وب/);
+  assert.doesNotMatch(legacy, /id="page-title"|درباره آژانس دیجیتال/);
+  assert.match(legacy, /شیوه همکاری/);
   assert.match(legacy, /<h1 class="banner-sr-only">درباره ما/);
   const moved = await render('about', [{ ...banner, page: 'home' }]);
-  assert.match(moved, /داستان خلق یک ایده/);
+  assert.match(moved, /id="page-title"/);
   assert.doesNotMatch(moved, /data-page-banners/);
   for (const [file, page] of [['index', 'home'], ['about', 'about'], ['services', 'services'], ['contact', 'contact']]) {
     const html = await render(file, [{ ...banner, page }, { ...banner, url: '/uploads/banners/def-456.jpg', page }]);

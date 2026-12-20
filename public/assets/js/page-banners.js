@@ -10,6 +10,11 @@ document.querySelectorAll('[data-page-banners]').forEach(function (root) {
   }
   root.querySelector('[data-banner-prev]').addEventListener('click', function () { show(active - 1); });
   root.querySelector('[data-banner-next]').addEventListener('click', function () { show(active + 1); });
+  controls.addEventListener('keydown', function (event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(active + (event.key === 'ArrowLeft' ? 1 : -1));
+  });
   controls.hidden = false;
   show(0);
 });

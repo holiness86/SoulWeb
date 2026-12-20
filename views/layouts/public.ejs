@@ -1,34 +1,28 @@
 <%- include('head') %>
+  <% const seo = locals.siteSetting?.seo || {} %>
+  <meta name="color-scheme" content="light dark">
+  <% if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
   <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('sol-theme') || 'light';
-        document.documentElement.setAttribute('data-bs-theme', t);
-      } catch (e) {}
-    })();
+    try {
+      var savedTheme = localStorage.getItem('sol-theme');
+      document.documentElement.dataset.bsTheme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (_) {}
   </script>
-
+  <link rel="preload" href="/assets/css/Fonts/YekanBakh-VF.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
-  <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/assets/css/page-banners.css">
-  <script src="/assets/js/page-banners.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/home.css">
+  <script src="/assets/js/home.js" defer></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <% if (locals.siteSetting?.banners?.some(item => (item.page || 'about') === (route.slice(1) || 'home'))) { %>
+    <link rel="stylesheet" href="/assets/css/page-banners.css">
+    <script src="/assets/js/page-banners.js" defer></script>
+  <% } %>
+  <% if (route === '/contact') { %><script src="/assets/js/script.js" defer></script><% } %>
 </head>
-<body>
-
-<!-- ═══════════ SVG Defs مشترک ═══════════ -->
-<svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="goo-filter">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
-      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo" />
-      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-    </filter>
-  </defs>
-</svg>
-
-<!-- ═══════════ Scroll Progress ═══════════ -->
-<div id="scrollProgress" aria-hidden="true"></div>
-
-<%- include('../partials/header') %>
-<main id="main">
+<body id="top" class="home-page <%= route === '/' ? 'front-page' : 'inner-page' %>">
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <%- include('../partials/header') %>
+  <main id="main" tabindex="-1">

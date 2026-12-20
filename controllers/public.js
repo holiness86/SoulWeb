@@ -5,13 +5,13 @@ const Portfolio = require('../models/portfolio.model')
 const Review    = require('../models/review.model')
 const Package   = require('../models/package.model')
 const BlogPost  = require('../models/blogPost.model')
-const Setting   = require('../models/setting.model')
+const siteSettings = require('../controllers/site-settings')
 exports.home = async (req, res) => {
   const [portfolio, packages, reviews, siteSetting] = await Promise.all([
     Portfolio.find({ isPublished: true }).sort({ order: 1 }),
     Package.find({ isActive: true }).sort({ order: 1, createdAt: -1 }),
     Review.find({ isPublished: true, isApproved: true }).sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
-    Setting.findOne().lean()
+    siteSettings()
   ]);
 
   res.render('index', {
@@ -63,18 +63,18 @@ exports.contact = async (req, res) => {
       colorVariant: 'warning'
     }).catch(error => console.warn('Ticket activity failed', error.name))
 
-    respond(200, 'تیکت شما با موفقیت ثبت شد')
+    respond(200, 'پیام شما با موفقیت ثبت شد.')
   } catch (err) {
-    respond(500, 'خطا در ثبت تیکت')
+    respond(500, 'پیام ثبت نشد. لطفاً دوباره تلاش کنید.')
   }
 }
 
 const richText = require('./rich-text')
 exports.blog = async (req, res, next) => {
   const filter = { status: 'published' }
-  const siteSetting = await Setting.findOne().lean()
+  const siteSetting = await siteSettings()
   if (!req.params.slug) {
-    const posts = await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt').sort({ publishedAt: -1 }).lean()
+    const posts = await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt').sort({ publishedAt: -1 }).lean()
     return res.render('blog', { posts, post: null, siteSetting })
   }
   const post = await BlogPost.findOneAndUpdate({ ...filter, slug: req.params.slug }, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean()

@@ -16,6 +16,6 @@
 <% } else { %>
   <img class="brand-logo<%= mark ? ' brand-logo--mark' : '' %><%= locals.onDark ? ' brand-logo--on-dark' : '' %>"
        src="<%= directory + (mark ? 'Soulweb-Logo.webp' : 'SW-Soulweb-logo.webp') %>"
-       width="<%= mark ? 512 : 400 %>" height="<%= mark ? 512 : 265 %>"
+       decoding="async" width="<%= mark ? 512 : 400 %>" height="<%= mark ? 512 : 265 %>"
        alt="<%= locals.decorative ? '' : 'سُل وب' %>">
 <% } %>

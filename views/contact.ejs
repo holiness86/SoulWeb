@@ -1,125 +1,47 @@
-<% const pageBanners = ((locals.siteSetting || {}).banners || []).filter(banner => (banner.page || 'about') === 'contact' && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(banner.url || '')); %>
-<%- include('layouts/public', {"route":"/contact","pageTitle":"تماس با ما — سُل وب","pageDescription":"برای مشاوره و شروع پروژه طراحی وب‌سایت با سُل وب در تماس باشید."} ) %>
-
-
-<!-- ═══════════════════════════════════════
-     INNER HERO SECTION
-═══════════════════════════════════════ -->
-<% if (pageBanners.length) { %>
-<%- include('partials/page-banners', { pageBanners, pageKey: 'contact', bannerTitle: 'تماس با ما' }) %>
-<% } else { %>
-<section class="hero-section" style="min-height: 55vh; padding-bottom: var(--section-py);">
-  <div class="floating-parallax hero-blob hero-blob-1" data-speed="0.1" aria-hidden="true"></div>
-  <div class="floating-parallax hero-blob hero-blob-2" data-speed="0.13" aria-hidden="true"></div>
-  <div class="hero-dots" aria-hidden="true"></div>
-
-  <div class="container text-center">
-    <div class="row py-5">
-      <div class="col-lg-8 hero-content mx-auto">
-        <div class="hero-badge mx-auto">
-          <span class="badge-dot"></span>
-          شروع هم‌افزایی و خلق پروژه شما
+<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای طراحی سایت یا تغییر سایت فعلی، نیازها و راه ارتباطی خود را برای تیم سُل وب بفرستید.'}) %>
+<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه‌تان',accent:'صحبت کنیم',intro:'اگر برای انتخاب نوع سایت مطمئن نیستید، بگویید مخاطبان شما چه کسانی هستند و می‌خواهید چه کاری در سایت انجام دهند.'}) %>
+<section class="home-container home-section">
+  <div class="row gx-4 gx-lg-5 gy-5">
+    <div class="col-lg-5">
+      <span class="eyebrow">شروع همکاری</span>
+      <h2 class="mb-3">چه اطلاعاتی بفرستم؟</h2>
+      <p class="prose">کسب‌وکارتان را کوتاه معرفی کنید. اگر سایت دارید، نشانی آن و بخشی را که می‌خواهید تغییر کند بنویسید. اگر زمان مشخصی برای راه‌اندازی در نظر دارید، آن را هم ذکر کنید.</p>
+      <% if (locals.siteSetting?.phone || locals.siteSetting?.email || locals.siteSetting?.address) { %>
+        <h3 class="mt-4 mb-2">راه‌های ارتباطی</h3><%- include('partials/contact-links',{hideForm:true}) %>
+      <% } %>
+    </div>
+    <div class="col-lg-7">
+      <form id="consult" class="service-card contact-form" action="/contact" method="post" aria-labelledby="form-title">
+        <h2 id="form-title" class="h4">ارسال پیام</h2>
+        <p>همه فیلدها به‌جز نوع پروژه ضروری‌اند.</p>
+        <div class="row g-3">
+          <% for (const [name,label,type,max,auto] of [['name','نام و نام خانوادگی','text',100,'name'],['phone','شماره تماس','tel',20,'tel'],['email','ایمیل','email',254,'email']]) { %>
+            <div class="<%= name === 'email' ? 'col-12' : 'col-sm-6' %>">
+              <label class="form-label" for="client-<%= name %>"><%= label %></label>
+              <input class="form-control" type="<%= type %>" id="client-<%= name %>" name="<%= name %>" required maxlength="<%= max %>" autocomplete="<%= auto %>" aria-describedby="hint-<%= name %>"
+                <% if (name==='phone') { %>dir="ltr" pattern="[+0-9۰-۹٠-٩ ()\-]{7,20}" placeholder="09123456789"<% } %>
+                <% if (name==='email') { %>dir="ltr" pattern=".+@.+[.].+" placeholder="name@example.com"<% } %>>
+              <div id="hint-<%= name %>" class="invalid-feedback"><%= {name:'نام خود را وارد کنید.',phone:'شماره تماس را با ۷ تا ۲۰ نویسه وارد کنید.',email:'نشانی ایمیل را بررسی کنید.'}[name] %></div>
+            </div>
+          <% } %>
+          <div class="col-12">
+            <label class="form-label" for="projectType">نوع پروژه (اختیاری)</label>
+            <select class="form-select" name="projectType" id="projectType">
+              <option value="">هنوز تصمیم نگرفته‌ام</option>
+              <option value="dedicated">توسعه اختصاصی</option><option value="wordpress">سایت وردپرسی</option>
+              <option value="ecommerce">فروشگاه اینترنتی</option><option value="uiux">طراحی رابط کاربری</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="client-message">شرح پروژه</label>
+            <textarea class="form-control" id="client-message" name="message" rows="5" required maxlength="5000" aria-describedby="hint-message" placeholder="مثلاً برای فروشگاه پوشاکم به سایت سفارش آنلاین نیاز دارم."></textarea>
+            <div class="invalid-feedback" id="hint-message">کمی درباره نیازتان بنویسید.</div>
+          </div>
         </div>
-        <h1 class="hero-title">
-          با ما در <span class="hero-title-accent">ارتباط باشید</span>
-        </h1>
-        <p class="hero-subtitle mx-auto">
-          ایده‌ها و اهداف بیزینس خود را با ما در میان بگذارید تا با قدرت معماری مدرن وب به آن واقعیت ببخشیم.
-        </p>
-      </div>
+        <div role="status" aria-live="polite" aria-atomic="true" class="form-notice"><%= locals.feedback %></div>
+        <button type="submit" class="home-button home-button--primary mt-4"><span class="spinner-border spinner-border-sm" hidden aria-hidden="true"></span><span data-submit>ارسال پیام</span><i class="bi bi-send" aria-hidden="true"></i></button>
+      </form>
     </div>
   </div>
 </section>
-<% } %>
-
-<!-- ═══════════════════════════════════════
-     CONTACT FORM & INFO SECTION
-═══════════════════════════════════════ -->
-<section class="contact-section py-5 position-relative">
-  <div class="container py-4">
-    <div class="row g-5">
-      
-      <!-- فرم تماس شیشه‌ای مایع -->
-      <div class="col-lg-7 reveal">
-        <div class="card-sol card-tilt tilt-1 p-4 p-md-5">
-          <h3 class="fw-bold text-dark mb-2">ارسال پیام مستقیم</h3>
-          <p class="text-muted fs-7 mb-4">فرم زیر را پر کنید؛ کارشناسان سُل وب کمتر از ۲۴ ساعت با شما تماس می‌گیرند.</p>
-          
-          <form id="consult" action="/contact" method="POST" class="d-flex flex-column gap-4">
-            <div role="status" class="small" <%= locals.feedback ? "" : "hidden" %>><%= locals.feedback %></div>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label for="clientName" class="form-label fs-7 text-dark fw-bold mb-2">نام و نام خانوادگی</label>
-                <input type="text" class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="clientName" name="name" maxlength="100" required placeholder="مثال: علی شبانی">
-              </div>
-              <div class="col-md-6">
-                <label for="clientPhone" class="form-label fs-7 text-dark fw-bold mb-2">شماره تماس</label>
-                <input type="tel" class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none text-start" id="clientPhone" name="phone" required pattern="[+0-9۰-۹٠-٩ ()\-]{7,20}" title="شماره تماس ۷ تا ۲۰ کاراکتر" placeholder="۰۹۱۲۳۴۵۶۷۸۹">
-              </div>
-            </div>
-
-            <div>
-              <label for="clientEmail" class="form-label fs-7 text-dark fw-bold mb-2">ایمیل</label>
-              <input type="email" name="email" maxlength="254" pattern=".+@.+[.].+" id="clientEmail" autocomplete="email" required dir="ltr"
-                     class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2 px-3 rounded-3 shadow-none">
-            </div>
-            <div>
-              <label for="projectType" class="form-label fs-7 text-dark fw-bold mb-2">نوع پروژه مدنظر</label>
-              <select class="form-select bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="projectType" name="projectType">
-                <option class="text-dark bg-light" value="dedicated">توسعه اختصاصی (Node.js / MVC)</option>
-                <option class="text-dark bg-light" value="ecommerce">فروشگاه آنلاین پیشرفته</option>
-                <option class="text-dark bg-light" value="wordpress">طراحی وب‌سایت وردپرس مدرن</option>
-                <option class="text-dark bg-light" value="uiux">طراحی رابط کاربری Liquid Glass</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="clientMessage" class="form-label fs-7 text-dark fw-bold mb-2">شرح مختصر ایده یا پروژه</label>
-              <textarea class="form-control bg-transparent text-dark border-secondary border-opacity-25 py-2.5 px-3 rounded-3 shadow-none" id="clientMessage" name="message" maxlength="5000" rows="4" required placeholder="درباره بیزینس و فیچرهای مدنظرتان بنویسید..."></textarea>
-            </div>
-
-            <div class="mt-2">
-              <button type="submit" class="btn btn-main py-2.5 px-5 rounded-pill shadow-sm align-items-center gap-2">
-                ارسال فرم مشاوره
-                <i class="bi bi-send-fill" style="transform: scaleX(-1); display: inline-block;"></i>
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- راه‌های ارتباطی سریع -->
-      <div class="col-lg-5 reveal reveal-delay-1">
-        <div class="d-flex flex-column gap-4 h-100 justify-content-center">
-          
-          <div class="card-sol card-tilt tilt-2 d-flex align-items-center gap-4 p-4">
-            <div class="rounded-3 d-flex align-items-center justify-content-center text-main" style="width: 60px; height: 60px; background: var(--main-100); font-size: 1.8rem; flex-shrink: 0;">
-              <i class="bi bi-envelope-heart-fill"></i>
-            </div>
-            <div>
-              <h5 class="fw-bold mb-1">ارتباط ایمیلی</h5>
-              <a href="mailto:<%= locals.siteSetting?.email || 'hello@solweb.ir' %>" class="text-muted text-decoration-none fs-6"><%= locals.siteSetting?.email || 'hello@solweb.ir' %></a>
-            </div>
-          </div>
-
-          <div class="card-sol card-tilt tilt-3 d-flex align-items-center gap-4 p-4">
-            <div class="rounded-3 d-flex align-items-center justify-content-center text-main" style="width: 60px; height: 60px; background: var(--main-100); font-size: 1.8rem; flex-shrink: 0;">
-              <i class="bi bi-chat-left-heart-fill"></i>
-            </div>
-            <div>
-              <h5 class="fw-bold mb-1">پشتیبانی و شبکه‌های اجتماعی</h5>
-              <p class="text-muted fs-7 mb-0">در تلگرام و اینستاگرام با آیدی <span class="text-main fw-bold">@SoulWebTeam</span> همراه شما هستیم.</p>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════
-     FOOTER
-═══════════════════════════════════════ -->
 <%- include('partials/footer') %>

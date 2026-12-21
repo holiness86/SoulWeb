@@ -1,4 +1,5 @@
 (() => {
+  if (!location.pathname.startsWith('/sw-admin/')) return
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   const mode = matchMedia('(display-mode: standalone)')
@@ -24,7 +25,7 @@
     dialog.setAttribute('aria-labelledby', 'install-heading')
     const heading = document.createElement('h2')
     heading.id = 'install-heading'
-    heading.textContent = 'نصب سُل وب'
+    heading.textContent = 'نصب پنل مدیریت سُل وب'
     const message = document.createElement('p')
     message.id = 'install-instructions'
     if (!window.isSecureContext) message.textContent = 'برای نصب، نشانی سایت را با HTTPS باز کنید.'
@@ -74,8 +75,11 @@
   })
   updateButtons()
   if (!supported) return
-  const registration = navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
-    .then(() => navigator.serviceWorker.ready)
+  const registration = navigator.serviceWorker.register('/sw-admin/service-worker.js', { scope: '/sw-admin/', updateViaCache: 'none' })
+    .then(async reg => {
+      if (!reg.active) await navigator.serviceWorker.ready
+      return reg
+    })
     .catch(error => {
       registrationFailed = true
       console.warn('Service worker registration failed', error)
@@ -85,10 +89,8 @@
   const controls = document.querySelector('[data-pwa]')
   if (!controls) return
   const topic = controls.dataset.pwa
-  const tickets = topic === 'tickets'
   const button = controls.querySelector('[data-push]')
-  const status = controls.querySelector('[role=status]')
-  if (ios && !standalone && tickets) {
+  if (ios && !standalone) {
     button.hidden = false
     button.onclick = () => alert('برای اعلان‌ها، از منوی اشتراک‌گذاری «افزودن به صفحهٔ اصلی» را بزنید و برنامه را از آنجا باز کنید.')
     return
@@ -98,20 +100,18 @@
   let active = false
   function render(value) {
     active = value
-    const label = (active ? 'قطع اعلان ' : 'فعال‌سازی اعلان ') + (tickets ? 'تیکت‌ها' : 'نمونه‌کارهای جدید')
+    const label = (active ? 'قطع اعلان ' : 'فعال‌سازی اعلان ') + 'تیکت‌ها'
     button.title = label
     button.setAttribute('aria-label', label)
     button.setAttribute('aria-pressed', String(active))
-    if (tickets) button.firstElementChild.className = active ? 'bi bi-bell-slash' : 'bi bi-phone-vibrate'
-    else button.textContent = label
+    button.firstElementChild.className = active ? 'bi bi-bell-slash' : 'bi bi-phone-vibrate'
     button.hidden = false
   }
   function message(text) {
-    if (tickets) window.alert(text)
-    else status.textContent = text
+    window.alert(text)
   }
   async function sync(subscription, enabled) {
-    const response = await fetch('/api/push', {
+    const response = await fetch('/sw-admin/api/push', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Push': '1' },
       body: JSON.stringify({ topic, subscription, enabled })
     })
@@ -122,7 +122,6 @@
     if (!reg) return
     const manager = reg.pushManager
     const current = await manager.getSubscription()
-    if (status) status.textContent = ''
     render(Boolean(current && (await sync(current)).enabled))
     button.onclick = async () => {
       button.disabled = true
@@ -134,7 +133,7 @@
         }
         let subscription = await manager.getSubscription()
         if (!subscription && !active) {
-          const response = await fetch('/api/push/key')
+          const response = await fetch('/sw-admin/api/push/key')
           if (!response.ok) throw Error()
           const { publicKey } = await response.json()
           const raw = atob(publicKey.replace(/-/g, '+').replace(/_/g, '/'))
@@ -145,7 +144,7 @@
         const state = subscription ? await sync(subscription, !active) : { enabled: false }
         render(state.enabled)
         if (subscription && !state.subscribed) await subscription.unsubscribe()
-        message(active ? (tickets ? 'اعلان تیکت‌ها تا پایان این نشست فعال است.' : 'اعلان نمونه‌کارها فعال شد.') :
+        message(active ? 'اعلان تیکت‌ها تا پایان این نشست فعال است.' :
           'اعلان‌های این بخش روی این دستگاه قطع شدند.')
       } catch {
         message('تغییر اعلان‌ها انجام نشد. اتصال و دسترسی مرورگر را بررسی کنید.')
@@ -155,7 +154,9 @@
   function refresh() {
     if (button.disabled || !navigator.onLine) return
     registration.then(connect).catch(() => {
-      if (status) status.textContent = 'دریافت وضعیت اعلان‌ها ممکن نشد.'
+      button.hidden = false
+      button.title = 'تلاش دوباره برای اتصال اعلان‌ها'
+      button.onclick = refresh
     })
   }
   window.addEventListener('online', refresh)

@@ -1,4 +1,4 @@
-const { taskScope, availableTaskAssignees } = require('../controllers/task-access')
+const { eligibleAssignee, taskScope, availableTaskAssignees } = require('../controllers/task-access')
 const mongoose   = require('mongoose')
 const moment     = require('jalali-moment');
 const User      = require('../models/user.model')
@@ -17,7 +17,7 @@ app.get('/sw-admin/tasks' , requireAdminAuth , async (req, res) => {
     const [tasks, taskAssignees, projects] = await Promise.all([
       Task.find(taskScope(req, res)).populate('assignedTo', 'name').populate('project', 'title').sort({ createdAt: -1 }),
       availableTaskAssignees(res),
-      Project.find({ status: { $ne: 'cancelled' } }).select('title').sort({ createdAt: -1 }).lean()
+      res.locals.access('projects') ? Project.find({ status: { $ne: 'cancelled' } }).select('title').sort({ createdAt: -1 }).lean() : []
     ])
     res.render('admin/Tasks', { tasks, projects, taskAssignees, taskUserId: req.session.user.id })
   } catch (err) {
@@ -41,7 +41,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
     if (!cleanTitle) return respondError(400, 'عنوان وظیفه الزامی است')
     if (cleanTitle.length > 140) return respondError(400, 'عنوان وظیفه نباید بیشتر از ۱۴۰ نویسه باشد')
     if (typeof assignedTo !== 'string' || !mongoose.isObjectIdOrHexString(assignedTo) ||
-        !await User.exists({ _id: assignedTo, isActive: true })) return respondError(400, 'مسئول انتخاب‌شده معتبر نیست')
+        !await User.exists({ _id: assignedTo, ...eligibleAssignee })) return respondError(400, 'مسئول انتخاب‌شده معتبر نیست')
 
     let parsedDueDate = null
     if (typeof dueDate === 'string' && dueDate.trim()) {
@@ -63,6 +63,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
 
     let projectId = null
     if (project) {
+      if (!res.locals.access('projects')) return respondError(403, 'به پروژه‌ها دسترسی ندارید.')
       if (!mongoose.Types.ObjectId.isValid(project)) return respondError(400, 'پروژه انتخاب‌شده معتبر نیست')
       const foundProject = await Project.exists({ _id: project, status: { $ne: 'cancelled' } })
       if (!foundProject) return respondError(400, 'پروژه انتخاب‌شده پیدا نشد')

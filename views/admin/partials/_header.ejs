@@ -1,7 +1,7 @@
 <%#
   admin/partials/_header.ejs
   پارامترها (همه اختیاری):
-    - breadcrumbs       (array)  — [{ label: 'داشبورد', href: '/sw-admin' }, { label: 'پروژه‌ها' }]
+    - breadcrumbs       (array)  — [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'پروژه‌ها' }]
     - searchPlaceholder (string) — placeholder جستجو
     - notifCount        (number) — اگر بزرگ‌تر از صفر باشد نقطهٔ اعلان نمایش داده می‌شود
     - adminUser         (object) — { name, role, initials } (از res.locals)
@@ -44,12 +44,12 @@
     <%- include('../../partials/install') %>
     <% if (locals.access && locals.access('tickets')) { %>
       <span data-pwa="tickets"><button type="button" class="hdr-btn" data-push hidden title="اعلان تیکت‌ها" aria-label="اعلان تیکت‌ها"><i class="bi bi-phone-vibrate"></i></button></span>
-    <% } %>
     <button class="hdr-btn" title="اعلان‌ها">
       <i class="bi bi-bell-fill"></i>
       <% if(locals.notifCount > 0){ %><span class="hdr-notif-dot"></span><% } %>
     </button>
 
+    <% } %>
     <button class="hdr-btn" id="themeToggle" title="تغییر تم">
       <i class="bi bi-moon-stars-fill"></i>
     </button>

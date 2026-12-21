@@ -2,10 +2,11 @@ const mongoose = require('mongoose')
 const webpush = require('web-push')
 const { createHash, ECDH } = require('node:crypto')
 const User = require('./models/user.model')
+const { permissionFor } = require('./middlewares/auth')
 
 const Device = mongoose.model('PushDevice', new mongoose.Schema({
   _id: String, endpoint: String, keys: { auth: String, p256dh: String },
-  portfolio: Boolean, user: mongoose.Schema.Types.ObjectId, session: String, ticketUntil: Date,
+  user: mongoose.Schema.Types.ObjectId, session: String, accessVersion: Number, ticketUntil: Date,
   expires: { type: Date, expires: 0 }
 }, { timestamps: true }))
 const Credentials = mongoose.model('PushCredentials', new mongoose.Schema({
@@ -26,10 +27,10 @@ const subject = () => process.env.VAPID_SUBJECT || 'https://solweb.ir'
 function keys() {
   return pending ||= credentials().catch(error => { pending = null; throw error })
 }
-async function hasAccess(id) {
+async function hasAccess(id, version) {
   if (!id) return false
-  const user = await User.findOne({ _id: id, isActive: true }).select('role permissions').lean()
-  return Boolean(user && (user.role === 'admin' || !user.permissions || user.permissions.tickets))
+  const user = await User.findOne({ _id: id, isActive: true }).select('role permissions accessVersion').lean()
+  return Boolean(user && (user.accessVersion || 0) === (version || 0) && permissionFor(user, 'tickets'))
 }
 
 function parseSubscription(input) {
@@ -47,24 +48,24 @@ function parseSubscription(input) {
 }
 
 function install(app) {
-  app.get('/api/push/key', async (req, res) => {
+  app.get('/sw-admin/api/push/key', async (req, res) => {
+    if (!await hasAccess(req.session.user?.id, req.session.user?.accessVersion)) return res.sendStatus(403)
     res.set('Cache-Control', 'no-store').json({ publicKey: (await keys()).publicKey })
   })
-  app.post('/api/push', async (req, res) => {
+  app.post('/sw-admin/api/push', async (req, res) => {
     if (!req.is('application/json') || req.get('X-Push') !== '1' ||
         (req.get('Sec-Fetch-Site') && req.get('Sec-Fetch-Site') !== 'same-origin')) return res.sendStatus(403)
     const { topic, enabled, subscription } = req.body || {}
     const device = parseSubscription(subscription)
-    if (!device || !['tickets', 'portfolio'].includes(topic)) return res.sendStatus(400)
+    if (!device || topic !== 'tickets') return res.sendStatus(400)
     const id = req.session.user?.id
-    if (topic === 'tickets' && !await hasAccess(id)) return res.sendStatus(403)
+    if (!await hasAccess(id, req.session.user?.accessVersion)) return res.sendStatus(403)
     const session = hash(req.sessionID)
     const ticketUntil = req.session.cookie.expires
     const filter = { _id: device._id, 'keys.auth': device.keys.auth, 'keys.p256dh': device.keys.p256dh }
     let record
     if (typeof enabled === 'boolean') {
-      const fields = topic === 'portfolio' ? { portfolio: enabled } :
-        { user: enabled ? id : null, session: enabled ? session : null, ticketUntil: enabled ? ticketUntil : null }
+      const fields = { accessVersion: req.session.user.accessVersion || 0, user: enabled ? id : null, session: enabled ? session : null, ticketUntil: enabled ? ticketUntil : null }
       try {
         record = await Device.findOneAndUpdate(filter, {
           $set: { ...fields, endpoint: device.endpoint, expires: new Date(Date.now() + 180 * 86400000) }
@@ -73,7 +74,7 @@ function install(app) {
         if (error.code === 11000) return res.sendStatus(409)
         throw error
       }
-      if (record && !record.user && !record.portfolio) await Device.deleteOne({ ...filter, user: null, portfolio: { $ne: true } })
+      if (record && !record.user) await Device.deleteOne({ ...filter, user: null })
     } else {
       record = await Device.findOne(filter).lean()
       if (record && record.expires < new Date(Date.now() + 150 * 86400000)) {
@@ -81,21 +82,19 @@ function install(app) {
       }
     }
     res.json({
-      enabled: topic === 'portfolio' ? !!record?.portfolio :
-        record?.session === session && String(record.user) === String(id) && record.ticketUntil > new Date(),
-      subscribed: Boolean(record?.portfolio || (record?.user && record.ticketUntil > new Date()))
+      enabled: record?.session === session && String(record.user) === String(id) && record.ticketUntil > new Date(),
+      subscribed: Boolean((record?.user && record.ticketUntil > new Date()))
     })
   })
 }
 
-async function deliver(tickets, title) {
+async function deliver() {
   const vapidDetails = { subject: subject(), ...(await keys()) }
-  const payload = JSON.stringify(tickets ?
-    { title: 'تیکت جدید', body: 'پیام تازه‌ای در پنل سُل وب دارید.', url: '/sw-admin/tickets' } :
-    { title: 'نمونه‌کار جدید سُل وب', body: title.slice(0, 120), url: '/#portfolio' })
-  const filter = tickets ? { user: { $ne: null }, ticketUntil: { $gt: new Date() } } : { portfolio: true }
+  const payload = JSON.stringify(
+    { title: 'تیکت جدید', body: 'پیام تازه‌ای در پنل سُل وب دارید.', url: '/sw-admin/tickets' })
+  const filter = { user: { $ne: null }, ticketUntil: { $gt: new Date() } }
   await Device.find({ ...filter, expires: { $gt: new Date() } }).lean().cursor().eachAsync(async device => {
-    if (tickets && !await hasAccess(device.user)) return
+    if (!await hasAccess(device.user, device.accessVersion)) return
     try {
       await webpush.sendNotification(device, payload, { vapidDetails, TTL: 3600, timeout: 10000 })
     } catch (error) {
@@ -107,5 +106,5 @@ async function deliver(tickets, title) {
 module.exports = {
   install,
   logout: req => Device.updateMany({ session: hash(req.sessionID) }, { $unset: { user: 1, session: 1, ticketUntil: 1 } }),
-  notify: title => deliver(title === undefined, title).catch(error => console.warn('Push error', error.name))
+  notify: () => deliver().catch(error => console.warn('Push error', error.name))
 }

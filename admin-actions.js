@@ -1,5 +1,4 @@
 const mongoose = require('mongoose')
-const push = require('./push')
 const { randomUUID } = require('node:crypto')
 const { unlink } = require('node:fs/promises')
 const path = require('node:path')
@@ -50,7 +49,6 @@ async function recordChange(req, Model, before, doc) {
     else unset.push(key)
   }
   await remember(req, Model, 'update', doc, previous, unset)
-  if (Model.modelName === 'Portfolio' && !before.isPublished && doc.isPublished) push.notify(doc.title)
   return doc
 }
 
@@ -67,7 +65,6 @@ async function save(req, doc) {
   if (doc.isNew) {
     await doc.save()
     await remember(req, Model, 'create', doc)
-    if (Model.modelName === 'Portfolio' && doc.isPublished) push.notify(doc.title)
   } else {
     const expected = guard(doc)
     const before = await Model.findOne(expected).lean()

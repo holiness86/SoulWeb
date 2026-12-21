@@ -1,0 +1,39 @@
+<%- include('../layouts/admin', { section: 'dashboard', pageTitle: 'میز کار من' }) %>
+<section class="member-welcome">
+  <div>
+    <h2>سلام، <%= adminUser.name %></h2>
+    <time><%= new Date().toLocaleDateString('fa-IR', { dateStyle: 'full', timeZone: 'Asia/Tehran' }) %></time>
+  </div>
+  <div class="d-flex flex-wrap gap-3">
+    <% if (projects !== null) { %><a href="/sw-admin/projects"><%= projects.toLocaleString('fa-IR') %> پروژهٔ فعال</a><% } %>
+    <% if (access('tickets')) { %><a href="/sw-admin/tickets"><%= ticketBadge.toLocaleString('fa-IR') %> تیکت باز</a><% } %>
+  </div>
+</section>
+<% if (access('tasks')) { %>
+  <section class="dash-panel mb-4">
+    <div class="panel-header">
+      <h2 class="panel-title">وظایف باز من</h2>
+      <a class="panel-action" href="/sw-admin/tasks">همهٔ وظایف <i class="bi bi-arrow-left"></i></a>
+    </div>
+    <div class="set-body">
+      <% if (!tasks.length) { %><p class="set-desc">در حال حاضر وظیفهٔ بازی ندارید.</p><% } %>
+      <% for (const task of tasks) { %>
+        <div class="set-row">
+          <span><%= task.title %></span>
+          <small class="set-desc"><%= task.dueDate ? task.dueDate.toLocaleDateString('fa-IR') : 'بدون مهلت' %></small>
+        </div>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+<h2 class="panel-title mb-3">بخش‌های در دسترس</h2>
+<% if (!sections.length) { %><p>برای دسترسی به بخش‌های دیگر با مدیر تیم تماس بگیرید.</p><% } %>
+<div class="member-links">
+  <% for (const [page, label] of sections) { %>
+    <a href="/sw-admin/<%= page %>">
+      <span><strong><%= label %></strong><small class="set-desc d-block"><%= access(page) === 'edit' ? 'مشاهده و ویرایش' : 'فقط مشاهده' %></small></span>
+      <i class="bi bi-arrow-left"></i>
+    </a>
+  <% } %>
+</div>
+<%- include('partials/_footer') %>

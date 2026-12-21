@@ -28,6 +28,7 @@ const userSchema = new mongoose.Schema({
   },
   permissions: { type: Map, of: { type: String, enum: ['view', 'edit'] }, default: undefined },
   avatar: { type: String },  // URL or base64
+  accessVersion: { type: Number, default: 0 },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 

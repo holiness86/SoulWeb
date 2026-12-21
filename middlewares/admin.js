@@ -1,33 +1,20 @@
 const Ticket = require('../models/Ticket.model')
 
-module.exports = async (req, res, next) => {
-    const admin = req.session?.user;
-
-    if (!admin) return next();
-
+module.exports = async function adminLocals(req, res, next) {
+  const name = String(req.session.user.name || 'مدیر').trim()
+  res.locals.adminUser = {
+    name,
+    role: res.locals.manageAccounts ? 'مدیر کل سیستم' : 'عضو تیم',
+    initials: name.split(/\s+/).slice(0, 2).map(word => word[0]).join('')
+  }
+  let count = 0
+  if (req.method === 'GET' && res.locals.access('tickets') && !req.originalUrl.startsWith('/sw-admin/api/')) {
     try {
-        const name = String(admin.name || 'مدیر').trim();
-        const words = name.split(/\s+/).filter(Boolean);
-
-        res.locals.adminUser = {
-            name: name,
-            role: admin.role || 'مدیر',
-            initials: words.slice(0, 2).map(w => w[0]).join('')
-        };
-
-        const openTickets = await Ticket.countDocuments({
-            status: 'open'
-        });
-
-        res.locals.ticketBadge = openTickets;
-        res.locals.notifCount = openTickets;
-
-    } catch (err) {
-        console.error('Admin locals error:', err);
-
-        res.locals.ticketBadge = 0;
-        res.locals.notifCount = 0;
+      count = await Ticket.countDocuments({ status: 'open' })
+    } catch (error) {
+      console.warn('Ticket badge unavailable', error.name)
     }
-
-    next();
+  }
+  res.locals.ticketBadge = res.locals.notifCount = count
+  next()
 }

@@ -7,7 +7,7 @@ const Ticket    = require('../models/Ticket.model')
 const Task      = require('../models/task.model')
 const Activity  = require('../models/activity.model')
 const Review    = require('../models/review.model')
-const { requireAdminAuth } = require('../middlewares/auth')
+const { requireAdminAuth, accessPages } = require('../middlewares/auth')
 const app = require('express').Router()
 
 // ─────────────────────────────────────────
@@ -15,6 +15,16 @@ const app = require('express').Router()
 // ─────────────────────────────────────────
 app.get('/sw-admin', requireAdminAuth, async (req, res) => {
   try {
+    const { access, manageAccounts } = res.locals
+    if (!manageAccounts) {
+      const sections = Object.entries(accessPages).filter(([page]) => page !== 'dashboard' && access(page))
+      const [tasks, projects] = await Promise.all([
+        access('tasks') ? Task.find({ ...taskScope(req, res), isDone: false })
+          .select('title dueDate').sort({ dueDate: 1, createdAt: -1 }).limit(5).lean() : [],
+        access('projects') ? Project.countDocuments({ status: 'active' }) : null
+      ])
+      return res.render('admin/member-dashboard', { sections, tasks, projects })
+    }
     const now = new Date();
 
     // شروع هفته

@@ -9,7 +9,7 @@
   const bannerPages = { about: 'درباره ما', home: 'صفحه اصلی', services: 'خدمات', contact: 'تماس با ما' };
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const meUser = (typeof me !== 'undefined' && me) ? me : { name: (locals.adminUser && locals.adminUser.name) || '', email: '', role: '' };
-  const ROLE = { admin: 'مدیر کل سیستم' };
+  const ROLE = { admin: 'مدیر کل سیستم', editor: 'عضو تیم' };
   const initials = (n) => (n || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
 %>
 <%- include('partials/_head', { title: 'تنظیمات' }) %>
@@ -23,7 +23,7 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin' }, { label: 'تنظیمات' }],
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'تنظیمات' }],
       searchPlaceholder: 'جستجو در پنل…'
     }) %>
 
@@ -41,7 +41,7 @@
 
         <!-- تب‌ها -->
         <div class="settings-tabs" role="tablist" aria-label="بخش‌های تنظیمات">
-          <% if (locals.manageAccounts) { %><button type="button" class="stab" data-tab="accounts" role="tab" aria-controls="tab-accounts">حساب اعضای تیم</button><% } %>
+          <% if (locals.manageAccounts) { %><button type="button" class="stab" data-tab="accounts" role="tab" aria-controls="tab-accounts">حساب‌ها و نقش‌ها</button><% } %>
           <button type="button" class="stab active" data-tab="general" role="tab" aria-selected="true" aria-controls="tab-general"><i class="bi bi-building"></i> اطلاعات سایت</button>
           <button type="button" class="stab" data-tab="site" role="tab" aria-selected="false" aria-controls="tab-site"><i class="bi bi-images"></i> تنظیمات سایت</button>
           <button type="button" class="stab" data-tab="account" role="tab" aria-selected="false" aria-controls="tab-account"><i class="bi bi-person-circle"></i> حساب کاربری</button>
@@ -52,47 +52,7 @@
 
         <div class="settings-content">
           <% if (locals.manageAccounts) { %>
-          <section class="tab-pane-sol" id="tab-accounts" role="tabpanel" hidden>
-            <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title">حساب‌های کاربری</h2></div>
-              <div class="set-body">
-                <% accounts.forEach(account => { %>
-                <div class="set-row">
-                  <div>
-                    <div class="set-title"><%= account.name %></div>
-                    <div class="set-desc"><bdi><%= account.email %></bdi> · <%= account.role === 'admin' ? 'مدیر' : 'عضو تیم' %></div>
-                  </div>
-                  <% if (String(account._id) === String(me._id)) { %>
-                    <span class="set-desc">حساب فعلی شما</span>
-                  <% } else { %>
-                    <form action="/sw-admin/settings/accounts/<%= account._id %>/delete" method="post" data-sw-confirm="این حساب برای همیشه حذف شود؟">
-                      <input type="hidden" name="token" value="<%= accountToken %>">
-                      <button class="btn-danger-sm" type="submit" aria-label="حذف حساب <%= account.email %>">حذف حساب</button>
-                    </form>
-                  <% } %>
-                </div>
-                <% }) %>
-              </div>
-            </div>
-            <form class="dash-panel" action="/sw-admin/settings/accounts" method="post">
-              <div class="panel-header"><h2 class="panel-title">ساخت حساب عضو تیم</h2></div>
-              <input type="hidden" name="token" value="<%= accountToken %>">
-              <div class="set-body">
-                <label class="sol-label">نام عضو تیم<input class="sol-input" name="name" required></label>
-                <label class="sol-label">ایمیل ورود<input class="sol-input" type="email" name="email" dir="ltr" required></label>
-                <label class="sol-label">رمز عبور (حداقل ۸ نویسه)<input class="sol-input" type="password" name="password" autocomplete="new-password" minlength="8" required></label>
-                <h3 class="panel-title">دسترسی به صفحات</h3>
-                <div class="form-row two">
-                  <% Object.entries(accessPages).forEach(([page, label]) => { %>
-                  <label class="sol-label"><%= label %><select class="sol-input" name="permissions[<%= page %>]">
-                    <option value="none">بدون دسترسی</option><option value="view">فقط مشاهده</option><option value="edit">مشاهده و ویرایش</option>
-                  </select></label>
-                  <% }) %>
-                </div>
-                <button class="btn-sol btn-sol-primary" type="submit">ساخت حساب</button>
-              </div>
-            </form>
-          </section>
+          <%- include('partials/_accounts') %>
           <% } %>
 
           <!-- ═════ اطلاعات سایت (ذخیره در دیتابیس) ═════ -->

@@ -18,7 +18,7 @@ const app = express()
 // ─────────────────────────────────────────
 //  MIDDLEWARE
 // ─────────────────────────────────────────
-app.locals.themeColor = require('./public/manifest.json').theme_color
+app.locals.themeColor = require('./public/sw-admin/manifest.json').theme_color
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, 'views'))
 app.disable('x-powered-by')
@@ -52,7 +52,6 @@ app.locals.richText = require('./controllers/rich-text')
 app.locals.mediaProfiles = mediaLibrary.profiles
 app.use('/sw-admin', actions.notices)
 app.post('/sw-admin/actions/:token/undo', requireAdminAuth, actions.undo)
-app.use('/sw-admin', require('./middlewares/admin'))
 
 app.use(require('./routes/dashboard'))
 app.use(require('./routes/projects'))

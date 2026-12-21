@@ -3,10 +3,14 @@ function taskScope(req, res) {
   return res.locals.manageAccounts ? {} : { assignedTo: req.session.user.id }
 }
 
+const eligibleAssignee = { isActive: true, $or: [
+  { role: 'admin' }, { role: 'editor', permissions: null }, { role: 'editor', 'permissions.tasks': { $in: ['view', 'edit'] } }
+] }
+
 function availableTaskAssignees(res) {
   return res.locals.manageAccounts
-    ? User.find({ isActive: true }).select('name email').sort({ name: 1 }).lean()
+    ? User.find(eligibleAssignee).select('name email').sort({ name: 1 }).lean()
     : []
 }
 
-module.exports = { taskScope, availableTaskAssignees }
+module.exports = { eligibleAssignee, taskScope, availableTaskAssignees }

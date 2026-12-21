@@ -16,7 +16,7 @@
 
   const nav = [
     { label: 'اصلی', items: [
-      { page: 'dashboard', href: '/sw-admin',          icon: 'bi-grid-1x2-fill',        label: 'داشبورد' },
+      { page: 'dashboard', href: '/sw-admin/',          icon: 'bi-grid-1x2-fill',        label: 'داشبورد' },
       { page: 'projects',  href: '/sw-admin/projects', icon: 'bi-kanban-fill',          label: 'پروژه‌ها' },
       { page: 'tasks',     href: '/sw-admin/tasks',    icon: 'bi-list-check',           label: 'وظایف' },
       { page: 'clients',   href: '/sw-admin/clients',  icon: 'bi-people-fill',          label: 'مشتریان' },
@@ -35,6 +35,7 @@
     ]},
     ...((locals.access ? access('team') : user.role === 'admin') ? [{ label: 'اعضای تیم', items: [
       { page: 'team', href: '/sw-admin/team', icon: 'bi-people-fill', label: 'همه اعضا' },
+      ...(locals.manageAccounts ? [{ page: 'accounts', href: '/sw-admin/settings?tab=accounts', icon: 'bi-person-lock', label: 'حساب‌ها و نقش‌ها' }] : []),
       { page: 'teamnew', href: '/sw-admin/team/new', icon: 'bi-person-plus', label: 'افزودن عضو' },
     ]}] : []),
     { label: 'سیستم', items: [
@@ -45,14 +46,14 @@
 
 <aside class="sidebar" id="sidebar">
 
-  <a class="sidebar-brand" href="/sw-admin" aria-label="سُل وب، داشبورد مدیریت">
+  <a class="sidebar-brand" href="/sw-admin/" aria-label="سُل وب، داشبورد مدیریت">
     <%- include('../../partials/brand', { variant: 'mark', decorative: true }) %>
     <span class="sidebar-brand-text">سُل وب — پنل</span>
   </a>
 
   <nav class="sidebar-nav">
     <% nav.forEach(function(group){
-      const items = group.items.filter(item => !locals.access || (item.page === 'teamnew' ? access('team') === 'edit' : access(item.page)))
+      const items = group.items.filter(item => !locals.access || (item.page === 'accounts' ? locals.manageAccounts : item.page === 'teamnew' ? access('team') === 'edit' : access(item.page)))
       if (!items.length) return; %>
       <span class="nav-label"><%= group.label %></span>
       <% items.forEach(function(item){ %>
@@ -78,6 +79,7 @@
       </button>
 
       <div class="user-dropdown-menu" id="userDropdownMenu" role="menu">
+        <% if (locals.access?.("settings")) { %>
         <a href="/sw-admin/settings?tab=profile" class="user-dropdown-item" role="menuitem">
           <span class="user-dropdown-item-icon"><i class="bi bi-person-circle"></i></span>
           <span class="user-dropdown-item-text">مشاهده پروفایل</span>
@@ -90,6 +92,7 @@
 
         <div class="user-dropdown-divider" role="separator"></div>
 
+        <% } %>
         <form action="/sw-admin/logout" method="POST" class="user-dropdown-logout-form">
           <button type="submit" class="user-dropdown-item user-dropdown-item-danger" role="menuitem">
             <span class="user-dropdown-item-icon"><i class="bi bi-box-arrow-right"></i></span>

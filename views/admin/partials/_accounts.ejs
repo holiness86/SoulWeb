@@ -1,0 +1,109 @@
+<section class="tab-pane-sol" id="tab-accounts" role="tabpanel" hidden>
+  <div class="dash-panel">
+    <div class="panel-header">
+      <h2 class="panel-title"><i class="bi bi-person-lock"></i> دسترسی به پنل</h2>
+      <span class="set-desc"><%= accounts.filter(a => a.isActive).length.toLocaleString('fa-IR') %> حساب فعال</span>
+    </div>
+    <div class="set-body">
+      <p class="set-desc">حساب ورود اعضا را اینجا مدیریت کنید. برای تغییر معرفی اعضا در سایت به «همه اعضا» بروید.</p>
+      <input type="search" class="sol-input" placeholder="جستجوی نام یا ایمیل" aria-label="جستجوی حساب" id="account-search">
+      <p hidden role="status" id="account-empty">حسابی با این مشخصات پیدا نشد.</p>
+      <% for (const account of [null, ...accounts]) {
+        const self = account && String(account._id) === String(me._id)
+        const owner = account?.role === 'admin'
+        const base = '/sw-admin/settings/accounts' + (account ? '/' + account._id : '')
+      %>
+      <details class="account-row" name="account" <%= account ? 'data-member' : '' %>>
+        <summary>
+          <i class="bi <%= account ? 'bi-person-circle' : 'bi-person-plus-fill' %>"></i>
+          <span><strong><%= account?.name || 'افزودن حساب' %></strong>
+            <% if (account) { %><bdi class="set-desc d-block"><%= account.email %></bdi><% } %>
+          </span>
+          <% if (account) { %>
+            <small class="account-state <%= account.isActive ? '' : 'inactive' %>"><%= account.isActive ? (owner ? 'مدیر' : 'عضو تیم') : 'غیرفعال' %></small>
+          <% } %>
+          <i class="bi bi-chevron-down"></i>
+        </summary>
+        <% if (self) { %>
+          <p>این حساب شماست. نام و ایمیل خود را از تب «حساب کاربری» تغییر دهید.</p>
+        <% } else { %>
+        <form action="<%= base + (account ? '/update' : '') %>" method="post" class="account-form">
+          <input type="hidden" name="token" value="<%= accountToken %>">
+          <div class="account-fields">
+            <label>نام عضو<input class="sol-input" name="name" value="<%= account?.name || '' %>" required></label>
+            <label>ایمیل ورود<input type="email" class="sol-input" name="email" dir="ltr" value="<%= account?.email || '' %>" required></label>
+            <label>نقش<select name="role" class="sol-input">
+              <option value="editor">عضو تیم</option>
+              <option value="admin" <%= owner ? 'selected' : '' %>>مدیر کل سیستم</option>
+            </select></label>
+            <label>وضعیت<select name="state" class="sol-input">
+              <option value="active">فعال</option>
+              <option value="disabled" <%= account && !account.isActive ? 'selected' : '' %>>غیرفعال</option>
+            </select></label>
+          </div>
+          <label><%= account ? 'رمز تازه (برای حفظ رمز فعلی خالی بگذارید)' : 'رمز ورود (حداقل ۸ نویسه)' %>
+            <input class="sol-input" type="password" dir="ltr" name="password" autocomplete="new-password" minlength="8" <%= account ? '' : 'required' %>>
+          </label>
+          <p data-owner class="set-desc">مدیر به همهٔ بخش‌ها، از جمله مدیریت حساب‌ها و نقش‌ها، دسترسی کامل دارد.</p>
+          <fieldset>
+            <legend class="panel-title">مجوزهای عضو تیم</legend>
+            <p class="set-desc">حداقل یک بخش انتخاب کنید. اعضا فقط وظایف واگذارشده به خودشان را می‌بینند. گزارش‌ها شامل آمار مالی هستند.</p>
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <% for (const [level, text] of [['view','مشاهدهٔ همه'],['edit','ویرایش همه'],['none','پاک کردن انتخاب‌ها']]) { %>
+                <button type="button" class="btn-ghost-sm" data-level="<%= level %>"><%= text %></button>
+              <% } %>
+            </div>
+            <div class="account-fields">
+              <% for (const [page, label] of Object.entries(accessPages)) {
+                const level = account && !owner && permissionFor(account, page)
+              %>
+                <label><%= label %><select class="sol-input" name="permissions[<%= page %>]">
+                  <option value="none">بدون دسترسی</option>
+                  <option value="view" <%= level === 'view' ? 'selected' : '' %>>فقط مشاهده</option>
+                  <option value="edit" <%= level === 'edit' ? 'selected' : '' %>>مشاهده و ویرایش</option>
+                </select></label>
+              <% } %>
+            </div>
+          </fieldset>
+          <% if (account) { %><p class="set-desc">بعد از ذخیره، عضو باید دوباره وارد پنل شود.</p><% } %>
+          <button type="submit" class="btn-sol btn-sol-primary"><%= account ? 'ذخیرهٔ تغییرات' : 'ساخت حساب' %></button>
+        </form>
+        <% if (account) { %>
+          <form action="<%= base %>/delete" method="post" data-sw-confirm="حساب <%= account.name %> برای همیشه حذف شود؟">
+            <input type="hidden" name="token" value="<%= accountToken %>">
+            <button type="submit" class="btn-danger-sm">حذف حساب</button>
+          </form>
+        <% } } %>
+      </details>
+      <% } %>
+    </div>
+  </div>
+</section>
+<script>
+{
+  const area = document.getElementById('tab-accounts')
+  const rows = [...area.querySelectorAll('[data-member]')]
+  area.querySelector('#account-search').oninput = event => {
+    const term = event.target.value.trim().toLowerCase()
+    for (const row of rows) row.hidden = !row.querySelector('summary').textContent.toLowerCase().includes(term)
+    area.querySelector('#account-empty').hidden = rows.some(row => !row.hidden)
+  }
+  for (const form of area.querySelectorAll('.account-form')) {
+    const role = form.elements.namedItem('role')
+    const grants = form.querySelector('fieldset')
+    const fields = [...grants.querySelectorAll('select')]
+    function update() {
+      const owner = role.value === 'admin'
+      grants.hidden = grants.disabled = owner
+      form.querySelector('[data-owner]').hidden = !owner
+      fields[0].setCustomValidity(owner || fields.some(f => f.value !== 'none') ? '' : 'حداقل یک بخش انتخاب کنید.')
+    }
+    form.addEventListener('change', update)
+    for (const button of grants.querySelectorAll('[data-level]')) button.onclick = () => {
+      for (const field of fields) field.value = button.dataset.level
+      update()
+    }
+    update()
+  }
+}
+</script>

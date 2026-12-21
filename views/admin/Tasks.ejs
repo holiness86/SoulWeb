@@ -40,7 +40,7 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin' }, { label: 'وظایف' }],
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'وظایف' }],
       searchPlaceholder: 'جستجو در پنل…'
     }) %>
 
@@ -115,7 +115,7 @@
           <% list.forEach(function (t) { const over = isOverdue(t); const proj = t.project && t.project.title ? t.project.title : ''; %>
             <div class="task-item" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-pri="<%= t.priority || 'medium' %>"
                  data-due="<%= ms(t.dueDate) %>" data-created="<%= ms(t.createdAt) %>" data-title="<%= t.title || '' %>" data-q="<%= [t.title, proj].join(' ') %>">
-              <div class="task-check <%= t.isDone ? 'done' : '' %>" role="checkbox" tabindex="0" aria-checked="<%= !!t.isDone %>" aria-label="انجام شد"><%- t.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
+              <div class="task-check <%= t.isDone ? 'done' : '' %>" role="checkbox" aria-disabled="<%= !!locals.readOnly %>" tabindex="<%= locals.readOnly ? -1 : 0 %>" aria-checked="<%= !!t.isDone %>" aria-label="انجام شد"><%- t.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
               <div class="task-main">
                 <span class="task-text <%= t.isDone ? 'done' : '' %>"><%= t.title %></span>
                 <div class="task-meta">
@@ -222,6 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var due = $('[data-due-label]', el); if (due) { due.classList.toggle('over', overdue(el)); $('span', due).textContent = dueLabel(dueMs(el), v); }
   }
   function toggle(el) {
+    if (<%= Boolean(locals.readOnly) %>) return;
     var was = done(el); paint(el, !was); recount(); apply();
     SW.mutation('/sw-admin/tasks/' + el.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json(); })

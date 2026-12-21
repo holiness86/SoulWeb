@@ -6,7 +6,7 @@
     </div>
     <div class="set-body">
       <p class="set-desc">حساب ورود اعضا را اینجا مدیریت کنید. برای تغییر معرفی اعضا در سایت به «همه اعضا» بروید.</p>
-      <input type="search" class="sol-input" placeholder="جستجوی نام یا ایمیل" aria-label="جستجوی حساب" id="account-search">
+      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="جستجوی نام یا ایمیل" aria-label="جستجوی حساب" id="account-search"></span>
       <p hidden role="status" id="account-empty">حسابی با این مشخصات پیدا نشد.</p>
       <% for (const account of [null, ...accounts]) {
         const self = account && String(account._id) === String(me._id)

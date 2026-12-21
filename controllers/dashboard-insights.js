@@ -36,47 +36,86 @@ module.exports = async function insights(req, res) {
     scope.assignedTo = new Types.ObjectId(req.session.user.id)
   }
   const now = Date.now()
-  const dates = Array.from({ length: 7 }, (_, i) => new Date(now - (6 - i) * 86400000))
+  const period = [7, 30, 90].includes(Number(req.query.period)) ? Number(req.query.period) : 7
+  const stride = period === 7 ? 1 : period === 30 ? 3 : 10
+  const dateAgo = offset => new Date(now - offset * 86400000)
   const today = dateKey.format(now)
-  const due = { $dateToString: { date: '$dueDate', format: '%Y-%m-%d', timezone } }
+  const dateField = page === 'projects' ? '$deadline' : '$dueDate'
+  const due = { $dateToString: { date: dateField, format: '%Y-%m-%d', timezone } }
+  const late = { $and: [{ $ne: [due, null] }, { $lt: [due, today] }] }
   const effective = ['invoices', 'tasks'].includes(page) ? {
-    $cond: [{ $and: [
-      { $eq: [status, page === 'tasks' ? 'open' : 'sent'] },
-      { $ne: [due, null] }, { $lt: [due, today] }
-    ] }, 'overdue', status]
+    $cond: [{ $and: [{ $eq: [status, page === 'tasks' ? 'open' : 'sent'] }, late] }, 'overdue', status]
   } : status
+  const focus = {
+    tasks: ['وظایف باز', { status: { $in: ['open', 'overdue'] } }],
+    invoices: ['در انتظار پرداخت', { status: { $in: ['sent', 'overdue'] } }],
+    tickets: ['نیازمند پاسخ', { status: 'open' }],
+    projects: ['پروژه‌های جاری', { status: { $in: ['active', 'review', 'hold'] } }],
+    reviews: ['نیازمند تأیید', { status: 'pending' }],
+    blog: ['پیش‌نویس‌ها', { status: 'draft' }],
+    portfolio: ['پیش‌نویس‌ها', { status: 'draft' }],
+    clients: ['مشتریان فعال', { status: 'active' }],
+    packages: ['پکیج‌های فعال', { status: 'active' }],
+    team: ['اعضای منتشرنشده', { status: 'draft' }]
+  }[page]
+  const owner = ['tasks', 'tickets'].includes(page) && manageAccounts
+  const join = owner || page === 'invoices' ? [
+    { $lookup: { from: owner ? 'users' : 'clients', localField: owner ? 'assignedTo' : 'client',
+      foreignField: '_id', as: 'owner', pipeline: [{ $project: { name: 1 } }] } }
+  ] : []
   const [result] = await Model.aggregate([
     { $match: scope },
     { $project: {
-      title: '$' + field, createdAt: 1, dueDate: 1, status: effective, total: 1,
-      assignedTo: 1, priority: 1, client: 1
+      title: '$' + field, createdAt: 1, dueDate: dateField, status: effective, total: 1,
+      assignedTo: 1, priority: 1, client: 1, progress: 1,
+      urgent: { $in: ['$priority', ['high', 'urgent']] },
+      undated: { $eq: [{ $ifNull: [dateField, null] }, null] }
     } },
     { $facet: {
       groups: [{ $group: { _id: '$status', count: { $sum: 1 }, amount: { $sum: '$total' } } }, { $sort: { count: -1 } }],
       days: [
-        { $match: { createdAt: { $gte: new Date(now - 7 * 86400000) } } },
+        { $match: { createdAt: { $gte: dateAgo(period * 2) } } },
         { $group: { _id: { $dateToString: { date: '$createdAt', format: '%Y-%m-%d', timezone } }, count: { $sum: 1 } } }
       ],
-      recent: [
-        { $sort: { createdAt: -1, _id: -1 } }, { $limit: 6 },
-        ...(['tasks', 'tickets'].includes(page) && manageAccounts ? [
-          { $lookup: { from: 'users', localField: 'assignedTo', foreignField: '_id', as: 'owner', pipeline: [{ $project: { name: 1 } }] } }
-        ] : []),
-        ...(page === 'invoices' ? [
-          { $lookup: { from: 'clients', localField: 'client', foreignField: '_id', as: 'owner', pipeline: [{ $project: { name: 1 } }] } }
-        ] : [])
-      ]
+      recent: [{ $sort: { createdAt: -1, _id: -1 } }, { $limit: 8 }, ...join],
+      ...(focus ? {
+        queue: [{ $match: focus[1] }, { $sort: { undated: 1, dueDate: 1, urgent: -1, createdAt: 1, _id: 1 } }, { $limit: 8 }, ...join],
+        pending: [{ $match: focus[1] }, { $count: 'value' }]
+      } : {})
     } }
   ])
-  const days = dates.map(date => ({
-    label: weekday.format(date), count: result.days.find(d => d._id === dateKey.format(date))?.count || 0
-  }))
+  const counts = new Map(result.days.map(row => [row._id, row.count]))
+  const daily = Array.from({ length: period * 2 }, (_, index) => {
+    const date = dateAgo(period * 2 - index - 1)
+    return { date, count: counts.get(dateKey.format(date)) || 0 }
+  })
+  const totalOf = rows => rows.reduce((sum, row) => sum + row.count, 0)
+  const previous = totalOf(daily.slice(0, period))
+  const current = totalOf(daily.slice(period))
+  const short = new Intl.DateTimeFormat('fa-IR', { timeZone: timezone, day: 'numeric', month: 'numeric' })
+  const days = []
+  for (let i = period; i < daily.length; i += stride) {
+    const chunk = daily.slice(i, i + stride)
+    days.push({
+      count: totalOf(chunk),
+      label: stride === 1 ? weekday.format(chunk[0].date) : short.format(chunk[0].date),
+      range: short.format(chunk[0].date) + (stride === 1 ? '' : ' تا ' + short.format(chunk.at(-1).date))
+    })
+  }
   const groups = result.groups.map(row => ({ ...row, label: labels[row._id] || row._id || 'سایر' }))
-  const total = groups.reduce((sum, group) => sum + group.count, 0)
+  const total = totalOf(groups)
   const sum = (...keys) => groups.filter(row => keys.includes(row._id)).reduce((n, row) => n + row.amount, 0)
-  const recent = result.recent.map(row => ({
-    ...row, label: labels[row.status] || row.status || '—',
-    href: '/sw-admin/' + page + (['tasks', 'tickets', 'invoices'].includes(page) ? '#' + row._id : '')
-  }))
-  return { page, pages, accessPages, total, groups, recent, days, paid: sum('paid'), unpaid: sum('sent', 'overdue'), late: sum('overdue') }
+  function format(row) {
+    return {
+      ...row, label: labels[row.status] || row.status || '—',
+      late: row.status === 'overdue' || (page === 'projects' && row.dueDate && !['done', 'cancelled'].includes(row.status) && dateKey.format(row.dueDate) < today),
+      href: '/sw-admin/' + page + (['tasks', 'tickets', 'invoices'].includes(page) ? '#' + row._id : '')
+    }
+  }
+  return {
+    page, pages, accessPages, total, groups, days, period, current, previous, stride,
+    recent: result.recent.map(format), queue: (result.queue || []).map(format),
+    focusLabel: focus?.[0], pending: result.pending?.[0]?.value || 0,
+    paid: sum('paid'), unpaid: sum('sent', 'overdue'), late: sum('overdue')
+  }
 }

@@ -1,3 +1,4 @@
+const dashboardInsights = require('../controllers/dashboard-insights')
 const { taskScope, availableTaskAssignees } = require('../controllers/task-access')
 const moment     = require('jalali-moment');
 const Client    = require('../models/client.model')
@@ -15,125 +16,77 @@ const app = require('express').Router()
 // ─────────────────────────────────────────
 app.get('/sw-admin', requireAdminAuth, async (req, res) => {
   try {
+    if (req.get('X-Panel-View') === 'insights') {
+      return res.render('admin/partials/_insights', { insights: await dashboardInsights(req, res) })
+    }
     const { access, manageAccounts } = res.locals
-    const insights = await require('../controllers/dashboard-insights')(req, res)
+    const now = new Date()
+    const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran", dateStyle: "short" })
+    const today = calendar.format(now)
     if (!manageAccounts) {
       const sections = Object.entries(accessPages).filter(([page]) => page !== 'dashboard' && access(page))
-      const [tasks, projects] = await Promise.all([
-        access('tasks') ? Task.find({ ...taskScope(req, res), isDone: false })
+      const [insights, tasks, projects, tickets] = await Promise.all([
+        dashboardInsights(req, res),
+        access('tasks') ? Task.find({ ...taskScope(req, res), isDone: false, dueDate: { $type: "date" } })
           .select('title dueDate').sort({ dueDate: 1, createdAt: -1 }).limit(5).lean() : [],
-        access('projects') ? Project.countDocuments({ status: 'active' }) : null
+        access('projects') ? Project.countDocuments({ status: 'active' }) : null,
+        access('tickets') ? Ticket.find({ assignedTo: req.session.user.id, status: 'open' })
+          .select('subject priority ticketNo').sort({ priority: -1, createdAt: 1 }).limit(5).lean() : []
       ])
-      return res.render('admin/member-dashboard', { sections, tasks, projects, insights })
+      for (const task of tasks) task.late = calendar.format(task.dueDate) < today
+      return res.render('admin/member-dashboard', { sections, tasks, projects, tickets, insights })
     }
-    const now = new Date();
-
-    // شروع هفته
-    const weekStart = new Date(now);
-    weekStart.setDate(now.getDate() - 7);
-
-    // شروع بازه ۶ ماهه نمودار
-    const chartStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
-
+    const weekStart = new Date(now.getTime() - 7 * 86400000)
+    const start = moment(now).utcOffset(210).locale('en').startOf('jMonth').subtract(5, 'jMonth')
+    const months = Array.from({ length: 7 }, (_, index) => start.clone().add(index, 'jMonth'))
     const [
-      activeProjects,
-      reviewProjects,
-      totalClients,
-      newClients,
-      doneProjects,
-      totalProjects,
-      openTickets,
-      lastTicket,
-      recentActivitiesData,
-      projectsData,
-      ticketsData,
-      todayTasksData,
-      taskAssignees,
-      chartProjects,
-      paidRevenueData,
-      pendingInvoices,
-      pendingRevenueData,
-      reviewsForRating
+      insights, projectTotals, clients, recentActivitiesData, projectsData, ticketsData,
+      todayTasksData, taskAssignees, invoiceTotals, reviewsForRating
     ] = await Promise.all([
-      Project.countDocuments({ status: 'active' }),
-      Project.countDocuments({ status: 'review' }),
-      Client.countDocuments({ isActive: true }),
-      Client.countDocuments({ createdAt: { $gte: weekStart } }),
-      Project.countDocuments({ status: 'done' }),
-      Project.countDocuments(),
-      Ticket.countDocuments({ status: 'open' }),
-      Ticket.findOne().sort({ createdAt: -1 }).select('createdAt').lean(),
+      dashboardInsights(req, res),
+      Project.aggregate([{ $facet: {
+        statuses: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
+        months: [
+          { $match: { createdAt: { $gte: start.toDate(), $lt: months[6].toDate() } } },
+          { $bucket: { groupBy: '$createdAt', boundaries: months.map(m => m.toDate()), output: { count: { $sum: 1 } } } }
+        ]
+      } }]),
+      Client.aggregate([{ $group: { _id: null,
+        active: { $sum: { $cond: ['$isActive', 1, 0] } },
+        added: { $sum: { $cond: [{ $gte: ['$createdAt', weekStart] }, 1, 0] } }
+      } }]),
       Activity.find().sort({ createdAt: -1 }).limit(7).lean(),
-      Project.find()
-        .populate('client', 'name company')
-        .populate('category', 'title')
-        .sort({ createdAt: -1 })
-        .limit(7)
-        .lean(),
-      Ticket.find().sort({ createdAt: -1 }).limit(5).lean(),
-      Task.find(taskScope(req, res)).sort({ createdAt: -1 }).limit(7).lean(),
+      Project.find().select('title client category status progress deadline')
+        .populate('client', 'name company').populate('category', 'title').sort({ createdAt: -1 }).limit(7).lean(),
+      Ticket.find().select('requesterName subject status createdAt').sort({ createdAt: -1 }).limit(5).lean(),
+      Task.find(taskScope(req, res)).select('title priority isDone dueDate assignedTo')
+        .populate('assignedTo', 'name').sort({ isDone: 1, createdAt: -1 }).limit(7).lean(),
       availableTaskAssignees(res),
-      Project.find({ createdAt: { $gte: chartStart } })
-        .select('createdAt')
-        .lean(),
-      Invoice.aggregate([{ $match: { status: 'paid' } }, { $group: { _id: null, total: { $sum: '$total' } } }]),
-      Invoice.countDocuments({ status: { $in: ['draft', 'sent', 'overdue'] } }),
-      Invoice.aggregate([{ $match: { status: { $in: ['draft', 'sent', 'overdue'] } } }, { $group: { _id: null, total: { $sum: '$total' } } }]),
+      Invoice.aggregate([{ $match: { status: { $in: ['sent', 'overdue', 'paid'] } } },
+        { $group: { _id: { $eq: ['$status', 'paid'] }, total: { $sum: '$total' }, count: { $sum: 1 } } }]),
       Review.aggregate([{ $match: { isApproved: true, rating: { $gt: 0 } } }, { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } }])
-    ]);
-
-    // آمار اصلی داشبورد
+    ])
+    const summary = projectTotals[0]
+    const counts = Object.fromEntries(summary.statuses.map(item => [item._id, item.count]))
+    const total = summary.statuses.reduce((sum, item) => sum + item.count, 0)
     const stats = {
-      activeProjects: activeProjects || 0,
-      reviewProjects: reviewProjects || 0,
-      newClients: newClients || 0,
-      totalClients: totalClients || 0,
-      doneProjects: doneProjects || 0,
-      donePct: totalProjects
-        ? Math.round((doneProjects / totalProjects) * 100)
-        : 0,
-      openTickets: openTickets || 0,
-      lastTicketAt: lastTicket?.createdAt || null,
-      deliveredProjects: doneProjects || 0
-    };
-
-    // کارت های کوچک
+      activeProjects: counts.active || 0, reviewProjects: counts.review || 0,
+      newClients: clients[0]?.added || 0, totalClients: clients[0]?.active || 0,
+      doneProjects: counts.done || 0, donePct: total ? Math.round((counts.done || 0) * 100 / total) : 0,
+      openTickets: res.locals.ticketBadge, lastTicketAt: ticketsData[0]?.createdAt
+    }
+    const pending = invoiceTotals.find(row => !row._id)
     const minis = {
-      paidAmount: paidRevenueData[0]?.total || 0,
-      pendingCount: pendingInvoices || 0,
-      pendingAmount: pendingRevenueData[0]?.total || 0,
+      paidAmount: invoiceTotals.find(row => row._id)?.total || 0,
+      pendingCount: pending?.count || 0, pendingAmount: pending?.total || 0,
       ratingAvg: Math.round((reviewsForRating[0]?.avg || 0) * 10) / 10,
       ratingCount: reviewsForRating[0]?.count || 0
-    };
-
-    // نمودار ۶ ماه اخیر
-    const chart = [];
-
-    for (let i = 5; i >= 0; i--) {
-      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const year = date.getFullYear();
-      const month = date.getMonth();
-
-      const count = chartProjects.filter(project => {
-        if (!project.createdAt) return false;
-
-        const projectDate = new Date(project.createdAt);
-
-        return (
-          projectDate.getFullYear() === year &&
-          projectDate.getMonth() === month
-        );
-      }).length;
-
-      chart.push({
-        label: new Intl.DateTimeFormat('fa-IR', {
-          month: 'long'
-        }).format(date),
-        val: count,
-        h: Math.max(5, count * 10),
-        active: i === 0
-      });
     }
+    const peak = Math.max(1, ...summary.months.map(row => row.count))
+    const chart = months.slice(0, 6).map((month, index) => {
+      const val = summary.months.find(row => +row._id === +month)?.count || 0
+      return { label: month.clone().locale('fa').format('jMMMM'), val, h: Math.round(100 * val / peak), active: index === 5 }
+    })
 
     // فعالیت های اخیر
     const recentActivities = (recentActivitiesData || []).map(activity => ({
@@ -166,7 +119,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
       );
 
       const deadline = project.deadline
-        ? new Date(project.deadline).toLocaleDateString('fa-IR')
+        ? new Date(project.deadline).toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })
         : '—';
 
       return {
@@ -184,7 +137,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
         label: status.label,
         prog: progress,
         urgent: project.deadline
-          ? new Date(project.deadline) < now && project.status !== 'done'
+          ? calendar.format(project.deadline) < today && !['done','cancelled'].includes(project.status)
           : false,
         deadline
       };
@@ -193,7 +146,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
     // تیکت های اخیر با ساختار مورد نیاز EJS
     const tickets = (ticketsData || []).map((ticket, index) => {
       const ticketName =
-        ticket.name ||
+        ticket.requesterName ||
         ticket.user?.name ||
         ticket.client?.name ||
         ticket.sender?.name ||
@@ -207,7 +160,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
         .join('');
 
       return {
-        name: ticketName,
+        id: ticket._id, name: ticketName,
         initials: initials || '؟',
         preview:
           ticket.subject ||
@@ -216,7 +169,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
           ticket.description ||
           'تیکت جدید',
         time: ticket.createdAt || now,
-        unread: ticket.isRead === false || ticket.unread === true,
+        unread: ticket.status === 'open',
         v: (index % 5) + 1
       };
     });
@@ -224,6 +177,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
     // وظایف
     const todayTasks = (todayTasksData || []).map(task => ({
       _id: task._id,
+      owner: task.assignedTo?.name || 'بدون مسئول',
       title: task.title || 'بدون عنوان',
       isDone: Boolean(task.isDone),
       priority: ['high', 'medium', 'low'].includes(task.priority)
@@ -233,7 +187,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
 
     // تاریخ امروز
     const todayFa = new Intl.DateTimeFormat('fa-IR', {
-      year: 'numeric',
+      year: 'numeric', timeZone: 'Asia/Tehran',
       month: 'long',
       day: 'numeric'
     }).format(now);

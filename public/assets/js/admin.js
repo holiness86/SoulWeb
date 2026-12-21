@@ -341,46 +341,171 @@
   addEventListener('pageshow', function (e) { if (e.persisted) $$('.sw-loading').forEach(function (b) { b.classList.remove('sw-loading'); }); });
 
   /* ═══════════ جستجوی سریع هدر: صفحات پنل + فیلتر زنده‌ی ردیف‌های جدول ═══════════ */
+  function initDashboard() {
+    const grid = $('.dashboard-grid')
+    if (!grid || !$('#insights', grid)) return
+    initInsightTable()
+    let request
+    async function refresh(form) {
+      const current = $('#insights', grid)
+      const url = new URL(location.href)
+      const query = form ? new URLSearchParams(new FormData(form)) : url.searchParams
+      if (form) url.search = query.toString()
+      else if ((query.get('focus') || current.dataset.page) !== 'tasks') return
+      request?.abort()
+      const controller = new AbortController()
+      request = controller
+      current.setAttribute('aria-busy', 'true')
+      const previousTab = $('[aria-pressed=true]', current)?.dataset.list
+      const search = $('[data-insight-search]', current)?.value
+      try {
+        const response = await fetch(url, {
+          headers: { 'X-Panel-View': 'insights' }, signal: controller.signal
+        })
+        if (response.redirected) { location.assign(response.url); return }
+        if (!response.ok) throw Error()
+        const html = await response.text()
+        if (controller.signal.aborted) return
+        const fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('insights')
+        if (!fresh) throw Error()
+        current.replaceWith(fresh)
+        initInsightTable()
+        if (form) {
+          history.replaceState(null, '', url.pathname + url.search + '#insights')
+          $('h2', fresh).focus({ preventScroll: true })
+        } else {
+          const tab = $$('[data-list]', fresh).find(item => item.dataset.list === previousTab)
+          tab?.click()
+          const input = $('[data-insight-search]', fresh)
+          if (input && search) {
+            input.value = search
+            input.dispatchEvent(new Event('input'))
+          }
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) island('به‌روزرسانی داشبورد انجام نشد', { type: 'error', detail: 'اتصال را بررسی کنید و دوباره نمایش را بزنید.' })
+      } finally {
+        if (!controller.signal.aborted) {
+          current.removeAttribute('aria-busy')
+          $('button[type=submit]', current)?.classList.remove('sw-loading')
+        }
+      }
+    }
+    grid.addEventListener('submit', event => {
+      if (!event.target.matches('.insight-tools')) return
+      event.preventDefault()
+      refresh(event.target)
+    })
+    d.addEventListener('dashboard:tasks', () => refresh())
+  }
+
+  function initInsightTable() {
+    const panel = $('.insight-records')
+    if (!panel) return
+    const input = $('[data-insight-search]', panel)
+    if (!input) return
+    const buttons = $$('[data-list]', panel)
+    const bodies = $$('tbody', panel)
+    const rows = new Map($$('tbody tr', panel).map(row => [row, norm(row.textContent)]))
+    const output = $('[data-row-count]', panel)
+    function filter() {
+      const terms = norm(input.value).trim().split(/\s+/)
+      const active = bodies.find(body => !body.hidden)
+      let count = 0
+      for (const row of active.rows) {
+        row.hidden = !terms.every(term => rows.get(row).includes(term))
+        if (!row.hidden) count++
+      }
+      $('tfoot', panel).hidden = count !== 0
+      output.textContent = fa(count) + ' از ' + fa(active.rows.length) + ' ردیف در این جدول'
+    }
+    for (const button of buttons) button.addEventListener('click', () => {
+      for (const tab of buttons) tab.setAttribute('aria-pressed', String(tab === button))
+      for (const body of bodies) body.hidden = body.id !== button.getAttribute('aria-controls')
+      filter()
+    })
+    input.addEventListener('input', filter)
+    filter()
+  }
+
   function initSearch() {
     var box = $('.header-search'), inp = box && $('input', box); if (!inp) return;
+    const trigger = $('#openPanelSearch')
+    function mobileSearch(open) {
+      if (!trigger) return
+      box.classList.toggle('is-open', open)
+      trigger.setAttribute('aria-expanded', String(open))
+      if (open) inp.focus()
+      else {
+        clearTimeout(tm)
+        inp.value = ''
+        filterRows('')
+        list = []
+        show(false)
+      }
+    }
+    trigger?.addEventListener('click', () => mobileSearch(!box.classList.contains('is-open')))
     var pages = $$('.nav-item-sol').map(function (a) {
       var ic = $('.nav-icon i', a), tx = $('.nav-text', a);
       return { href: a.getAttribute('href'), label: (tx || a).textContent.trim(), icon: ic ? ic.className : 'bi bi-arrow-left-short' };
     });
-    var pop = el('div', 'sw-pop sw-spot'); pop.setAttribute('role', 'listbox'); box.appendChild(pop);
+    var pop = el('div', 'sw-pop sw-spot'); pop.id = 'panel-suggestions'; pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-label','صفحات پنل'); box.appendChild(pop);
     box.appendChild(el('kbd', '', isMac ? '⌘K' : 'Ctrl K'));
     var idx = 0, list = [], tm = 0;
-    function show(o) { if (o) pop.setAttribute('data-open', ''); else pop.removeAttribute('data-open'); }
-    function mark() { $$('.sw-si', pop).forEach(function (a, i) { a.classList.toggle('on', i === idx); }); }
+    function show(o) {
+      inp.setAttribute('aria-expanded', String(o));
+      if (o) pop.setAttribute('data-open', '');
+      else { pop.removeAttribute('data-open'); inp.removeAttribute('aria-activedescendant'); }
+    }
+    function mark() {
+      $$('.sw-si', pop).forEach(function (a, i) {
+        a.classList.toggle('on', i === idx);
+        a.setAttribute('aria-selected', String(i === idx));
+        if (i !== idx) return;
+        inp.setAttribute('aria-activedescendant', a.id);
+        a.scrollIntoView({ block: 'nearest' });
+      });
+    }
     function filterRows(qn) {
       $$('table.sol-table tbody tr').forEach(function (tr) {
         if (tr.querySelector('.sw-empty')) return;
         var hide = !!qn && norm(tr.textContent).indexOf(qn) < 0;
-        if (hide) { tr.hidden = true; tr.dataset.swHid = 1; } else if (tr.dataset.swHid) { tr.hidden = false; delete tr.dataset.swHid; }
+        tr.classList.toggle('panel-search-hidden', hide);
       });
     }
     function render() {
       var q = inp.value.trim(), qn = norm(q); filterRows(qn);
       list = q ? pages.filter(function (p) { return norm(p.label).indexOf(qn) > -1; }) : []; idx = 0;
       if (!list.length) return show(false);
-      pop.replaceChildren.apply(pop, list.map(function (p) {
-        var a = el('a', 'sw-si'), ic = el('span', 'ico'); ic.appendChild(el('i', p.icon)); a.href = p.href; a.setAttribute('role', 'option');
+      pop.replaceChildren.apply(pop, list.map(function (p, index) {
+        var a = el('a', 'sw-si'), ic = el('span', 'ico'); ic.appendChild(el('i', p.icon)); a.href = p.href; a.setAttribute('role', 'option'); a.id = 'panel-option-' + index; a.tabIndex = -1;
         a.appendChild(ic); a.appendChild(el('b', '', p.label)); return a;
       }));
-      mark(); show(true);
+      show(true); mark();
     }
-    inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(render, 90); });
+    inp.addEventListener('input', function () { list = []; clearTimeout(tm); tm = setTimeout(render, 90); });
     inp.addEventListener('focus', function () { if (inp.value.trim()) render(); });
     inp.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      if (e.key === 'Tab') { clearTimeout(tm); show(false); return; }
+      if (e.key === 'Enter' && !list.length && inp.value.trim()) { clearTimeout(tm); render(); }
       if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); idx = (idx + 1) % list.length; mark(); }
       else if (e.key === 'ArrowUp' && list.length) { e.preventDefault(); idx = (idx - 1 + list.length) % list.length; mark(); }
       else if (e.key === 'Enter' && list[idx]) { e.preventDefault(); location.href = list[idx].href; }
-      else if (e.key === 'Escape') { inp.value = ''; filterRows(''); show(false); inp.blur(); }
+      else if (e.key === 'Escape') {
+        e.preventDefault();
+        clearTimeout(tm); list = []; inp.value = ''; filterRows(''); show(false);
+        if (box.classList.contains('is-open')) { mobileSearch(false); trigger.focus(); }
+        else inp.blur();
+      }
     });
-    d.addEventListener('click', function (e) { if (!box.contains(e.target)) show(false); });
+    d.addEventListener('click', function (e) { if (!box.contains(e.target) && !trigger?.contains(e.target)) {
+        if (box.classList.contains('is-open')) mobileSearch(false);
+        else { clearTimeout(tm); show(false); }
+      } });
     d.addEventListener('keydown', function (e) {
       var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((d.activeElement || {}).tagName) || (d.activeElement && d.activeElement.isContentEditable);
-      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) { e.preventDefault(); inp.focus(); inp.select(); }
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) { e.preventDefault(); if (!inp.getClientRects().length) mobileSearch(true); inp.focus(); inp.select(); }
     });
   }
 
@@ -521,7 +646,7 @@
     });
   }
   d.addEventListener('DOMContentLoaded', function () {
-    syncNav(); initCounters(); stagger(); labelIcons(); wrapTables(); watchModals(); initSearch(); initNotif(); flashFromQuery();
+    syncNav(); initCounters(); stagger(); labelIcons(); wrapTables(); watchModals(); initSearch(); initDashboard(); initNotif(); flashFromQuery();
   });
 
   /* ═══════════ ابزارهای مشترک صفحات: SW.table · SW.validate · SW.csv · SW.fmt (DOM امن؛ بدون innerHTML) ═══════════ */
@@ -547,7 +672,7 @@
   function table(o) {
     var S = { q: '', f: {}, sort: null, dir: 1, page: 1 }, ps = o.pageSize || 8, rows = o.rows;
     var tb = h('tbody'), pg = h('div', { class: 'sw-pager' }), cnt = h('span', { class: 'badge-status' });
-    var q = h('input', { class: 'sol-input', type: 'search', placeholder: 'جستجو…', 'aria-label': 'جستجو', oninput: function (e) { S.q = e.target.value.trim(); S.page = 1; draw(); } });
+    var q = h('input', { type: 'search', placeholder: 'جستجو…', 'aria-label': 'جستجو', oninput: function (e) { S.q = e.target.value.trim(); S.page = 1; draw(); } });
     var fs = (o.filters || []).map(function (f) {
       return h('select', { class: 'sol-select', 'aria-label': f.label, onchange: function (e) { S.f[f.k] = e.target.value; S.page = 1; draw(); } }, h('option', { value: '' }, f.label + ': همه'), f.options.map(function (op) { return h('option', { value: op[0] }, op[1]); }));
     });
@@ -573,7 +698,7 @@
       var hs = th.children; for (var j = 0; j < o.columns.length; j++) hs[j].setAttribute('aria-sort', S.sort === o.columns[j].k ? (S.dir > 0 ? 'ascending' : 'descending') : 'none');
     }
     var exp = o.csvName ? h('button', { type: 'button', class: 'btn-ghost-sm', onclick: function () { csv(o.csvName, o.columns.filter(function (c) { return c.csv !== false; }), view()); toast('فایل CSV ساخته شد', { type: 'success' }); } }, h('i', { class: 'bi bi-download' }), 'CSV') : null;
-    var rootEl = h('div', {}, h('div', { class: 'sw-bar' }, q, fs, cnt, exp), h('div', { class: 'sw-tw' }, h('table', { class: 'sol-table' }, h('thead', {}, th), tb)), pg);
+    var rootEl = h('div', {}, h('div', { class: 'sw-bar' }, h('label', { class: 'sw-search' }, h('i', { class: 'bi bi-search', 'aria-hidden': 'true' }), q), fs, cnt, exp), h('div', { class: 'sw-tw' }, h('table', { class: 'sol-table' }, h('thead', {}, th), tb)), pg);
     o.mount.replaceChildren(rootEl); draw();
     return { refresh: function (nr) { if (nr) rows = nr; draw(); } };
   }

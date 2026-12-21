@@ -1,23 +1,29 @@
 <% if (insights) {
-  const { page, pages, total, groups, days, recent, accessPages } = insights
+  const { page, pages, total, groups, days, recent, queue, accessPages, current, previous, period, stride, pending, focusLabel } = insights
   const number = n => Number(n || 0).toLocaleString('fa-IR')
   const date = d => d ? new Date(d).toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) : '—'
   const peak = Math.max(1, ...days.map(d => d.count))
   const personal = !manageAccounts && ['tickets', 'tasks'].includes(page)
   const finance = page === 'invoices'
   const owner = finance || (manageAccounts && ['tasks','tickets'].includes(page))
-  const due = finance || page === 'tasks'
+  const due = finance || ['tasks','projects'].includes(page)
+  const diff = current - previous
+  const columns = 3 + Number(owner) + Number(due) + Number(finance || page === 'projects')
+  const lists = queue.length ? [['queue',focusLabel,queue],['recent','آخرین ثبت‌ها',recent]] : [['recent','آخرین ثبت‌ها',recent]]
 %>
-<section class="insights dash-panel" id="insights">
-  <div class="insight-top">
-    <h2 class="panel-title"><%= accessPages[page] %><%= personal ? ' من' : '' %></h2>
-    <% if (pages.length > 1) { %>
-      <select class="sol-select" aria-label="انتخاب بخش برای تحلیل" onchange="location.href='/sw-admin/?focus='+this.value+'#insights'">
+<section class="insights" id="insights" data-page="<%= page %>" aria-labelledby="insights-title">
+  <header class="insight-top">
+    <h2 id="insights-title" tabindex="-1"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> <%= accessPages[page] %><%= personal ? ' من' : '' %></h2>
+    <form method="get" action="/sw-admin/#insights" class="insight-tools">
+      <select class="sol-select" name="focus" aria-label="بخش داشبورد">
         <% for (const key of pages) { %><option value="<%= key %>" <%= page === key ? 'selected' : '' %>><%= accessPages[key] %></option><% } %>
       </select>
-    <% } %>
-    <a class="panel-action" href="/sw-admin/<%= page %>">مشاهدهٔ همه <i class="bi bi-arrow-left"></i></a>
-  </div>
+      <select class="sol-select" name="period" aria-label="بازه نمودار">
+        <% for (const value of [7,30,90]) { %><option value="<%= value %>" <%= period === value ? 'selected' : '' %>><%= number(value) %> روز اخیر</option><% } %>
+      </select>
+      <button class="btn-sol-sm" type="submit">نمایش</button>
+    </form>
+  </header>
   <% if (finance) { %>
     <div class="insight-money">
       <% for (const [label, value, icon] of [['پرداخت‌شده',insights.paid,'check-circle'],['ماندهٔ مطالبات',insights.unpaid,'hourglass-split'],['از این مبلغ معوق',insights.late,'clock-history']]) { %>
@@ -26,49 +32,73 @@
     </div>
   <% } %>
   <div class="insight-charts">
-    <div>
-      <h3>ثبت‌های ۷ روز اخیر <b><%= number(days.reduce((n, d) => n + d.count, 0)) %></b></h3>
-      <div class="insight-days" dir="ltr">
+    <article class="dash-panel">
+      <h3>ثبت‌های <%= number(period) %> روز اخیر <b><%= number(current) %> مورد</b></h3>
+      <p class="insight-caption"><%= diff ? number(Math.abs(diff)) + ' مورد ' + (diff > 0 ? 'بیشتر' : 'کمتر') + ' از دورهٔ قبل' : 'برابر با دورهٔ قبل' %> · <%= stride === 1 ? 'روزانه' : 'هر ستون ' + number(stride) + ' روز' %></p>
+      <div class="insight-days" dir="ltr" style="--bins:<%= days.length %>">
         <% for (const d of days) { %>
-          <div><b><%= number(d.count) %></b><i style="height:<%= 100*d.count/peak %>px"></i><span><%= d.label %></span></div>
+          <div title="<%= d.range %>"><b><%= number(d.count) %></b><i style="height:<%= 100*d.count/peak %>px"></i><span><%= d.label %></span></div>
         <% } %>
       </div>
-    </div>
-    <div>
-      <h3>تفکیک وضعیت <b>کل <%= number(total) %></b></h3>
+    </article>
+    <article class="dash-panel">
+      <h3>وضعیت فعلی <b>کل <%= number(total) %></b></h3>
+      <p class="insight-caption"><%= focusLabel ? focusLabel + ' · ' + number(pending) + ' مورد' : 'تفکیک فایل‌ها بر اساس نوع' %></p>
       <div class="insight-groups">
         <% if (!total) { %><p class="set-desc">هنوز موردی ثبت نشده است.</p><% } %>
         <% for (const group of groups) { %>
-          <div><span><%= group.label %></span><b><%= number(group.count) %></b></div>
+          <div><span><%= group.label %></span><b><%= number(group.count) %> · <%= number(Math.round(group.count * 100 / total)) %>٪</b></div>
           <progress value="<%= group.count %>" max="<%= total %>" aria-label="<%= group.label %>"></progress>
         <% } %>
       </div>
-    </div>
+    </article>
   </div>
-  <% if (recent.length) { %>
+  <article class="dash-panel insight-records">
+    <div class="insight-top">
+      <div class="insight-switch" role="group" aria-label="نمای جدول">
+        <% lists.forEach(([key, title], index) => { %>
+          <button type="button" data-list="<%= key %>" aria-pressed="<%= !index %>" aria-controls="records-<%= key %>"><%= title %></button>
+        <% }) %>
+      </div>
+      <% if (total) { %>
+        <label class="sw-search"><i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" aria-label="جستجو در ردیف‌های جدول" placeholder="جستجو در این جدول…" autocomplete="off" data-insight-search>
+        </label>
+      <% } %>
+      <a class="panel-action" href="/sw-admin/<%= page %>">مشاهدهٔ همه <i class="bi bi-arrow-left"></i></a>
+    </div>
+    <% if (!total) { %><p class="sw-empty">در این بخش هنوز داده‌ای برای نمایش وجود ندارد.</p><% } else { %>
     <div class="table-responsive">
-      <table class="table align-middle mb-0">
-        <caption class="caption-top">آخرین موارد ثبت‌شده</caption>
+      <table class="table align-middle mb-0" aria-label="<%= accessPages[page] %>">
         <thead><tr><th><%= finance ? 'شماره فاکتور' : 'عنوان' %></th>
           <% if (owner) { %><th><%= finance ? 'مشتری' : 'مسئول' %></th><% } %>
           <th>وضعیت</th><th>ثبت</th>
           <% if (due) { %><th>سررسید</th><% } %>
           <% if (finance) { %><th>مبلغ (تومان)</th><% } %>
+          <% if (page === 'projects') { %><th>پیشرفت</th><% } %>
         </tr></thead>
-        <tbody>
-          <% for (const row of recent) { %>
+        <% lists.forEach(([key, title, rows], index) => { %>
+        <tbody id="records-<%= key %>" <%= index ? 'hidden' : '' %>>
+          <% for (const row of rows) { %>
             <tr>
-              <td><a href="<%= row.href %>"><%= (row.title || 'بدون عنوان').slice(0, 70) %></a></td>
+              <td><a href="<%= row.href %>"><%= (row.title || 'بدون عنوان').slice(0, 70) %></a>
+                <% if (row.urgent) { %><small class="d-block text-danger">اولویت بالا</small><% } %>
+              </td>
               <% if (owner) { %><td><%= row.owner?.[0]?.name || '—' %></td><% } %>
               <td><span class="insight-tag" data-state="<%= row.status %>"><%= row.label %></span></td>
               <td><%= date(row.createdAt) %></td>
-              <% if (due) { %><td><%= date(row.dueDate) %></td><% } %>
+              <% if (due) { %><td class="<%= row.late ? 'text-danger' : '' %>"><%= date(row.dueDate) %><%= row.late ? ' · گذشته' : '' %></td><% } %>
               <% if (finance) { %><td><%= number(row.total) %></td><% } %>
+              <% if (page === 'projects') { %><td><%= number(row.progress) %>٪</td><% } %>
             </tr>
           <% } %>
         </tbody>
+        <% }) %>
+        <tfoot hidden><tr><td colspan="<%= columns %>" class="text-center">موردی پیدا نشد.</td></tr></tfoot>
       </table>
     </div>
-  <% } %>
+    <small class="insight-caption" data-row-count role="status"></small>
+    <% } %>
+  </article>
 </section>
 <% } %>

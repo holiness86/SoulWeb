@@ -1,3 +1,13 @@
+@font-face {
+  font-family: "YekanBakh";
+  src: url("Fonts/YekanBakh-VF.woff2") format("woff2"),
+       url("Fonts/YekanBakh-VF.woff") format("woff"),
+       url("Fonts/YekanBakh-VF.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+}
+:root { --font-primary: "YekanBakh", Tahoma, Arial, sans-serif; }
 /* Shared brand palette. Status colours are owned by their components. */
 :root {
   --main-50: #edf5ff;

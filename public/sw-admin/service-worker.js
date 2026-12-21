@@ -1,4 +1,4 @@
-const cacheName = 'soulweb-admin-v2'
+const cacheName = 'soulweb-admin-v3'
 const offline = '/sw-admin/offline'
 
 self.addEventListener('install', event => event.waitUntil((async () => {

@@ -8,7 +8,7 @@ module.exports = async function adminLocals(req, res, next) {
     initials: name.split(/\s+/).slice(0, 2).map(word => word[0]).join('')
   }
   let count = 0
-  if (req.method === 'GET' && res.locals.access('tickets') && !req.originalUrl.startsWith('/sw-admin/api/')) {
+  if (req.method === 'GET' && req.get('X-Panel-View') !== 'insights' && res.locals.access('tickets') && !req.originalUrl.startsWith('/sw-admin/api/')) {
     try {
       count = await Ticket.countDocuments({ status: 'open', ...(res.locals.manageAccounts ? {} : { assignedTo: req.session.user.id }) })
     } catch (error) {

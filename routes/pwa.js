@@ -11,7 +11,7 @@ router.get('/sw-admin/service-worker.js', (req, res, next) => {
   next()
 })
 
-router.get('/sw-admin/offline', (req, res) => res.render('offline'))
+router.get('/sw-admin/offline', (req, res) => res.render('offline', { embeddedFont: require('../controllers/embedded-font') }))
 
 // Existing installations check this URL for worker updates.
 router.get('/service-worker.js', (req, res) =>

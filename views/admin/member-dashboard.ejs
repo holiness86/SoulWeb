@@ -10,22 +10,39 @@
   </div>
 </section>
 <%- include('partials/_insights') %>
-<% if (access('tasks')) { %>
-  <section class="dash-panel mb-4">
-    <div class="panel-header">
-      <h2 class="panel-title">وظایف باز من</h2>
-      <a class="panel-action" href="/sw-admin/tasks">همهٔ وظایف <i class="bi bi-arrow-left"></i></a>
-    </div>
-    <div class="set-body">
-      <% if (!tasks.length) { %><p class="set-desc">وظیفهٔ باز ندارید.</p><% } %>
+<% if (access('tasks') || access('tickets')) { %>
+<div class="personal-work">
+  <% if (access('tasks')) { %>
+    <section class="dash-panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><i class="bi bi-calendar-check"></i> نزدیک‌ترین موعدها</h2>
+        <a class="panel-action" href="/sw-admin/tasks">همهٔ وظایف <i class="bi bi-arrow-left"></i></a>
+      </div>
+      <% if (!tasks.length) { %><p class="sw-empty">وظیفهٔ باز با تاریخ سررسید ندارید.</p><% } %>
       <% for (const task of tasks) { %>
-        <div class="set-row">
-          <a href="/sw-admin/tasks#<%= task._id %>"><%= task.title %></a>
-          <small class="set-desc"><%= task.dueDate ? task.dueDate.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) : 'بدون مهلت' %></small>
-        </div>
+        <a class="personal-row" href="/sw-admin/tasks#<%= task._id %>">
+          <span><%= task.title %></span>
+          <small class="<%= task.late ? 'text-danger' : '' %>"><%= task.late ? 'گذشته · ' : '' %><%= task.dueDate.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) %></small>
+        </a>
       <% } %>
-    </div>
-  </section>
+    </section>
+  <% } %>
+  <% if (access('tickets')) { %>
+    <section class="dash-panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><i class="bi bi-chat-dots"></i> تیکت‌های باز من</h2>
+        <a href="/sw-admin/tickets" class="panel-action">همهٔ تیکت‌ها <i class="bi bi-arrow-left"></i></a>
+      </div>
+      <% if (!tickets.length) { %><p class="sw-empty">در حال حاضر تیکت باز ندارید.</p><% } %>
+      <% for (const ticket of tickets) { %>
+        <a class="personal-row" href="/sw-admin/tickets#<%= ticket._id %>">
+          <span><%= ticket.subject %></span>
+          <small class="<%= ticket.priority === 'urgent' ? 'text-danger' : '' %>"><%= ticket.priority === 'urgent' ? 'فوری · ' : '' %><bdi><%= ticket.ticketNo %></bdi></small>
+        </a>
+      <% } %>
+    </section>
+  <% } %>
+</div>
 <% } %>
 <h2 class="panel-title mb-3">بخش‌های در دسترس</h2>
 <% if (!sections.length) { %><p>برای دسترسی به بخش‌های دیگر با مدیر تیم تماس بگیرید.</p><% } %>

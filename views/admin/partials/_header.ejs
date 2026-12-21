@@ -34,9 +34,10 @@
   <% if (locals.readOnly) { %><span class="text-muted">فقط مشاهده</span><% } %>
 
   <!-- Search -->
-  <div class="header-search d-none d-md-flex">
+  <button type="button" class="hdr-btn d-md-none" id="openPanelSearch" aria-label="جستجو در پنل" aria-controls="panelSearch" aria-expanded="false"><i class="bi bi-search"></i></button>
+  <div class="header-search d-none d-md-flex" id="panelSearch">
     <i class="bi bi-search"></i>
-    <input type="text" id="headerSearch" placeholder="<%= locals.searchPlaceholder || 'جستجو در پنل…' %>">
+    <input type="search" id="headerSearch" role="combobox" aria-controls="panel-suggestions" aria-expanded="false" aria-autocomplete="list" aria-label="جستجوی صفحات پنل و جدول" autocomplete="off" placeholder="<%= locals.searchPlaceholder || 'جستجو در پنل…' %>">
   </div>
 
   <!-- Actions -->

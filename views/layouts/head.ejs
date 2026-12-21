@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
+  <% if (!locals.embeddedFont) { %><link rel="preload" href="/assets/css/Fonts/YekanBakh-VF.woff2" as="font" type="font/woff2" crossorigin><% } %>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <%
     let base = locals.origin || 'https://solweb.ir'

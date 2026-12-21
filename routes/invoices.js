@@ -1,3 +1,4 @@
+const embeddedFont = require('../controllers/embedded-font')
 const mongoose   = require('mongoose')
 const path       = require('path')
 const puppeteer  = require('puppeteer-core')
@@ -101,7 +102,7 @@ app.get('/sw-admin/invoices/export/pdf', requireAdminAuth, async (req, res) => {
     const html = await ejs.renderFile(
       path.join(__dirname, '..', 'views', 'admin', 'invoices-pdf.ejs'),
       {
-        title: 'گزارش فاکتورها',
+        title: 'گزارش فاکتورها', embeddedFont,
         invoices,
         invoiceStats
       }
@@ -246,6 +247,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
       <head>
         <meta charset="UTF-8" />
         <style>
+          ${embeddedFont}
           * {
             box-sizing: border-box;
           }
@@ -254,7 +256,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             margin: 0;
             padding: 32px;
             direction: rtl;
-            font-family: Tahoma, Arial, sans-serif;
+            font-family: YekanBakh, Tahoma, Arial, sans-serif;
             color: #0f172a;
             background: #ffffff;
           }

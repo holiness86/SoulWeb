@@ -40,7 +40,8 @@ exports.contact = async (req, res) => {
       ['dedicated', 'توسعه اختصاصی'], ['ecommerce', 'فروشگاه آنلاین'],
       ['wordpress', 'وب‌سایت وردپرس'], ['uiux', 'طراحی رابط کاربری']
     ])
-    await Ticket.create({
+    const ticket = await Ticket.create({
+      assignedTo: await require('./ticket-access').responsible(department),
       requesterName : name,
       requesterEmail: email,
       requesterPhone: phone  || '',
@@ -54,7 +55,7 @@ exports.contact = async (req, res) => {
         body
       }]
     })
-    push.notify()
+    await push.ticket(ticket)
 
     await Activity.create({
       type        : 'ticket_created',

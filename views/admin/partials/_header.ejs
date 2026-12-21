@@ -20,7 +20,7 @@
 
   <!-- Breadcrumb -->
   <div class="header-breadcrumb">
-    <%- include('../../partials/brand', { variant: 'mark' }) %>
+    <%- include('../../partials/brand', { panelIcon: true, variant: 'mark' }) %>
     <% crumbs.forEach(function(crumb, i){ %>
       <span class="sep">/</span>
       <% if(crumb.href && i < crumbs.length - 1){ %>
@@ -42,14 +42,11 @@
   <!-- Actions -->
   <div class="header-actions">
     <%- include('../../partials/install') %>
-    <% if (locals.access && locals.access('tickets')) { %>
-      <span data-pwa="tickets"><button type="button" class="hdr-btn" data-push hidden title="اعلان تیکت‌ها" aria-label="اعلان تیکت‌ها"><i class="bi bi-phone-vibrate"></i></button></span>
-    <button class="hdr-btn" title="اعلان‌ها">
+    <button class="hdr-btn" title="اعلان‌ها" data-account="<%= locals.adminUser?.id %>">
       <i class="bi bi-bell-fill"></i>
       <% if(locals.notifCount > 0){ %><span class="hdr-notif-dot"></span><% } %>
     </button>
 
-    <% } %>
     <button class="hdr-btn" id="themeToggle" title="تغییر تم">
       <i class="bi bi-moon-stars-fill"></i>
     </button>

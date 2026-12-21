@@ -31,7 +31,7 @@ app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/update
   if (id && (!mongoose.isObjectIdOrHexString(id) || id.toLowerCase() === String(req.session.user.id))) {
     return finish('error', 'ویرایش دسترسی حساب فعلی مجاز نیست.')
   }
-  if (!['admin', 'editor'].includes(role) || !['active', 'disabled'].includes(state)) {
+  if (!['admin', 'editor', 'accountant'].includes(role) || !['active', 'disabled'].includes(state)) {
     return finish('error', 'نقش یا وضعیت حساب نامعتبر است.')
   }
   if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' ||
@@ -43,6 +43,10 @@ app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/update
   for (const page of Object.keys(accessPages)) {
     const level = permissions?.[page]
     if (level === 'edit' || level === 'view') grants[page] = level
+  }
+  if (role === 'accountant') {
+    grants.dashboard ||= 'view'
+    grants.invoices ||= 'edit'
   }
   if (role === 'editor' && !Object.keys(grants).length) return finish('error', 'برای حداقل یک صفحه دسترسی انتخاب کنید.')
   try {

@@ -78,6 +78,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
       assignedTo,
       createdBy: creator
     })
+    await require('../push').task(task)
 
     if (wantsJson) {
       return res.json({

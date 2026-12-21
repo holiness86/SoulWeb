@@ -95,6 +95,7 @@ if (require.main === module) initialize()
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')
+    push.start()
     const listener = app.listen(PORT, () => {
       console.log(`Server running on port ${listener.address().port}`)
     })

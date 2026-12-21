@@ -1,0 +1,74 @@
+<% if (insights) {
+  const { page, pages, total, groups, days, recent, accessPages } = insights
+  const number = n => Number(n || 0).toLocaleString('fa-IR')
+  const date = d => d ? new Date(d).toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) : '—'
+  const peak = Math.max(1, ...days.map(d => d.count))
+  const personal = !manageAccounts && ['tickets', 'tasks'].includes(page)
+  const finance = page === 'invoices'
+  const owner = finance || (manageAccounts && ['tasks','tickets'].includes(page))
+  const due = finance || page === 'tasks'
+%>
+<section class="insights dash-panel" id="insights">
+  <div class="insight-top">
+    <h2 class="panel-title"><%= accessPages[page] %><%= personal ? ' من' : '' %></h2>
+    <% if (pages.length > 1) { %>
+      <select class="sol-select" aria-label="انتخاب بخش برای تحلیل" onchange="location.href='/sw-admin/?focus='+this.value+'#insights'">
+        <% for (const key of pages) { %><option value="<%= key %>" <%= page === key ? 'selected' : '' %>><%= accessPages[key] %></option><% } %>
+      </select>
+    <% } %>
+    <a class="panel-action" href="/sw-admin/<%= page %>">مشاهدهٔ همه <i class="bi bi-arrow-left"></i></a>
+  </div>
+  <% if (finance) { %>
+    <div class="insight-money">
+      <% for (const [label, value, icon] of [['پرداخت‌شده',insights.paid,'check-circle'],['ماندهٔ مطالبات',insights.unpaid,'hourglass-split'],['از این مبلغ معوق',insights.late,'clock-history']]) { %>
+        <div><span><i class="bi bi-<%= icon %>"></i> <%= label %></span><strong><%= number(value) %> <small>تومان</small></strong></div>
+      <% } %>
+    </div>
+  <% } %>
+  <div class="insight-charts">
+    <div>
+      <h3>ثبت‌های ۷ روز اخیر <b><%= number(days.reduce((n, d) => n + d.count, 0)) %></b></h3>
+      <div class="insight-days" dir="ltr">
+        <% for (const d of days) { %>
+          <div><b><%= number(d.count) %></b><i style="height:<%= 100*d.count/peak %>px"></i><span><%= d.label %></span></div>
+        <% } %>
+      </div>
+    </div>
+    <div>
+      <h3>تفکیک وضعیت <b>کل <%= number(total) %></b></h3>
+      <div class="insight-groups">
+        <% if (!total) { %><p class="set-desc">هنوز موردی ثبت نشده است.</p><% } %>
+        <% for (const group of groups) { %>
+          <div><span><%= group.label %></span><b><%= number(group.count) %></b></div>
+          <progress value="<%= group.count %>" max="<%= total %>" aria-label="<%= group.label %>"></progress>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% if (recent.length) { %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <caption class="caption-top">آخرین موارد ثبت‌شده</caption>
+        <thead><tr><th><%= finance ? 'شماره فاکتور' : 'عنوان' %></th>
+          <% if (owner) { %><th><%= finance ? 'مشتری' : 'مسئول' %></th><% } %>
+          <th>وضعیت</th><th>ثبت</th>
+          <% if (due) { %><th>سررسید</th><% } %>
+          <% if (finance) { %><th>مبلغ (تومان)</th><% } %>
+        </tr></thead>
+        <tbody>
+          <% for (const row of recent) { %>
+            <tr>
+              <td><a href="<%= row.href %>"><%= (row.title || 'بدون عنوان').slice(0, 70) %></a></td>
+              <% if (owner) { %><td><%= row.owner?.[0]?.name || '—' %></td><% } %>
+              <td><span class="insight-tag" data-state="<%= row.status %>"><%= row.label %></span></td>
+              <td><%= date(row.createdAt) %></td>
+              <% if (due) { %><td><%= date(row.dueDate) %></td><% } %>
+              <% if (finance) { %><td><%= number(row.total) %></td><% } %>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<% } %>

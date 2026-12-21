@@ -23,7 +23,7 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'editor'],
+    enum: ['admin', 'editor', 'accountant'],
     default: 'admin'
   },
   permissions: { type: Map, of: { type: String, enum: ['view', 'edit'] }, default: undefined },

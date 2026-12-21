@@ -29,7 +29,7 @@
     }));
     const last  = msgs.length ? msgs[msgs.length - 1] : null;
     return {
-      id, name,
+      id, name, assignedTo: String(t.assignedTo || ''),
       no      : t.ticketNo || t.ticketNumber || ('TCK-' + id.slice(-5).toUpperCase()),
       email   : t.requesterEmail || '', phone: t.requesterPhone || '',
       subject : t.subject || 'بدون موضوع',
@@ -150,6 +150,12 @@
               </div>
             </header>
 
+            <label class="ticket-owner">مسئول رسیدگی
+              <select id="ticketOwner" class="sol-select" <%= locals.readOnly ? 'disabled' : '' %>>
+                <option value="" disabled>بدون مسئول فعال</option>
+                <% for (const person of assignees) { %><option value="<%= person._id %>"><%= person.name %></option><% } %>
+              </select>
+            </label>
             <div class="tk-subject"><i class="bi bi-chat-left-text"></i><span id="tkSubject"></span><span class="tk-source" id="tkSource"></span></div>
 
             <div class="tk-body" id="tkBody" aria-live="polite"></div>
@@ -175,6 +181,12 @@
     </div>
 
     <form action="/sw-admin/tickets" method="POST" id="composeForm" data-validate novalidate>
+      <label class="sol-label">مسئول رسیدگی
+        <select name="assignedTo" class="sol-select">
+          <option value="">انتخاب خودکار بر اساس دپارتمان</option>
+          <% for (const person of assignees) { %><option value="<%= person._id %>"><%= person.name %></option><% } %>
+        </select>
+      </label>
       <% if (clientsList.length) { %>
         <div class="sw-field">
           <label class="sol-label" for="cmpClient">مشتری</label>
@@ -307,6 +319,8 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#tkName').textContent = t.name; $('#tkNo').textContent = t.no; $('#tkDept').textContent = t.dept;
     $('#tkContact').textContent = [t.email, t.phone ? fa(t.phone) : ''].filter(Boolean).join(' · ');
     $('#tkSubject').textContent = t.subject; $('#tkSource').textContent = t.source;
+    $('#ticketOwner').value = t.assignedTo;
+    if (!$('#ticketOwner').value) $('#ticketOwner').value = '';
     statusSel.value = t.status; prioSel.value = t.priority;
     $('#tkEdit').href = '/sw-admin/tickets/' + t.id + '/edit';
     $('#tkDeleteForm').action = '/sw-admin/tickets/' + t.id + '/delete';
@@ -352,10 +366,11 @@ document.addEventListener('DOMContentLoaded', function () {
     post('/sw-admin/tickets/' + t.id + '/' + field, (function (o) { o[field] = to; return o; })({}))
       .catch(function (err) {
         t[field] = prev; paintItem(t); recount(); applyFilter();
-        if (state.id === t.id) (field === 'status' ? statusSel : prioSel).value = prev;
+        if (state.id === t.id) (field === 'assignedTo' ? $('#ticketOwner') : field === 'status' ? statusSel : prioSel).value = prev;
         toast(err.message || 'تغییر انجام نشد', { type: 'error' });
       });
   }
+  $('#ticketOwner').addEventListener('change', function () { change('assignedTo', this.value, 'مسئول رسیدگی'); });
   statusSel.addEventListener('change', function () { change('status', statusSel.value, 'وضعیت تیکت'); });
   prioSel.addEventListener('change', function () { change('priority', prioSel.value, 'اولویت تیکت'); });
 

@@ -421,6 +421,12 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (e) {
     var v = e.target.closest('[data-inv-view]'); if (v) fillView(v.closest('tr'));
   });
+  function openLinkedInvoice() {
+    const row = rows.find(row => row.dataset.id === location.hash.slice(1));
+    if (row) row.querySelector('[data-inv-view]')?.click();
+  }
+  window.addEventListener('load', openLinkedInvoice);
+  window.addEventListener('hashchange', openLinkedInvoice);
   $('#invViewPrimary').addEventListener('click', function () { if (current) setStatus(current, this.dataset.to, true); });
   $('#invViewCancel').addEventListener('click', function () {
     if (!current) return; var r = current;

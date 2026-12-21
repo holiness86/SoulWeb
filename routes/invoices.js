@@ -566,7 +566,7 @@ app.get('/sw-admin/clients/:clientId/projects' , requireAdminAuth , async (req, 
     }
 
     const projects = await Project.find({ client: clientId })
-      .select('title status progress deadline')
+      .select(res.locals.access('clients') ? 'title status progress deadline' : 'title')
       .sort({ createdAt: -1 })
       .lean()
 
@@ -671,7 +671,7 @@ if (due_date && !parsedDueDate) {
   return res.status(400).send('تاریخ سررسید نامعتبر است')
 }
 
-await actions.create(req, Invoice, {
+const createdInvoice = await actions.create(req, Invoice, {
   invoiceNumber,
   client,
   project: project || null,
@@ -683,6 +683,7 @@ await actions.create(req, Invoice, {
   currency: 'IRR',
   createdBy: req.session.user.id
 })
+await require('../push').invoice(createdInvoice)
 
     res.redirect('/sw-admin/invoices')
 

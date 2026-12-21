@@ -20,15 +20,18 @@ async function requireAdminAuth(req, res, next) {
   const access = page => permissionFor(user, page)
   res.locals.access = access
   res.locals.manageAccounts = owner
+  res.locals.accountRole = user.role
   const path = req.originalUrl.split('?')[0].toLowerCase().replace(/^\/sw-admin(?=\/|$)/, '').replace(/\/+$/, '')
   const section = path.split('/')[1] || 'dashboard'
   let page = section
-  if (section === 'api') page = path === '/api/notifications' ? 'tickets' : path.startsWith('/api/media') ? 'media' : ''
+  if (section === 'api') page = path === '/api/notifications' ? 'notifications' : path.startsWith('/api/media') ? 'media' : ''
+  if (/^\/clients\/[a-f0-9]{24}\/projects$/.test(path) && access('invoices')) page = 'invoices'
   if (section === 'blog-form' || section === 'categories') page = 'blog'
   if (section === 'service-categories') page = access('projects') === 'edit' ? 'projects' : 'portfolio'
   const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' || path.endsWith('/edit') ||
     /^\/(team\/(new|[^/]+\/edit)|portfolio\/form)$/.test(path)
   req.permissionPage = page
+  if (page === 'notifications' && !write) return next()
   if (section === 'actions') return next() // The receipt identifies the page for undo.
   if (!owner && (/^\/settings\/accounts(?:\/|$)/.test(path) || !Object.hasOwn(accessPages, page) ||
       !access(page) || (write && access(page) !== 'edit'))) {
@@ -44,6 +47,7 @@ async function requireAdminAuth(req, res, next) {
 function permissionFor(user, page) {
   if (!Object.hasOwn(accessPages, page)) return
   if (user.role === 'admin') return 'edit'
+  if (user.role === 'accountant') return user.permissions?.[page] || ({ dashboard: 'view', invoices: 'edit' })[page]
   if (user.role !== 'editor') return
   // Preserve legacy editors created before per-page permissions existed.
   if (!user.permissions) return page === 'team' ? undefined : 'edit'

@@ -397,7 +397,7 @@
     var ico = $('.hdr-btn .bi-bell-fill'), bell = ico && ico.closest('.hdr-btn'); if (!bell || !$('.sidebar')) return;
     var panel = el('div', 'sw-pop sw-notif'); panel.id = 'swNotif'; bell.parentNode.appendChild(panel);
     bell.setAttribute('aria-haspopup', 'true'); bell.setAttribute('aria-expanded', 'false');
-    function lastOpen() { return Number(store('sw-notif-open')) || 0; }
+    function lastOpen() { return Number(store('sw-notif-open:' + bell.dataset.account)) || 0; }
     function unseen() { var lo = lastOpen(); return NF.items.filter(function (i) { return new Date(i.at).getTime() > lo; }).length; }
     function dot() {
       var dotEl = $('.hdr-notif-dot', bell), u = NF.seen ? unseen() : 0;
@@ -411,17 +411,17 @@
       else if (b) b.remove();
     }
     function render() {
-      var lo = lastOpen(), head = el('div', 'hd'), lnk = el('a', '', 'همه تیکت‌ها'); head.appendChild(el('span', '', 'اعلان‌ها')); lnk.href = '/sw-admin/tickets'; head.appendChild(lnk);
+      var lo = lastOpen(), head = el('div', 'hd'); head.appendChild(el('span', '', 'اعلان‌های من'));
       var kids = [head];
       if (!NF.items.length) { var em = el('div', 'sw-empty'); em.appendChild(el('i', 'bi bi-bell-slash')); em.appendChild(el('div', '', 'اعلان جدیدی ندارید')); kids.push(em); }
       NF.items.slice(0, 6).forEach(function (i) {
         var a = el('a', 'sw-ni' + (new Date(i.at).getTime() > lo ? ' new' : '')), ic = el('span', 'ico'), tx = el('span', 'tx'), b = el('b', '', i.title || 'اعلان'), s = el('small', '', relTime(i.at));
-        ic.appendChild(el('i', 'bi bi-ticket-detailed-fill')); tx.appendChild(b); tx.appendChild(s); a.href = i.href || '/sw-admin/tickets'; a.appendChild(ic); a.appendChild(tx); kids.push(a);
+        ic.appendChild(el('i', 'bi ' + ({tasks:'bi-list-check', invoices:'bi-receipt', tickets:'bi-ticket-detailed-fill'}[i.page] || 'bi-bell'))); tx.appendChild(b); tx.appendChild(el('small', '', i.body)); tx.appendChild(s); a.href = i.href || '/sw-admin/tickets'; a.appendChild(ic); a.appendChild(tx); kids.push(a);
       });
       panel.replaceChildren.apply(panel, kids);
     }
     function setOpen(o) {
-      if (o) { render(); panel.setAttribute('data-open', ''); store('sw-notif-open', String(Date.now())); setTimeout(dot, 400); }
+      if (o) { render(); panel.setAttribute('data-open', ''); store('sw-notif-open:' + bell.dataset.account, String(Date.now())); setTimeout(dot, 400); }
       else panel.removeAttribute('data-open');
       bell.setAttribute('aria-expanded', String(o));
     }
@@ -437,7 +437,7 @@
         if (fresh.length && store('sw-notify') !== 'off') {
           var f = fresh[0];
           island(fresh.length === 1 ? (f.title || 'اعلان جدید') : fa(fresh.length) + ' اعلان جدید', {
-            type: 'info', icon: 'ticket-detailed-fill', detail: fresh.length === 1 ? (f.body || '') : (f.title || ''), ms: 7000,
+            type: 'info', icon: 'bell-fill', detail: fresh.length === 1 ? (f.body || '') : (f.title || ''), ms: 7000,
             actions: [{ label: 'مشاهده', href: f.href || '/sw-admin/tickets', primary: true }, { label: 'بعداً', ghost: true }]
           });
           if (!reduce) { bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); }

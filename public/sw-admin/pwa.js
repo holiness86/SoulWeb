@@ -86,80 +86,97 @@
       return null
     })
 
-  const controls = document.querySelector('[data-pwa]')
-  if (!controls) return
-  const topic = controls.dataset.pwa
-  const button = controls.querySelector('[data-push]')
-  if (ios && !standalone) {
-    button.hidden = false
-    button.onclick = () => alert('برای اعلان‌ها، از منوی اشتراک‌گذاری «افزودن به صفحهٔ اصلی» را بزنید و برنامه را از آنجا باز کنید.')
-    return
+  const account = document.querySelector('[data-account]')?.dataset.account
+  if (!account || !('PushManager' in window && 'Notification' in window)) return
+  const key = 'sw-panel-notifications:' + account
+  const pref = document.querySelector('#panelPush')
+  const note = document.querySelector('#panelPushNote')
+  let syncing = false
+  let dialog
+  function state(message) {
+    if (note) note.textContent = message
+    if (pref) pref.textContent = localStorage.getItem(key) === 'on' ? 'قطع اعلان دستگاه' : 'فعال‌سازی اعلان دستگاه'
   }
-  if (!('PushManager' in window && 'Notification' in window) || (ios && !standalone)) return
-
-  let active = false
-  function render(value) {
-    active = value
-    const label = (active ? 'قطع اعلان ' : 'فعال‌سازی اعلان ') + 'تیکت‌ها'
-    button.title = label
-    button.setAttribute('aria-label', label)
-    button.setAttribute('aria-pressed', String(active))
-    button.firstElementChild.className = active ? 'bi bi-bell-slash' : 'bi bi-phone-vibrate'
-    button.hidden = false
+  async function sync(enable) {
+    if (syncing) return
+    syncing = true
+    if (pref) pref.disabled = true
+    try {
+      if (enable && Notification.permission !== 'granted') {
+        const permission = await Notification.requestPermission()
+        if (permission !== 'granted') {
+          localStorage.setItem(key, 'off')
+          state('برای دریافت اعلان، دسترسی را در تنظیمات مرورگر یا دستگاه فعال کنید.')
+          return
+        }
+      }
+      const reg = await registration
+      if (!reg) throw Error()
+      let subscription = await reg.pushManager.getSubscription()
+      if (enable && !subscription) {
+        const response = await fetch('/sw-admin/api/push/key')
+        if (!response.ok) throw Error()
+        const { publicKey } = await response.json()
+        const raw = atob(publicKey.replace(/-/g, '+').replace(/_/g, '/'))
+        subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))
+        })
+      }
+      if (subscription) {
+        const response = await fetch('/sw-admin/api/push', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Push': '1' },
+          body: JSON.stringify({ enabled: enable, subscription, account })
+        })
+        if (!response.ok || (await response.json()).enabled !== enable) throw Error()
+        if (!enable) await subscription.unsubscribe()
+      }
+      localStorage.setItem(key, enable ? 'on' : 'off')
+      state(enable ? 'اعلان‌های مرتبط با حساب شما فعال است.' : 'اعلان دستگاه قطع است.')
+    } catch {
+      const message = 'اتصال اعلان‌ها برقرار نشد. اینترنت و مجوز اعلان را بررسی کنید.'
+      state(message)
+      if (!note && !dialog?.open && !enable) window.alert(message)
+      if (dialog?.open) {
+        dialog.querySelector('p').textContent = message
+        return
+      }
+    } finally {
+      syncing = false
+      if (pref) pref.disabled = false
+    }
+    dialog?.close()
   }
-  function message(text) {
-    window.alert(text)
-  }
-  async function sync(subscription, enabled) {
-    const response = await fetch('/sw-admin/api/push', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Push': '1' },
-      body: JSON.stringify({ topic, subscription, enabled })
+  function launch() {
+    const saved = localStorage.getItem(key)
+    if (Notification.permission === 'denied') {
+      localStorage.removeItem(key)
+      state('اجازهٔ اعلان در تنظیمات دستگاه غیرفعال است.')
+      return
+    }
+    if (saved === 'off') return state('اعلان دستگاه قطع است.')
+    if (Notification.permission === 'granted' && (standalone || saved === 'on')) return sync(true)
+    if (saved === 'on' && Notification.permission !== 'granted') localStorage.removeItem(key)
+    if (!standalone || dialog?.open || sessionStorage.getItem(key)) return
+    dialog = document.createElement('dialog')
+    dialog.className = 'sw-install-help panel-prompt'
+    dialog.setAttribute('aria-labelledby', 'panel-prompt-title')
+    dialog.innerHTML = '<img src="/sw-admin/icon-192.png" width="64" height="64" alt=""><h2 id="panel-prompt-title">اعلان‌های پنل را دریافت کنید</h2><p>رویدادهای مربوط به نقش شما و موعد وظایفتان روی این دستگاه نمایش داده می‌شوند.</p><button class="sw-install" type="button">اجازهٔ اعلان</button> <button class="btn-ghost-sm" type="button">فعلاً نه</button>'
+    dialog.querySelector('button').onclick = () => sync(true).then(() => {
+      if (Notification.permission !== 'granted') dialog.close()
     })
-    if (!response.ok) throw Error()
-    return response.json()
+    dialog.lastElementChild.onclick = () => dialog.close()
+    dialog.onclose = () => { sessionStorage.setItem(key, 'later'); dialog.remove() }
+    document.body.append(dialog)
+    dialog.showModal()
   }
-  async function connect(reg) {
-    if (!reg) return
-    const manager = reg.pushManager
-    const current = await manager.getSubscription()
-    render(Boolean(current && (await sync(current)).enabled))
-    button.onclick = async () => {
-      button.disabled = true
-      button.setAttribute('aria-busy', 'true')
-      try {
-        if (!active && Notification.permission !== 'granted' &&
-            await Notification.requestPermission() !== 'granted') {
-          return message('برای دریافت اعلان، دسترسی اعلان‌ها را در تنظیمات مرورگر فعال کنید.')
-        }
-        let subscription = await manager.getSubscription()
-        if (!subscription && !active) {
-          const response = await fetch('/sw-admin/api/push/key')
-          if (!response.ok) throw Error()
-          const { publicKey } = await response.json()
-          const raw = atob(publicKey.replace(/-/g, '+').replace(/_/g, '/'))
-          subscription = await manager.subscribe({
-            userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))
-          })
-        }
-        const state = subscription ? await sync(subscription, !active) : { enabled: false }
-        render(state.enabled)
-        if (subscription && !state.subscribed) await subscription.unsubscribe()
-        message(active ? 'اعلان تیکت‌ها تا پایان این نشست فعال است.' :
-          'اعلان‌های این بخش روی این دستگاه قطع شدند.')
-      } catch {
-        message('تغییر اعلان‌ها انجام نشد. اتصال و دسترسی مرورگر را بررسی کنید.')
-      } finally { button.disabled = false; button.removeAttribute('aria-busy') }
+  if (pref && (!ios || standalone)) {
+    pref.hidden = false
+    pref.onclick = () => {
+      if (Notification.permission === 'denied') return window.alert('ابتدا مجوز اعلان را در تنظیمات دستگاه فعال کنید.')
+      return sync(localStorage.getItem(key) !== 'on' || Notification.permission !== 'granted')
     }
   }
-  function refresh() {
-    if (button.disabled || !navigator.onLine) return
-    registration.then(connect).catch(() => {
-      button.hidden = false
-      button.title = 'تلاش دوباره برای اتصال اعلان‌ها'
-      button.onclick = refresh
-    })
-  }
-  window.addEventListener('online', refresh)
-  window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
-  refresh()
+  launch()
+  mode.addEventListener?.('change', launch)
+  window.addEventListener('online', launch)
 })()

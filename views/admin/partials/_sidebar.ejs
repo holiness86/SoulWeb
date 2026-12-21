@@ -47,7 +47,7 @@
 <aside class="sidebar" id="sidebar">
 
   <a class="sidebar-brand" href="/sw-admin/" aria-label="سُل وب، داشبورد مدیریت">
-    <%- include('../../partials/brand', { variant: 'mark', decorative: true }) %>
+    <%- include('../../partials/brand', { panelIcon: true, variant: 'mark', decorative: true }) %>
     <span class="sidebar-brand-text">سُل وب — پنل</span>
   </a>
 
@@ -92,6 +92,9 @@
 
         <div class="user-dropdown-divider" role="separator"></div>
 
+        <% } %>
+        <% if (!locals.access?.("settings")) { %>
+        <button type="button" class="user-dropdown-item" role="menuitem" id="panelPush" hidden>فعال‌سازی اعلان دستگاه</button>
         <% } %>
         <form action="/sw-admin/logout" method="POST" class="user-dropdown-logout-form">
           <button type="submit" class="user-dropdown-item user-dropdown-item-danger" role="menuitem">

@@ -1,4 +1,4 @@
-<%- include('../layouts/admin', { section: 'dashboard', pageTitle: 'میز کار من' }) %>
+<%- include('../layouts/admin', { section: 'dashboard', pageTitle: accountRole === 'accountant' ? 'داشبورد حسابداری' : 'میز کار من' }) %>
 <section class="member-welcome">
   <div>
     <h2>سلام، <%= adminUser.name %></h2>
@@ -6,9 +6,10 @@
   </div>
   <div class="d-flex flex-wrap gap-3">
     <% if (projects !== null) { %><a href="/sw-admin/projects"><%= projects.toLocaleString('fa-IR') %> پروژهٔ فعال</a><% } %>
-    <% if (access('tickets')) { %><a href="/sw-admin/tickets"><%= ticketBadge.toLocaleString('fa-IR') %> تیکت باز</a><% } %>
+    <% if (access('tickets')) { %><a href="/sw-admin/tickets"><%= ticketBadge.toLocaleString('fa-IR') %> تیکت باز من</a><% } %>
   </div>
 </section>
+<%- include('partials/_insights') %>
 <% if (access('tasks')) { %>
   <section class="dash-panel mb-4">
     <div class="panel-header">
@@ -16,11 +17,11 @@
       <a class="panel-action" href="/sw-admin/tasks">همهٔ وظایف <i class="bi bi-arrow-left"></i></a>
     </div>
     <div class="set-body">
-      <% if (!tasks.length) { %><p class="set-desc">در حال حاضر وظیفهٔ بازی ندارید.</p><% } %>
+      <% if (!tasks.length) { %><p class="set-desc">وظیفهٔ باز ندارید.</p><% } %>
       <% for (const task of tasks) { %>
         <div class="set-row">
-          <span><%= task.title %></span>
-          <small class="set-desc"><%= task.dueDate ? task.dueDate.toLocaleDateString('fa-IR') : 'بدون مهلت' %></small>
+          <a href="/sw-admin/tasks#<%= task._id %>"><%= task.title %></a>
+          <small class="set-desc"><%= task.dueDate ? task.dueDate.toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' }) : 'بدون مهلت' %></small>
         </div>
       <% } %>
     </div>

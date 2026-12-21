@@ -9,7 +9,7 @@
   const bannerPages = { about: 'درباره ما', home: 'صفحه اصلی', services: 'خدمات', contact: 'تماس با ما' };
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const meUser = (typeof me !== 'undefined' && me) ? me : { name: (locals.adminUser && locals.adminUser.name) || '', email: '', role: '' };
-  const ROLE = { admin: 'مدیر کل سیستم', editor: 'عضو تیم' };
+  const ROLE = { admin: 'مدیر کل سیستم', editor: 'عضو تیم', accountant: 'حسابدار' };
   const initials = (n) => (n || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
 %>
 <%- include('partials/_head', { title: 'تنظیمات' }) %>
@@ -196,14 +196,15 @@
 
           <!-- ═════ اعلان‌ها (فقط روی همین مرورگر) ═════ -->
           <section class="tab-pane-sol" id="tab-notifications" role="tabpanel" hidden>
+            <div class="dash-panel p-3"><div class="set-row"><div><div class="set-title">اعلان این دستگاه</div><div id="panelPushNote" class="set-desc" role="status">برای دریافت اعلان، پنل را نصب و از صفحهٔ اصلی باز کنید.</div></div><button hidden id="panelPush" type="button" class="btn-ghost-sm">فعال‌سازی اعلان دستگاه</button></div></div>
             <div class="dash-panel">
               <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bell-fill" style="color:var(--main-500);"></i> اعلان‌ها</h2></div>
               <div class="set-body">
-                <p class="set-hint" style="margin-top:0;">اعلان‌ها فقط وقتی پنل باز است و تب دیده می‌شود بررسی می‌شوند. این ترجیحات فقط روی همین مرورگر اعمال می‌شوند.</p>
+                <p class="set-hint" style="margin-top:0;">این تنظیمات مربوط به اعلان‌های داخل پنل است. اعلان دستگاه تا پایان نشست، حتی با پنل بسته، قابل دریافت است.</p>
 
                 <div class="set-row">
-                  <div><div class="set-title">اعلان زنده تیکت‌های جدید</div><div class="set-desc">با ثبت تیکت جدید، اعلان Dynamic Island نشان داده شود</div></div>
-                  <label class="sw-toggle"><input type="checkbox" id="prefNotify" aria-label="اعلان زنده تیکت‌ها"><span class="sw-slider"></span></label>
+                  <div><div class="set-title">اعلان زندهٔ داخل پنل</div><div class="set-desc">پیام‌های مربوط به نقش و وظایف شما هنگام کار در پنل نمایش داده شوند.</div></div>
+                  <label class="sw-toggle"><input type="checkbox" id="prefNotify" aria-label="اعلان زندهٔ داخل پنل"><span class="sw-slider"></span></label>
                 </div>
                 <div class="set-row">
                   <div><div class="set-title">لرزش (Haptic)</div><div class="set-desc">روی موبایل هنگام نمایش اعلان‌ها لرزش کوتاه داشته باشد</div></div>

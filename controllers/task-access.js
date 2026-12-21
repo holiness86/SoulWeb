@@ -4,7 +4,7 @@ function taskScope(req, res) {
 }
 
 const eligibleAssignee = { isActive: true, $or: [
-  { role: 'admin' }, { role: 'editor', permissions: null }, { role: 'editor', 'permissions.tasks': { $in: ['view', 'edit'] } }
+  { role: 'admin' }, { role: 'editor', permissions: null }, { role: { $in: ['editor', 'accountant'] }, 'permissions.tasks': { $in: ['view', 'edit'] } }
 ] }
 
 function availableTaskAssignees(res) {

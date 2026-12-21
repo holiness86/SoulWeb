@@ -1322,7 +1322,7 @@ body.sw-ios :is(input,select,textarea,[contenteditable=true]):is(.is-invalid,[ar
 body.sw-ios .file-drop:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (forced-colors: active) { body.sw-ios :is(input,select,textarea,[contenteditable=true]):focus-visible { outline-color: Highlight; } }
 
-[data-pwa] [hidden], [data-pwa="tickets"]:has([hidden]) { display: none !important; }
+#panelPush[hidden] { display:none !important }
 [data-install][hidden] { display:none !important }
 .sw-install {
   display:inline-flex; gap:.35rem; align-items:center; justify-content:center;
@@ -1380,4 +1380,49 @@ body.sw-ios .file-drop:has(input:focus-visible) { outline: 2px solid var(--color
 }
 @media (max-width:380px) {
   .admin-header .hdr-avatar { display:none }
+}
+
+/* Admin app */
+.sw-ios .panel-logo { filter:none; aspect-ratio:1; object-fit:contain; border-radius:22%; box-shadow:0 2px 6px #0001 }
+.sw-ios .login-mobile-logo .panel-logo { width:3.75rem }
+.panel-prompt { text-align:center; font-family:var(--font-primary) }
+.panel-prompt img { display:block; margin:0 auto 1rem }
+.ticket-owner { display:flex; gap:.75rem; align-items:center; padding:.45rem 1rem; color:var(--color-text-muted); font-size:.8rem }
+.ticket-owner .sol-select { width:auto; max-width:65%; padding-block:.35rem }
+.task-item:target { outline:2px solid var(--color-link); scroll-margin-top:7rem; background:var(--tint) }
+.insights { margin-block:0 1.5rem; padding:clamp(.85rem,2vw,1.5rem); scroll-margin-top:6rem; min-width:0 }
+.insight-top,.insights h3,.insight-groups div { display:flex; gap:.65rem; align-items:center; justify-content:space-between }
+.insight-top { flex-wrap:wrap; margin-bottom:1.25rem }
+.insight-top .sol-select { width:auto; max-width:100%; margin-inline-end:auto }
+.insight-charts,.insight-money { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem }
+.insight-money { grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap:.8rem; margin-bottom:1.5rem }
+.insight-money div { border-radius:1rem; background:var(--color-bg-soft); padding:1.15rem; color:var(--color-text-muted); font-size:.875rem }
+.insight-money strong { display:block; margin-top:.5rem; font-size:1.25rem; color:var(--color-text-primary); overflow-wrap:anywhere }
+.insight-money small { font-size:.72rem; font-weight:500 }
+.insight-money div:first-child { background:var(--grad-hero); color:white }
+.insight-money div:first-child strong { color:inherit }
+.insight-money div:last-child i { color:var(--warn) }
+.insights h3 { margin:0 0 1rem; font-size:.93rem }
+.insights h3 b { font-size:.85rem; color:var(--color-link) }
+.insight-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.4rem; height:158px; background:repeating-linear-gradient(0deg,transparent 0 36px,var(--color-border) 37px) }
+.insight-days div { display:flex; flex-direction:column; justify-content:end; align-items:center; gap:.35rem; font-size:.74rem; color:var(--color-text-muted) }
+.insight-days i { width:min(70%,2rem); background:var(--grad-main); border-radius:.45rem .45rem .15rem .15rem; min-height:2px }
+.insight-days div:last-child i { background:var(--accent-400) }
+.insight-days b { color:var(--color-text-primary) }
+.insight-groups { max-height:165px; overflow:auto; font-size:.82rem }
+.insight-groups progress { appearance:none; display:block; width:100%; height:.45rem; border:none; margin:.3rem 0 .85rem; border-radius:.5rem; overflow:hidden; background:var(--color-bg-muted); accent-color:var(--main-500) }
+.insight-groups progress::-webkit-progress-bar { background:var(--color-bg-muted) }
+.insight-groups progress::-webkit-progress-value { background:var(--grad-main); border-radius:.5rem }
+.insights .table-responsive { margin-top:1.25rem }
+.insights table { font-size:.85rem; white-space:nowrap; --bs-table-bg:transparent }
+.insights td:first-child a { display:block; max-width:18rem; white-space:normal; overflow-wrap:anywhere }
+.insights caption { font-weight:700; color:var(--color-text-primary) }
+.insight-tag { display:inline-block; padding:.2rem .65rem; font-size:.75rem; color:var(--color-link); background:var(--tint); border-radius:2rem }
+.insight-tag[data-state=overdue] { background:var(--danger-bg); color:var(--danger) }
+.insight-tag:is([data-state=paid],[data-state=done]) { background:var(--ok-bg); color:var(--ok) }
+@media(max-width:720px) {
+  .insight-charts { grid-template-columns:minmax(0,1fr) }
+  .insight-days div { font-size:.65rem }
+  .insight-top .sol-select { order:3; width:100% }
+  .insights td:first-child a { min-width:8rem }
 }

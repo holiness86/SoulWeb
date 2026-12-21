@@ -16,6 +16,7 @@ const app = require('express').Router()
 app.get('/sw-admin', requireAdminAuth, async (req, res) => {
   try {
     const { access, manageAccounts } = res.locals
+    const insights = await require('../controllers/dashboard-insights')(req, res)
     if (!manageAccounts) {
       const sections = Object.entries(accessPages).filter(([page]) => page !== 'dashboard' && access(page))
       const [tasks, projects] = await Promise.all([
@@ -23,7 +24,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
           .select('title dueDate').sort({ dueDate: 1, createdAt: -1 }).limit(5).lean() : [],
         access('projects') ? Project.countDocuments({ status: 'active' }) : null
       ])
-      return res.render('admin/member-dashboard', { sections, tasks, projects })
+      return res.render('admin/member-dashboard', { sections, tasks, projects, insights })
     }
     const now = new Date();
 
@@ -238,6 +239,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
     }).format(now);
 
     res.render('admin/Dashboard', {
+      insights,
       stats,
       minis,
       chart,

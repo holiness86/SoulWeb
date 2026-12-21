@@ -113,7 +113,7 @@
       <div class="dash-panel task-panel fade-up fade-up-3">
         <div id="taskList">
           <% list.forEach(function (t) { const over = isOverdue(t); const proj = t.project && t.project.title ? t.project.title : ''; %>
-            <div class="task-item" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-pri="<%= t.priority || 'medium' %>"
+            <div class="task-item" id="<%= t._id %>" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-pri="<%= t.priority || 'medium' %>"
                  data-due="<%= ms(t.dueDate) %>" data-created="<%= ms(t.createdAt) %>" data-title="<%= t.title || '' %>" data-q="<%= [t.title, proj].join(' ') %>">
               <div class="task-check <%= t.isDone ? 'done' : '' %>" role="checkbox" aria-disabled="<%= !!locals.readOnly %>" tabindex="<%= locals.readOnly ? -1 : 0 %>" aria-checked="<%= !!t.isDone %>" aria-label="انجام شد"><%- t.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
               <div class="task-main">

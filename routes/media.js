@@ -1,6 +1,5 @@
 const mongoose   = require('mongoose')
 const fs         = require('fs')
-const Ticket    = require('../models/Ticket.model')
 const Media     = require('../models/media.model')
 const mediaLibrary = require('../media-library')
 const actions = require('../admin-actions')
@@ -56,39 +55,7 @@ app.patch('/sw-admin/api/media/:id', requireAdminAuth, async (req, res) => {
   }
 })
 
-app.get('/sw-admin/api/notifications', requireAdminAuth, async (req, res) => {
-    try {
-        const [tickets, latest] = await Promise.all([
-            Ticket.countDocuments({ status: 'open' }),
-
-            Ticket.find({ status: 'open' })
-                .sort({ createdAt: -1 })
-                .limit(6)
-                .lean()
-        ]);
-
-        res.json({
-            tickets,
-            items: latest.map(t => ({
-                id: t._id,
-                title: t.subject || 'تیکت جدید',
-                body: t.requesterName
-                    ? `از طرف ${t.requesterName}`
-                    : '',
-                href: '/sw-admin/tickets',
-                at: t.createdAt
-            }))
-        });
-
-    } catch (err) {
-        console.error('Notifications API error:', err);
-
-        res.status(500).json({
-            tickets: 0,
-            items: []
-        });
-    }
-});
+app.get('/sw-admin/api/notifications', requireAdminAuth, require('../push').inbox)
 
 app.post('/sw-admin/media/:id/delete', requireAdminAuth, async (req, res) => {
   if (await actions.used({ model: 'Media', key: req.params.id })) {

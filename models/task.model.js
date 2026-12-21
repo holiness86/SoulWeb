@@ -31,6 +31,8 @@ const taskSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+taskSchema.index({ isDone: 1, dueDate: 1 })
+
 // Auto-set doneAt when task is marked done
 taskSchema.pre('save', function() {
   if (this.isModified('isDone') && this.isDone && !this.doneAt) {

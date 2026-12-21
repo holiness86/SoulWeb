@@ -2,8 +2,10 @@
   const directory = '/assets/images/Logo/';
   const mark = locals.variant === 'mark';
 %><% if (locals.variant === 'head') { %>
-  <link rel="icon" type="image/png" sizes="64x64" href="<%= directory %>favicon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="<%= locals.panelIcon ? '/sw-admin/icon-64.png' : directory + 'favicon.png' %>">
   <link rel="stylesheet" href="/assets/css/brand.css">
+<% } else if (locals.panelIcon) { %>
+  <img class="brand-logo panel-logo" src="/sw-admin/icon-512.png" width="512" height="512" alt="<%= locals.decorative ? '' : 'سُل وب' %>">
 <% } else { %>
   <img class="brand-logo<%= mark ? ' brand-logo--mark' : '' %><%= locals.onDark ? ' brand-logo--on-dark' : '' %>"
        src="<%= directory + (mark ? 'Soulweb-Logo.webp' : 'SW-Soulweb-logo.webp') %>"

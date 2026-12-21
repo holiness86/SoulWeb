@@ -69,8 +69,10 @@
       <!-- ثبت سریع -->
       <form class="task-add fade-up fade-up-2" id="taskForm" action="/sw-admin/tasks" method="POST" novalidate>
         <div class="task-add-main">
-          <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
-          <input type="text" name="title" id="taskTitle" placeholder="وظیفهٔ جدید… (Enter برای ثبت)" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
+          <label class="task-entry">
+            <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+            <input type="text" name="title" id="taskTitle" placeholder="عنوان وظیفهٔ جدید…" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
+          </label>
           <button type="submit" class="btn-sol-sm" id="taskAddBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
         </div>
         <div class="task-add-opts">
@@ -270,11 +272,12 @@ document.addEventListener('DOMContentLoaded', function () {
     return el;
   }
 
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var text = title.value.trim();
     if (!text) { title.focus(); return toast('عنوان وظیفه را وارد کنید', { type: 'warning' }); }
     var due = parseDue(); if (!due.ok) { dueText.focus(); return toast('تاریخ موعد معتبر نیست', { type: 'warning', detail: 'مثال: ۱۴۰۵/۰۸/۲۰' }); }
+    if (!await SW.confirm({ title: 'ثبت وظیفه', text: 'وظیفهٔ «' + text + '» ثبت شود؟', ok: 'ثبت وظیفه', danger: false })) return;
     dueHidden.value = due.iso;
 
     var projSel = $('#taskProject'), projTitle = projSel && projSel.value ? projSel.selectedOptions[0].textContent : '';

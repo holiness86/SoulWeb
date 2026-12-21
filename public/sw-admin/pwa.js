@@ -160,7 +160,7 @@
     dialog = document.createElement('dialog')
     dialog.className = 'sw-install-help panel-prompt'
     dialog.setAttribute('aria-labelledby', 'panel-prompt-title')
-    dialog.innerHTML = '<img src="/sw-admin/icon-192.png" width="64" height="64" alt=""><h2 id="panel-prompt-title">اعلان‌های پنل را دریافت کنید</h2><p>رویدادهای مربوط به نقش شما و موعد وظایفتان روی این دستگاه نمایش داده می‌شوند.</p><button class="sw-install" type="button">اجازهٔ اعلان</button> <button class="btn-ghost-sm" type="button">فعلاً نه</button>'
+    dialog.innerHTML = '<img src="/sw-admin/icon-192.png?v=4" width="64" height="64" alt=""><h2 id="panel-prompt-title">اعلان‌های پنل را دریافت کنید</h2><p>رویدادهای مربوط به نقش شما و موعد وظایفتان روی این دستگاه نمایش داده می‌شوند.</p><button class="sw-install" type="button">اجازهٔ اعلان</button> <button class="btn-ghost-sm" type="button">فعلاً نه</button>'
     dialog.querySelector('button').onclick = () => sync(true).then(() => {
       if (Notification.permission !== 'granted') dialog.close()
     })

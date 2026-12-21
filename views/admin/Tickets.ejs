@@ -382,9 +382,10 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   sendBtn.addEventListener('click', send);
 
-  function send() {
+  async function send() {
     var t = cur(), text = input.value.trim();
     if (!t || !text || sending) return;
+    if (!await SW.confirm({ title: 'ارسال پاسخ', text: 'پاسخ برای کاربر ارسال شود؟', ok: 'ارسال', danger: false })) return;
     sending = true; sendBtn.classList.add('busy');
     var msg = { sender: 'admin', body: text, at: new Date().toISOString() };
     var ph = $('.tk-day[data-empty]', bodyEl); if (ph) ph.remove();

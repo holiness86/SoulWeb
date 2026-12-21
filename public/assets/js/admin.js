@@ -14,7 +14,8 @@
   function el(tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function raf2(fn) { requestAnimationFrame(function () { requestAnimationFrame(fn); }); }
   function haptic(t) { try { if (store('sw-haptic') === 'off') return; if (navigator.vibrate) navigator.vibrate(t === 'error' ? [14, 40, 14] : t === 'success' ? 10 : 6); } catch (_) {} }
-  var fa = function (n) { return Number(n).toLocaleString('fa-IR'); };
+  const numberFormat = new Intl.NumberFormat('fa-IR');
+  var fa = function (n) { return numberFormat.format(Number(n)); };
   var mobile = function () { return matchMedia('(max-width:991.98px)').matches; };
   function norm(s) { return String(s == null ? '' : s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).toLowerCase(); }
 
@@ -27,14 +28,14 @@
   function switchTheme(btn) {
     var n = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
     store('sol-theme', n);
-    if (reduce || !d.startViewTransition) return applyTheme(n);
+    if (reduce || mobile() || !d.startViewTransition) return applyTheme(n);
     var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add('sw-theme-vt');
     var vt = d.startViewTransition(function () { applyTheme(n); });
     vt.ready.then(function () {
       root.animate({ clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] },
-        { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
+        { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
     }).catch(function () {});
     vt.finished.then(function () { root.classList.remove('sw-theme-vt'); }, function () { root.classList.remove('sw-theme-vt'); });
   }
@@ -184,6 +185,7 @@
     });
   }
   d.addEventListener('keydown', function (e) {
+    if ((e.key !== 'Escape' && e.key !== 'Tab') || d.querySelector('dialog[open]')) return;
     var m = $$('.modal-overlay').filter(isOpen).pop(); if (!m) return;
     if (e.key === 'Escape') { closeModal(m); return; }
     if (e.key === 'Tab') {
@@ -198,10 +200,12 @@
     var t = parseFloat(el.getAttribute('data-count')); if (isNaN(t)) return;
     var s = el.getAttribute('data-suffix'), sfx = s === 'K' ? 'هزار' : (s || '');
     if (reduce) { el.textContent = fa(t) + sfx; return; }
-    var t0 = performance.now(), dur = 1000;
+    var t0 = performance.now(), dur = 420, last;
     (function tick(now) {
       var p = Math.min((now - t0) / dur, 1);
-      el.textContent = fa(Math.round(t * (p === 1 ? 1 : 1 - Math.pow(2, -10 * p)))) + sfx;
+      const value = Math.round(t * (1 - (1 - p) ** 3))
+      if (last !== value) el.textContent = fa(value) + sfx
+      last = value
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
@@ -213,8 +217,7 @@
   }
   // ریتم ورود: --i برای لیست‌ها و ستون‌های نمودار (CSS با آن delay می‌دهد)
   function stagger() {
-    var seen = new Map();
-    $$('.feed-item,.msg-item,.task-item').forEach(function (x) { var i = seen.get(x.parentNode) || 0; x.style.setProperty('--i', Math.min(i, 10)); seen.set(x.parentNode, i + 1); });
+    if (reduce) return;
     $$('.chart-bars').forEach(function (c) { $$('.chart-col', c).forEach(function (col, i) { col.style.setProperty('--i', i); $$('.chart-bar', col).forEach(function (b) { b.style.setProperty('--i', i); }); }); });
   }
 
@@ -307,31 +310,63 @@
   function loading(text, o) { o = o || {}; o.loading = true; return island(text, o); }
 
   /* ═══════════ دیالوگ تایید (Alert در دسکتاپ · Action-sheet در موبایل) ═══════════ */
-  function confirmBox(o) {
-    return new Promise(function (res) {
-      var prev = d.activeElement, no = el('button', 'btn-ghost-sm', o.cancel || 'انصراف'), ok = el('button', o.danger === false ? 'btn-sol-sm' : 'btn-danger-sm', o.ok || 'تایید');
-      no.type = ok.type = 'button';
-      var dlg = el('div', 'sw-dialog'), ov = el('div', 'sw-ov'), act = el('div', 'act');
-      dlg.setAttribute('role', 'alertdialog'); dlg.setAttribute('aria-modal', 'true');
-      dlg.appendChild(el('h4', '', o.title || 'تایید')); dlg.appendChild(el('p', '', o.text || '')); act.appendChild(no); act.appendChild(ok); dlg.appendChild(act); ov.appendChild(dlg);
-      function done(v) { ov.classList.remove('on'); d.removeEventListener('keydown', key); setTimeout(function () { ov.remove(); if (prev && prev.focus) prev.focus(); }, reduce ? 0 : 260); res(v); }
-      function key(e) { if (e.key === 'Escape') done(false); if (e.key === 'Tab') { e.preventDefault(); (d.activeElement === no ? ok : no).focus(); } }
-      no.onclick = function () { done(false); }; ok.onclick = function () { done(true); }; ov.addEventListener('click', function (e) { if (e.target === ov) done(false); });
-      d.addEventListener('keydown', key); body.appendChild(ov);
-      if (o.from && o.from.getBoundingClientRect && innerWidth > 575) { var r = o.from.getBoundingClientRect(), b = dlg.getBoundingClientRect(); dlg.style.transformOrigin = (r.left + r.width / 2 - b.left) + 'px ' + (r.top + r.height / 2 - b.top) + 'px'; }
-      raf2(function () { ov.classList.add('on'); no.focus(); });
-    });
+  let confirming = false
+  function confirmBox(options = {}) {
+    if (confirming) return Promise.resolve(false)
+    confirming = true
+    const dialog = el('dialog', 'panel-confirm')
+    const danger = options.danger !== false
+    const heading = el('h2', '', options.title || 'تأیید عملیات')
+    const message = el('p', '', options.text || '')
+    heading.id = 'decision-heading'
+    message.id = 'decision-message'
+    dialog.setAttribute('aria-labelledby', heading.id)
+    dialog.setAttribute('aria-describedby', message.id)
+    const icon = el('i', danger ? 'bi bi-exclamation-triangle' : 'bi bi-check2-circle')
+    icon.setAttribute('aria-hidden', 'true')
+    const actions = el('div', 'decision-actions')
+    const cancel = el('button', 'btn-ghost-sm', options.cancel || 'انصراف')
+    const accept = el('button', danger ? 'btn-danger-sm' : 'btn-sol-sm', options.ok || 'تأیید')
+    cancel.type = accept.type = 'button'
+    cancel.autofocus = true
+    actions.append(cancel, accept)
+    dialog.append(icon, heading, message, actions)
+    dialog.dataset.danger = String(danger)
+    body.append(dialog)
+    return new Promise(resolve => {
+      dialog.onclose = () => {
+        confirming = false
+        dialog.remove()
+        resolve(dialog.returnValue === 'accept')
+      }
+      dialog.onkeydown = event => event.stopPropagation()
+      cancel.onclick = () => dialog.close()
+      accept.onclick = () => dialog.close('accept')
+      dialog.showModal()
+    })
   }
-  // فرم‌های data-sw-confirm="متن": به‌جای confirm() مرورگر
-  d.addEventListener('submit', function (e) {
-    var f = e.target, msg = f.getAttribute && f.getAttribute('data-sw-confirm');
-    if (!msg || f.dataset.swOk) return;
-    e.preventDefault();
-    var trigger = e.submitter || f.querySelector('[type=submit],button');
-    confirmBox({ title: 'تایید عملیات', text: msg, ok: 'تایید', from: trigger }).then(function (yes) {
-      if (yes) { f.dataset.swOk = 1; f.requestSubmit ? f.requestSubmit(trigger && trigger.form === f ? trigger : undefined) : f.submit(); }
-    });
-  }, true);
+
+  // Only the synchronous requestSubmit fired after acceptance passes this guard.
+  const approved = new WeakSet()
+  async function confirmSubmission(event) {
+    const form = event.target
+    if (event.defaultPrevented || approved.has(form) || form.method !== 'post') return
+    const path = new URL(form.getAttribute('action') || location.href, location.href).pathname
+    if (!path.startsWith('/sw-admin/') || ['/sw-admin/login','/sw-admin/logout'].includes(path) || form.id === 'taskForm') return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    const trigger = event.submitter
+    const danger = /\/delete\/?$/.test(path) || form.dataset.swDanger === 'true'
+    const title = form.elements.namedItem('title')?.value?.trim()
+    const ok = await confirmBox({
+      title: danger ? 'تأیید حذف' : 'تأیید ثبت',
+      text: form.dataset.swConfirm || (danger ? 'این مورد حذف شود؟' : title ? '«' + title.slice(0, 100) + '» ذخیره شود؟' : 'اطلاعات واردشده ذخیره شود؟'),
+      ok: danger ? 'حذف' : 'تأیید و ثبت', danger
+    })
+    if (!ok || !form.isConnected || trigger?.disabled) return
+    approved.add(form)
+    try { form.requestSubmit(trigger || undefined) } finally { approved.delete(form) }
+  }
   // loading دکمه‌ی submit (فقط وقتی ارسال واقعی انجام می‌شود)
   d.addEventListener('submit', function (e) {
     if (e.defaultPrevented) return;
@@ -639,6 +674,52 @@
       if (t || k) b.setAttribute('aria-label', t || ICON_LABELS[k]);
     });
   }
+  function initTableCards() {
+    const media = matchMedia('(max-width: 767.98px)')
+    const pending = new Set()
+    let frame = 0
+    function flush() {
+      frame = 0
+      for (const table of pending) {
+        if (!table.isConnected || !table.tHead?.rows.length) continue
+        const headers = Array.from(table.tHead.rows[0].cells, th => th.textContent.trim())
+        table.classList.add('panel-table')
+        for (const group of table.tBodies) {
+          for (const row of group.rows) {
+            for (const cell of row.cells) {
+              const label = cell.colSpan > 1 ? '' : headers[cell.cellIndex] || ''
+              if (cell.dataset.column !== label) cell.dataset.column = label
+            }
+          }
+        }
+      }
+      pending.clear()
+    }
+    function schedule(table) {
+      if (!table) return
+      pending.add(table)
+      if (!frame) frame = requestAnimationFrame(flush)
+    }
+    const observer = new MutationObserver(changes => {
+      for (const change of changes) {
+        for (const node of change.addedNodes) {
+          if (node.nodeType !== 1) continue
+          if (node.matches('tr,tbody,thead,td,th')) schedule(node.closest('table'))
+          else if (node.matches('table')) schedule(node)
+          else if (node.childElementCount) node.querySelectorAll('table').forEach(schedule)
+        }
+      }
+    })
+    function update() {
+      observer.disconnect()
+      if (!media.matches) return
+      d.querySelectorAll('table').forEach(schedule)
+      observer.observe(body, { childList: true, subtree: true })
+    }
+    media.addEventListener('change', update)
+    update()
+  }
+
   function wrapTables() {
     $$('table.sol-table').forEach(function (t) {
       var p = t.parentElement; if (!p || p.classList.contains('sw-tw') || /(auto|scroll)/.test(getComputedStyle(p).overflowX)) return;
@@ -646,7 +727,7 @@
     });
   }
   d.addEventListener('DOMContentLoaded', function () {
-    syncNav(); initCounters(); stagger(); labelIcons(); wrapTables(); watchModals(); initSearch(); initDashboard(); initNotif(); flashFromQuery();
+    syncNav(); initCounters(); stagger(); labelIcons(); wrapTables(); initTableCards(); watchModals(); initSearch(); initDashboard(); initNotif(); flashFromQuery();
   });
 
   /* ═══════════ ابزارهای مشترک صفحات: SW.table · SW.validate · SW.csv · SW.fmt (DOM امن؛ بدون innerHTML) ═══════════ */
@@ -729,6 +810,8 @@
     if (!validate(f)) { e.preventDefault(); e.stopImmediatePropagation(); $$('.sw-loading', f).forEach(function (b) { b.classList.remove('sw-loading'); }); return; }
     if (f.hasAttribute('data-mock')) { e.preventDefault(); e.stopImmediatePropagation(); island(f.getAttribute('data-mock-msg') || 'ذخیره شد (حالت نمایشی)', { type: 'info', detail: 'هنوز Backend متصل نیست؛ داده‌ای به سرور ارسال نشد.' }); }
   }, true);
+
+  d.addEventListener('submit', confirmSubmission, true)
 
   function setTheme(mode) {   // 'light' | 'dark' | 'auto'
     if (mode === 'light' || mode === 'dark') { store('sol-theme', mode); applyTheme(mode); }

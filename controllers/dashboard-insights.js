@@ -14,7 +14,7 @@ const areas = {
   portfolio: [require('../models/portfolio.model'), 'title', flag('isPublished', 'published', 'draft')],
   reviews: [require('../models/review.model'), 'text', flag('isApproved', 'approved', 'pending')],
   packages: [require('../models/package.model'), 'name', flag('isActive', 'active', 'inactive')],
-  media: [require('../models/media.model'), 'filename', '$mimeType'],
+  media: [require('../models/media.model'), { $cond: [{ $ne: [{ $ifNull: ['$originalName', ''] }, ''] }, '$originalName', '$filename'] }, '$mimeType'],
   team: [require('../models/teamMember.model'), 'name', flag('published', 'published', 'draft')]
 }
 const labels = {
@@ -66,7 +66,7 @@ module.exports = async function insights(req, res) {
   const [result] = await Model.aggregate([
     { $match: scope },
     { $project: {
-      title: '$' + field, createdAt: 1, dueDate: dateField, status: effective, total: 1,
+      title: typeof field === 'string' ? '$' + field : field, createdAt: 1, dueDate: dateField, status: effective, total: 1,
       assignedTo: 1, priority: 1, client: 1, progress: 1,
       urgent: { $in: ['$priority', ['high', 'urgent']] },
       undated: { $eq: [{ $ifNull: [dateField, null] }, null] }

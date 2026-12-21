@@ -1,10 +1,10 @@
-const cacheName = 'soulweb-admin-v3'
+const cacheName = 'soulweb-admin-v4'
 const offline = '/sw-admin/offline'
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(cacheName)
   // Only the anonymous fallback and app icon are stored. All panel pages require a live session.
-  await cache.addAll([offline, '/sw-admin/icon-192.png'].map(url => new Request(url, { credentials: 'omit', cache: 'reload' })))
+  await cache.addAll([offline, '/sw-admin/icon-192.png?v=4'].map(url => new Request(url, { credentials: 'omit', cache: 'reload' })))
   await self.skipWaiting()
 })()))
 
@@ -17,7 +17,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 
 self.addEventListener('fetch', event => {
   const request = event.request
-  if (request.url === self.registration.scope + 'icon-192.png' && request.method === 'GET') {
+  if (request.url === self.registration.scope + 'icon-192.png?v=4' && request.method === 'GET') {
     event.respondWith(caches.match(request, { cacheName }).then(response => response || fetch(request)))
     return
   }
@@ -35,7 +35,7 @@ self.addEventListener('push', event => {
   try { data = event.data.json() } catch { data = {} }
   event.waitUntil(self.registration.showNotification(data.title || 'مدیریت سُل وب', {
     body: data.body || 'اعلان جدید', lang: 'fa', dir: 'rtl', tag: data.tag,
-    icon: '/sw-admin/icon-192.png', data: { url: target(data.url) }
+    icon: '/sw-admin/icon-192.png?v=4', data: { url: target(data.url) }
   }))
 })
 

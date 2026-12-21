@@ -379,7 +379,12 @@ document.addEventListener('DOMContentLoaded', function () {
       var i = document.createElement('i'); i.className = 'bi ' + act[1]; b.appendChild(i); ctx.appendChild(b);
     }
   }
-  function setStatus(r, to, undoable) {
+  async function setStatus(r, to, confirmed = false) {
+    if (!confirmed && !await SW.confirm({
+      title: 'تغییر وضعیت فاکتور',
+      text: 'وضعیت فاکتور ' + JSON.parse(r.dataset.invoice).number + ' به «' + STATUS_LABEL[to] + '» تغییر کند؟',
+      ok: 'تأیید تغییر', danger: to === 'cancelled'
+    })) return;
     var prev = r.dataset.status, id = r.dataset.id;
     r.dataset.status = to; paintRow(r); recompute(); render(); if (current === r) fillView(r);
     return post('/sw-admin/invoices/' + id + '/status', { status: to }).then(function () {
@@ -391,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   body.addEventListener('click', function (e) {
     var a = e.target.closest('[data-inv-act]');
-    if (a) setStatus(a.closest('tr'), a.dataset.invAct, true);
+    if (a) setStatus(a.closest('tr'), a.dataset.invAct);
   });
 
   /* ───────── مودال مشاهده ───────── */
@@ -427,7 +432,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   window.addEventListener('load', openLinkedInvoice);
   window.addEventListener('hashchange', openLinkedInvoice);
-  $('#invViewPrimary').addEventListener('click', function () { if (current) setStatus(current, this.dataset.to, true); });
+  $('#invViewPrimary').addEventListener('click', function () { if (current) setStatus(current, this.dataset.to); });
   $('#invViewCancel').addEventListener('click', function () {
     if (!current) return; var r = current;
     SW.confirm({ title: 'لغو فاکتور', text: 'این فاکتور لغو شود؟ بعداً می‌توانید آن را به پیش‌نویس برگردانید.', ok: 'لغو فاکتور', cancel: 'انصراف', from: this }).then(function (yes) { if (yes) setStatus(r, 'cancelled', true); });

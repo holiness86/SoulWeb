@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!err) { err = document.createElement('div'); err.className = 'sw-err'; err.setAttribute('role', 'alert'); wrap.appendChild(err); }
     err.textContent = msg; input.classList.toggle('is-invalid', !!msg);
   }
-  pwForm.addEventListener('submit', function (e) {
+  pwForm.addEventListener('submit', async function (e) {
     e.preventDefault(); e.stopImmediatePropagation();
     var cur = $('#pwCurrent'), nw = $('#pwNew'), cf = $('#pwConfirm'), bad = false;
     [cur, nw, cf].forEach(function (i) { fieldError(i, ''); });
@@ -395,6 +395,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (cf.value !== nw.value) { fieldError(cf, 'تکرار رمز عبور با رمز جدید یکی نیست.'); bad = true; }
     if (bad) { toast('فرم را بررسی کنید', { type: 'error' }); return; }
 
+    if (!await SW.confirm({ title: 'تغییر رمز عبور', text: 'رمز عبور این حساب تغییر کند؟', ok: 'تغییر رمز', danger: false })) return;
     pwBtn.classList.add('sw-loading'); pwBtn.disabled = true;
     SW.mutation('/sw-admin/settings/password', {
       method: 'POST', credentials: 'same-origin',

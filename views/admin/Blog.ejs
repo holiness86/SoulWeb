@@ -188,7 +188,8 @@ document.addEventListener('DOMContentLoaded', function () {
     $('i', btn).className = 'bi ' + (pub ? 'bi-file-earmark' : 'bi-send');
     $('[data-site-link]', r).hidden = !pub;
   }
-  function setPublished(r, pub, undoable) {
+  async function setPublished(r, pub) {
+    if (!await SW.confirm({ title: 'تغییر وضعیت انتشار', text: pub ? 'این محتوا در سایت منتشر شود؟' : 'این محتوا به پیش‌نویس برگردد؟', ok: pub ? 'انتشار' : 'بازگشت به پیش‌نویس', danger: !pub })) return;
     var prev = r.dataset.status === 'published';
     paint(r, pub); recount(); render();
     return SW.mutation('/sw-admin/blog/' + r.dataset.id + '/status', {
@@ -203,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   body.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pub-toggle]'); if (!b) return;
-    var r = b.closest('tr'); setPublished(r, r.dataset.status !== 'published', true);
+    var r = b.closest('tr'); setPublished(r, r.dataset.status !== 'published');
   });
 
   render();

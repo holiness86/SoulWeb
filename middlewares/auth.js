@@ -4,7 +4,7 @@ const User      = require('../models/user.model')
 const actions = require('../admin-actions')
 const accessPages = {
   dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', clients: 'مشتریان',
-  tickets: 'تیکت‌ها', invoices: 'فاکتورها', reports: 'گزارش‌ها', blog: 'وبلاگ',
+  prospects: 'مشتریان آینده', tickets: 'تیکت‌ها', invoices: 'فاکتورها', reports: 'گزارش‌ها', blog: 'وبلاگ',
   media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'پکیج‌ها',
   reviews: 'نظرات', team: 'اعضای تیم', settings: 'تنظیمات'
 }
@@ -19,8 +19,10 @@ async function requireAdminAuth(req, res, next) {
     return res.redirect('/sw-admin/login')
   }
   const owner = user.role === 'admin'
+  req.session.user.role = user.role
+  if (res.locals.adminUser) res.locals.adminUser.role = user.role
   const access = page => owner ? 'edit' : user.permissions?.[page] ||
-    (!user.permissions && page !== 'team' ? 'edit' : page === 'tasks' ? 'view' : undefined)
+    (!user.permissions && !['team', 'prospects'].includes(page) ? 'edit' : page === 'tasks' ? 'view' : undefined)
   res.locals.access = access
   res.locals.manageAccounts = owner
   const path = req.originalUrl.split('?')[0].toLowerCase().replace(/^\/sw-admin(?=\/|$)/, '').replace(/\/+$/, '')

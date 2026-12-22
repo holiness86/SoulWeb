@@ -105,4 +105,29 @@ test('team migration, access control, member forms and public rendering', { skip
   assert.equal((await request('/sw-admin/tasks', limited, {})).status, 403)
   assert.equal((await request('/sw-admin/settings', limited)).status, 403)
   assert.equal((await request(base + '/new', limited)).status, 200)
+
+  const leads = '/sw-admin/prospects'
+  assert.equal((await request(leads, limited)).status, 403)
+  const accounts = '/sw-admin/settings/accounts'
+  const access = accounts + '/' + editor.id + '/access'
+  await request(accounts, cookie, { token: accountToken, role: 'admin', name: 'New Admin', email: 'new@example.test', password })
+  const second = await login('new@example.test')
+  assert.match(await (await request('/sw-admin/settings', second)).text(), /tab-accounts/)
+  assert.equal((await request(access, limited, { token: accountToken, role: 'admin' })).status, 403)
+  await request(access, cookie, { token: accountToken, role: 'admin' })
+  assert.equal((await request('/sw-admin/settings', editorCookie)).status, 200)
+  const leadToken = (await html(leads + '/new')).match(/name="token" value="([^"]+)"/)[1]
+  const data = { firstName: 'علی', lastName: 'مهر', phone: '۰۹۱۲۱۲۳۴۵۶۷', company: 'Sample', stage: 'جدید', token: leadToken }
+  assert.equal((await request(leads, cookie, { ...data, phone: 'abc' })).status, 422)
+  const leadCreated = await request(leads, cookie, { ...data, report: 'اولین تماس' })
+  assert.equal(leadCreated.status, 303)
+  const file = leadCreated.headers.get('location')
+  assert.equal((await request(file, cookie, { ...data, stage: 'توافق شد', report: 'قرارداد' })).status, 303)
+  assert.match(await html(file), /قرارداد[\s\S]*اولین تماس/)
+  assert.match(await html(leads + '?q=علی%20مهر'), /09121234567/)
+  assert.match(await html(leads + '?q=۰۹۱۲'), /Sample/)
+  await request(access, cookie, { token: accountToken, role: 'editor', 'permissions[prospects]': 'view' })
+  assert.equal((await request(file, editorCookie)).status, 200)
+  assert.equal((await request(file, editorCookie, data)).status, 403)
+  assert.equal((await request('/sw-admin/settings', editorCookie)).status, 403)
 })

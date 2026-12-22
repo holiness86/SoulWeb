@@ -1,0 +1,21 @@
+<label class="sol-label">نقش حساب
+  <select name="role" class="sol-input" onchange="this.form.querySelector('fieldset').hidden = this.value === 'admin'">
+    <option value="editor">عضو تیم</option>
+    <option value="admin" <%= account?.role === 'admin' ? 'selected' : '' %>>ادمین (دسترسی کامل، شامل مدیریت حساب‌ها)</option>
+  </select>
+</label>
+<fieldset <%= account?.role === 'admin' ? 'hidden' : '' %>>
+  <legend class="panel-title">دسترسی به صفحات</legend>
+  <div class="form-row two">
+    <% Object.entries(accessPages).forEach(([page, label]) => {
+      const legacy = account?.role === 'editor' && !account.permissions && !['team','prospects'].includes(page)
+      const level = legacy ? 'edit' : account?.permissions?.[page] || (page === 'tasks' ? 'view' : 'none')
+    %>
+    <label class="sol-label"><%= label %><select class="sol-input" name="permissions[<%= page %>]">
+      <% if (page !== 'tasks') { %><option value="none">بدون دسترسی</option><% } %>
+      <option value="view" <%= level === 'view' ? 'selected' : '' %>>فقط مشاهده</option>
+      <option value="edit" <%= level === 'edit' ? 'selected' : '' %>>مشاهده و ویرایش</option>
+    </select></label>
+    <% }) %>
+  </div>
+</fieldset>

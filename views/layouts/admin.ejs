@@ -3,6 +3,6 @@
 <div class="admin-shell">
   <%- include('../admin/partials/_sidebar', { activePage: section }) %>
   <div class="main-content" id="mainContent">
-    <%- include('../admin/partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin'}, {label:pageTitle}] }) %>
-    <main class="page-content">
+    <%- include('../admin/partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin/'}, {label:pageTitle}] }) %>
+    <main class="page-content<%= section === 'dashboard' ? ' dashboard-grid' : '' %>">
 <h1 class="page-title mb-4"><%= pageTitle %></h1>

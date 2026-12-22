@@ -2,6 +2,9 @@
 <html lang="fa" dir="rtl" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
+  <% if (!locals.embeddedFont) { %>
+  <link rel="preload" href="/assets/css/icons-1.13.1/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/css/Fonts/YekanBakh-VF.woff2" as="font" type="font/woff2" crossorigin><% } %>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <%
     let base = locals.origin || 'https://solweb.ir'
@@ -30,4 +33,4 @@
   <meta name="twitter:title" content="<%= pageTitle %>">
   <meta name="twitter:description" content="<%= summary %>">
   <meta name="twitter:image" content="<%= preview %>">
-  <%- include('../partials/brand', { variant:'head' }) %>
+  <%- include('../partials/brand', { variant:'head', panelIcon: locals.panelIcon }) %>

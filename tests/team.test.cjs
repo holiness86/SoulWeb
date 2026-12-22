@@ -40,7 +40,7 @@ test('team migration, access control, member forms and public rendering', { skip
   }
   const base = '/sw-admin/team'
   assert.equal((await request(base)).headers.get('location'), '/sw-admin/login')
-  const editorCookie = await login(editor.email)
+  let editorCookie = await login(editor.email)
   assert.equal((await request(base, editorCookie)).status, 403)
   assert.equal((await request(base, editorCookie, {})).status, 403)
   const cookie = await login(admin.email)
@@ -100,7 +100,7 @@ test('team migration, access control, member forms and public rendering', { skip
   })
   assert.match(create.headers.get('location'), /success=/)
   const limited = await login('limited@example.test')
-  assert.equal((await request('/sw-admin', limited)).headers.get('location'), '/sw-admin/tasks')
+  assert.equal((await request('/sw-admin/', limited)).headers.get('location'), '/sw-admin/tasks')
   assert.equal((await request('/sw-admin/tasks', limited)).status, 200)
   assert.equal((await request('/sw-admin/tasks', limited, {})).status, 403)
   assert.equal((await request('/sw-admin/settings', limited)).status, 403)
@@ -115,6 +115,8 @@ test('team migration, access control, member forms and public rendering', { skip
   assert.match(await (await request('/sw-admin/settings', second)).text(), /tab-accounts/)
   assert.equal((await request(access, limited, { token: accountToken, role: 'admin' })).status, 403)
   await request(access, cookie, { token: accountToken, role: 'admin' })
+  assert.equal((await request('/sw-admin/settings', editorCookie)).headers.get('location'), '/sw-admin/login')
+  editorCookie = await login(editor.email)
   assert.equal((await request('/sw-admin/settings', editorCookie)).status, 200)
   const leadToken = (await html(leads + '/new')).match(/name="token" value="([^"]+)"/)[1]
   const data = { firstName: 'علی', lastName: 'مهر', phone: '۰۹۱۲۱۲۳۴۵۶۷', company: 'Sample', stage: 'جدید', token: leadToken }
@@ -126,7 +128,8 @@ test('team migration, access control, member forms and public rendering', { skip
   assert.match(await html(file), /قرارداد[\s\S]*اولین تماس/)
   assert.match(await html(leads + '?q=علی%20مهر'), /09121234567/)
   assert.match(await html(leads + '?q=۰۹۱۲'), /Sample/)
-  await request(access, cookie, { token: accountToken, role: 'editor', 'permissions[prospects]': 'view' })
+  await request(accounts + '/' + editor.id + '/update', cookie, { token: accountToken, name: editor.name, email: editor.email, role: 'editor', 'permissions[prospects]': 'view' })
+  editorCookie = await login(editor.email)
   assert.equal((await request(file, editorCookie)).status, 200)
   assert.equal((await request(file, editorCookie, data)).status, 403)
   assert.equal((await request('/sw-admin/settings', editorCookie)).status, 403)

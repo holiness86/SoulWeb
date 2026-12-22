@@ -1,0 +1,44 @@
+{
+  "id": "/sw-admin/",
+  "name": "پنل مدیریت سُل وب",
+  "short_name": "مدیریت سُل وب",
+  "description": "مدیریت پروژه‌ها، وظایف، تیکت‌ها و محتوای سُل وب",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/sw-admin/",
+  "scope": "/sw-admin/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/sw-admin/icon-192.png?v=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/sw-admin/icon-512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/sw-admin/icon-maskable-192.png?v=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/sw-admin/icon-maskable-512.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+const { handlers, responsible } = require('../controllers/ticket-access')
+const push = require('../push')
 const Client    = require('../models/client.model')
 const Ticket    = require('../models/Ticket.model')
 const Activity  = require('../models/activity.model')
@@ -10,14 +12,26 @@ const app = require('express').Router()
 // ─────────────────────────────────────────
 app.get('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
   try {
-    const [tickets, clients] = await Promise.all([
+    const [assignees, tickets, clients] = await Promise.all([
+      handlers(),
       Ticket.find().populate('client', 'name').sort({ createdAt: -1 }),
       Client.find({ isActive: true }).select('name company').sort({ name: 1 }).lean()
     ])
-    res.render('admin/Tickets', { tickets, clients })
+    res.render('admin/Tickets', { tickets, clients, assignees })
   } catch (err) {
     res.status(500).render('500')
   }
+})
+
+app.post('/sw-admin/tickets/:id/assignedTo', requireAdminAuth, async (req, res) => {
+  const selected = req.body?.assignedTo
+  if (typeof selected !== 'string' || !selected) return res.sendStatus(400)
+  const assignedTo = await responsible(null, selected)
+  if (!assignedTo) return res.status(400).json({ success: false, message: 'مسئول انتخاب‌شده مجوز رسیدگی ندارد.' })
+  const ticket = await actions.change(req, Ticket, req.params.id, { assignedTo })
+  if (!ticket) return res.sendStatus(404)
+  await push.ticket(ticket, 'تیکت به شما واگذار شد', 'assigned:' + ticket.__v)
+  res.json({ success: true, assignedTo })
 })
 
 const patchTicket = (field, allowed, errMsg) => async (req, res) => {
@@ -54,10 +68,11 @@ app.post('/sw-admin/tickets/:id/reply', requireAdminAuth, async (req, res) => {
     const ticket = await Ticket.findById(req.params.id)
     if (!ticket) return res.status(404).json({ success: false, message: 'تیکت پیدا نشد' })
 
-    ticket.messages.push({ sender: 'admin', body })
+    ticket.messages.push({ sender: 'admin', admin: req.session.user.id, body })
     if (ticket.status === 'open') ticket.status = 'pending'   // پاسخ داده شد = در حال بررسی
     await actions.save(req, ticket)
 
+    if (String(ticket.assignedTo) !== req.session.user.id) await push.ticket(ticket, 'پاسخ جدید تیکت', 'reply:' + ticket.messages.length)
     const msg = ticket.messages[ticket.messages.length - 1]
     res.json({
       success: true,
@@ -92,7 +107,10 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       return res.redirect('/sw-admin/tickets?error=مشتری یا نام درخواست‌دهنده را مشخص کنید')
     }
 
+    const assignedTo = await responsible(department, req.body.assignedTo)
+    if (req.body.assignedTo && !assignedTo) return res.status(400).send('مسئول انتخاب‌شده معتبر نیست.')
     const ticket = await actions.create(req, Ticket, {
+      assignedTo,
       ...requester,
       client: clientId,
       subject: subject.trim(),
@@ -103,6 +121,7 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       messages: [{ sender: 'admin', body: body.trim() }]
     })
 
+    await push.ticket(ticket)
     await Activity.create({
       type: 'ticket_created',
       title: `تیکت جدید برای ${requester.requesterName}`,

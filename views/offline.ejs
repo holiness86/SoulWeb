@@ -1,11 +1,22 @@
-<%- include('layouts/public',{route:'',pageTitle:'سُل وب | بدون اتصال',pageDescription:'در حال حاضر دسترسی به شبکه برقرار نیست.',privatePage:true}) %>
-<section class="home-container status-page">
-  <i class="bi bi-wifi-off display-3" aria-hidden="true"></i>
-  <h1>اتصال برقرار نشد</h1>
-  <p>نسخه آفلاین این صفحه در دسترس نیست. پس از اتصال دوباره تلاش کنید.</p>
-  <div class="button-group justify-content-center">
-    <button class="home-button home-button--primary" type="button" data-reload>تلاش دوباره</button>
-    <a class="home-button home-button--outline" href="/">صفحه اصلی</a>
-  </div>
-</section>
-<%- include('partials/footer') %>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت سُل وب | بدون اتصال</title>
+  <style>
+    <%- embeddedFont %>
+    body{margin:0;display:grid;place-items:center;min-height:100vh;background:#f3f6fc;color:#192947;font:1rem/1.9 YekanBakh,Tahoma,Arial,sans-serif}
+    main{max-width:24rem;margin:1rem;padding:2rem;border-radius:1.5rem;background:white;text-align:center;box-shadow:0 12px 42px #17326510}
+    h1{font-size:1.45rem;margin:.5rem}strong{color:#165dce}
+    button{font:inherit;border:0;border-radius:.8rem;background:#165dce;color:white;padding:.5rem 1.5rem;cursor:pointer}
+    @media(prefers-color-scheme:dark){body{background:#101622;color:#eef3ff}main{background:#192438}strong{color:#8cbaff}}
+  </style>
+</head>
+<body><main>
+  <img src="/sw-admin/icon-192.png?v=4" alt="" width="68" height="68" style="display:block;margin:auto auto 1rem"><strong>پنل مدیریت سُل وب</strong>
+  <h1>اتصال اینترنت قطع است</h1>
+  <p>برای مشاهدهٔ اطلاعات به‌روز پنل، اتصال را بررسی کنید و دوباره تلاش کنید.</p>
+  <button onclick="location.reload()">تلاش دوباره</button>
+</main></body>
+</html>

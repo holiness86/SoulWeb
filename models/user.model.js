@@ -23,11 +23,12 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'editor'],
+    enum: ['admin', 'editor', 'accountant'],
     default: 'admin'
   },
   permissions: { type: Map, of: { type: String, enum: ['view', 'edit'] }, default: undefined },
   avatar: { type: String },  // URL or base64
+  accessVersion: { type: Number, default: 0 },
   isActive: { type: Boolean, default: true }
 }, { timestamps: true });
 

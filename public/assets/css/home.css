@@ -1,10 +1,4 @@
 ﻿/* Home page only. Shared public pages keep style.css and script.js. */
-@font-face {
-  font-family: YekanBakh;
-  src: url('Fonts/YekanBakh-VF.ttf') format('truetype');
-  font-weight: 100 900;
-  font-display: swap;
-}
 :root {
   --home-bg: var(--color-bg);
   --home-tint: var(--color-bg-soft);
@@ -19,13 +13,13 @@
   --home-shadow: 0 16px 48px -26px rgba(16,18,22,.24);
   --home-radius: 1.5rem;
   --home-ease: cubic-bezier(.2,.7,.2,1);
-  --bs-body-font-family: YekanBakh, Tahoma, sans-serif;
+  --bs-body-font-family: var(--font-primary);
 }
 [data-bs-theme='dark'] {
   --home-shadow: 0 16px 48px -26px #0009;
 }
 html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
-.home-page { margin: 0; background: var(--home-bg); color: var(--home-text); font: 400 1rem/1.9 YekanBakh, Tahoma, sans-serif; -webkit-font-smoothing: antialiased; }
+.home-page { margin: 0; background: var(--home-bg); color: var(--home-text); font: 400 1rem/1.9 var(--font-primary); -webkit-font-smoothing: antialiased; }
 .home-page *, .home-page *::before, .home-page *::after { box-sizing: border-box; }
 .home-page [hidden] { display: none !important; }
 :where(.home-page) a { color: inherit; text-decoration: none; }

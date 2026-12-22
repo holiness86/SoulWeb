@@ -3,7 +3,7 @@ const push = require('../push')
 const app = require('express').Router()
 
 app.get('/sw-admin/login', async (req, res) => {
-  if (req.session?.user) return res.redirect('/sw-admin');
+  if (req.session?.user) return res.redirect('/sw-admin/');
   res.render('./admin/Login');
 });
 
@@ -50,13 +50,14 @@ app.post('/sw-admin/login', async (req, res) => {
       id: user._id,
       name: user.name,
       email: user.email,
-      role: user.role
+      role: user.role,
+      accessVersion: user.accessVersion || 0
     };
 
     if (remember) req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30;
 
     await new Promise((resolve, reject) => req.session.save(err => err ? reject(err) : resolve()))
-    res.redirect('/sw-admin');
+    res.redirect('/sw-admin/');
   } catch (err) {
     console.error(err);
     res.status(500).render('admin/Login', {

@@ -48,8 +48,11 @@ test('production entry point, public pages, admin navigation and writes', { time
     const response = await request(path, null, code)
     if (path.startsWith('/sw-admin')) assert.match(response.headers.get('cache-control'), /no-store/)
     const html = await response.text()
-    assert.match(html, /data-install/, path)
-    for (const tag of ['<title>', 'name="description"', 'name="viewport"', 'name="theme-color"', 'name="apple-mobile-web-app-capable"', 'rel="apple-touch-icon"', 'rel="manifest"', '/assets/js/pwa.js', 'rel="canonical"', 'property="og:title"', 'property="og:url"']) {
+    const panel = path.startsWith('/sw-admin/')
+    if (panel) assert.match(html, /data-install/, path)
+    else assert.doesNotMatch(html, /data-install|rel="manifest"|sw-admin\/pwa\.js/, path)
+    const panelTags = panel ? ['name="theme-color"', 'name="apple-mobile-web-app-capable"', 'rel="apple-touch-icon"', 'rel="manifest"', '/sw-admin/pwa.js'] : []
+    for (const tag of ['<title>', 'name="description"', 'name="viewport"', ...panelTags, 'rel="canonical"', 'property="og:title"', 'property="og:url"']) {
       assert.equal(html.split('</head>')[0].split(tag).length, 2, path + ' ' + tag)
     }
     for (const [,url] of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)) if (!url.startsWith('//')) links.add(url)
@@ -68,11 +71,11 @@ test('production entry point, public pages, admin navigation and writes', { time
   assert.match(await checkPage('/contact'), /با موفقیت/)
   assert.doesNotMatch(await checkPage('/contact'), /با موفقیت/)
   assert.equal(await Ticket.countDocuments(), 1)
-  assert.equal((await request('/sw-admin', null, 302)).headers.get('location'), '/sw-admin/login')
+  assert.equal((await request('/sw-admin/', null, 302)).headers.get('location'), '/sw-admin/login')
   await request('/sw-admin/login', { email, password:'wrong' }, 401)
   await request('/sw-admin/login', { email, password }, 302)
   assert.ok(await mongoose.connection.db.collection('sessions').countDocuments())
-  for (const page of ['', '/projects','/tasks','/clients','/tickets','/invoices','/reports','/portfolio','/portfolio/form','/packages','/reviews','/media','/team','/team/new','/settings','/settings/categories','/blog','/blog-form']) {
+  for (const page of ['/', '/prospects', '/prospects/new', '/projects','/tasks','/clients','/tickets','/invoices','/reports','/portfolio','/portfolio/form','/packages','/reviews','/media','/team','/team/new','/settings','/settings/categories','/blog','/blog-form']) {
     await checkPage('/sw-admin' + page)
   }
   for (const path of links) {

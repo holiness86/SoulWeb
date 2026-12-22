@@ -1,6 +1,6 @@
 const mongoose   = require('mongoose')
 const fs         = require('fs')
-const Ticket    = require('../models/Ticket.model')
+const path = require('node:path')
 const Media     = require('../models/media.model')
 const mediaLibrary = require('../media-library')
 const actions = require('../admin-actions')
@@ -9,8 +9,7 @@ const app = require('express').Router()
 
 app.get('/sw-admin/media', requireAdminAuth, async (req, res) => {
   try {
-    const items = await Media.find().sort({ createdAt: -1 }).lean()
-    res.render('admin/Media', { items })
+    res.render('admin/Media', { count: await Media.countDocuments() })
   } catch (err) {
     console.error('Media page error:', err)
     res.status(500).render('500')
@@ -18,8 +17,42 @@ app.get('/sw-admin/media', requireAdminAuth, async (req, res) => {
 })
 
 app.get('/sw-admin/api/media', requireAdminAuth, async (req, res) => {
-  res.set('Cache-Control', 'no-store').json(await Media.find().sort({ createdAt: -1 }).lean())
+  res.set('Cache-Control', 'no-store')
+  const sort = { createdAt: -1, _id: -1 }
+  if (!req.query.page) return res.json(await Media.find().sort(sort).lean())
+  const term = String(req.query.q || '').trim().slice(0, 100)
+  const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+  const fields = ['originalName', 'filename', 'title', 'alt', 'caption', 'description']
+  const filter = term ? { $or: fields.map(field => ({ [field]: pattern })) } : {}
+  const limit = 18
+  const total = await Media.countDocuments(filter)
+  const pages = Math.max(1, Math.ceil(total / limit))
+  const page = Math.min(pages, Math.max(1, parseInt(req.query.page, 10) || 1))
+  const items = await Media.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).lean()
+  res.json({ items, page, pages, total })
 })
+
+// Storage keys and published URLs are immutable. Renaming changes the library/download name.
+function metadata(body, originalName) {
+  const values = {}
+  function invalid(message) { throw Object.assign(new Error(message), { metadataError: true }) }
+  for (const [field, max] of Object.entries({ title: 180, caption: 300, alt: 200, description: 500 })) {
+    if (!Object.hasOwn(body, field)) continue
+    if (typeof body[field] !== 'string' || body[field].trim().length > max) invalid('طول یا قالب اطلاعات تصویر معتبر نیست.')
+    values[field] = body[field].trim()
+  }
+  const name = body.originalName ?? body.filename
+  if (name !== undefined) {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 255 ||
+        /[\\/:*?"<>|\u0000-\u001f]/.test(name) || /^\.+$/.test(name.trim())) invalid('نام فایل معتبر نیست.')
+    const extension = path.extname(originalName)
+    const inputExt = path.extname(name.trim())
+    if (inputExt && inputExt.toLowerCase() !== extension.toLowerCase()) invalid('پسوند فایل قابل تغییر نیست.')
+    values.originalName = name.trim() + (inputExt ? '' : extension)
+    if (values.originalName.length > 255) invalid('نام فایل بیش از حد طولانی است.')
+  }
+  return values
+}
 
 app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, async (req, res) => {
   try {
@@ -30,12 +63,12 @@ app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, asyn
       originalName: req.file.originalname,
       mimeType: req.file.mimetype,
       size: req.file.size,
-      alt: String(req.body.alt || '').trim(),
-      description: String(req.body.description || '').trim()
+      ...metadata(req.body, req.file.originalname)
     })
     res.status(201).json(item)
   } catch (err) {
     if (req.file) await fs.promises.unlink(req.file.path).catch(() => {})
+    if (err.metadataError) return res.status(400).json({ message: err.message })
     console.error('Media upload error:', err)
     res.status(500).json({ message: 'خطا در ذخیره تصویر' })
   }
@@ -44,51 +77,25 @@ app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, asyn
 app.patch('/sw-admin/api/media/:id', requireAdminAuth, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'شناسه نامعتبر است' })
-    const item = await actions.change(req, Media, req.params.id, {
-      alt: String(req.body.alt || '').trim(),
-      description: String(req.body.description || '').trim()
-    }, { returnDocument: 'after', runValidators: true })
+    const current = await Media.findById(req.params.id).select('originalName filename updatedAt').lean()
+    if (!current) return res.status(404).json({ message: 'رسانه پیدا نشد' })
+    const body = req.body || {}
+    if (body.updatedAt && +new Date(body.updatedAt) !== +current.updatedAt) {
+      return res.status(409).json({ message: 'این تصویر تغییر کرده است. کتابخانه را دوباره باز کنید.' })
+    }
+    const fields = metadata(body, current.originalName || current.filename)
+    if (!Object.keys(fields).length) return res.status(400).json({ message: 'فیلدی برای ویرایش ارسال نشده است.' })
+    const item = await actions.change(req, Media, req.params.id, fields)
     if (!item) return res.status(404).json({ message: 'رسانه پیدا نشد' })
     res.json(item)
   } catch (err) {
+    if (err.metadataError) return res.status(400).json({ message: err.message })
     console.error('Media update error:', err)
     res.status(500).json({ message: 'خطا در ذخیره توضیحات رسانه' })
   }
 })
 
-app.get('/sw-admin/api/notifications', requireAdminAuth, async (req, res) => {
-    try {
-        const [tickets, latest] = await Promise.all([
-            Ticket.countDocuments({ status: 'open' }),
-
-            Ticket.find({ status: 'open' })
-                .sort({ createdAt: -1 })
-                .limit(6)
-                .lean()
-        ]);
-
-        res.json({
-            tickets,
-            items: latest.map(t => ({
-                id: t._id,
-                title: t.subject || 'تیکت جدید',
-                body: t.requesterName
-                    ? `از طرف ${t.requesterName}`
-                    : '',
-                href: '/sw-admin/tickets',
-                at: t.createdAt
-            }))
-        });
-
-    } catch (err) {
-        console.error('Notifications API error:', err);
-
-        res.status(500).json({
-            tickets: 0,
-            items: []
-        });
-    }
-});
+app.get('/sw-admin/api/notifications', requireAdminAuth, require('../push').inbox)
 
 app.post('/sw-admin/media/:id/delete', requireAdminAuth, async (req, res) => {
   if (await actions.used({ model: 'Media', key: req.params.id })) {

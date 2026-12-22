@@ -77,7 +77,7 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin' }, { label: 'پروژه‌ها' }],
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'پروژه‌ها' }],
       searchPlaceholder: 'جستجو در پنل…'
     }) %>
 
@@ -681,9 +681,10 @@ document.addEventListener('DOMContentLoaded', function () {
     addCatBtn.setAttribute('aria-expanded', String(open));
     if (open) newCat.focus();
   });
-  function addCategory() {
+  async function addCategory() {
     var title = (newCat.value || '').trim();
     if (!title) return;
+    if (!await SW.confirm({ title: 'ثبت دسته‌بندی', text: 'دستهٔ «' + title + '» ثبت شود؟', ok: 'ثبت', danger: false })) return;
     confirmCat.classList.add('sw-loading'); confirmCat.disabled = true;
     SW.mutation('/sw-admin/service-categories/add', {
       method: 'POST', credentials: 'same-origin',

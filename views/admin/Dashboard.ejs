@@ -28,7 +28,7 @@
       searchPlaceholder: 'جستجو در پنل…'
     }) %>
 
-    <main class="page-content">
+    <main class="page-content dashboard-grid">
 
       <!-- Page Header -->
       <div class="page-header fade-up fade-up-1">
@@ -38,25 +38,25 @@
         </div>
         <div class="d-flex gap-2">
           <a href="/sw-admin/reports" class="btn-ghost-sm"><i class="bi bi-bar-chart-line-fill"></i> گزارش‌ها</a>
-          <a href="/sw-admin/projects" class="btn-sol-sm"><i class="bi bi-plus-lg"></i> پروژه جدید</a>
+          <a href="/sw-admin/projects" class="btn-sol-sm"><i class="bi bi-kanban"></i> پروژه‌ها</a>
         </div>
       </div>
 
       <!-- Stat Cards -->
       <div class="sw-g c4">
 
-        <div class="stat-card-dash fade-up fade-up-1">
+        <a href="/sw-admin/projects" class="stat-card-dash fade-up fade-up-1">
           <div class="stat-header">
             <div class="stat-ico"><i class="bi bi-kanban-fill"></i></div>
           </div>
           <div>
             <div class="stat-value text-grad" data-count="<%= stats.activeProjects %>"><%= fa(stats.activeProjects) %></div>
             <div class="stat-label">پروژه فعال</div>
-            <div class="stat-note"><%= fa(stats.reviewProjects) %> پروژه در مرحله ریویو</div>
+            <div class="stat-note"><%= fa(stats.reviewProjects) %> پروژه در مرحلهٔ بررسی</div>
           </div>
-        </div>
+        </a>
 
-        <div class="stat-card-dash fade-up fade-up-2">
+        <a href="/sw-admin/clients" class="stat-card-dash fade-up fade-up-2">
           <div class="stat-header">
             <div class="stat-ico accent"><i class="bi bi-people-fill"></i></div>
             <% if (stats.newClients > 0) { %><span class="stat-trend up"><i class="bi bi-arrow-up-short"></i><%= fa(stats.newClients) %></span><% } %>
@@ -64,11 +64,11 @@
           <div>
             <div class="stat-value text-grad" data-count="<%= stats.totalClients %>"><%= fa(stats.totalClients) %></div>
             <div class="stat-label">مشتری فعال</div>
-            <div class="stat-note"><%= fa(stats.newClients) %> مشتری جدید این هفته</div>
+            <div class="stat-note"><%= fa(stats.newClients) %> مشتری جدید در ۷ روز اخیر</div>
           </div>
-        </div>
+        </a>
 
-        <div class="stat-card-dash fade-up fade-up-3">
+        <a href="/sw-admin/projects" class="stat-card-dash fade-up fade-up-3">
           <div class="stat-header">
             <div class="stat-ico ok"><i class="bi bi-check-circle-fill"></i></div>
           </div>
@@ -77,7 +77,7 @@
             <div class="stat-label">پروژه تحویل‌داده‌شده</div>
             <div class="stat-note"><%= fa(stats.donePct) %>٪ از کل پروژه‌ها</div>
           </div>
-        </div>
+        </a>
 
         <a href="/sw-admin/tickets" class="stat-card-dash fade-up fade-up-4">
           <div class="stat-header">
@@ -94,29 +94,30 @@
 
       <!-- Quick Mini Cards -->
       <div class="sw-g c3 fade-up fade-up-5">
-        <div class="mini-card">
+        <a href="/sw-admin/invoices" class="mini-card">
           <div class="mini-ico ok"><i class="bi bi-cash-stack"></i></div>
           <div>
             <div class="mini-val"><%= fa(minis.paidAmount) %> تومان</div>
             <div class="stat-note">مجموع فاکتورهای پرداخت‌شده</div>
           </div>
-        </div>
-        <div class="mini-card">
+        </a>
+        <a href="/sw-admin/invoices" class="mini-card">
           <div class="mini-ico"><i class="bi bi-receipt-cutoff"></i></div>
           <div>
             <div class="mini-val"><%= fa(minis.pendingCount) %> فاکتور</div>
             <div class="stat-note"><%= minis.pendingCount ? 'در انتظار پرداخت: ' + fa(minis.pendingAmount) + ' تومان' : 'فاکتور پرداخت‌نشده‌ای نیست' %></div>
           </div>
-        </div>
-        <div class="mini-card">
+        </a>
+        <a href="/sw-admin/reviews" class="mini-card">
           <div class="mini-ico accent"><i class="bi bi-stars"></i></div>
           <div>
             <div class="mini-val"><%= minis.ratingAvg ? fa(minis.ratingAvg) + ' / ۵' : '—' %></div>
             <div class="stat-note"><%= minis.ratingCount ? 'میانگین از ' + fa(minis.ratingCount) + ' نظر تاییدشده' : 'هنوز نظری ثبت نشده' %></div>
           </div>
-        </div>
+        </a>
       </div>
 
+      <%- include('partials/_insights') %>
       <!-- Main Grid: Chart + Activity -->
       <div class="sw-layout fade-up fade-up-5" style="margin-bottom:var(--sw-s3);">
 
@@ -129,7 +130,7 @@
           <div class="chart-bars" role="img" aria-label="نمودار تعداد پروژه‌های ثبت‌شده در هر ماه">
             <% chart.forEach(function (bar) { %>
               <div class="chart-col">
-                <button type="button" class="chart-bar <%= bar.active ? 'active' : '' %>" style="--h:<%= bar.h %>%;"
+                <button type="button" class="chart-bar <%= bar.active ? 'active' : '' %>" style="--h:<%= bar.h %>%;" data-empty="<%= !bar.val %>"
                         data-val="<%= fa(bar.val) %>" aria-label="<%= bar.label %>: <%= fa(bar.val) %> پروژه"></button>
                 <span><%= bar.label %></span>
               </div>
@@ -210,7 +211,7 @@
             <div class="sw-empty"><i class="bi bi-chat-square-text"></i>تیکتی ثبت نشده است</div>
           <% } %>
           <% tickets.forEach(function (t) { %>
-            <a href="/sw-admin/tickets" class="msg-item <%= t.unread ? 'unread' : '' %>">
+            <a href="/sw-admin/tickets#<%= t.id %>" class="msg-item <%= t.unread ? 'unread' : '' %>">
               <div class="msg-av v<%= t.v %>"><%= t.initials %></div>
               <div class="msg-main">
                 <div class="msg-top"><b><%= t.name %></b><span class="msg-time"><%= ago(t.time) %></span></div>
@@ -230,7 +231,7 @@
           <% todayTasks.forEach(function (task) { %>
             <div class="task-item" data-id="<%= task._id %>">
               <div class="task-check <%= task.isDone ? 'done' : '' %>" role="checkbox" tabindex="0" aria-checked="<%= !!task.isDone %>"><%- task.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
-              <span class="task-text <%= task.isDone ? 'done' : '' %>"><%= task.title %></span>
+              <span class="task-text <%= task.isDone ? 'done' : '' %>"><%= task.title %><small class="d-block text-body-secondary"><%= task.owner %></small></span>
               <span class="pri <%= task.priority %>"><%= PRI[task.priority] || PRI.medium %></span>
             </div>
           <% }); %>
@@ -282,14 +283,18 @@
         chk.classList.toggle('done', v); txt.classList.toggle('done', v);
         chk.setAttribute('aria-checked', String(v)); chk.innerHTML = v ? '<i class="bi bi-check-lg"></i>' : '';
       }
+      if (row.hasAttribute('aria-busy')) return;
+      row.setAttribute('aria-busy','true');
       set(!was);
       SW.mutation('/sw-admin/tasks/' + row.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j.success) throw new Error('fail');
           set(j.isDone);
+          document.dispatchEvent(new Event('dashboard:tasks'));
         })
-        .catch(function () { set(was); SW.island('تغییر وضعیت وظیفه انجام نشد', { type: 'error' }); });
+        .catch(function () { set(was); SW.island('تغییر وضعیت وظیفه انجام نشد', { type: 'error' }); })
+        .finally(function () { row.removeAttribute('aria-busy'); });
     }
     document.addEventListener('click', function (e) {
       var row = e.target.closest('.task-item'); if (row) toggle(row);
@@ -331,6 +336,10 @@
         var panel = document.getElementById('dashboardTaskEmpty').parentNode;
         panel.insertBefore(row, document.getElementById('dashboardTaskEmpty').nextSibling);
         document.getElementById('dashboardTaskEmpty').hidden = true;
+        var owner = document.createElement('small'); owner.className = 'd-block text-body-secondary';
+        owner.textContent = form.elements.assignedTo?.selectedOptions[0]?.textContent.split(' (')[0] || '';
+        text.appendChild(owner);
+        document.dispatchEvent(new Event('dashboard:tasks'));
         title.value = '';
         if (window.closeModal) closeModal('taskModal');
       }).catch(function (err) {

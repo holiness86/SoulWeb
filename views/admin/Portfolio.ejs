@@ -32,7 +32,7 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin' }, { label: 'محتوا' }, { label: 'پورتفولیو' }],
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'محتوا' }, { label: 'پورتفولیو' }],
       searchPlaceholder: 'جستجو در پنل…'
     }) %>
 
@@ -167,7 +167,8 @@ document.addEventListener('DOMContentLoaded', function () {
     $('[data-pub-label]', card).textContent = pub ? 'برگرداندن به پیش‌نویس' : 'انتشار';
     $('[data-pub-toggle] i', card).className = 'bi ' + (pub ? 'bi-file-earmark' : 'bi-send');
   }
-  function setPublished(card, pub, undoable) {
+  async function setPublished(card, pub) {
+    if (!await SW.confirm({ title: 'تغییر وضعیت انتشار', text: pub ? 'این محتوا در سایت منتشر شود؟' : 'این محتوا به پیش‌نویس برگردد؟', ok: pub ? 'انتشار' : 'بازگشت به پیش‌نویس', danger: !pub })) return;
     var prev = card.dataset.status === 'published';
     paint(card, pub); recount(); apply();
     return SW.mutation('/sw-admin/portfolio/' + card.dataset.id + '/status', {
@@ -182,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   grid.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pub-toggle]'); if (!b) return;
-    var card = b.closest('.port-card'); setPublished(card, card.dataset.status !== 'published', true);
+    var card = b.closest('.port-card'); setPublished(card, card.dataset.status !== 'published');
   });
 });
 </script>

@@ -40,7 +40,7 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin' }, { label: 'وظایف' }],
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'وظایف' }],
       searchPlaceholder: 'جستجو در پنل…'
     }) %>
 
@@ -69,8 +69,10 @@
       <!-- ثبت سریع -->
       <form class="task-add fade-up fade-up-2" id="taskForm" action="/sw-admin/tasks" method="POST" novalidate>
         <div class="task-add-main">
-          <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
-          <input type="text" name="title" id="taskTitle" placeholder="وظیفهٔ جدید… (Enter برای ثبت)" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
+          <label class="task-entry">
+            <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+            <input type="text" name="title" id="taskTitle" placeholder="عنوان وظیفهٔ جدید…" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
+          </label>
           <button type="submit" class="btn-sol-sm" id="taskAddBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
         </div>
         <div class="task-add-opts">
@@ -113,9 +115,9 @@
       <div class="dash-panel task-panel fade-up fade-up-3">
         <div id="taskList">
           <% list.forEach(function (t) { const over = isOverdue(t); const proj = t.project && t.project.title ? t.project.title : ''; %>
-            <div class="task-item" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-pri="<%= t.priority || 'medium' %>"
+            <div class="task-item" id="<%= t._id %>" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-pri="<%= t.priority || 'medium' %>"
                  data-due="<%= ms(t.dueDate) %>" data-created="<%= ms(t.createdAt) %>" data-title="<%= t.title || '' %>" data-q="<%= [t.title, proj].join(' ') %>">
-              <div class="task-check <%= t.isDone ? 'done' : '' %>" role="checkbox" tabindex="0" aria-checked="<%= !!t.isDone %>" aria-label="انجام شد"><%- t.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
+              <div class="task-check <%= t.isDone ? 'done' : '' %>" role="checkbox" aria-disabled="<%= !!locals.readOnly %>" tabindex="<%= locals.readOnly ? -1 : 0 %>" aria-checked="<%= !!t.isDone %>" aria-label="انجام شد"><%- t.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
               <div class="task-main">
                 <span class="task-text <%= t.isDone ? 'done' : '' %>"><%= t.title %></span>
                 <div class="task-meta">
@@ -222,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var due = $('[data-due-label]', el); if (due) { due.classList.toggle('over', overdue(el)); $('span', due).textContent = dueLabel(dueMs(el), v); }
   }
   function toggle(el) {
+    if (<%= Boolean(locals.readOnly) %>) return;
     var was = done(el); paint(el, !was); recount(); apply();
     SW.mutation('/sw-admin/tasks/' + el.dataset.id + '/toggle', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json(); })
@@ -269,11 +272,12 @@ document.addEventListener('DOMContentLoaded', function () {
     return el;
   }
 
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var text = title.value.trim();
     if (!text) { title.focus(); return toast('عنوان وظیفه را وارد کنید', { type: 'warning' }); }
     var due = parseDue(); if (!due.ok) { dueText.focus(); return toast('تاریخ موعد معتبر نیست', { type: 'warning', detail: 'مثال: ۱۴۰۵/۰۸/۲۰' }); }
+    if (!await SW.confirm({ title: 'ثبت وظیفه', text: 'وظیفهٔ «' + text + '» ثبت شود؟', ok: 'ثبت وظیفه', danger: false })) return;
     dueHidden.value = due.iso;
 
     var projSel = $('#taskProject'), projTitle = projSel && projSel.value ? projSel.selectedOptions[0].textContent : '';

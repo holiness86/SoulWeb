@@ -1,11 +1,10 @@
 const mongoose   = require('mongoose')
 const uploadStorage = require('../upload-storage')
 const User      = require('../models/user.model')
-const push = require('../push')
 const Setting   = require('../models/setting.model')
 const { randomUUID } = require('node:crypto')
 const actions = require('../admin-actions')
-const { requireAdminAuth, accessPages } = require('../middlewares/auth')
+const { requireAdminAuth, accessPages, permissionFor } = require('../middlewares/auth')
 const app = require('express').Router()
 
 //  ADMIN — SETTINGS
@@ -16,42 +15,56 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
     const me = await User.findById(req.session.user.id).select('name email role').lean()
     if (res.locals.manageAccounts) req.session.accountToken ||= randomUUID()
     const accounts = res.locals.manageAccounts
-      ? await User.find().select('name email role permissions').sort({ name: 1, _id: 1 }).lean()
+      ? await User.find().select('name email role permissions isActive').sort({ name: 1, _id: 1 }).lean()
       : []
-    res.render('admin/Settings', { setting, me, accounts, accessPages, accountToken: req.session.accountToken })
+    res.render('admin/Settings', { setting, me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken })
   } catch (err) {
     res.status(500).render('500')
   }
 })
 
-app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/access'], requireAdminAuth, async (req, res) => {
+app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/update', '/sw-admin/settings/accounts/:id/access'], requireAdminAuth, async (req, res) => {
   const finish = (key, message) => res.redirect('/sw-admin/settings?tab=accounts&' + key + '=' + encodeURIComponent(message))
-  const { name, email, password, permissions, token, role = 'editor' } = req.body || {}
-  const id = req.params.id
+  const { name, email, password = '', permissions, token, role = 'editor', state = 'active' } = req.body || {}
   if (!res.locals.manageAccounts || !token || token !== req.session.accountToken) return res.sendStatus(403)
-  if (!['admin', 'editor'].includes(role)) return res.sendStatus(400)
-  if (id && (!mongoose.isObjectIdOrHexString(id) || id.toLowerCase() === String(req.session.user.id))) return res.sendStatus(403)
-  if (!id && (typeof name !== 'string' || !name.trim() || typeof email !== 'string' ||
+  const id = req.params.id
+  const accessOnly = /\/access\/?$/i.test(req.path)
+  if (id && (!mongoose.isObjectIdOrHexString(id) || id.toLowerCase() === String(req.session.user.id))) {
+    return finish('error', 'ویرایش دسترسی حساب فعلی مجاز نیست.')
+  }
+  if (!['admin', 'editor', 'accountant'].includes(role) || !['active', 'disabled'].includes(state)) {
+    return finish('error', 'نقش یا وضعیت حساب نامعتبر است.')
+  }
+  if (!accessOnly && (typeof name !== 'string' || !name.trim() || typeof email !== 'string' ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== 'string' ||
-      password.length < 8 || Buffer.byteLength(password) > 72)) return finish('error', 'نام، ایمیل و رمز عبور معتبر وارد کنید.')
+      ((!id || password) && password.length < 8) || Buffer.byteLength(password) > 72)) {
+    return finish('error', 'نام، ایمیل و رمز عبور معتبر وارد کنید.')
+  }
   const grants = {}
   for (const page of Object.keys(accessPages)) {
     const level = permissions?.[page]
     if (level === 'edit' || level === 'view') grants[page] = level
   }
+  if (role === 'accountant') {
+    grants.dashboard ||= 'view'
+    grants.invoices ||= 'edit'
+  }
   if (role === 'editor' && !Object.keys(grants).length) return finish('error', 'برای حداقل یک صفحه دسترسی انتخاب کنید.')
   try {
-    if (id) {
-      const update = role === 'admin' ? { $set: { role }, $unset: { permissions: 1 } } : { $set: { role, permissions: grants } }
-      const result = await User.updateOne({ _id: id }, update, { runValidators: true })
-      if (!result.matchedCount) return finish('error', 'حساب پیدا نشد.')
-      return finish('success', 'دسترسی حساب ذخیره شد.')
+    const account = id ? await User.findById(id) : new User()
+    if (!account) return finish('error', 'حساب پیدا نشد.')
+    account.set({ role, permissions: role === 'admin' ? undefined : grants })
+    if (!accessOnly) {
+      account.set({ name, email, isActive: state === 'active' })
+      if (password) account.password = password
     }
-    await User.create({ name, email, password, role, permissions: role === 'admin' ? undefined : grants })
-    req.actionNotice = { message: 'حساب عضو تیم ساخته شد.' }
-    return finish('success', 'حساب عضو تیم ساخته شد.')
+    if (id) account.$inc('accessVersion', 1)
+    await account.save()
+    const message = id ? 'تغییرات ذخیره شد. عضو باید دوباره وارد شود.' : 'حساب عضو تیم ساخته شد.'
+    req.actionNotice = { message }
+    return finish('success', message)
   } catch (err) {
-    return finish('error', err.code === 11000 ? 'این ایمیل قبلاً ثبت شده است.' : 'ذخیره حساب انجام نشد.')
+    return finish('error', err.code === 11000 ? 'این ایمیل قبلاً ثبت شده است.' : 'ذخیرهٔ حساب انجام نشد.')
   }
 })
 

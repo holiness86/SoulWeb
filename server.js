@@ -18,7 +18,7 @@ const app = express()
 // ─────────────────────────────────────────
 //  MIDDLEWARE
 // ─────────────────────────────────────────
-app.locals.themeColor = require('./public/manifest.json').theme_color
+app.locals.themeColor = require('./public/sw-admin/manifest.json').theme_color
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, 'views'))
 app.disable('x-powered-by')
@@ -36,6 +36,9 @@ app.use(require('./routes/pwa'))
 app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
 // Missing uploads must not fall through to an obsolete copy in the deployment.
 app.use('/uploads', (req, res) => res.status(404).render('404', { pagePath: req.originalUrl.split('?')[0] }))
+app.use('/assets/css/icons-1.13.1', express.static(path.join(__dirname, 'public/assets/css/icons-1.13.1'), {
+  maxAge: '1y', immutable: true
+}))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
@@ -52,7 +55,6 @@ app.locals.richText = require('./controllers/rich-text')
 app.locals.mediaProfiles = mediaLibrary.profiles
 app.use('/sw-admin', actions.notices)
 app.post('/sw-admin/actions/:token/undo', requireAdminAuth, actions.undo)
-app.use('/sw-admin', require('./middlewares/admin'))
 
 app.use(require('./routes/dashboard'))
 app.use(require('./routes/projects'))
@@ -97,6 +99,7 @@ if (require.main === module) initialize()
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')
+    push.start()
     const listener = app.listen(PORT, () => {
       console.log(`Server running on port ${listener.address().port}`)
     })

@@ -9,9 +9,10 @@
   </div>
   <section id="images-panel" role="tabpanel" aria-labelledby="images-tab">
     <label class="sw-field"><span class="sol-label">جست‌وجوی تصاویر</span>
-      <input type="search" class="sol-input" data-search placeholder="نام فایل، متن جایگزین یا توضیحات">
+      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="نام فایل، عنوان، متن جایگزین یا توضیحات"></span>
     </label>
     <div class="media-choices" data-grid role="group" aria-label="تصاویر کتابخانه"></div>
+    <button type="button" class="btn-ghost-sm mt-2" data-more hidden>نمایش تصاویر بیشتر</button>
     <p data-list-status role="status"></p>
     <button type="button" class="btn-ghost-sm" data-retry hidden>تلاش دوباره</button>
     <details data-address hidden>
@@ -22,16 +23,18 @@
     </details>
   </section>
   <section id="upload-panel" role="tabpanel" aria-labelledby="upload-tab" hidden>
+    <div data-metadata hidden>
+      <label class="sw-field"><span class="sol-label">عنوان تصویر</span><input class="sol-input" data-title maxlength="180"></label>
+      <label class="sw-field"><span class="sol-label">متن جایگزین</span><input class="sol-input" data-alt maxlength="200"></label>
+      <label class="sw-field"><span class="sol-label">زیرنویس</span><input class="sol-input" data-caption maxlength="300"></label>
+      <label class="sw-field"><span class="sol-label">توضیحات تصویر</span><input class="sol-input" data-description maxlength="500"></label>
+    </div>
     <label class="file-drop">
       <i class="bi bi-cloud-upload" aria-hidden="true"></i>
       <span>فایل را اینجا رها کنید یا برای انتخاب کلیک کنید</span>
       <small id="upload-hint"></small>
       <input type="file" id="media-upload" aria-label="آپلود تصویر" aria-describedby="upload-hint upload-error">
     </label>
-    <div data-metadata hidden>
-      <label class="sw-field"><span class="sol-label">متن جایگزین</span><input class="sol-input" data-alt maxlength="200"></label>
-      <label class="sw-field"><span class="sol-label">توضیحات تصویر</span><input class="sol-input" data-description maxlength="500"></label>
-    </div>
     <progress data-progress max="100" aria-label="پیشرفت آپلود" hidden></progress>
     <p class="file-error" role="alert" id="upload-error"></p>
   </section>

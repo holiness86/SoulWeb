@@ -4,7 +4,8 @@
     - title      (string) — عنوان صفحه
     - extraHead  (string) — تگ‌های اضافه مخصوص همان صفحه داخل <head>
 -%>
-<%- include('../../layouts/head', { pageTitle: 'سُل وب — ' + (locals.title || 'پنل'), privatePage: true }) %>
+<%- include('../../layouts/head', { pageTitle: 'سُل وب — ' + (locals.title || 'پنل'), privatePage: true, panelIcon: true }) %>
+  <%- include('../../partials/pwa') %>
   <script>try{var t=localStorage.getItem('sol-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-bs-theme',t)}catch(e){}</script>
   <!-- Bootstrap RTL + Icons -->
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">

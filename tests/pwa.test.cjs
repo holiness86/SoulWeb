@@ -18,10 +18,11 @@ async function serve(t, handler) {
 
 test('install manifest, icons, legacy URLs, offline page and worker headers', async t => {
   const origin = await serve(t, app)
-  const manifest = require('../public/manifest.json')
+  const manifest = require('../public/sw-admin/manifest.json')
   assert.equal(manifest.display, 'standalone')
-  assert.equal(manifest.start_url, '/')
-  for (const url of ['/manifest.json', '/static/manifest.json', '/static/manifest.webmanifest']) {
+  assert.equal(manifest.start_url, '/sw-admin/')
+  assert.equal(manifest.scope, '/sw-admin/')
+  for (const url of ['/sw-admin/manifest.json']) {
     const response = await fetch(origin + url)
     assert.match(response.headers.get('content-type'), /application\/manifest\+json/)
     assert.deepEqual(await response.json(), manifest)
@@ -31,17 +32,20 @@ test('install manifest, icons, legacy URLs, offline page and worker headers', as
       assert.ok(manifest.icons.some(icon => icon.sizes === sizes && icon.purpose === purpose))
     }
   }
-  for (const item of [...manifest.icons, ...manifest.screenshots]) {
+  for (const item of manifest.icons) {
     const response = await fetch(origin + item.src)
     assert.equal(response.status, 200, item.src)
     const png = Buffer.from(await response.arrayBuffer())
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), item.sizes)
   }
-  const worker = await fetch(origin + '/service-worker.js')
-  assert.match(worker.headers.get('cache-control'), /no-cache/)
+  const legacy = await fetch(origin + '/service-worker.js')
+  assert.match(await legacy.text(), /registration.unregister/)
+  const worker = await fetch(origin + '/sw-admin/service-worker.js')
+  assert.equal(worker.headers.get('service-worker-allowed'), '/sw-admin/')
+  assert.match(worker.headers.get('cache-control'), /no-store/)
   assert.match(worker.headers.get('content-type'), /javascript/)
-  assert.match(await worker.text(), /self.assetRevision = "[a-f0-9]+"/)
-  assert.match(await (await fetch(origin + '/static/offline.html')).text(), /اتصال برقرار نشد/)
+  assert.match(await worker.text(), /self.registration.scope/)
+  assert.match(await (await fetch(origin + '/sw-admin/offline')).text(), /اتصال اینترنت قطع است/)
 })
 
 test('Chrome installation controls, cache policies and offline navigation', {
@@ -70,7 +74,7 @@ test('Chrome installation controls, cache policies and offline navigation', {
   const errors = []
   page.on('pageerror', err => errors.push(err.message))
   await page.setViewport({ width: 1440, height: 900 })
-  await page.goto(origin)
+  await page.goto(origin + '/sw-admin/login')
   await page.waitForFunction(() => !!navigator.serviceWorker.controller)
   const cdp = await page.createCDPSession()
   const manifest = await cdp.send('Page.getAppManifest')
@@ -78,35 +82,30 @@ test('Chrome installation controls, cache policies and offline navigation', {
   assert.equal(JSON.parse(manifest.data).display, 'standalone')
   const problems = await cdp.send('Page.getInstallabilityErrors')
   assert.deepEqual(problems.installabilityErrors, [])
-  await page.waitForSelector('header [data-install]', { visible: true })
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true })
     event.prompt = async () => { window.promptCalled = true }
     event.userChoice = Promise.resolve({ outcome: 'accepted' })
     window.dispatchEvent(event)
   })
-  await page.click('header [data-install]')
+  await page.waitForSelector('[data-install]', { visible: true })
+  await page.click('[data-install]')
   await page.waitForFunction(() => window.promptCalled && Array.from(document.querySelectorAll('[data-install]')).every(b => b.hidden))
   const previous = cssRequests
   assert.ok(await page.evaluate(async () => (await fetch('/assets/css/brand.css', { cache:'reload' })).ok))
-  assert.equal(cssRequests, previous)
+  assert.ok(cssRequests > previous)
   const Blog = mongoose.model('BlogPost')
   const article = await Blog.create({ title: 'Network update', slug:'news', author:'Team', body:'Body', status:'published' })
   await page.setViewport({ width: 375, height: 812, isMobile:true, hasTouch:true })
   await page.goto(origin + '/blog')
   assert.match(await page.content(), /Network update/)
-  await page.waitForSelector('header [data-install]', { visible: true })
-  assert.ok(await page.evaluate(() => document.querySelector('header [data-install]').getBoundingClientRect().right <= innerWidth))
+  assert.equal(await page.$('[data-install]'), null)
+  assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), false)
   await page.goto(origin + '/blog/' + article.slug)
   await page.goto(origin + '/sw-admin/login')
   assert.equal(await page.evaluate(async () => !!await caches.match('/sw-admin/login')), false)
   offline = true
-  for (const url of ['/', '/services', '/about', '/contact', '/blog', '/blog/news']) {
-    const result = await page.goto(origin + url)
-    assert.ok(result.fromServiceWorker(), url)
-    assert.doesNotMatch(await page.title(), /بدون اتصال/)
-  }
-  await page.goto(origin + '/sw-admin')
+  await page.goto(origin + '/sw-admin/')
   assert.match(await page.title(), /بدون اتصال/)
   assert.deepEqual(errors, [])
 })

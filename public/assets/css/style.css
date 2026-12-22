@@ -96,8 +96,6 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
   .soul-mark { width:180px }
   .art-label--top { top:15px }
   .art-label--bottom { bottom:26px }
-  .footer-bottom [data-pwa] { flex-direction:column; gap:.75rem }
-  .footer-bottom [data-pwa] button { margin:0 }
 }
 @media (max-width:420px) {
   .header-actions { gap:.25rem }

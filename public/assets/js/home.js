@@ -3,27 +3,6 @@
   'use strict';
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const themeButton = document.getElementById('themeToggle');
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-
-  function syncTheme(theme) {
-    root.dataset.bsTheme = theme;
-    themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
-    themeButton.querySelector('i').className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
-  }
-  themeButton.hidden = false;
-  syncTheme(root.dataset.bsTheme);
-  themeButton.addEventListener('click', () => {
-    const theme = root.dataset.bsTheme === 'dark' ? 'light' : 'dark';
-    syncTheme(theme);
-    try { localStorage.setItem('sol-theme', theme); } catch (_) { /* Private browsing can disable storage. */ }
-  });
-  systemTheme.addEventListener('change', event => {
-    try { if (!localStorage.getItem('sol-theme')) syncTheme(event.matches ? 'dark' : 'light'); } catch (_) {}
-  });
-  window.addEventListener('storage', event => {
-    if (event.key === 'sol-theme') syncTheme(event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : (systemTheme.matches ? 'dark' : 'light'));
-  });
 
   // Native details remains usable even when this script is unavailable.
   const menu = document.querySelector('.mobile-menu');

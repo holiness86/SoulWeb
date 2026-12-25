@@ -11,13 +11,13 @@
 .home-page :is(.icon-button,.filter-button) { min-width:44px; min-height:44px }
 .home-page :where(button:disabled) { cursor:wait; opacity:.8 }
 .home-page button.sw-install { font-size:.875rem; font-weight:700 }
-.home-page .home-header { background:var(--home-surface) }
+.home-page .home-header { background:var(--layer),var(--home-surface) }
 .home-page .mobile-menu[open] summary { background:var(--home-soft); color:var(--home-brand) }
 .home-page .mobile-menu nav { overscroll-behavior:contain }
 .home-page .mobile-menu a { min-height:44px; align-items:center }
 .home-page .header-actions { flex-shrink:0 }
 .desktop-nav a { white-space:nowrap }
-.inner-page .home-header { background:var(--color-surface); border:0 }
+.inner-page .home-header { background:var(--layer),var(--color-surface); border-bottom:1px solid var(--color-border) }
 .inner-page .header-inner > :is(.home-brand,.desktop-nav,.header-actions) {
   border-radius:1.6rem; padding:.45rem .8rem; background:var(--home-surface);
   border:1px solid var(--home-border); box-shadow:var(--home-shadow)
@@ -27,8 +27,8 @@
 .inner-page .header-inner > .header-actions { padding:.4rem }
 .inner-page .header-cta { border-radius:1.15rem }
 .inner-hero {
-  color:var(--color-text-primary); background:radial-gradient(ellipse at 18% 18%, rgba(var(--main-rgb),0.32), transparent 55%),
-    radial-gradient(ellipse at 90% 100%, rgba(var(--accent-rgb),0.32), transparent 55%),var(--grad-hero);
+  color:var(--color-text-primary); background:var(--hero-light),
+    radial-gradient(ellipse at 90% 100%, rgba(var(--sky-rgb),.065), transparent 55%),var(--grad-hero);
   padding-block:clamp(3rem,6vw,6rem) clamp(5rem,9vw,8rem);
   clip-path:polygon(0 0,100% 0,100% calc(100% - 3.5vw),0 100%)
 }
@@ -51,7 +51,7 @@
 .service-grid--full { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .value-row { padding-block:1.25rem }
 .value-row + .value-row,.faq + .faq { border-top:1px solid var(--home-border) }
-.team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:var(--color-text-primary); display:grid; place-items:center; font-size:2.6rem }
+.team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:var(--on-primary); display:grid; place-items:center; font-size:2.6rem }
 .team-avatar img { object-fit:cover }
 .skill { background:var(--home-soft); color:var(--home-brand); padding:.25rem .75rem; border-radius:2rem; font-size:.875rem }
 .faq summary { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.2rem 0; font-size:1.1rem; font-weight:700; list-style:none }
@@ -60,11 +60,11 @@
 .faq[open] summary::after { content:'−' }
 .faq[open] summary,.faq summary:hover { color:var(--home-brand) }
 .faq p { padding-bottom:1.5rem }
-.contact-form { box-shadow:var(--home-shadow); padding:clamp(1.25rem,3vw,2.4rem) }
+.contact-form { background:var(--layer),var(--home-surface); border:1px solid var(--home-border); border-radius:var(--home-radius); box-shadow:var(--home-shadow); padding:clamp(1.25rem,3vw,2.4rem) }
 .contact-form :is(input,textarea).is-invalid { border-color:var(--bs-danger-text-emphasis) }
 .contact-form .form-label { font-weight:700 }
-.contact-form :is(input,textarea,select) { border-radius:.8rem; font:inherit; min-height:3.1rem; padding-block:.55rem; background-color:var(--home-bg); color:var(--home-text); border-color:var(--color-text-muted) }
-.contact-form :is(input,textarea,select):focus { border-color:var(--home-brand); outline-offset:2px; box-shadow:none }
+.contact-form :is(input,textarea,select) { border-radius:.8rem; font:inherit; min-height:3.1rem; padding-block:.55rem; background-color:var(--home-bg); color:var(--home-text); border-color:var(--control-border) }
+.contact-form :is(input,textarea,select):focus { border-color:var(--home-brand); outline-offset:2px; box-shadow:var(--ring) }
 .contact-form textarea { resize:vertical }
 .contact-form .invalid-feedback,.form-notice[data-state=error] { color:var(--bs-danger-text-emphasis) }
 .form-notice:not(:empty) { margin-top:1rem; padding:.75rem 1rem; border-radius:.75rem; background:var(--home-soft) }
@@ -116,3 +116,13 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
   .home-page .back-to-top { bottom:max(1rem,env(safe-area-inset-bottom)) }
   .home-footer { padding-bottom:calc(3.5rem + env(safe-area-inset-bottom)) }
 }
+
+.article-body th { background:var(--color-surface-alt); color:var(--home-text) }
+.article-body td { background:var(--home-surface) }
+.article-body tr:nth-child(even) td { background:var(--row-alt) }
+.article-body tr:hover td { background:var(--row-hover) }
+.article-body a:hover { color:var(--home-brand-hover) }
+.article-body :is(pre,blockquote) { color:var(--home-text); background:var(--layer),var(--home-surface) }
+.faq[open] { background:var(--hero-light) }
+.contact-form :is(input,textarea,select):hover { border-color:var(--home-brand) }
+.contact-form :is(input,textarea,select).is-invalid:focus { border-color:var(--danger); box-shadow:0 0 0 3px var(--danger-bg) }

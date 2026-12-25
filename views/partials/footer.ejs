@@ -3,7 +3,7 @@
   <div class="home-container">
     <div class="footer-grid">
       <div class="footer-intro">
-        <a class="home-brand" href="/"><%- include('brand', {onDark:true}) %></a>
+        <a class="home-brand" href="/"><%- include('brand') %></a>
         <p><%= locals.siteSetting?.footerText || 'سُل وب، تیم طراحی رابط کاربری و توسعه وب‌سایت و فروشگاه اینترنتی.' %></p>
         <div class="social-links">
           <% for (const [key,label] of [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['github','گیت‌هاب']]) {

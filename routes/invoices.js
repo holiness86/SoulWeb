@@ -13,6 +13,10 @@ const app = require('express').Router()
 
 const CHROME_PATH = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
+function invoiceTheme(req) {
+  return /(?:^|;\s*)sol-pdf-theme=dark(?:;|$)/.test(req.headers.cookie || '') ? 'dark' : 'light'
+}
+
 async function launchBrowser() {
   return await puppeteer.launch({
     executablePath: CHROME_PATH,
@@ -102,7 +106,7 @@ app.get('/sw-admin/invoices/export/pdf', requireAdminAuth, async (req, res) => {
     const html = await ejs.renderFile(
       path.join(__dirname, '..', 'views', 'admin', 'invoices-pdf.ejs'),
       {
-        title: 'گزارش فاکتورها', embeddedFont,
+        title: 'گزارش فاکتورها', embeddedFont, pdfTheme: invoiceTheme(req),
         invoices,
         invoiceStats
       }
@@ -243,7 +247,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
 
     const html = `
       <!DOCTYPE html>
-      <html lang="fa" dir="rtl">
+      <html lang="fa" dir="rtl" data-bs-theme="${invoiceTheme(req)}">
       <head>
         <meta charset="UTF-8" />
         <style>

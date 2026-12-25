@@ -1,13 +1,6 @@
 <%- include('head') %>
   <% const seo = locals.siteSetting?.seo || {} %>
   <% if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
-  <script>
-    try {
-      var savedTheme = localStorage.getItem('sol-theme');
-      document.documentElement.dataset.bsTheme = savedTheme === 'dark' || savedTheme === 'light'
-        ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch (_) {}
-  </script>
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/assets/css/brand.css">

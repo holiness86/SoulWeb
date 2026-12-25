@@ -1,5 +1,5 @@
 /* admin.js — رفتار پنل مدیریت سُل وب (/sw-admin). بدون وابستگی (jQuery/Bootstrap فقط برای بخش‌های دیگر صفحات).
-   ۱) Shell: تم (افشای دایره‌ای) · Sidebar (جمع‌شدن/Drawer + سوایپ) · منوی کاربر · تمام‌صفحه · Modal (+Bottom-sheet) · شمارنده‌ها
+   ۱) Shell: تم  · Sidebar (جمع‌شدن/Drawer + سوایپ) · منوی کاربر · تمام‌صفحه · Modal (+Bottom-sheet) · شمارنده‌ها
    ۲) SW.island/toast/loading (Dynamic Island) · SW.confirm · اعلان‌های زنده · جستجوی سریع (Ctrl/⌘+K) · آفلاین/آنلاین
    ۳) ابزارها: SW.table · SW.validate · SW.csv · SW.fmt · SW.h · data-sw-confirm · data-validate · دسترس‌پذیری
    اصل کارایی: فقط کلاس‌ها/transform تغییر می‌کنند؛ listenerها delegated؛ polling فقط وقتی تب دیده می‌شود. */
@@ -18,27 +18,6 @@
   var fa = function (n) { return numberFormat.format(Number(n)); };
   var mobile = function () { return matchMedia('(max-width:991.98px)').matches; };
   function norm(s) { return String(s == null ? '' : s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).toLowerCase(); }
-
-  /* ═══════════ تم (کلید sol-theme مشترک با سایت اصلی) ═══════════ */
-  function applyTheme(t) {
-    root.setAttribute('data-bs-theme', t);
-    var i = $('#themeToggle i'); if (i) i.className = 'bi ' + (t === 'dark' ? 'bi-sun-fill' : 'bi-moon-stars-fill');
-  }
-  applyTheme(store('sol-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  function switchTheme(btn) {
-    var n = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
-    store('sol-theme', n);
-    if (reduce || mobile() || !d.startViewTransition) return applyTheme(n);
-    var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.classList.add('sw-theme-vt');
-    var vt = d.startViewTransition(function () { applyTheme(n); });
-    vt.ready.then(function () {
-      root.animate({ clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] },
-        { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
-    }).catch(function () {});
-    vt.finished.then(function () { root.classList.remove('sw-theme-vt'); }, function () { root.classList.remove('sw-theme-vt'); });
-  }
 
   /* ═══════════ Sidebar: دسکتاپ = جمع/باز (ذخیره می‌شود)، موبایل = Drawer با سوایپ ═══════════ */
   if (!mobile() && store('sw-sidebar') === 'collapsed') body.classList.add('sidebar-collapsed');
@@ -109,7 +88,6 @@
 
   /* ═══════════ کلیک‌های سراسری: تم · سایدبار · تمام‌صفحه ═══════════ */
   d.addEventListener('click', function (e) {
-    var th = e.target.closest('#themeToggle'); if (th) { switchTheme(th); return; }
     if (e.target.closest('#sidebarToggle')) {
       if (mobile()) body.classList.toggle('sidebar-open');
       else { body.classList.toggle('sidebar-collapsed'); var collapsed=body.classList.contains('sidebar-collapsed'); store('sw-sidebar', collapsed ? 'collapsed' : 'open'); d.dispatchEvent(new CustomEvent('sw-sidebar-pref-change',{detail:collapsed})); }
@@ -813,10 +791,7 @@
 
   d.addEventListener('submit', confirmSubmission, true)
 
-  function setTheme(mode) {   // 'light' | 'dark' | 'auto'
-    if (mode === 'light' || mode === 'dark') { store('sol-theme', mode); applyTheme(mode); }
-    else { try { localStorage.removeItem('sol-theme'); } catch (_) {} applyTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
-  }
+  function setTheme(mode) { window.SoulTheme.set(mode); }
 
   window.SW = { mutation: mutation, responseNotice: responseNotice, setTheme: setTheme, toast: toast, island: island, loading: loading, confirm: confirmBox, h: h, fmt: fmt, chip: chip, csv: csv, table: table, validate: validate };
   window.swNotify = function (m, type) { try { island(m, { type: type || 'error' }); } catch (_) { alert(m); } };

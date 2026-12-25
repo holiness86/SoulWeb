@@ -274,7 +274,7 @@
 
 <%- include('partials/_scripts', {
   extraScripts: `
-  <script>
+  <script nonce="${locals.cspNonce}">
   // تغییر وضعیت وظیفه با کلیک یا Enter/Space (خوش‌بینانه؛ در خطا برمی‌گردد)
   (function () {
     function toggle(row) {

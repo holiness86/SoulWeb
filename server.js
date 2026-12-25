@@ -1,3 +1,4 @@
+const { randomBytes } = require('node:crypto')
 require('dotenv').config({ quiet: true })
 const express    = require('express')
 const mongoose   = require('mongoose')
@@ -18,11 +19,14 @@ const app = express()
 // ─────────────────────────────────────────
 //  MIDDLEWARE
 // ─────────────────────────────────────────
+app.locals.lightThemeColor = '#ffffff'
 app.locals.themeColor = require('./public/sw-admin/manifest.json').theme_color
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, 'views'))
 app.disable('x-powered-by')
 app.use((req, res, next) => {
+  res.locals.cspNonce = randomBytes(18).toString('base64')
+  res.set('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.cspNonce}' https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.js`)
   res.locals.pagePath = req.path
   res.locals.origin = process.env.SITE_URL || 'http://localhost:' + PORT
   if (req.get('sec-fetch-site') === 'cross-site' && !['GET','HEAD'].includes(req.method)) return res.sendStatus(403)

@@ -1,0 +1,17 @@
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="<%= themeColor %>">
+<style nonce="<%= locals.cspNonce %>">
+  html[data-bs-theme="dark"] { background-color: var(--color-bg, <%= themeColor %>); }
+  html[data-bs-theme="light"] { background-color: var(--color-bg, <%= lightThemeColor %>); }
+</style>
+<script nonce="<%= locals.cspNonce %>">
+  (() => {
+    let mode
+    try { mode = localStorage.getItem('sol-theme') } catch {}
+    const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+    const root = document.documentElement
+    root.dataset.bsTheme = dark ? 'dark' : 'light'
+    root.style.colorScheme = root.dataset.bsTheme
+    document.querySelector('meta[name="theme-color"]').content = dark ? '<%= themeColor %>' : '<%= lightThemeColor %>'
+  })()
+</script>

@@ -273,7 +273,7 @@
   </div>
 </div>
 
-<script>
+<script nonce="<%= locals.cspNonce %>">
 document.addEventListener('DOMContentLoaded', function () {
   function $(s, c) { return (c || document).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
@@ -336,13 +336,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ───────── ظاهر: تم و منوی کناری (localStorage) ───────── */
   var seg = $('#themeSeg');
-  function themeMode() { var s = store('sol-theme'); return s === 'light' || s === 'dark' ? s : 'auto'; }
-  function paintTheme() { $$('button', seg).forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.themeMode === themeMode())); b.classList.toggle('on', b.dataset.themeMode === themeMode()); }); }
   seg.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-theme-mode]'); if (!b) return;
-    if (window.SW && SW.setTheme) SW.setTheme(b.dataset.themeMode); paintTheme();
+    var b = e.target.closest('[data-theme-mode]');
+    if (b) SW.setTheme(b.dataset.themeMode);
   });
-  paintTheme();
 
   var prefSidebar = $('#prefSidebar'); prefSidebar.checked = store('sw-sidebar') === 'collapsed';
   prefSidebar.addEventListener('change', function () {

@@ -42,8 +42,7 @@
   <!-- ══ فرم ورود ══ -->
   <section class="login-form-side">
 
-    <button type="button" class="hdr-btn login-theme" id="themeToggle" title="تغییر تم" aria-label="تغییر تم">
-      <i class="bi bi-moon-stars-fill"></i>
+    <button type="button" class="hdr-btn login-theme" id="themeToggle" aria-label="تغییر تم"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-stars-fill" aria-hidden="true"></i>
     </button>
 
     <a href="/" class="login-mobile-logo" aria-label="بازگشت به وب‌سایت">
@@ -119,7 +118,7 @@
 </main>
 
 <script src="/assets/js/admin.js"></script>
-<script>
+<script nonce="<%= locals.cspNonce %>">
 (function () {
   var pw = document.getElementById('password'), em = document.getElementById('email'),
       eye = document.getElementById('togglePassword'), caps = document.getElementById('capsHint');

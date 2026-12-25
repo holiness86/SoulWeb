@@ -1,7 +1,10 @@
 .page-banners{padding-top:24px;background:var(--color-bg)}
 .page-banner-slides img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
 .page-banners [hidden]{display:none!important}
-.page-banner-controls{display:flex;justify-content:center;align-items:center;gap:20px;padding:16px;background:var(--color-bg);color:var(--color-text-primary)}
-.page-banner-controls button{font:inherit;cursor:pointer;background:var(--primary);color:var(--color-text-primary);border:0;border-radius:10px;padding:10px 20px;min-height:44px}
+.page-banner-controls{display:flex;justify-content:center;align-items:center;gap:20px;padding:16px;background:var(--layer),var(--color-surface);color:var(--color-text-primary)}
+.page-banner-controls button{font:inherit;cursor:pointer;background:var(--primary); color:var(--on-primary);border:0;border-radius:10px;padding:10px 20px;min-height:44px}
 .page-banner-controls button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .banner-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.page-banner-controls button:hover{background:var(--primary-hover)}
+.page-banner-controls button:active{background:var(--primary-active)}

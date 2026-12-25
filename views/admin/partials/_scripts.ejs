@@ -12,7 +12,7 @@
   <!-- Admin Core -->
   <script src="/assets/js/admin.js"></script>
   <% if (locals.readOnly) { %>
-  <script>
+  <script nonce="<%= locals.cspNonce %>">
     document.querySelectorAll('form[method="post" i]').forEach(function (form) {
       if (form.getAttribute('action') === '/sw-admin/logout') return;
       Array.from(form.elements).forEach(function (field) { field.disabled = true; });
@@ -21,7 +21,7 @@
   <% } %>
   <!-- jalalidatepicker -->
   <script src="/assets/js/jalalidatepicker.min.js"></script>
-  <script>if (window.jalaliDatepicker) jalaliDatepicker.startWatch();</script>
+  <script nonce="<%= locals.cspNonce %>">if (window.jalaliDatepicker) jalaliDatepicker.startWatch();</script>
 
   <!-- اسکریپت‌های اختصاصی صفحه -->
   <%- locals.extraScripts || '' %>

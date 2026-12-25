@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-bs-theme="dark">
+<html lang="fa" dir="rtl" data-bs-theme="<%= locals.pdfTheme || 'light' %>">
 <head>
   <meta charset="UTF-8">
   <% if (!locals.embeddedFont) { %>
+  <%- include('../partials/theme') %>
+  <script src="/assets/js/theme.js" defer></script>
   <link rel="preload" href="/assets/css/icons-1.13.1/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/css/Fonts/Kalameh%20Regular.woff2" as="font" type="font/woff2" crossorigin><% } %>
-  <% if (locals.themeColor) { %><meta name="theme-color" content="<%= themeColor %>"><% } %>
-  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <%
     let base = locals.origin || 'https://solweb.ir'

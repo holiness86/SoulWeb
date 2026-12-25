@@ -1,0 +1,131 @@
+/* Reserve the full height so compacting never moves the document. */
+html {
+  --header-height:5rem;
+  --header-small:4.25rem;
+  scroll-padding-block-start:calc(var(--header-height) + .75rem);
+  scrollbar-gutter:stable;
+}
+html.nav-open { overflow:hidden;overscroll-behavior:none }
+.home-header {
+  position:sticky;inset-block-start:0;z-index:60;
+  min-block-size:var(--header-height);
+  pointer-events:none;
+  --bar-height:var(--header-height);
+  --logo-width:clamp(3.25rem,16vw,4.6rem);
+}
+.home-header.is-compact { --bar-height:var(--header-small) }
+.nav-overlay { display:none }
+.header-bar {
+  position:relative;pointer-events:auto;
+  background:var(--home-bg);
+  border-block-end:1px solid var(--home-border);
+}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
+  .header-bar {
+    background:color-mix(in srgb,var(--home-bg) 86%,transparent);
+    -webkit-backdrop-filter:blur(20px) saturate(135%);
+    backdrop-filter:blur(20px) saturate(135%);
+  }
+}
+.is-compact .header-bar { box-shadow:var(--home-shadow) }
+.header-inner {
+  position:relative;display:grid;align-items:center;
+  grid-template-columns:auto auto minmax(0,1fr);
+  gap:clamp(.3rem,1.4vw,1rem);margin-inline:auto;
+  width:min(calc(100% - clamp(1.25rem,5vw,3rem)),1200px);
+  min-height:calc(var(--bar-height) - 1px);
+}
+.header-inner .home-brand { justify-self:start;min-height:var(--touch-size) }
+.header-actions { display:flex;align-items:center;justify-self:end;min-width:0;gap:clamp(.25rem,1vw,.65rem) }
+.home-header .header-cta {
+  min-height:var(--touch-size);padding-inline:1rem;
+  font-size:var(--type-secondary);text-wrap:balance;
+}
+.nav-switch {
+  display:grid;place-items:center;inline-size:var(--touch-size);block-size:var(--touch-size);
+  padding:0;border-radius:50%;border:1px solid var(--control-border);
+  background:var(--home-surface);color:var(--home-text);
+}
+.nav-switch i { font-size:var(--type-title);line-height:1 }
+.nav-switch:is(:hover,[aria-expanded=true]) { color:var(--home-brand);background:var(--home-soft) }
+.site-nav {
+  font-weight:700;font-size:var(--type-body);line-height:var(--leading-label);
+  color:var(--home-text);
+}
+.site-nav :is(a,summary) {
+  display:flex;align-items:center;gap:.45rem;min-height:var(--touch-size);
+  position:relative;cursor:pointer;list-style:none;padding:.35rem .15rem;
+  color:inherit;text-decoration:none;
+}
+.site-nav summary::-webkit-details-marker { display:none }
+.site-nav :is(a:hover,summary:hover,[aria-current],[data-active],details[open] summary) { color:var(--home-brand) }
+.nav-services[open] summary i { transform:rotate(180deg) }
+.nav-services:not([open]) .nav-panel { display:none }
+.nav-panel {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  padding:.65rem;border-radius:1.3rem;border:1px solid var(--home-border);
+  background:var(--studio-sheet);
+}
+.nav-panel a { padding:.65rem;border-radius:.9rem;font-size:var(--type-secondary);min-width:0;overflow-wrap:anywhere }
+.nav-panel i { color:var(--home-brand) }
+.nav-panel a:first-child { grid-column:1/-1;justify-content:space-between;color:var(--home-brand) }
+.nav-panel a:is(:hover,:focus-visible,[aria-current]) { background:var(--home-soft) }
+.home-header .nav-panel :focus-visible { outline-offset:-3px }
+
+@media (width < 72rem) {
+  .nav-open .nav-overlay {
+    display:block;position:fixed;inset:0;background:var(--scrim);pointer-events:auto;
+  }
+  .site-nav {
+    display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:.2rem;
+    position:absolute;inset:calc(100% + .4rem) 0 auto;
+    padding:1rem;border-radius:1.5rem;background:var(--studio-sheet);
+    box-shadow:var(--shadow-popover);border:1px solid var(--home-border);
+    max-height:calc(100vh - var(--header-height) - 1.5rem);
+    max-height:calc(100dvh - var(--header-height) - 1.5rem - env(safe-area-inset-bottom));
+    overflow:auto;overscroll-behavior:contain;
+  }
+  .nav-switch[aria-expanded=false] + .site-nav { display:none }
+  .site-nav > a,.site-nav summary { padding-inline:.75rem;justify-content:space-between }
+  .site-nav > a[aria-current],.site-nav summary:is([data-active],[aria-current]) { background:var(--home-soft);border-radius:.8rem }
+}
+@media (scripting:none) and (width < 72rem) {
+  .home-header { position:static }
+  .header-menu { display:contents }
+  .nav-switch { display:none }
+  .header-actions { grid-column:2/-1 }
+  .nav-switch[aria-expanded=false] + .site-nav { display:grid;position:static;grid-column:1/-1;grid-row:2 }
+}
+@media (min-width:36rem) {
+  .home-header .header-cta { padding-inline:1.35rem;font-size:var(--type-body) }
+}
+@media (min-width:72rem) {
+  html { --header-height:5.75rem;--header-small:4.5rem }
+  .home-header { --logo-width:5.7rem }
+  .home-header.is-compact { --logo-width:4.4rem }
+  .header-inner { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) }
+  .nav-switch { display:none }
+  .site-nav { display:flex;align-items:center;gap:clamp(.65rem,1.35vw,1.35rem) }
+  .site-nav > a,.site-nav summary { white-space:nowrap }
+  .site-nav > a::after,.site-nav summary::after {
+    content:"";position:absolute;inset:auto 0 0;height:3px;border-radius:1rem;
+    background:var(--home-brand);transform:scaleX(0);transform-origin:right;
+  }
+  .site-nav > a:is(:hover,[aria-current])::after,.site-nav summary:is(:hover,[data-active],[aria-current])::after { transform:none }
+  .nav-services { position:relative }
+  .nav-panel {
+    position:absolute;inset-block-start:100%;inset-inline-start:-4rem;
+    width:26rem;box-shadow:var(--shadow-popover);
+    max-height:calc(100vh - var(--header-height) - 1rem);
+    max-height:calc(100dvh - var(--header-height) - 1rem);
+    overflow:auto;overscroll-behavior:contain;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .header-inner { transition:min-height .24s var(--home-ease) }
+  .header-inner .brand-logo { transition:width .24s var(--home-ease) }
+  .nav-services summary i,.site-nav a::after,.nav-services summary::after { transition:transform .22s var(--home-ease) }
+  .nav-services[open] .nav-panel,.nav-switch[aria-expanded=true] + .site-nav { animation:nav-enter .2s var(--home-ease) }
+}
+@keyframes nav-enter { from { opacity:0;transform:translateY(-.35rem) } }
+@media print { .home-header { display:none } }

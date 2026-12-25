@@ -1,11 +1,16 @@
 <header class="home-header" id="siteHeader">
-  <div class="home-container header-inner">
-    <a class="home-brand" href="<%= route === '/' ? '#home' : '/' %>" aria-label="سُل وب، صفحهٔ اصلی"><%- include('brand') %></a>
-    <button class="icon-button nav-switch" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="منوی اصلی" hidden><i class="bi bi-list" aria-hidden="true"></i></button>
-    <nav class="site-nav" id="siteNav" aria-label="منوی اصلی"><%- include('nav') %></nav>
-    <div class="header-actions">
-      <button class="icon-button" type="button" id="themeToggle" aria-label="تغییر تم"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button>
-      <a class="home-button home-button--primary header-cta" href="/contact#consult">درخواست مشاوره</a>
+  <div class="nav-overlay" aria-hidden="true"></div>
+  <div class="header-bar">
+    <div class="header-inner">
+      <a class="home-brand" href="<%= route === '/' ? '#home' : '/' %>" aria-label="سُل وب، صفحهٔ اصلی"><%- include('brand') %></a>
+      <div class="header-menu">
+        <button class="nav-switch" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="منوی اصلی"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <nav class="site-nav" id="siteNav" aria-label="منوی اصلی"><%- include('nav') %></nav>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" type="button" id="themeToggle" aria-label="تغییر تم"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button>
+        <a class="home-button home-button--primary header-cta" href="/contact#consult">درخواست مشاوره</a>
+      </div>
     </div>
   </div>
 </header>

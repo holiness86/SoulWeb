@@ -3,7 +3,7 @@
   --content-space: clamp(3.5rem, 6vw, 6rem);
   overflow-wrap: anywhere;
 }
-.home-page :where(main,section,article,.row > *, .header-inner > *) { min-width: 0 }
+.home-page :where(main,section,article,.row > *) { min-width: 0 }
 .home-page :where(h1,h2,h3,p) { text-wrap: pretty }
 .home-page .home-button { font-weight: 700 }
 .home-page :where(button,summary,a) { touch-action: manipulation }
@@ -61,7 +61,7 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
 .status-page > :first-child { color:var(--home-brand) }
 .status-page p { max-width:34rem; margin-bottom:1.6rem }
 .home-page .footer-bottom { align-items:center; gap:1rem }
-.home-footer :focus-visible,.inner-page .home-header :focus-visible { outline-color:var(--accent) }
+.home-footer :focus-visible { outline-color:var(--accent) }
 .project-card:focus-within { outline:3px solid var(--home-brand); outline-offset:3px }
 .home-page .project-card .stretched-link:focus-visible { outline:none }
 @media (prefers-reduced-motion:no-preference) {

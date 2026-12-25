@@ -35,8 +35,8 @@
 
   // دونات وضعیت فاکتورها
   const ST = [
-    { k: 'paid', t: 'پرداخت‌شده', c: '#22c55e' }, { k: 'sent', t: 'در انتظار', c: '#f59e0b' },
-    { k: 'overdue', t: 'معوق', c: '#ef4444' }, { k: 'draft', t: 'پیش‌نویس', c: 'var(--main-500)' }, { k: 'cancelled', t: 'لغوشده', c: 'var(--neutral-400)' }
+    { k: 'paid', t: 'پرداخت‌شده', c: 'var(--ok)' }, { k: 'sent', t: 'در انتظار', c: 'var(--warn)' },
+    { k: 'overdue', t: 'معوق', c: 'var(--danger)' }, { k: 'draft', t: 'پیش‌نویس', c: 'var(--primary)' }, { k: 'cancelled', t: 'لغوشده', c: 'var(--color-text-light)' }
   ];
   const inv = full ? invoiceStatus : {};
   const invTotal = ST.reduce((s, x) => s + (inv[x.k] || 0), 0);
@@ -44,7 +44,7 @@
   const donut = ST.map((x) => { const pct = invTotal ? (inv[x.k] || 0) / invTotal * 100 : 0; const seg = { ...x, count: inv[x.k] || 0, pct, off: 25 - acc }; acc += pct; return seg; });
 
   const typeMax = full && types.length ? Math.max.apply(null, types.map((t) => t.count)) : 1;
-  const TYPE_COLORS = ['var(--grad-main)', 'linear-gradient(135deg,var(--accent-500),var(--accent-300))', 'linear-gradient(135deg,var(--main-300),var(--main-500))', 'linear-gradient(135deg,#22c55e,var(--accent-500))', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,var(--neutral-500),var(--neutral-400))'];
+  const TYPE_COLORS = ['var(--grad-main)', 'var(--accent)', 'linear-gradient(135deg,var(--accent),var(--primary))', 'linear-gradient(135deg,var(--ok),var(--accent))', 'linear-gradient(135deg,var(--warn),var(--danger))', 'linear-gradient(135deg,var(--color-text-muted),var(--color-text-light))'];
   const initials = (nm) => (nm || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
   const trendChip = (t) => t === null || t === undefined ? '' : '<span class="stat-trend ' + (t >= 0 ? 'up' : 'down') + '"><i class="bi bi-arrow-' + (t >= 0 ? 'up' : 'down') + '-short"></i>' + fa(Math.abs(t)) + '٪</span>';
 %>
@@ -101,19 +101,19 @@
           <div class="kpi-top"><div class="pstat-icon"><i class="bi bi-cash-coin"></i></div><%- trendChip(kpi.revenue.trend) %></div>
           <div class="kpi-val text-grad"><%= compact(kpi.revenue.value) %></div>
           <div class="kpi-lbl">درآمد دریافتی (تومان)</div>
-          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.revenue) %>" pathLength="1" class="spark-line" style="stroke:var(--main-500);"/></svg>
+          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.revenue) %>" pathLength="1" class="spark-line" style="stroke:var(--accent);"/></svg>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon ok"><i class="bi bi-kanban-fill"></i></div><%- trendChip(kpi.done.trend) %></div>
           <div class="kpi-val text-grad"><%= fa(kpi.done.value) %></div>
           <div class="kpi-lbl">پروژه تحویل‌شده</div>
-          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.done) %>" pathLength="1" class="spark-line" style="stroke:#16a34a;"/></svg>
+          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.done) %>" pathLength="1" class="spark-line" style="stroke:var(--ok);"/></svg>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon accent"><i class="bi bi-people-fill"></i></div><%- trendChip(kpi.newClients.trend) %></div>
           <div class="kpi-val text-grad"><%= fa(kpi.newClients.value) %></div>
           <div class="kpi-lbl">مشتری جدید (از <%= fa(kpi.newClients.active) %> مشتری فعال)</div>
-          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.clients) %>" pathLength="1" class="spark-line" style="stroke:var(--accent-500);"/></svg>
+          <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.clients) %>" pathLength="1" class="spark-line" style="stroke:var(--accent);"/></svg>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div></div>
@@ -126,15 +126,15 @@
       <!-- نمودار درآمد + وضعیت فاکتورها -->
       <div class="rep-grid fade-up fade-up-3">
         <div class="dash-panel">
-          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-graph-up" style="color:var(--main-500);"></i> روند درآمد ماهانه</h2><span class="cell-sub">تومان</span></div>
+          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-graph-up" style="color:var(--accent);"></i> روند درآمد ماهانه</h2><span class="cell-sub">تومان</span></div>
           <div class="rep-chart">
             <% if (!hasRevenue) { %>
               <div class="sw-empty"><i class="bi bi-graph-up"></i>در این بازه فاکتور پرداخت‌شده‌ای ثبت نشده است.</div>
             <% } else { %>
             <svg viewBox="0 0 600 224" class="rep-svg" role="img" aria-label="نمودار روند درآمد ماهانه">
               <defs>
-                <linearGradient id="revg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--main-500)"/><stop offset="100%" stop-color="var(--accent-500)"/></linearGradient>
-                <linearGradient id="revfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--main-500)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--main-500)" stop-opacity="0"/></linearGradient>
+                <linearGradient id="revg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--accent)"/></linearGradient>
+                <linearGradient id="revfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient>
               </defs>
               <% for (let g = 0; g <= 3; g++) { const gy = BASE - g * (BASE - TOP) / 3; %>
                 <line x1="0" y1="<%= gy %>" x2="600" y2="<%= gy %>" class="rep-grid-line"/>
@@ -152,7 +152,7 @@
         </div>
 
         <div class="dash-panel">
-          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--main-500);"></i> وضعیت فاکتورها</h2></div>
+          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--accent);"></i> وضعیت فاکتورها</h2></div>
           <div class="rep-chart">
             <% if (!invTotal) { %>
               <div class="sw-empty"><i class="bi bi-receipt"></i>در این بازه فاکتوری صادر نشده است.</div>
@@ -179,7 +179,7 @@
       <!-- نوع پروژه‌ها + برترین مشتریان -->
       <div class="rep-grid even fade-up fade-up-4">
         <div class="dash-panel">
-          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--main-500);"></i> پروژه‌های ثبت‌شده بر اساس نوع</h2></div>
+          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent);"></i> پروژه‌های ثبت‌شده بر اساس نوع</h2></div>
           <div class="rep-chart rep-hbars">
             <% if (!types.length) { %><div class="sw-empty"><i class="bi bi-kanban"></i>در این بازه پروژه‌ای ثبت نشده است.</div><% } %>
             <% types.forEach(function (t, i) { %>
@@ -193,7 +193,7 @@
         </div>
 
         <div class="dash-panel">
-          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-trophy-fill" style="color:var(--main-500);"></i> برترین مشتریان (بر اساس درآمد)</h2></div>
+          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-trophy-fill" style="color:var(--accent);"></i> برترین مشتریان (بر اساس درآمد)</h2></div>
           <div class="rep-clients">
             <% if (!topClients.length) { %><div class="sw-empty"><i class="bi bi-people"></i>در این بازه پرداختی ثبت نشده است.</div><% } %>
             <% topClients.forEach(function (c, i) { %>
@@ -212,7 +212,7 @@
 
       <!-- خروجی‌ها -->
       <div class="dash-panel fade-up fade-up-5 sw-noprint" style="margin-top:var(--sw-s3);">
-        <div class="panel-header"><h2 class="panel-title"><i class="bi bi-download" style="color:var(--main-500);"></i> دانلود گزارش‌ها</h2></div>
+        <div class="panel-header"><h2 class="panel-title"><i class="bi bi-download" style="color:var(--accent);"></i> دانلود گزارش‌ها</h2></div>
         <div class="rep-exports">
           <a class="export-btn" href="/sw-admin/invoices/export/pdf"><i class="bi bi-cash-coin"></i><span>گزارش مالی (PDF فاکتورها)</span></a>
           <a class="export-btn" href="/sw-admin/projects/export"><i class="bi bi-kanban-fill"></i><span>گزارش پروژه‌ها (Excel)</span></a>

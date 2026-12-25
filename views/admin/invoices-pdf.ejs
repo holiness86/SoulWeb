@@ -10,9 +10,9 @@
       margin: 0;
       padding: 24px;
       direction: rtl;
-      font-family: YekanBakh, Tahoma, Arial, sans-serif;
-      color: #111827;
-      background: #ffffff;
+      font-family: var(--font-primary);
+      color: var(--color-text-primary);
+      background:var(--color-bg);
       font-size: 12px;
     }
 
@@ -23,25 +23,25 @@
       gap: 16px;
       margin-bottom: 20px;
       padding-bottom: 14px;
-      border-bottom: 2px solid #e5e7eb;
+      border-bottom: 2px solid var(--color-border);
     }
 
     .pdf-title {
       margin: 0 0 6px;
       font-size: 22px;
-      font-weight: 800;
-      color: #111827;
+      font-weight: 700;
+      color: var(--color-text-primary);
     }
 
     .pdf-subtitle {
       margin: 0;
-      color: #6b7280;
+      color: var(--color-text-muted);
       font-size: 12px;
     }
 
     .pdf-date {
       text-align: left;
-      color: #6b7280;
+      color: var(--color-text-muted);
       font-size: 11px;
       line-height: 1.8;
     }
@@ -54,22 +54,22 @@
     }
 
     .stat-card {
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--color-border);
       border-radius: 10px;
       padding: 10px;
-      background: #f9fafb;
+      background: var(--color-surface);
     }
 
     .stat-label {
-      color: #6b7280;
+      color: var(--color-text-muted);
       font-size: 10px;
       margin-bottom: 6px;
     }
 
     .stat-value {
-      font-weight: 800;
+      font-weight: 700;
       font-size: 16px;
-      color: #111827;
+      color: var(--color-text-primary);
     }
 
     table {
@@ -83,18 +83,18 @@
     }
 
     th {
-      background: #f3f4f6;
-      color: #374151;
+      background: var(--color-surface);
+      color: var(--color-text-primary);
       font-size: 11px;
       padding: 9px 8px;
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--color-border);
       text-align: right;
       white-space: nowrap;
     }
 
     td {
       padding: 8px;
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--color-border);
       font-size: 11px;
       vertical-align: middle;
     }
@@ -112,14 +112,14 @@
 
     .invoice-num {
       direction: ltr;
-      font-family: monospace;
-      color: #2563eb;
+      font-family: var(--font-primary);
+      color: var(--accent);
       font-weight: 700;
       white-space: nowrap;
     }
 
     .muted {
-      color: #6b7280;
+      color: var(--color-text-muted);
     }
 
     .badge {
@@ -132,34 +132,34 @@
     }
 
     .badge-draft {
-      color: #374151;
-      background: #f3f4f6;
+      color: var(--color-text-primary);
+      background: var(--color-surface);
     }
 
     .badge-sent {
-      color: #1d4ed8;
-      background: #dbeafe;
+      color: var(--accent);
+      background: var(--tint);
     }
 
     .badge-paid {
-      color: #047857;
-      background: #d1fae5;
+      color: var(--ok);
+      background: var(--ok-bg);
     }
 
     .badge-overdue {
-      color: #b91c1c;
-      background: #fee2e2;
+      color: var(--danger);
+      background: var(--danger-bg);
     }
 
     .badge-cancelled {
-      color: #6b7280;
-      background: #e5e7eb;
+      color: var(--color-text-muted);
+      background: var(--color-surface-alt);
     }
 
     .empty {
       text-align: center;
       padding: 24px;
-      color: #6b7280;
+      color: var(--color-text-muted);
     }
   </style>
 </head>

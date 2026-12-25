@@ -85,6 +85,7 @@ async function initialize() {
 
 if (require.main === module) initialize()
   .then(migrateTeamMembers)
+  .then(require('./migrations/category-colors'))
   .then(async () => {
     await Client.createIndexes()
     const indexes = await Client.collection.indexes()

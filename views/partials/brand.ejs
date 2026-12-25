@@ -3,7 +3,6 @@
   const mark = locals.variant === 'mark';
 %><% if (locals.variant === 'head') { %>
   <link rel="icon" type="image/png" sizes="64x64" href="<%= locals.panelIcon ? '/sw-admin/icon-64.png?v=4' : directory + 'favicon.png' %>">
-  <link rel="stylesheet" href="/assets/css/brand.css">
 <% } else if (locals.panelIcon) { %>
   <img class="brand-logo panel-logo" src="/sw-admin/icon-192.png?v=4" srcset="/sw-admin/icon-192.png?v=4 192w, /sw-admin/icon-512.png?v=4 512w" sizes="100px" width="512" height="512" alt="<%= locals.decorative ? '' : 'سُل وب' %>">
 <% } else { %>

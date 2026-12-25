@@ -1,13 +1,10 @@
-// PDF pages and the offline document have no reliable network base URL.
+// PDF and offline documents cannot rely on relative asset URLs.
 const fs = require('node:fs')
 const path = require('node:path')
-const font = fs.readFileSync(path.join(__dirname, '../public/assets/css/Fonts/YekanBakh-VF.woff2'))
-module.exports = `@font-face {
-  font-family: YekanBakh;
-  src: url("data:font/woff2;base64,${font.toString('base64')}") format("woff2"),
-       url("/assets/css/Fonts/YekanBakh-VF.woff") format("woff"),
-       url("/assets/css/Fonts/YekanBakh-VF.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 1 1000;
-  font-display: swap;
-}`
+const root = path.join(__dirname, '../public/assets/css')
+const brand = fs.readFileSync(path.join(root, 'brand.css'), 'utf8')
+
+module.exports = brand.replace(/url\("(Fonts\/[^"]+\.woff2)"\) format\("woff2"\)[^;]*;/g, (_, file) => {
+  const data = fs.readFileSync(path.join(root, decodeURIComponent(file))).toString('base64')
+  return 'url("data:font/woff2;base64,' + data + '") format("woff2");'
+})

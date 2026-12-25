@@ -58,7 +58,7 @@
           <!-- ═════ اطلاعات سایت (ذخیره در دیتابیس) ═════ -->
           <section class="tab-pane-sol" id="tab-general" role="tabpanel">
             <form class="dash-panel" action="/sw-admin/settings" method="POST" data-validate novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-building" style="color:var(--main-500);"></i> اطلاعات کلی وب‌سایت</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-building" style="color:var(--accent);"></i> اطلاعات کلی وب‌سایت</h2></div>
               <div class="set-body">
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteName">نام وب‌سایت</label><input class="sol-input" type="text" name="siteName" id="siteName" value="<%= S.siteName || '' %>" data-rule="required" autocomplete="off"></div>
@@ -108,7 +108,7 @@
 
           <section class="tab-pane-sol" id="tab-site" role="tabpanel" hidden>
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--main-500);"></i> تنظیمات سایت — بنرها</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--accent);"></i> تنظیمات سایت — بنرها</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
               <form action="/sw-admin/settings/banners" method="POST" enctype="multipart/form-data" id="bannerForm">
                 <div class="set-body">
                   <label class="sol-label" for="bannerPage">صفحهٔ نمایش بنر</label>
@@ -151,7 +151,7 @@
           <!-- ═════ حساب کاربری ═════ -->
           <section class="tab-pane-sol" id="tab-account" role="tabpanel" hidden>
             <form class="dash-panel" action="/sw-admin/settings/profile" method="POST" data-validate novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-person-circle" style="color:var(--main-500);"></i> اطلاعات حساب کاربری</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-person-circle" style="color:var(--accent);"></i> اطلاعات حساب کاربری</h2></div>
               <div class="set-body">
                 <div class="set-me">
                   <div class="cl-av cl-av-lg"><%= initials(meUser.name) %></div>
@@ -173,7 +173,7 @@
           <!-- ═════ ظاهر و تم (فقط روی همین مرورگر ذخیره می‌شود) ═════ -->
           <section class="tab-pane-sol" id="tab-appearance" role="tabpanel" hidden>
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-palette-fill" style="color:var(--main-500);"></i> ظاهر و تم</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-palette-fill" style="color:var(--accent);"></i> ظاهر و تم</h2></div>
               <div class="set-body">
                 <p class="set-hint" style="margin-top:0;">این ترجیحات فقط روی همین مرورگر ذخیره می‌شوند و فوری اعمال می‌شوند.</p>
 
@@ -198,7 +198,7 @@
           <section class="tab-pane-sol" id="tab-notifications" role="tabpanel" hidden>
             <div class="dash-panel p-3"><div class="set-row"><div><div class="set-title">اعلان این دستگاه</div><div id="panelPushNote" class="set-desc" role="status">برای دریافت اعلان، پنل را نصب و از صفحهٔ اصلی باز کنید.</div></div><button hidden id="panelPush" type="button" class="btn-ghost-sm">فعال‌سازی اعلان دستگاه</button></div></div>
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bell-fill" style="color:var(--main-500);"></i> اعلان‌ها</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bell-fill" style="color:var(--accent);"></i> اعلان‌ها</h2></div>
               <div class="set-body">
                 <p class="set-hint" style="margin-top:0;">این تنظیمات مربوط به اعلان‌های داخل پنل است. اعلان دستگاه تا پایان نشست، حتی با پنل بسته، قابل دریافت است.</p>
 
@@ -222,7 +222,7 @@
           <!-- ═════ امنیت ═════ -->
           <section class="tab-pane-sol" id="tab-security" role="tabpanel" hidden>
             <form class="dash-panel" id="pwForm" novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-shield-lock-fill" style="color:var(--main-500);"></i> تغییر رمز عبور</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-shield-lock-fill" style="color:var(--accent);"></i> تغییر رمز عبور</h2></div>
               <div class="set-body">
                 <input type="text" name="username" value="<%= meUser.email || '' %>" autocomplete="username" hidden aria-hidden="true">
 
@@ -257,7 +257,7 @@
             </form>
 
             <div class="dash-panel" style="margin-top:var(--sw-s3);">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-box-arrow-right" style="color:var(--main-500);"></i> نشست فعلی</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-box-arrow-right" style="color:var(--accent);"></i> نشست فعلی</h2></div>
               <div class="set-body">
                 <div class="set-row" style="border:0;padding:0;">
                   <div><div class="set-title">خروج از حساب در این دستگاه</div><div class="set-desc">نشست شما در همین مرورگر بسته می‌شود</div></div>

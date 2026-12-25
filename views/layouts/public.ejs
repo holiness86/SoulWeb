@@ -1,6 +1,5 @@
 <%- include('head') %>
   <% const seo = locals.siteSetting?.seo || {} %>
-  <meta name="color-scheme" content="light dark">
   <% if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
   <script>
     try {
@@ -11,6 +10,7 @@
   </script>
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/assets/css/brand.css">
   <link rel="stylesheet" href="/assets/css/home.css">
   <script src="/assets/js/home.js" defer></script>
   <link rel="stylesheet" href="/assets/css/style.css">

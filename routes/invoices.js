@@ -256,14 +256,14 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             margin: 0;
             padding: 32px;
             direction: rtl;
-            font-family: YekanBakh, Tahoma, Arial, sans-serif;
-            color: #0f172a;
-            background: #ffffff;
+            font-family: var(--font-primary);
+            color: var(--color-text-primary);
+            background:var(--color-bg);
           }
 
           .invoice-box {
             width: 100%;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             border-radius: 18px;
             padding: 28px;
           }
@@ -272,7 +272,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            border-bottom: 2px solid #e2e8f0;
+            border-bottom: 2px solid var(--color-border);
             padding-bottom: 20px;
             margin-bottom: 24px;
           }
@@ -280,12 +280,12 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
           .brand h1 {
             margin: 0 0 8px;
             font-size: 26px;
-            color: #2563eb;
+            color: var(--accent);
           }
 
           .brand p {
             margin: 0;
-            color: #64748b;
+            color: var(--color-text-muted);
             font-size: 13px;
           }
 
@@ -304,7 +304,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             font-size: 15px;
             font-weight: 700;
             margin-bottom: 10px;
-            color: #334155;
+            color: var(--color-text-primary);
           }
 
           .grid {
@@ -314,10 +314,10 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
           }
 
           .card {
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             border-radius: 14px;
             padding: 14px;
-            background: #f8fafc;
+            background: var(--color-surface);
           }
 
           .row {
@@ -325,7 +325,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             justify-content: space-between;
             gap: 16px;
             padding: 8px 0;
-            border-bottom: 1px dashed #cbd5e1;
+            border-bottom: 1px dashed var(--color-border);
             font-size: 13px;
           }
 
@@ -334,12 +334,12 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
           }
 
           .label {
-            color: #64748b;
+            color: var(--color-text-muted);
           }
 
           .value {
             font-weight: 700;
-            color: #0f172a;
+            color: var(--color-text-primary);
           }
 
           table {
@@ -349,25 +349,25 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
           }
 
           th {
-            background: #eff6ff;
-            color: #1d4ed8;
+            background: var(--tint);
+            color: var(--accent);
             padding: 12px;
             font-size: 13px;
             text-align: right;
-            border: 1px solid #dbeafe;
+            border: 1px solid var(--color-border);
           }
 
           td {
             padding: 12px;
             font-size: 13px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
           }
 
           .total-box {
             margin-top: 24px;
             margin-right: auto;
             width: 320px;
-            border: 1px solid #dbeafe;
+            border: 1px solid var(--color-border);
             border-radius: 14px;
             overflow: hidden;
           }
@@ -376,17 +376,17 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             display: flex;
             justify-content: space-between;
             padding: 14px 16px;
-            background: #eff6ff;
+            background: var(--tint);
             font-size: 15px;
-            font-weight: 800;
-            color: #1d4ed8;
+            font-weight: 700;
+            color: var(--accent);
           }
 
           .footer {
             margin-top: 36px;
             padding-top: 18px;
-            border-top: 1px solid #e2e8f0;
-            color: #64748b;
+            border-top: 1px solid var(--color-border);
+            color: var(--color-text-muted);
             font-size: 12px;
             text-align: center;
           }

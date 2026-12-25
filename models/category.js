@@ -35,12 +35,12 @@ const categorySchema = new mongoose.Schema({
 
   color: {
     type: String,
-    default: '#6447f4'
+    default: 'var(--accent)'
   },
 
   gradient: {
     type: String,
-    default: 'linear-gradient(135deg,#6447f4,#0090e8)'
+    default: 'var(--grad-main)'
   },
 
   order: { type: Number, default: 0 },

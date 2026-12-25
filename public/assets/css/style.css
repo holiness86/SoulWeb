@@ -1,4 +1,4 @@
-/* Public components shared across the light home page and dark inner heroes */
+/* Public components shared across the home page and inner pages */
 .home-page {
   --content-space: clamp(3.5rem, 6vw, 6rem);
   overflow-wrap: anywhere;
@@ -10,14 +10,14 @@
 .home-page :is(.icon-button,.filter-button,.home-button,.sw-install):active { transform: scale(.97) }
 .home-page :is(.icon-button,.filter-button) { min-width:44px; min-height:44px }
 .home-page :where(button:disabled) { cursor:wait; opacity:.8 }
-.home-page button.sw-install { font-size:.875rem; font-weight:650 }
-.home-page .home-header { background:var(--home-bg); background:color-mix(in srgb,var(--home-bg) 92%,transparent); backdrop-filter:blur(16px) }
+.home-page button.sw-install { font-size:.875rem; font-weight:700 }
+.home-page .home-header { background:var(--home-surface) }
 .home-page .mobile-menu[open] summary { background:var(--home-soft); color:var(--home-brand) }
 .home-page .mobile-menu nav { overscroll-behavior:contain }
 .home-page .mobile-menu a { min-height:44px; align-items:center }
 .home-page .header-actions { flex-shrink:0 }
 .desktop-nav a { white-space:nowrap }
-.inner-page .home-header { background:var(--main-900); border:0 }
+.inner-page .home-header { background:var(--color-surface); border:0 }
 .inner-page .header-inner > :is(.home-brand,.desktop-nav,.header-actions) {
   border-radius:1.6rem; padding:.45rem .8rem; background:var(--home-surface);
   border:1px solid var(--home-border); box-shadow:var(--home-shadow)
@@ -27,15 +27,15 @@
 .inner-page .header-inner > .header-actions { padding:.4rem }
 .inner-page .header-cta { border-radius:1.15rem }
 .inner-hero {
-  color:white; background:radial-gradient(ellipse at 18% 18%, #165dce52, transparent 55%),
-    radial-gradient(ellipse at 90% 100%, #106eaf52, transparent 55%),var(--grad-hero);
+  color:var(--color-text-primary); background:radial-gradient(ellipse at 18% 18%, rgba(var(--main-rgb),0.32), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(var(--accent-rgb),0.32), transparent 55%),var(--grad-hero);
   padding-block:clamp(3rem,6vw,6rem) clamp(5rem,9vw,8rem);
   clip-path:polygon(0 0,100% 0,100% calc(100% - 3.5vw),0 100%)
 }
-.inner-label { display:inline-block; padding:.25rem 1rem; border-radius:2rem; background:#ffffff0f; border:1px solid #ffffff40; font-weight:600 }
+.inner-label { display:inline-block; padding:.25rem 1rem; border-radius:2rem; background:rgba(var(--accent-rgb),0.06); border:1px solid rgba(var(--accent-rgb),0.25); font-weight:700 }
 .inner-hero h1,.reading h1,.status-page h1 { font-size:clamp(1.95rem,4vw,3.3rem); margin-block:1rem }
-.inner-hero em { color:var(--accent-200); font-style:normal }
-.inner-hero p { color:var(--main-50); margin-inline:auto; max-width:42rem; font-size:clamp(1rem,1.7vw,1.18rem); line-height:2; white-space:pre-line }
+.inner-hero em { color:var(--accent); font-style:normal }
+.inner-hero p { color:var(--color-text-primary); margin-inline:auto; max-width:42rem; font-size:clamp(1rem,1.7vw,1.18rem); line-height:2; white-space:pre-line }
 .home-section { padding-block:var(--content-space) }
 .home-page .prose,.value-row p,.faq p,.byline,.status-page p { color:var(--home-muted); line-height:2.1 }
 .prose,.footer-intro p { white-space:pre-line }
@@ -51,19 +51,19 @@
 .service-grid--full { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .value-row { padding-block:1.25rem }
 .value-row + .value-row,.faq + .faq { border-top:1px solid var(--home-border) }
-.team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:white; display:grid; place-items:center; font-size:2.6rem }
+.team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:var(--color-text-primary); display:grid; place-items:center; font-size:2.6rem }
 .team-avatar img { object-fit:cover }
 .skill { background:var(--home-soft); color:var(--home-brand); padding:.25rem .75rem; border-radius:2rem; font-size:.875rem }
 .faq summary { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.2rem 0; font-size:1.1rem; font-weight:700; list-style:none }
 .faq summary::-webkit-details-marker { display:none }
-.faq summary::after { content:'+'; color:var(--home-brand); font:1.5rem/1 system-ui }
+.faq summary::after { content:'+'; color:var(--home-brand); font:1.5rem/1 var(--font-primary) }
 .faq[open] summary::after { content:'−' }
 .faq[open] summary,.faq summary:hover { color:var(--home-brand) }
 .faq p { padding-bottom:1.5rem }
 .contact-form { box-shadow:var(--home-shadow); padding:clamp(1.25rem,3vw,2.4rem) }
 .contact-form :is(input,textarea).is-invalid { border-color:var(--bs-danger-text-emphasis) }
-.contact-form .form-label { font-weight:650 }
-.contact-form :is(input,textarea,select) { border-radius:.8rem; font:inherit; min-height:3.1rem; padding-block:.55rem; background-color:var(--home-bg); color:var(--home-text); border-color:var(--neutral-500) }
+.contact-form .form-label { font-weight:700 }
+.contact-form :is(input,textarea,select) { border-radius:.8rem; font:inherit; min-height:3.1rem; padding-block:.55rem; background-color:var(--home-bg); color:var(--home-text); border-color:var(--color-text-muted) }
 .contact-form :is(input,textarea,select):focus { border-color:var(--home-brand); outline-offset:2px; box-shadow:none }
 .contact-form textarea { resize:vertical }
 .contact-form .invalid-feedback,.form-notice[data-state=error] { color:var(--bs-danger-text-emphasis) }
@@ -76,7 +76,7 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
 .status-page > :first-child { color:var(--home-brand) }
 .status-page p { max-width:34rem; margin-bottom:1.6rem }
 .home-page .footer-bottom { align-items:center; gap:1rem }
-.home-footer :focus-visible,.inner-page .home-header :focus-visible { outline-color:var(--main-300) }
+.home-footer :focus-visible,.inner-page .home-header :focus-visible { outline-color:var(--accent) }
 .project-card:focus-within { outline:3px solid var(--home-brand); outline-offset:3px }
 .home-page .project-card .stretched-link:focus-visible { outline:none }
 @media (prefers-reduced-motion:no-preference) {

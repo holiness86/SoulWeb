@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="<%= themeColor %>">
   <title>پنل مدیریت سُل وب | بدون اتصال</title>
   <style>
     <%- embeddedFont %>
-    body{margin:0;display:grid;place-items:center;min-height:100vh;background:#f3f6fc;color:#192947;font:1rem/1.9 YekanBakh,Tahoma,Arial,sans-serif}
-    main{max-width:24rem;margin:1rem;padding:2rem;border-radius:1.5rem;background:white;text-align:center;box-shadow:0 12px 42px #17326510}
-    h1{font-size:1.45rem;margin:.5rem}strong{color:#165dce}
-    button{font:inherit;border:0;border-radius:.8rem;background:#165dce;color:white;padding:.5rem 1.5rem;cursor:pointer}
-    @media(prefers-color-scheme:dark){body{background:#101622;color:#eef3ff}main{background:#192438}strong{color:#8cbaff}}
+    body{margin:0;display:grid;place-items:center;min-height:100vh;background:var(--color-bg);color:var(--color-text-primary);font:1rem/1.9 var(--font-primary)}
+    main{max-width:24rem;margin:1rem;padding:2rem;border-radius:1.5rem;background:var(--color-surface);text-align:center;box-shadow:0 12px 42px rgba(var(--bg-rgb),0.06)}
+    h1{font-size:1.45rem;margin:.5rem}strong{color:var(--accent)}
+    button{font:inherit;border:0;border-radius:.8rem;background:var(--primary);color:var(--color-text-primary);padding:.5rem 1.5rem;cursor:pointer}
+    button:hover{background:var(--primary-hover)}button:active{background:var(--primary-active)}
   </style>
 </head>
 <body><main>

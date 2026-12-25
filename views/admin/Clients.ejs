@@ -34,7 +34,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'مشتریان' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="clientsPage">
@@ -63,7 +63,7 @@
 
       <!-- Search + Filter -->
       <div class="sw-toolbar fade-up fade-up-2">
-        <label class="sw-search" aria-label="جستجوی مشتری">
+        <label class="sw-search" aria-label="جست‌وجوی مشتری">
           <i class="bi bi-search" aria-hidden="true"></i>
           <input type="search" id="clientSearch" placeholder="نام، ایمیل، شرکت یا تلفن…" autocomplete="off" value="<%= f.q %>">
         </label>
@@ -106,9 +106,9 @@
                     <td><span class="badge-status <%= c.isActive ? 'badge-done' : 'badge-hold' %>"><%= c.isActive ? 'فعال' : 'غیرفعال' %></span></td>
                     <td>
                       <div class="row-actions">
-                        <button type="button" class="btn-icon" title="مشاهده پروفایل" aria-label="مشاهده پروفایل" data-modal-open="clientDetail" data-client-view><i class="bi bi-eye"></i></button>
+                        <button type="button" class="btn-icon" title="مشاهده نمایه" aria-label="مشاهده نمایه" data-modal-open="clientDetail" data-client-view><i class="bi bi-eye"></i></button>
                         <button type="button" class="btn-icon" title="ویرایش" aria-label="ویرایش" data-modal-open="clientModal" data-client-edit><i class="bi bi-pencil"></i></button>
-                        <form action="/sw-admin/clients/<%= c._id %>/delete" method="POST" data-sw-confirm="آیا از حذف «<%= c.name || 'این مشتری' %>» مطمئن هستید؟ این کار قابل بازگشت نیست.">
+                        <form action="/sw-admin/clients/<%= c._id %>/delete" method="POST" data-sw-confirm="آیا از حذف «<%= c.name || 'این مشتری' %>» مطمئن هستید؟ امکان بازگردانی وجود ندارد.">
                           <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف"><i class="bi bi-trash"></i></button>
                         </form>
                       </div>
@@ -120,13 +120,13 @@
                   <td colspan="6">
                     <div class="sw-empty">
                       <i class="bi bi-people"></i>
-                      <%= (f.q || f.status !== 'all') ? 'مشتری‌ای با این فیلتر پیدا نشد.' : 'هنوز هیچ مشتری‌ای ثبت نشده است.' %>
+                      <%= (f.q || f.status !== 'all') ? 'مشتری با این مشخصات پیدا نشد.' : 'هنوز مشتری ثبت نکرده‌اید.' %>
                     </div>
                   </td>
                 </tr>
               <% } %>
               <tr id="clientsNoMatch" hidden>
-                <td colspan="6"><div class="sw-empty"><i class="bi bi-search"></i>مشتری‌ای با این فیلتر پیدا نشد.</div></td>
+                <td colspan="6"><div class="sw-empty"><i class="bi bi-search"></i>مشتری با این مشخصات پیدا نشد.</div></td>
               </tr>
             </tbody>
           </table>
@@ -195,8 +195,8 @@
       <% } %>
 
       <div class="sw-field">
-        <label class="sol-label" for="clientAddress">آدرس</label>
-        <input class="sol-input" type="text" name="address" id="clientAddress" placeholder="آدرس مشتری" autocomplete="off">
+        <label class="sol-label" for="clientAddress">نشانی</label>
+        <input class="sol-input" type="text" name="address" id="clientAddress" placeholder="نشانی مشتری" autocomplete="off">
       </div>
       <div class="sw-field">
         <label class="sol-label" for="clientNotes">یادداشت</label>
@@ -223,7 +223,7 @@
 <div class="modal-overlay" id="clientDetail">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 class="modal-title">پروفایل مشتری</h3>
+      <h3 class="modal-title">نمایه مشتری</h3>
       <button type="button" class="btn-icon" data-modal-close aria-label="بستن"><i class="bi bi-x-lg"></i></button>
     </div>
 
@@ -248,7 +248,7 @@
     <div class="detail-sub">اطلاعات تکمیلی</div>
     <div class="detail-row"><span>دسته</span><span id="detailCategory">—</span></div>
     <div class="detail-row"><span>عضویت از</span><span id="detailCreated">—</span></div>
-    <div class="detail-row"><span>آدرس</span><span id="detailAddress">—</span></div>
+    <div class="detail-row"><span>نشانی</span><span id="detailAddress">—</span></div>
     <div class="detail-row"><span>یادداشت</span><span id="detailNotes" class="pre">—</span></div>
 
     <div class="modal-foot">
@@ -307,7 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
         history.replaceState(null, '', '/sw-admin/clients' + qs);
         localFilter();
       })
-      .catch(function (e) { if (e && e.name !== 'AbortError') toast('دریافت لیست مشتریان انجام نشد', { type: 'error' }); })
+      .catch(function (e) { if (e && e.name !== 'AbortError') toast('فهرست مشتریان باز نشد', { type: 'error' }); })
       .then(function () { panel.classList.remove('is-loading'); body.removeAttribute('aria-busy'); });
   }
   var timer = 0;
@@ -354,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function dataOf(el) { try { return JSON.parse(el.closest('[data-client]').dataset.client || '{}'); } catch (e) { return null; } }
 
   /* ───────── پروفایل مشتری + پروژه‌های واقعی او ───────── */
-  var PSTATUS = { active: ['badge-inprog', 'در حال انجام'], review: ['badge-review', 'در ریویو'], done: ['badge-done', 'تحویل‌شده'], hold: ['badge-hold', 'متوقف'], cancelled: ['badge-hold', 'لغوشده'] };
+  var PSTATUS = { active: ['badge-inprog', 'در حال انجام'], review: ['badge-review', 'در حال بررسی'], done: ['badge-done', 'تحویل‌شده'], hold: ['badge-hold', 'متوقف'], cancelled: ['badge-hold', 'لغوشده'] };
   var cache = {}, current = null, viewToken = 0;
   var projBox = $('#detailProjects');
 
@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function renderProjects(list) {
     $('#detailProjectsCount').textContent = fa(list.length);
     $('#detailActiveCount').textContent = fa(list.filter(function (p) { return p.status === 'active'; }).length);
-    if (!list.length) return note('هنوز پروژه‌ای برای این مشتری ثبت نشده است.');
+    if (!list.length) return note('این مشتری هنوز پروژه‌ای ندارد.');
     projBox.textContent = '';
     list.slice(0, 6).forEach(function (p) {
       var st = PSTATUS[p.status] || ['badge-hold', 'نامشخص'], prog = Math.max(0, Math.min(100, Number(p.progress) || 0));
@@ -396,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function () {
         if (token !== viewToken) return;
         $('#detailProjectsCount').textContent = '—'; $('#detailActiveCount').textContent = '—';
-        note('دریافت پروژه‌ها انجام نشد.', 'cl-proj-note error');
+        note('پروژه‌ها بارگذاری نشدند.', 'cl-proj-note error');
       });
   }
   function fillView(d) {

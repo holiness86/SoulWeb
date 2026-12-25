@@ -20,7 +20,7 @@
     featured: !!p.isFeatured, sales: Number(p.sales) || 0, views: Number(p.views) || 0
   });
 %>
-<%- include('partials/_head', { title: 'مدیریت پکیج‌ها' }) %>
+<%- include('partials/_head', { title: 'مدیریت بسته‌ها' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -31,26 +31,26 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'پکیج‌ها' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'بسته‌ها' }],
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="pkgPage" data-total="<%= list.length %>">
 
       <div class="page-header fade-up fade-up-1">
         <div>
-          <h1 class="page-title">مدیریت پکیج‌ها</h1>
-          <p class="page-subtitle"><span id="subActive"><%= fa(activeCount) %></span> پکیج فعال از <%= fa(list.length) %> · نمایش در صفحهٔ «پکیج‌ها» وب‌سایت</p>
+          <h1 class="page-title">مدیریت بسته‌ها</h1>
+          <p class="page-subtitle"><span id="subActive"><%= fa(activeCount) %></span> بسته فعال از <%= fa(list.length) %> · نمایش در بخش بسته‌های صفحهٔ اصلی</p>
         </div>
         <div class="d-flex gap-2">
           <a href="/#packages" class="btn-ghost-sm" target="_blank" rel="noopener"><i class="bi bi-eye"></i> مشاهده در سایت</a>
-          <button type="button" class="btn-sol-sm" id="newPackageBtn" data-modal-open="packageModal"><i class="bi bi-plus-lg"></i> پکیج جدید</button>
+          <button type="button" class="btn-sol-sm" id="newPackageBtn" data-modal-open="packageModal"><i class="bi bi-plus-lg"></i> بسته جدید</button>
         </div>
       </div>
 
       <!-- Stats -->
       <div class="sw-g c4 fade-up fade-up-2">
-        <div class="pstat"><div class="pstat-icon"><i class="bi bi-box-seam-fill"></i></div><div><div class="pstat-val text-grad" id="statActive"><%= fa(activeCount) %></div><div class="pstat-lbl">پکیج فعال</div></div></div>
+        <div class="pstat"><div class="pstat-icon"><i class="bi bi-box-seam-fill"></i></div><div><div class="pstat-val text-grad" id="statActive"><%= fa(activeCount) %></div><div class="pstat-lbl">بسته فعال</div></div></div>
         <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-cart-check-fill"></i></div><div><div class="pstat-val text-grad"><%= fa(totalSales) %></div><div class="pstat-lbl">مجموع فروش</div></div></div>
         <div class="pstat"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div><div><div class="pstat-val money"><%= best ? best.name : '—' %></div><div class="pstat-lbl">پرفروش‌ترین</div></div></div>
         <div class="pstat"><div class="pstat-icon accent"><i class="bi bi-cash-stack"></i></div><div><div class="pstat-val money"><%= revenue ? fa(Math.round(revenue * 10) / 10) + ' م' : '—' %></div><div class="pstat-lbl">درآمد تخمینی (میلیون تومان)</div></div></div>
@@ -61,9 +61,9 @@
         <% list.forEach(function (p, i) { %>
           <article class="pkg-admin-card <%= p.isFeatured ? 'featured' : '' %> <%= p.isActive ? '' : 'is-off' %>" style="--i:<%= Math.min(i, 8) %>" data-package="<%= payload(p) %>">
             <div class="pkg-admin-top">
-              <span class="pkg-admin-badge <%= p.isFeatured ? 'featured' : '' %>"><%= p.isFeatured ? 'پرطرفدار ⭐' : ((p.label ?? p.slug) || 'پکیج') %></span>
+              <span class="pkg-admin-badge <%= p.isFeatured ? 'featured' : '' %>"><%= p.isFeatured ? 'ویژه' : ((p.label ?? p.slug) || 'بسته') %></span>
               <label class="sw-toggle" title="فعال / غیرفعال">
-                <input type="checkbox" data-pkg-toggle aria-label="فعال بودن پکیج <%= p.name %>" <%= p.isActive ? 'checked' : '' %>>
+                <input type="checkbox" data-pkg-toggle aria-label="بسته فعال است <%= p.name %>" <%= p.isActive ? 'checked' : '' %>>
                 <span class="sw-slider"></span>
               </label>
             </div>
@@ -84,15 +84,15 @@
 
             <div class="pkg-admin-actions">
               <button type="button" class="btn-ghost-sm grow" data-modal-open="packageModal" data-pkg-edit><i class="bi bi-pencil"></i> ویرایش</button>
-              <form action="/sw-admin/packages/<%= p._id %>/delete" method="POST" data-sw-confirm="پکیج «<%= p.name %>» حذف شود؟ این کار قابل بازگشت نیست.">
-                <button type="submit" class="btn-danger-sm" title="حذف" aria-label="حذف پکیج <%= p.name %>"><i class="bi bi-trash"></i></button>
+              <form action="/sw-admin/packages/<%= p._id %>/delete" method="POST" data-sw-confirm="بسته «<%= p.name %>» حذف شود؟ امکان بازگردانی وجود ندارد.">
+                <button type="submit" class="btn-danger-sm" title="حذف" aria-label="حذف بسته <%= p.name %>"><i class="bi bi-trash"></i></button>
               </form>
             </div>
           </article>
         <% }); %>
 
         <% if (!list.length) { %>
-          <div class="sw-empty pkg-empty"><i class="bi bi-box-seam"></i>هنوز هیچ پکیجی ثبت نشده است.</div>
+          <div class="sw-empty pkg-empty"><i class="bi bi-box-seam"></i>هنوز هیچ بسته‌ای ثبت نشده است.</div>
         <% } %>
       </div>
 
@@ -104,7 +104,7 @@
 <div class="modal-overlay" id="packageModal">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 class="modal-title" id="packageModalTitle">افزودن پکیج جدید</h3>
+      <h3 class="modal-title" id="packageModalTitle">افزودن بسته</h3>
       <button type="button" class="btn-icon" data-modal-close aria-label="بستن"><i class="bi bi-x-lg"></i></button>
     </div>
 
@@ -113,12 +113,12 @@
 
       <div class="form-row two">
         <div class="sw-field">
-          <label class="sol-label" for="packageName">نام پکیج</label>
+          <label class="sol-label" for="packageName">نام بسته</label>
           <input class="sol-input" name="name" id="packageName" type="text" placeholder="مثال: حرفه‌ای" data-rule="required" autocomplete="off">
         </div>
         <div class="sw-field">
           <label class="sol-label" for="packageSlug">برچسب نمایشی</label>
-          <input class="sol-input" name="slug" id="packageSlug" type="text" placeholder="مثال: پرطرفدار" autocomplete="off">
+          <input class="sol-input" name="slug" id="packageSlug" type="text" placeholder="مثلاً: پیشنهادی" autocomplete="off">
         </div>
       </div>
 
@@ -128,7 +128,7 @@
           <input class="sol-input" name="price" id="packagePrice" type="number" min="0" step="any" dir="ltr" placeholder="45" data-rule="required|num|min:0">
         </div>
         <div class="sw-field">
-          <label class="sol-label" for="packageIcon">آیکون (Bootstrap Icons)</label>
+          <label class="sol-label" for="packageIcon">آیکن (Bootstrap Icons)</label>
           <div class="sw-inline">
             <div class="grow"><input class="sol-input" name="duration" id="packageIcon" type="text" dir="ltr" placeholder="bi-rocket-takeoff" autocomplete="off"></div>
             <span class="icon-preview" id="iconPreview"><i class="bi bi-box-seam"></i></span>
@@ -136,7 +136,7 @@
         </div>
       </div>
 
-      <div class="icon-picks" id="iconPicks" role="group" aria-label="انتخاب سریع آیکون">
+      <div class="icon-picks" id="iconPicks" role="group" aria-label="انتخاب سریع آیکن">
         <% ['bi-rocket-takeoff', 'bi-box-seam', 'bi-lightning-charge', 'bi-gem', 'bi-building', 'bi-shop', 'bi-code-slash', 'bi-palette', 'bi-globe2', 'bi-shield-check'].forEach(function (ic) { %>
           <button type="button" class="icon-pick" data-icon="<%= ic %>" title="<%= ic %>" aria-label="<%= ic %>"><i class="bi <%= ic %>"></i></button>
         <% }); %>
@@ -144,12 +144,12 @@
 
       <div class="sw-field">
         <label class="sol-label" for="packageDescription">توضیح کوتاه</label>
-        <input class="sol-input" name="description" id="packageDescription" type="text" placeholder="توضیح یک‌خطی پکیج" autocomplete="off">
+        <input class="sol-input" name="description" id="packageDescription" type="text" placeholder="توضیح یک‌خطی بسته" autocomplete="off">
       </div>
 
       <div class="sw-field">
         <label class="sol-label" for="packageFeatures">ویژگی‌ها (هر خط یک ویژگی) <span class="feat-count" id="featCount">۰ مورد</span></label>
-        <textarea class="sol-input" name="features" id="packageFeatures" rows="4" placeholder="کدنویسی اختصاصی&#10;صفحات نامحدود&#10;سئو پیشرفته"></textarea>
+        <textarea class="sol-input" name="features" id="packageFeatures" rows="4" placeholder="صفحهٔ معرفی خدمات&#10;فرم تماس&#10;وبلاگ"></textarea>
       </div>
 
       <div class="form-row two">
@@ -166,13 +166,13 @@
       <div class="sw-field">
         <label class="sw-switch-row">
           <span class="sw-toggle"><input type="checkbox" name="isFeatured" id="packageIsFeatured"><span class="sw-slider"></span></span>
-          <span>پکیج پرطرفدار (نمایش ویژه)</span>
+          <span>نمایش ویژهٔ بسته</span>
         </label>
       </div>
 
       <div class="modal-foot">
         <button type="button" class="btn-ghost-sm" data-modal-close>انصراف</button>
-        <button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره پکیج</button>
+        <button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره بسته</button>
       </div>
     </form>
   </div>
@@ -212,11 +212,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function setMode(d) {
     clearErrors();
     if (d) {
-      title.textContent = 'ویرایش پکیج';
+      title.textContent = 'ویرایش بسته';
       F.id.value = d.id; F.name.value = d.name; F.slug.value = d.slug; F.price.value = d.price; F.icon.value = d.icon;
       F.desc.value = d.description; F.feats.value = d.features; F.sales.value = d.sales; F.views.value = d.views; F.featured.checked = !!d.featured;
     } else {
-      title.textContent = 'افزودن پکیج جدید'; form.reset(); F.id.value = ''; F.sales.value = 0; F.views.value = 0;
+      title.textContent = 'افزودن بسته'; form.reset(); F.id.value = ''; F.sales.value = 0; F.views.value = 0;
     }
     syncIcon(); syncFeats();
   }
@@ -242,10 +242,10 @@ document.addEventListener('DOMContentLoaded', function () {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ isActive: want })
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در تغییر وضعیت پکیج'); return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'وضعیت بسته تغییر نکرد'); return j; });
     }).catch(function (err) {
       cb.checked = !want; card.classList.toggle('is-off', want); recount();
-      toast(err.message || 'خطای ارتباط با سرور', { type: 'error' });
+      toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' });
     });
   });
 

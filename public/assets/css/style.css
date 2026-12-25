@@ -10,7 +10,7 @@
 .home-page :is(.icon-button,.filter-button,.home-button,.sw-install):active { transform: scale(.97) }
 .home-page :is(.icon-button,.filter-button) { min-width:44px; min-height:44px }
 .home-page :where(button:disabled) { cursor:wait; opacity:.8 }
-.home-page button.sw-install { font-size:.875rem; font-weight:700 }
+.home-page button.sw-install { font-size:var(--type-body); font-weight:700 }
 .home-page .home-header { background:var(--layer),var(--home-surface) }
 .home-page .mobile-menu[open] summary { background:var(--home-soft); color:var(--home-brand) }
 .home-page .mobile-menu nav { overscroll-behavior:contain }
@@ -33,14 +33,14 @@
   clip-path:polygon(0 0,100% 0,100% calc(100% - 3.5vw),0 100%)
 }
 .inner-label { display:inline-block; padding:.25rem 1rem; border-radius:2rem; background:rgba(var(--accent-rgb),0.06); border:1px solid rgba(var(--accent-rgb),0.25); font-weight:700 }
-.inner-hero h1,.reading h1,.status-page h1 { font-size:clamp(1.95rem,4vw,3.3rem); margin-block:1rem }
+.inner-hero h1,.reading h1,.status-page h1 { font-size:var(--type-page); margin-block:1rem }
 .inner-hero em { color:var(--accent); font-style:normal }
-.inner-hero p { color:var(--color-text-primary); margin-inline:auto; max-width:42rem; font-size:clamp(1rem,1.7vw,1.18rem); line-height:2; white-space:pre-line }
+.inner-hero p { color:var(--color-text-primary); margin-inline:auto; max-width:42rem; font-size:var(--type-intro); line-height:var(--leading-body); white-space:pre-line }
 .home-section { padding-block:var(--content-space) }
-.home-page .prose,.value-row p,.faq p,.byline,.status-page p { color:var(--home-muted); line-height:2.1 }
+.home-page .prose,.value-row p,.faq p,.byline,.status-page p { color:var(--home-muted); line-height:var(--leading-body) }
 .prose,.footer-intro p { white-space:pre-line }
 .reading { max-width:48rem }
-.article-body { line-height:2.25; font-size:clamp(1rem,1.6vw,1.125rem); overflow-x:auto }
+.article-body { line-height:var(--leading-body); font-size:var(--type-article); overflow-x:auto }
 .article-body :is(h2,h3,h4) { margin-block:1.8em .65em }
 .article-body :is(p,ul,ol,blockquote,pre,img) { margin-bottom:1.2em }
 .article-body img { height:auto; border-radius:1rem }
@@ -51,12 +51,12 @@
 .service-grid--full { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .value-row { padding-block:1.25rem }
 .value-row + .value-row,.faq + .faq { border-top:1px solid var(--home-border) }
-.team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:var(--on-primary); display:grid; place-items:center; font-size:2.6rem }
+.team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:var(--on-primary); display:grid; place-items:center; font-size:var(--type-display) }
 .team-avatar img { object-fit:cover }
-.skill { background:var(--home-soft); color:var(--home-brand); padding:.25rem .75rem; border-radius:2rem; font-size:.875rem }
-.faq summary { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.2rem 0; font-size:1.1rem; font-weight:700; list-style:none }
+.skill { background:var(--home-soft); color:var(--home-brand); padding:.25rem .75rem; border-radius:2rem; font-size:var(--type-body) }
+.faq summary { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding:1.2rem 0; font-size:var(--type-lead); font-weight:700; list-style:none }
 .faq summary::-webkit-details-marker { display:none }
-.faq summary::after { content:'+'; color:var(--home-brand); font:1.5rem/1 var(--font-primary) }
+.faq summary::after { content:'+'; color:var(--home-brand); font:var(--type-heading)/1 var(--font-primary) }
 .faq[open] summary::after { content:'−' }
 .faq[open] summary,.faq summary:hover { color:var(--home-brand) }
 .faq p { padding-bottom:1.5rem }
@@ -102,8 +102,8 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
   .hero .button-group { display:grid; grid-template-columns:1fr }
   .workflow { grid-template-columns:1fr }
   .workflow li { display:grid; grid-template-columns:3rem 1fr; column-gap:1rem; text-align:start }
-  .workflow-icon { grid-row:1/3; width:3rem; height:3rem; font-size:1.3rem }
-  .home-page .hero h1 { font-size:1.85rem }
+  .workflow-icon { grid-row:1/3; width:3rem; height:3rem; font-size:var(--type-subheading) }
+  .home-page .hero h1 { font-size:var(--type-mobile-title) }
 }
 @media (forced-colors:active) { .inner-hero { clip-path:none } }
 
@@ -126,3 +126,16 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
 .faq[open] { background:var(--hero-light) }
 .contact-form :is(input,textarea,select):hover { border-color:var(--home-brand) }
 .contact-form :is(input,textarea,select).is-invalid:focus { border-color:var(--danger); box-shadow:0 0 0 3px var(--danger-bg) }
+
+.home-page .contact-form :is(input,textarea,select,button) { font-size:var(--type-body);min-height:var(--touch-size) }
+.home-page .contact-form :is(label,.invalid-feedback,.form-text) { font-size:var(--type-secondary) }
+.home-page :is(.faq summary,.value-row>div,.contact-form,.team-avatar+div,.article-body) { min-width:0;overflow-wrap:anywhere }
+.home-page .faq summary { min-height:var(--touch-size) }
+.article-body :is(td,th) { font-size:var(--type-secondary);line-height:var(--leading-label);min-width:6rem }
+.article-body :is(.ql-size-small,small) { font-size:var(--type-label) }
+.article-body :is(.ql-size-large,.ql-size-huge) { line-height:var(--leading-heading) }
+.home-page .article-body pre { max-width:100%;overflow:auto }
+@media(max-width:440px) {
+  .inner-page .header-inner>.header-actions { padding:.25rem }
+  .home-page .contact-form { padding-inline:1rem }
+}

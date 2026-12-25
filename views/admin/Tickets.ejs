@@ -65,7 +65,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'تیکت‌های پشتیبانی' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content">
@@ -75,7 +75,7 @@
           <h1 class="page-title">تیکت‌های پشتیبانی</h1>
           <p class="page-subtitle"><span id="subOpen"><%= fa(counts.open) %></span> تیکت باز · <span id="subPending"><%= fa(counts.pending) %></span> در حال بررسی · <span id="subAll"><%= fa(counts.all) %></span> تیکت کل</p>
         </div>
-        <button type="button" class="btn-sol-sm" data-modal-open="composeModal"><i class="bi bi-plus-lg"></i> ایجاد تیکت جدید</button>
+        <button type="button" class="btn-sol-sm" data-modal-open="composeModal"><i class="bi bi-plus-lg"></i> ثبت تیکت</button>
       </div>
 
       <script type="application/json" id="ticketsData"><%- JSON.stringify(dataMap).replace(/</g, '\\u003c') %></script>
@@ -85,7 +85,7 @@
         <!-- لیست تیکت‌ها -->
         <section class="tk-side dash-panel" aria-label="لیست تیکت‌ها">
           <div class="tk-side-head">
-            <label class="sw-search" aria-label="جستجو در تیکت‌ها">
+            <label class="sw-search" aria-label="جست‌وجو در تیکت‌ها">
               <i class="bi bi-search" aria-hidden="true"></i>
               <input type="search" id="tkSearch" placeholder="موضوع، نام یا شماره تیکت…" autocomplete="off">
             </label>
@@ -114,7 +114,7 @@
                 </span>
               </button>
             <% }); %>
-            <div class="sw-empty" id="tkNoMatch" hidden><i class="bi bi-inbox"></i>تیکتی با این فیلتر پیدا نشد.</div>
+            <div class="sw-empty" id="tkNoMatch" hidden><i class="bi bi-inbox"></i>تیکتی با این مشخصات پیدا نشد.</div>
             <% if (!rows.length) { %>
               <div class="sw-empty"><i class="bi bi-ticket-detailed"></i>هنوز تیکتی ثبت نشده است.</div>
             <% } %>
@@ -125,12 +125,12 @@
         <section class="tk-chat dash-panel" aria-label="گفتگوی تیکت">
           <div class="tk-chat-empty" id="tkEmpty"<%= rows.length ? ' hidden' : '' %>>
             <i class="bi bi-chat-square-text"></i>
-            <p><%= rows.length ? 'یک تیکت را انتخاب کنید' : 'وقتی تیکتی ثبت شود، اینجا نمایش داده می‌شود.' %></p>
+            <p><%= rows.length ? 'برای دیدن پیام‌ها، یک تیکت انتخاب کنید' : 'تیکت‌های جدید را اینجا می‌بینید.' %></p>
           </div>
 
           <div class="tk-chat-main" id="tkMain" hidden>
             <header class="tk-head">
-              <button type="button" class="btn-icon tk-back" id="tkBack" aria-label="بازگشت به لیست"><i class="bi bi-arrow-right"></i></button>
+              <button type="button" class="btn-icon tk-back" id="tkBack" aria-label="بازگشت به فهرست"><i class="bi bi-arrow-right"></i></button>
               <span class="tk-av tk-av-lg" id="tkAv">—</span>
               <div class="tk-head-info">
                 <div class="tk-head-title"><b id="tkName">—</b><span class="tk-no" id="tkNo"></span></div>
@@ -144,7 +144,7 @@
                   <% Object.keys(STATUS).forEach(function (k) { %><option value="<%= k %>"><%= STATUS[k] %></option><% }); %>
                 </select>
                 <a id="tkEdit" class="btn-icon" aria-label="ویرایش موضوع"><i class="bi bi-pencil"></i></a>
-                <form method="POST" id="tkDeleteForm" data-sw-confirm="این تیکت و همه پیام‌هایش حذف شود؟ این کار قابل بازگشت نیست.">
+                <form method="POST" id="tkDeleteForm" data-sw-confirm="این تیکت و همه پیام‌هایش حذف شود؟ امکان بازگردانی وجود ندارد.">
                   <button type="submit" class="btn-icon danger" title="حذف تیکت" aria-label="حذف تیکت"><i class="bi bi-trash"></i></button>
                 </form>
               </div>
@@ -161,7 +161,7 @@
             <div class="tk-body" id="tkBody" aria-live="polite"></div>
 
             <footer class="tk-compose">
-              <textarea id="tkInput" rows="1" placeholder="پاسخ خود را به‌عنوان پشتیبانی بنویسید…" aria-label="متن پاسخ"></textarea>
+              <textarea id="tkInput" rows="1" placeholder="پاسختان را بنویسید…" aria-label="متن پاسخ"></textarea>
               <button type="button" class="tk-send" id="tkSend" aria-label="ارسال پاسخ"><i class="bi bi-send-fill"></i></button>
             </footer>
           </div>
@@ -176,14 +176,14 @@
 <div class="modal-overlay" id="composeModal">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 class="modal-title">ایجاد تیکت از طرف مدیریت</h3>
+      <h3 class="modal-title">ثبت تیکت از طرف مدیریت</h3>
       <button type="button" class="btn-icon" data-modal-close aria-label="بستن"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <form action="/sw-admin/tickets" method="POST" id="composeForm" data-validate novalidate>
       <label class="sol-label">مسئول رسیدگی
         <select name="assignedTo" class="sol-select">
-          <option value="">انتخاب خودکار بر اساس دپارتمان</option>
+          <option value="">انتخاب خودکار بر اساس واحد</option>
           <% for (const person of assignees) { %><option value="<%= person._id %>"><%= person.name %></option><% } %>
         </select>
       </label>
@@ -219,11 +219,11 @@
 
       <div class="sw-field">
         <label class="sol-label" for="cmpSubject">موضوع تیکت</label>
-        <input class="sol-input" type="text" name="subject" id="cmpSubject" placeholder="موضوع تیکت را بنویسید…" data-rule="required" autocomplete="off">
+        <input class="sol-input" type="text" name="subject" id="cmpSubject" placeholder="موضوع درخواست" data-rule="required" autocomplete="off">
       </div>
       <div class="sw-field">
         <label class="sol-label" for="cmpBody">متن اولین پیام</label>
-        <textarea class="sol-input" name="body" id="cmpBody" rows="5" placeholder="شرح مشکل یا درخواست را بنویسید…" data-rule="required"></textarea>
+        <textarea class="sol-input" name="body" id="cmpBody" rows="5" placeholder="مشکل یا درخواست را توضیح دهید…" data-rule="required"></textarea>
       </div>
 
       <div class="modal-foot">
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', function () {
       body: JSON.stringify(data)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور');
+        if (!r.ok || !j.success) throw new Error(j.message || 'ارتباط برقرار نشد. دوباره تلاش کنید');
         return j;
       });
     });
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function (err) {
         t[field] = prev; paintItem(t); recount(); applyFilter();
         if (state.id === t.id) (field === 'assignedTo' ? $('#ticketOwner') : field === 'status' ? statusSel : prioSel).value = prev;
-        toast(err.message || 'تغییر انجام نشد', { type: 'error' });
+        toast(err.message || 'تغییر ذخیره نشد', { type: 'error' });
       });
   }
   $('#ticketOwner').addEventListener('change', function () { change('assignedTo', this.value, 'مسئول رسیدگی'); });
@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (j.status && j.status !== t.status) { t.status = j.status; statusSel.value = j.status; paintItem(t); recount(); applyFilter(); }
     }).catch(function (err) {
       node.remove(); input.value = text; grow();
-      toast(err.message || 'ارسال پاسخ انجام نشد', { type: 'error', detail: 'متن شما در کادر نگه داشته شد.' });
+      toast(err.message || 'پاسخ ارسال نشد', { type: 'error', detail: 'متن پاسختان در کادر مانده است.' });
     }).then(function () { sending = false; sendBtn.classList.remove('busy'); });
   }
 

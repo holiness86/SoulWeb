@@ -1,12 +1,12 @@
-<%- include('partials/_head', { title: 'مشتریان آینده' }) %>
+<%- include('partials/_head', { title: 'مشتریان بالقوه' }) %>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
   <%- include('partials/_sidebar', { activePage: 'prospects' }) %>
   <div class="main-content" id="mainContent">
-    <%- include('partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin'}, {label:'مشتریان آینده', href:base}] }) %>
+    <%- include('partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin'}, {label:'مشتریان بالقوه', href:base}] }) %>
     <main class="page-content">
       <div class="page-header">
-        <h1 class="page-title"><%= person._id ? person.firstName + ' ' + person.lastName : 'افزودن مشتری آینده' %></h1>
+        <h1 class="page-title"><%= person._id ? person.firstName + ' ' + person.lastName : 'افزودن مشتری بالقوه' %></h1>
         <a class="btn-ghost-sm" href="<%= base %>">بازگشت به فهرست</a>
       </div>
       <% if (error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
@@ -16,7 +16,7 @@
             <input type="hidden" name="token" value="<%= token %>">
             <h2 class="panel-title mb-3">اطلاعات مشتری</h2>
             <div class="row g-3">
-              <% [['firstName','نام',100],['lastName','نام خانوادگی',100],['phone','شماره تلفن',24],['company','نام کسب‌وکار',150],['need','خدمت مورد نیاز',300]].forEach(([key,label,max],i) => { %>
+              <% [['firstName','نام',100],['lastName','نام خانوادگی',100],['phone','شماره تلفن',24],['company','نام کسب‌وکار',150],['need','خدمت درخواستی',300]].forEach(([key,label,max],i) => { %>
                 <label class="col-sm-6 sol-label"><%= label %><%= i < 3 ? ' *' : '' %>
                   <input class="sol-input" name="<%= key %>" value="<%= person[key] %>" maxlength="<%= max %>" <%= i < 3 ? 'required' : '' %> <% if (key === 'phone') { %>type="tel" dir="ltr"<% } %>>
                 </label>
@@ -27,8 +27,8 @@
                 </select>
               </label>
               <% if (!readOnly) { %>
-                <label class="col-12 sol-label">گزارش مکالمه جدید
-                  <textarea class="sol-input" style="height:auto" rows="6" name="report" maxlength="10000" placeholder="درباره چه صحبت کردید؟ چه توافقی داشتید و قدم بعدی چیست؟"><%= draft %></textarea>
+                <label class="col-12 sol-label">ثبت گفت‌وگوی تازه
+                  <textarea class="sol-input" style="height:auto" rows="6" name="report" maxlength="10000" placeholder="موضوع گفت‌وگو، توافق‌ها و گام بعدی را بنویسید"><%= draft %></textarea>
                 </label>
                 <div class="col-12"><button class="btn-sol btn-sol-primary">ذخیره اطلاعات و گزارش</button></div>
               <% } %>
@@ -38,7 +38,7 @@
         <% if (person._id) { %>
           <div class="col-lg-6">
             <section class="dash-panel p-4">
-              <h2 class="panel-title">بایگانی مکالمات (<%= person.reports.length.toLocaleString('fa-IR') %>)</h2>
+              <h2 class="panel-title">سوابق گفت‌وگو (<%= person.reports.length.toLocaleString('fa-IR') %>)</h2>
               <% if (!person.reports.length) { %><div class="sw-empty">هنوز گزارشی ثبت نشده است.</div><% } %>
               <% person.reports.slice().reverse().forEach(r => { %>
                 <article class="border-top mt-3 pt-3">

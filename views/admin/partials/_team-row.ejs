@@ -7,10 +7,10 @@
     <label class="flex-grow-1"><span class="sol-label">عنوان</span>
       <input class="sol-input" name="contactTitle[]" maxlength="100" value="<%= row.title || '' %>" required>
     </label>
-    <label class="flex-grow-1"><span class="sol-label">آیکون</span>
+    <label class="flex-grow-1"><span class="sol-label">آیکن</span>
       <input class="sol-input" dir="ltr" name="contactIcon[]" list="team-icons" placeholder="instagram" maxlength="80" value="<%= row.icon || '' %>" required>
     </label>
-    <label class="flex-grow-1"><span class="sol-label">لینک یا مقدار تماس</span>
+    <label class="flex-grow-1"><span class="sol-label">نشانی یا شمارهٔ تماس</span>
       <input class="sol-input" dir="auto" name="contactValue[]" maxlength="2048" value="<%= row.value || '' %>" required>
     </label>
   <% } %>

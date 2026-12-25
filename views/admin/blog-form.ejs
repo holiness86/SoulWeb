@@ -14,7 +14,7 @@
 
   const defaultTagOptions = [
     'طراحی وب', 'سئو', 'وردپرس', 'فروشگاه اینترنتی', 'برندینگ',
-    'بازاریابی دیجیتال', 'تولید محتوا', 'React', 'Node.js', 'تکنولوژی', 'آموزش'
+    'بازاریابی دیجیتال', 'تولید محتوا', 'React', 'Node.js', 'فناوری', 'آموزش'
   ];
   const itemTags = Array.isArray(safeItem.tags) ? safeItem.tags : [];
   const itemCategory = safeItem.category && typeof safeItem.category === 'object' ? safeItem.category.slug : safeItem.category;
@@ -42,7 +42,7 @@
         { label: 'وبلاگ', href: '/sw-admin/blog' },
         { label: pageTitle }
       ],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content">
@@ -50,7 +50,7 @@
       <div class="page-header fade-up fade-up-1">
         <div>
           <h1 class="page-title"><%= pageTitle %></h1>
-          <p class="page-subtitle"><%= isEdit ? 'ویرایش مقاله «' + (safeItem.title || '') + '»' : 'افزودن یک مقاله جدید به وبلاگ' %></p>
+          <p class="page-subtitle"><%= isEdit ? 'ویرایش مقاله «' + (safeItem.title || '') + '»' : 'نوشتن مقاله برای وبلاگ' %></p>
         </div>
         <a href="/sw-admin/blog" class="btn-ghost-sm"><i class="bi bi-arrow-right"></i> بازگشت به وبلاگ</a>
       </div>
@@ -62,7 +62,7 @@
           <div class="pf-main">
 
             <div class="pf-title-box">
-              <input type="text" class="pf-title-input" name="title" id="postTitle" placeholder="عنوان جذاب مقاله را وارد کنید…"
+              <input type="text" class="pf-title-input" name="title" id="postTitle" placeholder="عنوان مقاله"
                      value="<%= safeItem.title || '' %>" autocomplete="off" data-rule="required" aria-label="عنوان مقاله">
               <div class="pf-slug-row">
                 <span class="pf-slug-prefix">/blog/</span>
@@ -73,7 +73,7 @@
             <div class="pf-editor-box">
               <div class="sw-field">
                 <label class="sol-label" for="postExcerpt">خلاصه مقاله</label>
-                <textarea class="sol-input" name="excerpt" id="postExcerpt" rows="2" placeholder="چکیده کوتاهی برای نمایش در لیست مقالات و نتایج جستجو…"><%= safeItem.excerpt || '' %></textarea>
+                <textarea class="sol-input" name="excerpt" id="postExcerpt" rows="2" placeholder="خلاصهٔ مقاله برای فهرست نوشته‌ها و نتایج جست‌وجو"><%= safeItem.excerpt || '' %></textarea>
               </div>
 
               <label class="sol-label" for="contentInput">متن کامل مقاله <span class="feat-count" id="wordCount">۰ کلمه</span></label>
@@ -98,7 +98,7 @@
                 <div class="pf-publish-actions">
                   <% if (published) { %>
                     <button class="btn-sol-sm w-100" type="submit" name="publish" value="1"><i class="bi bi-check-lg"></i> ذخیره تغییرات</button>
-                    <button class="btn-ghost-sm w-100" type="submit" name="publish" value="0"><i class="bi bi-file-earmark"></i> برگرداندن به پیش‌نویس</button>
+                    <button class="btn-ghost-sm w-100" type="submit" name="publish" value="0"><i class="bi bi-file-earmark"></i> بازگشت به پیش‌نویس</button>
                   <% } else { %>
                     <button class="btn-ghost-sm w-100" type="submit" name="publish" value="0"><i class="bi bi-file-earmark"></i> ذخیره پیش‌نویس</button>
                     <button class="btn-sol-sm w-100" type="submit" name="publish" value="1"><i class="bi bi-send"></i> انتشار مقاله</button>
@@ -121,7 +121,7 @@
                         <% if (itemCategory && !cats.find(function (c) { return c.slug === itemCategory; })) { %><option value="<%= itemCategory %>" selected><%= itemCategory %></option><% } %>
                       </select>
                     </div>
-                    <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن دسته جدید" aria-label="افزودن دسته جدید" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن دسته" aria-label="افزودن دسته" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
                   </div>
                   <div class="sw-inline" id="addCategoryBox" hidden style="margin-top:.6rem;">
                     <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان دسته جدید…" aria-label="عنوان دسته جدید"></div>
@@ -142,7 +142,7 @@
                   <label class="sol-label" for="postReadTime">زمان مطالعه (دقیقه)</label>
                   <div class="sw-inline">
                     <div class="grow"><input class="sol-input" type="number" min="1" max="999" step="1" dir="ltr" name="readTime" id="postReadTime" placeholder="مثلاً ۵" value="<%= safeItem.readingTime || safeItem.readTime || '' %>"></div>
-                    <button type="button" class="btn-ghost-sm" id="estimateRead" title="محاسبه از روی طول متن (۲۰۰ کلمه در دقیقه)"><i class="bi bi-magic"></i> تخمین</button>
+                    <button type="button" class="btn-ghost-sm" id="estimateRead" title="برآورد زمان با سرعت ۲۰۰ کلمه در دقیقه"><i class="bi bi-magic"></i> تخمین</button>
                   </div>
                 </div>
 
@@ -158,7 +158,7 @@
                   <% }); %>
                 </div>
                 <div class="sw-inline" style="margin-top:.65rem;">
-                  <div class="grow"><input type="text" class="sol-input" id="newTagInput" placeholder="افزودن برچسب جدید…" aria-label="برچسب جدید"></div>
+                  <div class="grow"><input type="text" class="sol-input" id="newTagInput" placeholder="نام برچسب" aria-label="برچسب جدید"></div>
                   <button type="button" class="btn-ghost-sm" id="addTagBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
                 </div>
               </div>
@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.Quill) {
     quill = new Quill('#quillEditor', {
       theme: 'snow',
-      placeholder: 'متن کامل مقاله را اینجا بنویسید…',
+      placeholder: 'متن مقاله را بنویسید…',
       modules: { toolbar: [
         [{ header: [1, 2, 3, 4, 5, 6, false] }], ['bold', 'italic', 'underline', 'strike'],
         [{ align: '' }, { align: 'center' }, { align: 'right' }, { align: 'justify' }],
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
     quill.on('text-change', function (d, o, source) { if (source === 'user') markDirty(); });
   } else {
     editorEl.hidden = true; contentInput.hidden = false;
-    toast('ویرایشگر پیشرفته بارگذاری نشد', { type: 'warning', detail: 'از کادر متن ساده استفاده کنید؛ برای ویرایشگر کامل اتصال اینترنت لازم است.' });
+    toast('ویرایشگر کامل باز نشد', { type: 'warning', detail: 'می‌توانید در کادر ساده بنویسید. برای استفاده از ویرایشگر کامل، اتصال اینترنت را بررسی کنید.' });
   }
   function bodyText() { return quill ? quill.getText() : contentInput.value; }
   function words() { return bodyText().trim().split(/\s+/).filter(Boolean).length; }

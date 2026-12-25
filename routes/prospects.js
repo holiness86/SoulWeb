@@ -68,14 +68,14 @@ router.post([base, base + '/:id'], requireAdminAuth, async (req, res) => {
     } else {
       person = await Prospect.create({ ...fields, reports: text ? [report] : [] })
     }
-    req.actionNotice = { message: text ? 'گزارش مکالمه بایگانی شد.' : 'اطلاعات مشتری ذخیره شد.' }
+    req.actionNotice = { message: text ? 'گزارش گفت‌وگو ثبت شد.' : 'اطلاعات مشتری ذخیره شد.' }
     res.redirect(303, base + '/' + person._id)
   } catch (err) {
     if (!(err instanceof mongoose.Error.ValidationError)) throw err
     const current = id ? await Prospect.findById(id).lean() : { reports: [] }
     if (!current) return res.sendStatus(404)
     renderFile(req, res, { ...current, ...fields }, err.errors.phone
-      ? 'شماره تلفن باید بین ۷ تا ۱۵ رقم باشد.' : 'نام، نام خانوادگی، مرحله و طول متن را بررسی کنید.')
+      ? 'شماره تلفن را با ۷ تا ۱۵ رقم وارد کنید.' : 'نام، نام خانوادگی، مرحله و طول متن را بررسی کنید.')
   }
 })
 

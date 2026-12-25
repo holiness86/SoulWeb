@@ -67,7 +67,7 @@
       get('#next-media').disabled = page === result.pages
     } catch (error) {
       if (controller.signal.aborted) return
-      info.textContent = 'دریافت تصاویر انجام نشد.'
+      info.textContent = 'تصویرها بارگذاری نشدند.'
       get('#media-retry').hidden = false
       get('#media-retry').onclick = () => load(target)
     } finally {
@@ -92,7 +92,7 @@
   async function dismiss() {
     if (saving) return
     const dirty = initialValues !== new URLSearchParams(new FormData(form)).toString()
-    if (!dirty || await SW.confirm({ title: 'تغییرات ذخیره نشده', text: 'ویرایش‌ها کنار گذاشته شوند؟', ok: 'کنار گذاشتن' })) editor.close()
+    if (!dirty || await SW.confirm({ title: 'تغییرات ذخیره‌نشده', text: 'تغییرات ذخیره نشده‌اند. بدون ذخیره خارج می‌شوید؟', ok: 'خروج بدون ذخیره' })) editor.close()
   }
   get('[data-dismiss]').onclick = dismiss
   editor.oncancel = event => { event.preventDefault(); dismiss() }
@@ -129,7 +129,7 @@
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
       })
       const result = await response.json()
-      if (!response.ok) throw Error(result.message || 'ذخیره انجام نشد.')
+      if (!response.ok) throw Error(result.message || 'تغییرات ذخیره نشد.')
       editor.close()
       await load(page)
       grid.querySelector('[data-id="' + result._id + '"]')?.focus({ preventScroll: true })

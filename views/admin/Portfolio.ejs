@@ -6,7 +6,7 @@
   const cats = (typeof categories !== 'undefined' && Array.isArray(categories)) ? categories : [];
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
 
-  const FALLBACK_TITLE = { web: 'طراحی وب', shop: 'فروشگاه', uiux: 'UI/UX', app: 'وب اپ' };
+  const FALLBACK_TITLE = { web: 'طراحی وب', shop: 'فروشگاه', uiux: 'UI/UX', app: 'برنامهٔ تحت وب' };
   const ICONS = ['bi-laptop', 'bi-bag-heart', 'bi-palette2', 'bi-building', 'bi-cart3', 'bi-bar-chart-fill'];
 
   // دسته می‌تواند populate‌شده (آبجکت) یا فقط slug (رشته) باشد
@@ -21,7 +21,7 @@
   const publishedCount = list.filter((it) => it.isPublished).length;
   const draftCount = list.length - publishedCount;
 %>
-<%- include('partials/_head', { title: 'پورتفولیو' }) %>
+<%- include('partials/_head', { title: 'نمونه‌کارها' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -32,31 +32,31 @@
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'محتوا' }, { label: 'پورتفولیو' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'محتوا' }, { label: 'نمونه‌کارها' }],
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="portPage">
 
       <div class="page-header fade-up fade-up-1">
         <div>
-          <h1 class="page-title">مدیریت پورتفولیو</h1>
-          <p class="page-subtitle"><span id="cntPub"><%= fa(publishedCount) %></span> نمونه کار منتشرشده · <span id="cntDraft"><%= fa(draftCount) %></span> پیش‌نویس</p>
+          <h1 class="page-title">مدیریت نمونه‌کارها</h1>
+          <p class="page-subtitle"><span id="cntPub"><%= fa(publishedCount) %></span> نمونه‌کار منتشرشده · <span id="cntDraft"><%= fa(draftCount) %></span> پیش‌نویس</p>
         </div>
-        <a href="/sw-admin/portfolio/form" class="btn-sol-sm"><i class="bi bi-plus-lg"></i> نمونه کار جدید</a>
+        <a href="/sw-admin/portfolio/form" class="btn-sol-sm"><i class="bi bi-plus-lg"></i> نمونه‌کار جدید</a>
       </div>
 
       <!-- Filter / Search -->
-      <div class="filter-bar fade-up fade-up-2" role="toolbar" aria-label="فیلتر نمونه کارها">
+      <div class="filter-bar fade-up fade-up-2" role="toolbar" aria-label="فیلتر نمونه‌کارها">
         <button type="button" class="filter-chip active" data-cat="all">همه <span class="filter-count"><%= fa(list.length) %></span></button>
         <% chips.forEach(function (c) { %>
           <button type="button" class="filter-chip" data-cat="<%= c.slug %>"><%= c.title %> <span class="filter-count"><%= fa(countOf(c.slug)) %></span></button>
         <% }); %>
 
         <div class="tools">
-          <label class="sw-search" aria-label="جستجو در نمونه کارها">
+          <label class="sw-search" aria-label="جست‌وجو در نمونه‌کارها">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <input type="search" id="portSearch" placeholder="عنوان، مشتری یا تکنولوژی…" autocomplete="off">
+            <input type="search" id="portSearch" placeholder="عنوان، مشتری یا فناوری…" autocomplete="off">
           </label>
           <select class="sol-select" id="portStatus" aria-label="فیلتر وضعیت">
             <option value="all">همه وضعیت‌ها</option>
@@ -105,20 +105,20 @@
 
               <div class="port-actions">
                 <button type="button" class="btn-ghost-sm grow" data-pub-toggle>
-                  <i class="bi <%= pub ? 'bi-file-earmark' : 'bi-send' %>"></i> <span data-pub-label><%= pub ? 'برگرداندن به پیش‌نویس' : 'انتشار' %></span>
+                  <i class="bi <%= pub ? 'bi-file-earmark' : 'bi-send' %>"></i> <span data-pub-label><%= pub ? 'بازگشت به پیش‌نویس' : 'انتشار' %></span>
                 </button>
                 <a href="/sw-admin/portfolio/form?id=<%= item._id %>" class="btn-icon" title="ویرایش" aria-label="ویرایش"><i class="bi bi-pencil"></i></a>
-                <form action="/sw-admin/portfolio/<%= item._id %>/delete" method="POST" data-sw-confirm="آیا از حذف «<%= item.title || 'این نمونه کار' %>» مطمئن هستید؟ این عملیات غیرقابل بازگشت است.">
-                  <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف نمونه کار"><i class="bi bi-trash"></i></button>
+                <form action="/sw-admin/portfolio/<%= item._id %>/delete" method="POST" data-sw-confirm="آیا از حذف «<%= item.title || 'این نمونه‌کار' %>» مطمئن هستید؟ پس از حذف نمی‌توانید آن را برگردانید.">
+                  <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف نمونه‌کار"><i class="bi bi-trash"></i></button>
                 </form>
               </div>
             </div>
           </article>
         <% }); %>
 
-        <div class="sw-empty port-empty" id="portNoMatch" hidden><i class="bi bi-search"></i>نمونه کاری با این فیلترها پیدا نشد.</div>
+        <div class="sw-empty port-empty" id="portNoMatch" hidden><i class="bi bi-search"></i>نمونه‌کاری با این مشخصات پیدا نشد.</div>
         <% if (!list.length) { %>
-          <div class="sw-empty port-empty"><i class="bi bi-collection"></i>هنوز نمونه کاری ثبت نشده است.<br><a href="/sw-admin/portfolio/form" class="btn-sol-sm" style="margin-top:1rem;">اولین نمونه کار را بسازید</a></div>
+          <div class="sw-empty port-empty"><i class="bi bi-collection"></i>هنوز نمونه‌کاری ثبت نشده است.<br><a href="/sw-admin/portfolio/form" class="btn-sol-sm" style="margin-top:1rem;">افزودن اولین نمونه‌کار</a></div>
         <% } %>
       </div>
 
@@ -164,11 +164,11 @@ document.addEventListener('DOMContentLoaded', function () {
     card.dataset.status = pub ? 'published' : 'draft'; card.classList.toggle('is-draft', !pub);
     var b = $('[data-badge]', card); b.className = 'badge-status ' + (pub ? 'badge-done' : 'badge-new'); b.textContent = pub ? 'منتشرشده' : 'پیش‌نویس';
     $('.port-draft-badge', card).hidden = pub;
-    $('[data-pub-label]', card).textContent = pub ? 'برگرداندن به پیش‌نویس' : 'انتشار';
+    $('[data-pub-label]', card).textContent = pub ? 'بازگشت به پیش‌نویس' : 'انتشار';
     $('[data-pub-toggle] i', card).className = 'bi ' + (pub ? 'bi-file-earmark' : 'bi-send');
   }
   async function setPublished(card, pub) {
-    if (!await SW.confirm({ title: 'تغییر وضعیت انتشار', text: pub ? 'این محتوا در سایت منتشر شود؟' : 'این محتوا به پیش‌نویس برگردد؟', ok: pub ? 'انتشار' : 'بازگشت به پیش‌نویس', danger: !pub })) return;
+    if (!await SW.confirm({ title: 'تغییر وضعیت انتشار', text: pub ? 'این نمونه‌کار منتشر شود؟' : 'این نمونه‌کار به پیش‌نویس برگردد؟', ok: pub ? 'انتشار' : 'بازگشت به پیش‌نویس', danger: !pub })) return;
     var prev = card.dataset.status === 'published';
     paint(card, pub); recount(); apply();
     return SW.mutation('/sw-admin/portfolio/' + card.dataset.id + '/status', {
@@ -176,9 +176,9 @@ document.addEventListener('DOMContentLoaded', function () {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ isPublished: pub })
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'ارتباط برقرار نشد. دوباره تلاش کنید'); return j; });
     }).catch(function (err) {
-      paint(card, prev); recount(); apply(); toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
+      paint(card, prev); recount(); apply(); toast(err.message || 'وضعیت تغییر نکرد', { type: 'error' });
     });
   }
   grid.addEventListener('click', function (e) {

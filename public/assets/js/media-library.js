@@ -35,7 +35,7 @@
   function violation(item, policy) {
     const type = item.mimeType || '';
     if (!(policy.accept === 'image/*' ? type.startsWith('image/') : policy.accept.split(',').includes(type)))
-      return 'این نوع تصویر برای این فیلد مجاز نیست.';
+      return 'این بخش از این قالب تصویر پشتیبانی نمی‌کند.';
     if (item.size >= policy.maxMiB * 1024 * 1024)
       return 'حجم تصویر باید کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.';
     return '';
@@ -84,7 +84,7 @@
     }
     grid.replaceChildren(fragment);
     status.textContent = session.loading ? 'در حال دریافت تصاویر…' : session.loadError ||
-      (items.length ? '' : term ? 'تصویری با این جست‌وجو پیدا نشد.' : 'هنوز تصویری در کتابخانه نیست.');
+      (items.length ? '' : term ? 'تصویری با این مشخصات پیدا نشد.' : 'هنوز تصویری در کتابخانه نیست.');
     get('[data-retry]').hidden = !session.loadError;
   }
   async function load(state) {
@@ -104,7 +104,7 @@
       state.items = fetched;
       if (state.selected) state.selected = state.items.get(state.selected.url);
     } catch {
-      if (session === state) state.loadError = 'دریافت کتابخانه انجام نشد. اتصال و ورود به پنل را بررسی کنید.';
+      if (session === state) state.loadError = 'کتابخانه باز نشد. اتصال اینترنت و ورود به پنل را بررسی کنید.';
     } finally {
       if (session === state) {
         state.loading = false;
@@ -127,7 +127,7 @@
     upload.disabled = false;
     progress.hidden = true;
     drop.classList.remove('is-over');
-    const formats = policy.accept === 'image/*' ? 'فایل تصویری' : policy.accept.replaceAll('image/', '').toUpperCase().split(',').join('، ');
+    const formats = policy.accept === 'image/*' ? 'فایل تصویر' : policy.accept.replaceAll('image/', '').toUpperCase().split(',').join('، ');
     get('#upload-hint').textContent = formats + ' · کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت';
     tab(firstTab);
     select(current);
@@ -201,7 +201,7 @@
           window.SW.responseNotice(xhr.getResponseHeader('X-SW-Notice'));
           resolve(xhr.response);
         }
-        else reject(Error(xhr.response?.message || 'آپلود انجام نشد. اتصال و ورود به پنل را بررسی کنید.'));
+        else reject(Error(xhr.response?.message || 'تصویر بارگذاری نشد. اتصال اینترنت و ورود به پنل را بررسی کنید.'));
       };
       xhr.onerror = () => reject(Error('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.'));
       xhr.send(data);
@@ -211,7 +211,7 @@
     const state = session;
     if (!state || state.uploading || !files.length) return;
     const file = files[0];
-    const message = files.length > 1 ? 'برای این فیلد فقط یک تصویر انتخاب کنید.' :
+    const message = files.length > 1 ? 'فقط یک تصویر انتخاب کنید.' :
       violation({ mimeType: file.type, size: file.size }, state.policy);
     upload.value = '';
     error.textContent = message;
@@ -220,7 +220,7 @@
     state.uploading = upload.disabled = confirm.disabled = true;
     progress.value = 0;
     progress.hidden = false;
-    summary.textContent = 'در حال آپلود ' + file.name + '…';
+    summary.textContent = 'در حال بارگذاری ' + file.name + '…';
     try {
       const item = await send(file, state);
       document.dispatchEvent(new CustomEvent('media-uploaded', { detail: item }));
@@ -239,7 +239,7 @@
       select(item);
       render();
       tab(0, true);
-      summary.textContent = 'آپلود شد و برای تأیید انتخاب شد: ' + nameOf(item);
+      summary.textContent = 'بارگذاری شد. انتخاب تصویر را تأیید کنید: ' + nameOf(item);
     } catch (err) {
       if (session === state) {
         select(state.selected);
@@ -296,7 +296,7 @@
     }
     trigger.onclick = () => open(box.dataset.mediaField, current, apply);
     remove.onclick = async () => {
-      if (!await SW.confirm({ title: 'حذف تصویر از این بخش', text: 'تصویر در کتابخانه باقی می‌ماند. ارتباط آن با این فرم حذف شود؟', ok: 'حذف از فرم' })) return;
+      if (!await SW.confirm({ title: 'حذف تصویر از این بخش', text: 'تصویر فقط از این فرم حذف شود؟ فایل در کتابخانه می‌ماند.', ok: 'حذف از فرم' })) return;
       apply(null); trigger.focus();
     };
     value.form.addEventListener('submit', event => {

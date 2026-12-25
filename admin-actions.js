@@ -13,8 +13,8 @@ const schema = new mongoose.Schema({
 }, { minimize: false, versionKey: false })
 const Receipt = mongoose.model('AdminUndo', schema)
 const labels = { Project: 'پروژه', Client: 'مشتری', Ticket: 'تیکت', Invoice: 'فاکتور', Portfolio: 'نمونه‌کار',
-  Package: 'پکیج', Review: 'نظر', BlogPost: 'مقاله', Task: 'وظیفه', TeamMember: 'عضو تیم',
-  User: 'پروفایل', Setting: 'تنظیمات', Media: 'تصویر', Category: 'دسته‌بندی' }
+  Package: 'بسته', Review: 'نظر', BlogPost: 'مقاله', Task: 'وظیفه', TeamMember: 'عضو تیم',
+  User: 'نمایه', Setting: 'تنظیمات', Media: 'تصویر', Category: 'دسته‌بندی' }
 
 function guard(doc) {
   return { _id: doc._id, __v: doc.__v ?? null, updatedAt: doc.updatedAt ?? null }
@@ -22,7 +22,7 @@ function guard(doc) {
 
 async function remember(req, Model, operation, doc, previous, unset) {
   const name = labels[Model.modelName]
-  const verb = { create: 'اضافه شد.', update: 'به‌روز شد.', delete: 'حذف شد.', tombstone: 'حذف شد.' }[operation]
+  const verb = { create: 'ثبت شد.', update: 'به‌روز شد.', delete: 'حذف شد.', tombstone: 'حذف شد.' }[operation]
   let message = name + ' ' + verb
   if (operation === 'create' && Model.modelName === 'Media') message = 'تصویر بارگذاری شد.'
   if (/\/(status|toggle|publish)$/.test(req.path)) message = 'وضعیت ' + name + ' تغییر کرد.'
@@ -56,7 +56,7 @@ async function change(req, Model, id, fields, options = {}) {
   const before = await Model.findById(id).lean()
   if (!before) return null
   const doc = await Model.findOneAndUpdate(guard(before), { ...fields, $inc: { __v: 1 } }, { runValidators: true, ...options, returnDocument: 'after' })
-  if (!doc) throw Error('رکورد هم‌زمان تغییر کرد.')
+  if (!doc) throw Error('این مورد هم‌زمان ویرایش شده است.')
   return recordChange(req, Model, before, doc)
 }
 
@@ -68,7 +68,7 @@ async function save(req, doc) {
   } else {
     const expected = guard(doc)
     const before = await Model.findOne(expected).lean()
-    if (!before) throw Error('رکورد هم‌زمان تغییر کرد.')
+    if (!before) throw Error('این مورد هم‌زمان ویرایش شده است.')
     doc.$where = { ...doc.$where, __v: expected.__v, updatedAt: expected.updatedAt }
     doc.increment()
     await doc.save()
@@ -130,8 +130,8 @@ async function undo(req, res) {
   if (req.get('X-SW-Undo') !== '1') return res.sendStatus(403)
   const filter = { _id: req.params.token, owner: req.session.user.id, session: req.sessionID, expires: { $gt: new Date() } }
   const receipt = await Receipt.findOne(filter).lean()
-  const conflict = () => res.status(409).json({ message: 'واگرد ممکن نیست؛ داده تغییر کرده یا در حال استفاده است.' })
-  if (!receipt) return res.status(410).json({ message: 'فرصت واگرد پایان یافته یا قبلاً استفاده شده است.' })
+  const conflict = () => res.status(409).json({ message: 'بازگردانی ممکن نیست. این مورد تغییر کرده یا در حال استفاده است.' })
+  if (!receipt) return res.status(410).json({ message: 'مهلت بازگردانی تمام شده یا تغییر قبلاً برگردانده شده است.' })
   if (!res.locals.manageAccounts && (!receipt.page || res.locals.access(receipt.page) !== 'edit')) return res.sendStatus(403)
   if (receipt.operation === 'create' && await used(receipt)) return conflict()
   if (!(await Receipt.deleteOne(filter)).deletedCount) return conflict()
@@ -161,7 +161,7 @@ async function undo(req, res) {
     if (err.code === 11000) return conflict()
     throw err
   }
-  res.json({ message: 'تغییر واگرد شد.', model: receipt.model, key: receipt.key, operation: receipt.operation })
+  res.json({ message: 'تغییر برگردانده شد.', model: receipt.model, key: receipt.key, operation: receipt.operation })
 }
 
 function notices(req, res, next) {

@@ -55,7 +55,7 @@ module.exports = async function insights(req, res) {
     blog: ['پیش‌نویس‌ها', { status: 'draft' }],
     portfolio: ['پیش‌نویس‌ها', { status: 'draft' }],
     clients: ['مشتریان فعال', { status: 'active' }],
-    packages: ['پکیج‌های فعال', { status: 'active' }],
+    packages: ['بسته‌های فعال', { status: 'active' }],
     team: ['اعضای منتشرنشده', { status: 'draft' }]
   }[page]
   const owner = ['tasks', 'tickets'].includes(page) && manageAccounts

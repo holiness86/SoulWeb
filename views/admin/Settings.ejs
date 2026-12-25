@@ -24,16 +24,16 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'تنظیمات' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="setPage">
 
       <div class="page-header fade-up fade-up-1">
         <div>
-          <h1 class="page-title">تنظیمات سیستم</h1>
+          <h1 class="page-title">تنظیمات پنل</h1>
           <a class="btn-ghost-sm" href="/sw-admin/settings/categories">مدیریت دسته‌بندی‌ها</a>
-          <p class="page-subtitle">اطلاعات وب‌سایت، حساب کاربری و ترجیحات پنل — هر بخش دکمهٔ ذخیرهٔ مخصوص خودش را دارد</p>
+          <p class="page-subtitle">تنظیمات سایت، حساب و ظاهر پنل — تغییرات هر بخش را جداگانه ذخیره کنید</p>
         </div>
       </div>
 
@@ -42,8 +42,8 @@
         <!-- تب‌ها -->
         <div class="settings-tabs" role="tablist" aria-label="بخش‌های تنظیمات">
           <% if (locals.manageAccounts) { %><button type="button" class="stab" data-tab="accounts" role="tab" aria-controls="tab-accounts">حساب‌ها و نقش‌ها</button><% } %>
-          <button type="button" class="stab active" data-tab="general" role="tab" aria-selected="true" aria-controls="tab-general"><i class="bi bi-building"></i> اطلاعات سایت</button>
-          <button type="button" class="stab" data-tab="site" role="tab" aria-selected="false" aria-controls="tab-site"><i class="bi bi-images"></i> تنظیمات سایت</button>
+          <button type="button" class="stab active" data-tab="general" role="tab" aria-selected="true" aria-controls="tab-general"><i class="bi bi-building"></i> مشخصات سایت</button>
+          <button type="button" class="stab" data-tab="site" role="tab" aria-selected="false" aria-controls="tab-site"><i class="bi bi-images"></i> بنرهای سایت</button>
           <button type="button" class="stab" data-tab="account" role="tab" aria-selected="false" aria-controls="tab-account"><i class="bi bi-person-circle"></i> حساب کاربری</button>
           <button type="button" class="stab" data-tab="appearance" role="tab" aria-selected="false" aria-controls="tab-appearance"><i class="bi bi-palette-fill"></i> ظاهر و تم</button>
           <button type="button" class="stab" data-tab="notifications" role="tab" aria-selected="false" aria-controls="tab-notifications"><i class="bi bi-bell-fill"></i> اعلان‌ها</button>
@@ -58,23 +58,23 @@
           <!-- ═════ اطلاعات سایت (ذخیره در دیتابیس) ═════ -->
           <section class="tab-pane-sol" id="tab-general" role="tabpanel">
             <form class="dash-panel" action="/sw-admin/settings" method="POST" data-validate novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-building" style="color:var(--accent);"></i> اطلاعات کلی وب‌سایت</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-building" style="color:var(--accent);"></i> مشخصات سایت</h2></div>
               <div class="set-body">
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteName">نام وب‌سایت</label><input class="sol-input" type="text" name="siteName" id="siteName" value="<%= S.siteName || '' %>" data-rule="required" autocomplete="off"></div>
-                  <div class="sw-field"><label class="sol-label" for="siteUrl">آدرس سایت</label><input class="sol-input" type="text" name="siteUrl" id="siteUrl" value="<%= S.siteUrl || '' %>" dir="ltr" placeholder="https://solweb.ir" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="siteUrl">نشانی سایت</label><input class="sol-input" type="text" name="siteUrl" id="siteUrl" value="<%= S.siteUrl || '' %>" dir="ltr" placeholder="https://solweb.ir" autocomplete="off"></div>
                 </div>
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteEmail">ایمیل تماس</label><input class="sol-input" type="email" name="email" id="siteEmail" value="<%= S.email || '' %>" dir="ltr" data-rule="email" autocomplete="off"></div>
                   <div class="sw-field"><label class="sol-label" for="sitePhone">شماره تماس</label><input class="sol-input" type="tel" name="phone" id="sitePhone" value="<%= S.phone || '' %>" dir="ltr" inputmode="tel" data-rule="phone" autocomplete="off"></div>
                 </div>
-                <div class="sw-field"><label class="sol-label" for="siteAddress">آدرس</label><input class="sol-input" type="text" name="address" id="siteAddress" value="<%= S.address || '' %>" autocomplete="off"></div>
+                <div class="sw-field"><label class="sol-label" for="siteAddress">نشانی</label><input class="sol-input" type="text" name="address" id="siteAddress" value="<%= S.address || '' %>" autocomplete="off"></div>
               </div>
 
               <div class="set-body">
-                <div class="sw-field"><label class="sol-label" for="footerText">متن زیر لوگوی فوتر</label><textarea class="sol-input" name="footerText" id="footerText" rows="3"><%= S.footerText ?? '' %></textarea></div>
-                <div class="sw-field"><label class="sol-label" for="aboutIntro">متن معرفی بالای صفحه درباره ما</label><textarea class="sol-input" name="aboutIntro" id="aboutIntro" rows="3"><%= S.aboutIntro ?? '' %></textarea></div>
-                <div class="sw-field"><label class="sol-label" for="aboutText">متن مأموریت در صفحه درباره ما</label><textarea class="sol-input" name="aboutText" id="aboutText" rows="3"><%= S.aboutText ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="footerText">متن زیر نشان سایت در پایین صفحه</label><textarea class="sol-input" name="footerText" id="footerText" rows="3"><%= S.footerText ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="aboutIntro">معرفی کوتاه در «درباره ما»</label><textarea class="sol-input" name="aboutIntro" id="aboutIntro" rows="3"><%= S.aboutIntro ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="aboutText">توضیحات بخش «درباره ما»</label><textarea class="sol-input" name="aboutText" id="aboutText" rows="3"><%= S.aboutText ?? '' %></textarea></div>
               </div>
 
               <div class="set-sub"><i class="bi bi-share"></i> شبکه‌های اجتماعی</div>
@@ -89,7 +89,7 @@
                 </div>
               </div>
 
-              <div class="set-sub"><i class="bi bi-graph-up-arrow"></i> سئو (متای پیش‌فرض سایت)</div>
+              <div class="set-sub"><i class="bi bi-graph-up-arrow"></i> نمایش سایت در نتایج جست‌وجو</div>
               <div class="set-body">
                 <div class="sw-field">
                   <label class="sol-label" for="seoTitle">عنوان متا <span class="feat-count" data-count-for="seoTitle" data-max="60">۰ / ۶۰</span></label>
@@ -99,7 +99,7 @@
                   <label class="sol-label" for="seoDesc">توضیحات متا <span class="feat-count" data-count-for="seoDesc" data-max="160">۰ / ۱۶۰</span></label>
                   <textarea class="sol-input" name="seo.metaDescription" id="seoDesc" rows="3" maxlength="200"><%= seo.metaDescription || '' %></textarea>
                 </div>
-                <div class="sw-field"><label class="sol-label" for="seoKeywords">کلیدواژه‌های پیش‌فرض (با ویرگول جدا شوند)</label><input class="sol-input" type="text" name="seo.keywords" id="seoKeywords" value="<%= Array.isArray(seo.keywords) ? seo.keywords.join('، ') : '' %>" placeholder="طراحی وب، توسعه وب‌سایت"></div>
+                <div class="sw-field"><label class="sol-label" for="seoKeywords">کلیدواژه‌ها را با ویرگول جدا کنید</label><input class="sol-input" type="text" name="seo.keywords" id="seoKeywords" value="<%= Array.isArray(seo.keywords) ? seo.keywords.join('، ') : '' %>" placeholder="طراحی وب، توسعه وب‌سایت"></div>
               </div>
 
               <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره اطلاعات سایت</button></div>
@@ -108,20 +108,20 @@
 
           <section class="tab-pane-sol" id="tab-site" role="tabpanel" hidden>
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--accent);"></i> تنظیمات سایت — بنرها</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--accent);"></i> بنرهای سایت</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
               <form action="/sw-admin/settings/banners" method="POST" enctype="multipart/form-data" id="bannerForm">
                 <div class="set-body">
                   <label class="sol-label" for="bannerPage">صفحهٔ نمایش بنر</label>
                   <select class="sol-input" name="page" id="bannerPage" required>
                     <% Object.entries(bannerPages).forEach(function ([value, label]) { %><option value="<%= value %>"><%= label %></option><% }); %>
                   </select>
-                  <p class="set-hint">بنر جایگزین بخش معرفی ابتدای صفحه می‌شود. چند بنر به‌صورت اسلایدر نمایش داده می‌شوند؛ بدون بنر، محتوای اصلی صفحه نمایش داده می‌شود.</p>
-                  <label class="sol-label" for="bannerFiles">آپلود بنر جدید</label>
+                  <p class="set-hint">بنر جای معرفی ابتدای صفحه را می‌گیرد. اگر چند بنر انتخاب کنید، به‌ترتیب نمایش داده می‌شوند. با حذف همهٔ بنرها، معرفی صفحه برمی‌گردد.</p>
+                  <label class="sol-label" for="bannerFiles">بارگذاری بنر جدید</label>
                   <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif" multiple required aria-describedby="bannerHint">
-                  <p class="set-hint" id="bannerHint">یک یا چند تصویر انتخاب کنید؛ حداکثر ۱۰ فایل در هر نوبت و هر فایل تا ۵ مگابایت. فرمت‌های مجاز: JPG، PNG، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
+                  <p class="set-hint" id="bannerHint">هر بار تا ۱۰ تصویر انتخاب کنید. حجم هر تصویر حداکثر ۵ مگابایت است. قالب‌های مجاز: JPG، PNG، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
                   <div id="bannerPreview" class="site-banner-grid" aria-live="polite"></div>
                 </div>
-                <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-cloud-arrow-up"></i> آپلود و ذخیره بنرها</button></div>
+                <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-cloud-arrow-up"></i> بارگذاری و ذخیره بنرها</button></div>
               </form>
               <div class="set-sub">بنرهای ذخیره‌شده</div>
               <div class="set-body">
@@ -132,11 +132,11 @@
                       <img src="<%= banner.url %>" alt="بنر <%= fa(index + 1) %>" loading="lazy">
                       <p class="cell-title"><%= banner.name || ('بنر ' + fa(index + 1)) %></p>
                       <form action="/sw-admin/settings/banners/<%= banner._id %>/page" method="POST">
-                        <label class="sol-label" for="banner-page-<%= banner._id %>">صفحهٔ نمایش</label>
+                        <label class="sol-label" for="banner-page-<%= banner._id %>">نمایش در صفحه</label>
                         <select class="sol-input" name="page" id="banner-page-<%= banner._id %>" required>
                           <% Object.entries(bannerPages).forEach(function ([value, label]) { %><option value="<%= value %>" <%= (banner.page || 'about') === value ? 'selected' : '' %>><%= label %></option><% }); %>
                         </select>
-                        <button class="btn-ghost-sm" type="submit">ذخیره صفحهٔ نمایش</button>
+                        <button class="btn-ghost-sm" type="submit">ذخیره صفحهٔ بنر</button>
                       </form>
                       <form action="/sw-admin/settings/banners/<%= banner._id %>/delete" method="POST" data-sw-confirm="این بنر حذف شود؟">
                         <button class="btn-danger-sm" type="submit" aria-label="حذف بنر <%= fa(index + 1) %>"><i class="bi bi-trash"></i> حذف بنر</button>
@@ -161,12 +161,12 @@
                   </div>
                 </div>
                 <div class="form-row two">
-                  <div class="sw-field"><label class="sol-label" for="meName">نام و نام‌خانوادگی</label><input class="sol-input" type="text" name="name" id="meName" value="<%= meUser.name || '' %>" data-rule="required" autocomplete="name"></div>
+                  <div class="sw-field"><label class="sol-label" for="meName">نام و نام خانوادگی</label><input class="sol-input" type="text" name="name" id="meName" value="<%= meUser.name || '' %>" data-rule="required" autocomplete="name"></div>
                   <div class="sw-field"><label class="sol-label" for="meEmail">ایمیل (برای ورود)</label><input class="sol-input" type="email" name="email" id="meEmail" value="<%= meUser.email || '' %>" dir="ltr" data-rule="required|email" autocomplete="email"></div>
                 </div>
-                <p class="set-hint">با تغییر ایمیل، دفعهٔ بعد باید با ایمیل جدید وارد شوید.</p>
+                <p class="set-hint">برای ورود بعدی از ایمیل جدید استفاده کنید.</p>
               </div>
-              <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره پروفایل</button></div>
+              <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره اطلاعات حساب</button></div>
             </form>
           </section>
 
@@ -175,10 +175,10 @@
             <div class="dash-panel">
               <div class="panel-header"><h2 class="panel-title"><i class="bi bi-palette-fill" style="color:var(--accent);"></i> ظاهر و تم</h2></div>
               <div class="set-body">
-                <p class="set-hint" style="margin-top:0;">این ترجیحات فقط روی همین مرورگر ذخیره می‌شوند و فوری اعمال می‌شوند.</p>
+                <p class="set-hint" style="margin-top:0;">تغییرات را همان لحظه می‌بینید. این تنظیمات فقط در همین مرورگر ذخیره می‌شوند.</p>
 
                 <div class="set-row">
-                  <div><div class="set-title">تم پنل</div><div class="set-desc">روشن، تاریک یا هماهنگ با تنظیم دستگاه</div></div>
+                  <div><div class="set-title">تم پنل</div><div class="set-desc">در حالت خودکار، تم با تنظیم دستگاه هماهنگ می‌شود</div></div>
                   <div class="theme-seg" id="themeSeg" role="radiogroup" aria-label="تم پنل">
                     <button type="button" role="radio" data-theme-mode="light" aria-checked="false"><i class="bi bi-sun-fill"></i> روشن</button>
                     <button type="button" role="radio" data-theme-mode="dark" aria-checked="false"><i class="bi bi-moon-stars-fill"></i> تاریک</button>
@@ -187,7 +187,7 @@
                 </div>
 
                 <div class="set-row">
-                  <div><div class="set-title">منوی کناری جمع‌شده</div><div class="set-desc">در دسکتاپ فقط آیکون‌ها نمایش داده شوند</div></div>
+                  <div><div class="set-title">منوی کناری جمع‌شده</div><div class="set-desc">روی رایانه فقط آیکن‌های منو را ببینید</div></div>
                   <label class="sw-toggle"><input type="checkbox" id="prefSidebar" aria-label="منوی کناری جمع‌شده"><span class="sw-slider"></span></label>
                 </div>
               </div>
@@ -196,22 +196,22 @@
 
           <!-- ═════ اعلان‌ها (فقط روی همین مرورگر) ═════ -->
           <section class="tab-pane-sol" id="tab-notifications" role="tabpanel" hidden>
-            <div class="dash-panel p-3"><div class="set-row"><div><div class="set-title">اعلان این دستگاه</div><div id="panelPushNote" class="set-desc" role="status">برای دریافت اعلان، پنل را نصب و از صفحهٔ اصلی باز کنید.</div></div><button hidden id="panelPush" type="button" class="btn-ghost-sm">فعال‌سازی اعلان دستگاه</button></div></div>
+            <div class="dash-panel p-3"><div class="set-row"><div><div class="set-title">اعلان این دستگاه</div><div id="panelPushNote" class="set-desc" role="status">برای دریافت اعلان، پنل را نصب و از صفحهٔ اصلی باز کنید.</div></div><button hidden id="panelPush" type="button" class="btn-ghost-sm">روشن کردن اعلان‌ها</button></div></div>
             <div class="dash-panel">
               <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bell-fill" style="color:var(--accent);"></i> اعلان‌ها</h2></div>
               <div class="set-body">
-                <p class="set-hint" style="margin-top:0;">این تنظیمات مربوط به اعلان‌های داخل پنل است. اعلان دستگاه تا پایان نشست، حتی با پنل بسته، قابل دریافت است.</p>
+                <p class="set-hint" style="margin-top:0;">این بخش برای اعلان‌های داخل پنل است. تا وقتی وارد حساب هستید، حتی اگر پنل بسته باشد، می‌توانید اعلان دستگاه را دریافت کنید.</p>
 
                 <div class="set-row">
-                  <div><div class="set-title">اعلان زندهٔ داخل پنل</div><div class="set-desc">پیام‌های مربوط به نقش و وظایف شما هنگام کار در پنل نمایش داده شوند.</div></div>
+                  <div><div class="set-title">اعلان زندهٔ داخل پنل</div><div class="set-desc">هنگام کار در پنل، پیام‌های مرتبط با نقش و وظایفتان را ببینید.</div></div>
                   <label class="sw-toggle"><input type="checkbox" id="prefNotify" aria-label="اعلان زندهٔ داخل پنل"><span class="sw-slider"></span></label>
                 </div>
                 <div class="set-row">
-                  <div><div class="set-title">لرزش (Haptic)</div><div class="set-desc">روی موبایل هنگام نمایش اعلان‌ها لرزش کوتاه داشته باشد</div></div>
+                  <div><div class="set-title">لرزش (Haptic)</div><div class="set-desc">با هر اعلان، گوشی کمی بلرزد</div></div>
                   <label class="sw-toggle"><input type="checkbox" id="prefHaptic" aria-label="لرزش اعلان‌ها"><span class="sw-slider"></span></label>
                 </div>
                 <div class="set-row">
-                  <div><div class="set-title">امتحان اعلان</div><div class="set-desc">نمونه‌ای از اعلان را ببینید</div></div>
+                  <div><div class="set-title">پیش‌نمایش اعلان</div><div class="set-desc">نمونه‌ای از اعلان را ببینید</div></div>
                   <button type="button" class="btn-ghost-sm" id="testIsland"><i class="bi bi-play-fill"></i> نمایش نمونه</button>
                 </div>
               </div>
@@ -242,7 +242,7 @@
                       <button type="button" class="login-eye" data-eye="pwNew" aria-label="نمایش رمز عبور" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                     </div>
                     <div class="pw-meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                    <div class="pw-label" id="pwLabel">حداقل ۸ کاراکتر</div>
+                    <div class="pw-label" id="pwLabel">حداقل ۸ نویسه</div>
                   </div>
                   <div class="sw-field">
                     <label class="sol-label" for="pwConfirm">تکرار رمز عبور جدید</label>
@@ -257,10 +257,10 @@
             </form>
 
             <div class="dash-panel" style="margin-top:var(--sw-s3);">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-box-arrow-right" style="color:var(--accent);"></i> نشست فعلی</h2></div>
+              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-box-arrow-right" style="color:var(--accent);"></i> ورود فعلی</h2></div>
               <div class="set-body">
                 <div class="set-row" style="border:0;padding:0;">
-                  <div><div class="set-title">خروج از حساب در این دستگاه</div><div class="set-desc">نشست شما در همین مرورگر بسته می‌شود</div></div>
+                  <div><div class="set-title">خروج از حساب در این دستگاه</div><div class="set-desc">فقط از حساب این مرورگر خارج می‌شوید</div></div>
                   <form action="/sw-admin/logout" method="POST" style="margin:0;"><button type="submit" class="btn-danger-sm"><i class="bi bi-box-arrow-right"></i> خروج</button></form>
                 </div>
               </div>
@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
   prefNotify.addEventListener('change', function () { store('sw-notify', prefNotify.checked ? null : 'off'); });
   prefHaptic.addEventListener('change', function () { store('sw-haptic', prefHaptic.checked ? null : 'off'); });
   $('#testIsland').addEventListener('click', function () {
-    toast('تیکت جدید از محسن رضایی', { type: 'info', icon: 'ticket-detailed-fill', detail: 'مشکل در درگاه پرداخت — این فقط یک نمونه است.', ms: 6000, actions: [{ label: 'مشاهده', primary: true }, { label: 'بعداً', ghost: true }] });
+    toast('نمونهٔ تیکت جدید', { type: 'info', icon: 'ticket-detailed-fill', detail: 'مشکل در درگاه پرداخت — این فقط یک نمونه است.', ms: 6000, actions: [{ label: 'مشاهده', primary: true }, { label: 'بعداً', ghost: true }] });
   });
 
   /* ───────── امنیت: نمایش رمز، قدرت رمز، تغییر رمز با JSON ───────── */
@@ -363,11 +363,11 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', function () {
       var input = document.getElementById(btn.dataset.eye), show = input.type === 'password';
       input.type = show ? 'text' : 'password'; btn.setAttribute('aria-pressed', String(show));
-      btn.setAttribute('aria-label', show ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'); btn.firstElementChild.className = 'bi ' + (show ? 'bi-eye-slash' : 'bi-eye');
+      btn.setAttribute('aria-label', show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'); btn.firstElementChild.className = 'bi ' + (show ? 'bi-eye-slash' : 'bi-eye');
     });
   });
   var pwNew = $('#pwNew'), meter = $('#pwMeter'), pwLabel = $('#pwLabel');
-  var LABELS = ['حداقل ۸ کاراکتر', 'ضعیف', 'متوسط', 'خوب', 'عالی'];
+  var LABELS = ['حداقل ۸ نویسه', 'ضعیف', 'متوسط', 'خوب', 'عالی'];
   function strength(v) {
     if (v.length < 8) return 0;
     var s = 1; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v) || v.length >= 14) s++; return s;
@@ -387,9 +387,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var cur = $('#pwCurrent'), nw = $('#pwNew'), cf = $('#pwConfirm'), bad = false;
     [cur, nw, cf].forEach(function (i) { fieldError(i, ''); });
     if (!cur.value) { fieldError(cur, 'رمز عبور فعلی را وارد کنید.'); bad = true; }
-    if (nw.value.length < 8) { fieldError(nw, 'رمز عبور جدید باید حداقل ۸ کاراکتر باشد.'); bad = true; }
+    if (nw.value.length < 8) { fieldError(nw, 'رمز عبور جدید باید حداقل ۸ نویسه باشد.'); bad = true; }
     else if (nw.value === cur.value) { fieldError(nw, 'رمز جدید باید با رمز فعلی متفاوت باشد.'); bad = true; }
-    if (cf.value !== nw.value) { fieldError(cf, 'تکرار رمز عبور با رمز جدید یکی نیست.'); bad = true; }
+    if (cf.value !== nw.value) { fieldError(cf, 'تکرار رمز با رمز جدید یکسان نیست.'); bad = true; }
     if (bad) { toast('فرم را بررسی کنید', { type: 'error' }); return; }
 
     if (!await SW.confirm({ title: 'تغییر رمز عبور', text: 'رمز عبور این حساب تغییر کند؟', ok: 'تغییر رمز', danger: false })) return;
@@ -399,12 +399,12 @@ document.addEventListener('DOMContentLoaded', function () {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ currentPassword: cur.value, newPassword: nw.value })
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) { var er = new Error(j.message || 'تغییر رمز انجام نشد'); er.status = r.status; throw er; } return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) { var er = new Error(j.message || 'رمز عبور تغییر نکرد'); er.status = r.status; throw er; } return j; });
     }).then(function () {
       pwForm.reset(); meter.dataset.level = '0'; pwLabel.textContent = LABELS[0];
     }).catch(function (err) {
       if (err.status === 400 && /فعلی/.test(err.message)) fieldError(cur, err.message);
-      toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' });
+      toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' });
     }).then(function () { pwBtn.classList.remove('sw-loading'); pwBtn.disabled = false; });
   }, true);
 });

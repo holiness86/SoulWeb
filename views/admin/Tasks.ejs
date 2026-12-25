@@ -41,7 +41,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'وظایف' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="taskPage" data-today="<%= startToday.getTime() %>">
@@ -71,7 +71,7 @@
         <div class="task-add-main">
           <label class="task-entry">
             <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
-            <input type="text" name="title" id="taskTitle" placeholder="عنوان وظیفهٔ جدید…" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
+            <input type="text" name="title" id="taskTitle" placeholder="چه کاری باید انجام شود؟" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
           </label>
           <button type="submit" class="btn-sol-sm" id="taskAddBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
         </div>
@@ -104,7 +104,7 @@
         <button type="button" class="filter-chip" data-filter="overdue">عقب‌افتاده</button>
         <button type="button" class="filter-chip" data-filter="done">انجام‌شده</button>
         <div class="tools">
-          <label class="sw-search" aria-label="جستجو در وظایف">
+          <label class="sw-search" aria-label="جست‌وجو در وظایف">
             <i class="bi bi-search" aria-hidden="true"></i>
             <input type="search" id="taskSearch" placeholder="عنوان یا پروژه…" autocomplete="off">
           </label>
@@ -134,8 +134,8 @@
             </div>
           <% }); %>
         </div>
-        <div class="sw-empty" id="taskNoMatch" hidden><i class="bi bi-search"></i>وظیفه‌ای با این فیلتر پیدا نشد.</div>
-        <% if (!list.length) { %><div class="sw-empty" id="taskEmpty"><i class="bi bi-check2-all"></i>هنوز وظیفه‌ای ثبت نشده است. از کادر بالا اولین وظیفه را اضافه کنید.</div><% } %>
+        <div class="sw-empty" id="taskNoMatch" hidden><i class="bi bi-search"></i>وظیفه‌ای با این مشخصات پیدا نشد.</div>
+        <% if (!list.length) { %><div class="sw-empty" id="taskEmpty"><i class="bi bi-check2-all"></i>برای ثبت اولین وظیفه، عنوانش را در کادر بالا بنویسید.</div><% } %>
       </div>
 
     </main>
@@ -232,7 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!j.success) throw new Error('fail');
         paint(el, j.isDone); recount(); apply(); sortList();
       })
-      .catch(function () { paint(el, was); recount(); apply(); toast('تغییر وضعیت وظیفه انجام نشد', { type: 'error' }); });
+      .catch(function () { paint(el, was); recount(); apply(); toast('وضعیت وظیفه تغییر نکرد', { type: 'error' }); });
   }
   list.addEventListener('click', function (e) {
     if (e.target.closest('.task-del')) return;
@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
     e.preventDefault();
     var text = title.value.trim();
     if (!text) { title.focus(); return toast('عنوان وظیفه را وارد کنید', { type: 'warning' }); }
-    var due = parseDue(); if (!due.ok) { dueText.focus(); return toast('تاریخ موعد معتبر نیست', { type: 'warning', detail: 'مثال: ۱۴۰۵/۰۸/۲۰' }); }
+    var due = parseDue(); if (!due.ok) { dueText.focus(); return toast('تاریخ را بررسی کنید', { type: 'warning', detail: 'مثال: ۱۴۰۵/۰۸/۲۰' }); }
     if (!await SW.confirm({ title: 'ثبت وظیفه', text: 'وظیفهٔ «' + text + '» ثبت شود؟', ok: 'ثبت وظیفه', danger: false })) return;
     dueHidden.value = due.iso;
 
@@ -287,9 +287,9 @@ document.addEventListener('DOMContentLoaded', function () {
     addBtn.classList.add('sw-loading'); addBtn.disabled = true;
     SW.mutation('/sw-admin/tasks', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
-        if (r.redirected && r.url.indexOf('/login') > -1) { location.href = r.url; throw new Error('نشست شما پایان یافته است؛ دوباره وارد شوید'); }
+        if (r.redirected && r.url.indexOf('/login') > -1) { location.href = r.url; throw new Error('برای ادامه دوباره وارد شوید'); }
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok || !j.success) throw new Error(j.message || 'ثبت وظیفه انجام نشد');
+          if (!r.ok || !j.success) throw new Error(j.message || 'وظیفه ثبت نشد');
           return j;
         });
       })
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
         sortList(); recount(); apply(); row.classList.add('landed');
         title.value = ''; dueText.value = ''; title.focus();
       })
-      .catch(function (err) { toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' }); })
+      .catch(function (err) { toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' }); })
       .then(function () { addBtn.classList.remove('sw-loading'); addBtn.disabled = false; });
   });
 

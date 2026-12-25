@@ -105,7 +105,7 @@ async function renderPortfolioForm(req, res) {
     const id = req.params.id || req.query.id
 
     if (id && !mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).send('شناسه نمونه کار معتبر نیست')
+      return res.status(400).send('شناسه نمونه‌کار معتبر نیست')
     }
 
     const [clients, categories, foundItem] = await Promise.all([
@@ -134,7 +134,7 @@ async function renderPortfolioForm(req, res) {
 
     // اگر id ارسال شده بود ولی آیتمی پیدا نشد → خطای ۴۰۴
     if (id && !foundItem) {
-      return res.status(404).send('نمونه کار مورد نظر پیدا نشد')
+      return res.status(404).send('نمونه‌کار پیدا نشد')
     }
 
     // شیء پیش‌فرض/خالی برای حالت «افزودن جدید» تا EJS با مقدار undefined خطا ندهد
@@ -230,13 +230,13 @@ app.post('/sw-admin/portfolio/:id/status', requireAdminAuth, async (req, res) =>
     const item = await actions.change(req, Portfolio, req.params.id, { isPublished }, { returnDocument: 'after' })
 
     if (!item) {
-      return res.status(404).json({ success: false, message: 'نمونه کار پیدا نشد' })
+      return res.status(404).json({ success: false, message: 'نمونه‌کار پیدا نشد' })
     }
 
     res.json({ success: true, isPublished: item.isPublished })
   } catch (err) {
     console.error('Portfolio status error:', err)
-    res.status(500).json({ success: false, message: 'خطا در تغییر وضعیت نمونه کار' })
+    res.status(500).json({ success: false, message: 'وضعیت نمونه‌کار تغییر نکرد' })
   }
 })
 
@@ -308,7 +308,7 @@ app.post('/sw-admin/portfolio/:id/publish' , requireAdminAuth ,  async (req, res
 app.post('/sw-admin/portfolio/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
 
-    if (!await actions.remove(req, Portfolio, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
+    if (!await actions.remove(req, Portfolio, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
     res.redirect('/sw-admin/portfolio')
   } catch (err) {
     console.error(err)
@@ -378,7 +378,7 @@ function coverUpload(parser, maxMiB, renderForm) {
       if (!err && !tooLarge) return next()
       res.locals.uploadError = tooLarge
         ? 'حجم تصویر باید کمتر از ' + maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
-        : 'بارگذاری انجام نشد. یک فایل تصویری انتخاب کنید و دوباره تلاش کنید.'
+        : 'تصویر بارگذاری نشد. فایل را دوباره انتخاب کنید.'
       return await renderForm(req, res.status(400))
     } catch (error) {
       return next(error)
@@ -412,7 +412,7 @@ app.get('/sw-admin/blog' , requireAdminAuth , async (req, res) => {
       return { ...post, authorName: authorNames.get(String(authorValue || '')) || authorValue || '' }
     })
     const notices = {
-      error: { save_failed: 'ذخیره مقاله انجام نشد', slug_taken: 'این نامک قبلاً استفاده شده است' }
+      error: { save_failed: 'مقاله ذخیره نشد', slug_taken: 'این نامک قبلاً استفاده شده است' }
     }
     const notice = req.query.error && notices.error[req.query.error]
         ? { type: 'error', message: notices.error[req.query.error] }
@@ -443,7 +443,7 @@ app.post('/sw-admin/blog/:id/status', requireAdminAuth, async (req, res) => {
     res.json({ success: true, status: post.status })
   } catch (err) {
     console.error('Blog status error:', err)
-    res.status(500).json({ success: false, message: 'خطا در تغییر وضعیت مقاله' })
+    res.status(500).json({ success: false, message: 'وضعیت مقاله تغییر نکرد' })
   }
 })
 
@@ -464,7 +464,7 @@ app.post('/sw-admin/categories/add', requireAdminAuth, async (req, res) => {
     const { title } = req.body
 
     if (!title) {
-      return res.status(400).json({ error: 'عنوان الزامی است' })
+      return res.status(400).json({ error: 'عنوان را وارد کنید' })
     }
 
     const slug = title
@@ -488,7 +488,7 @@ app.post('/sw-admin/categories/add', requireAdminAuth, async (req, res) => {
     console.error(err)
 
     res.status(500).json({
-      error: 'خطا در ساخت دسته‌بندی'
+      error: 'دسته‌بندی ساخته نشد'
     })
 
   }
@@ -499,7 +499,7 @@ app.post('/sw-admin/service-categories/add', requireAdminAuth, async (req, res) 
     const { title, type } = req.body   // ← type هم اضافه شد
 
     if (typeof title !== 'string' || !title.trim() || title.trim().length > 15) {
-      return res.status(400).json({ ok: false, message: 'عنوان دسته‌بندی الزامی است' })
+      return res.status(400).json({ ok: false, message: 'عنوان دسته‌بندی را وارد کنید' })
     }
 
     const categoryType = ['service', 'project', 'portfolio', 'blog'].includes(type) ? type : 'service'
@@ -519,7 +519,7 @@ app.post('/sw-admin/service-categories/add', requireAdminAuth, async (req, res) 
     })
   } catch (err) {
     console.error('Category create error:', err)
-    res.status(500).json({ ok: false, message: 'خطا در ثبت نوع پروژه' })
+    res.status(500).json({ ok: false, message: 'نوع پروژه ثبت نشد' })
   }
 })
 app.get('/sw-admin/blog-form', requireAdminAuth, renderNewBlogForm)
@@ -553,7 +553,7 @@ async function renderEditBlogForm(req, res) {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).send('شناسه مقاله معتبر نیست')
     const post = await BlogPost.findById(req.params.id).lean();
-    if (!post) return res.status(404).send('مقاله یافت نشد');
+    if (!post) return res.status(404).send('مقاله پیدا نشد');
 
     const authors = await User.find().select('name').sort({ name: 1 }).lean()
     const oldAuthorId = String(post.author || '')
@@ -593,12 +593,12 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     const tags = normalizeBlogTags(req.body['tags[]'] ?? req.body.tags)
     const readingTime = parseBlogReadingTime(req.body.readTime)
 
-    if (!title) return rejectBlogForm(req, res, 400, 'عنوان مقاله الزامی است')
+    if (!title) return rejectBlogForm(req, res, 400, 'عنوان مقاله را وارد کنید')
     if (!hasBlogBodyContent(content)) return rejectBlogForm(req, res, 400, 'متن مقاله را وارد کنید')
     if (!author) return rejectBlogForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
-    if (excerpt.length > 300) return rejectBlogForm(req, res, 400, 'خلاصه مقاله نباید بیشتر از ۳۰۰ نویسه باشد')
-    if (coverImageAlt.length > 200) return rejectBlogForm(req, res, 400, 'متن جایگزین تصویر نباید بیشتر از ۲۰۰ نویسه باشد')
-    if (readingTime === null) return rejectBlogForm(req, res, 400, 'زمان مطالعه باید عددی بین ۱ تا ۹۹۹ دقیقه باشد')
+    if (excerpt.length > 300) return rejectBlogForm(req, res, 400, 'خلاصهٔ مقاله را در حداکثر ۳۰۰ نویسه بنویسید')
+    if (coverImageAlt.length > 200) return rejectBlogForm(req, res, 400, 'متن جایگزین را در حداکثر ۲۰۰ نویسه بنویسید')
+    if (readingTime === null) return rejectBlogForm(req, res, 400, 'زمان مطالعه را بین ۱ تا ۹۹۹ دقیقه وارد کنید')
 
     const newPost = new BlogPost({
       title,
@@ -618,8 +618,8 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     res.redirect('/sw-admin/blog?success=created');
   } catch (err) {
     console.error(err);
-    if (err.code === 11000) return rejectBlogForm(req, res, 409, 'این نامک قبلاً استفاده شده است؛ نامک دیگری انتخاب کنید')
-    return rejectBlogForm(req, res, 500, 'خطا در ذخیره مقاله؛ اطلاعات فرم را بررسی کنید')
+    if (err.code === 11000) return rejectBlogForm(req, res, 409, 'این نامک تکراری است. نامک دیگری انتخاب کنید')
+    return rejectBlogForm(req, res, 500, 'مقاله ذخیره نشد. فرم را بررسی کنید')
   }
 });
 // ─────────────────────────────────────
@@ -639,14 +639,14 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     const readingTime = parseBlogReadingTime(req.body.readTime)
 
     const post = await BlogPost.findById(req.params.id);
-    if (!post) return rejectBlogForm(req, res, 404, 'مقاله یافت نشد')
+    if (!post) return rejectBlogForm(req, res, 404, 'مقاله پیدا نشد')
     const author = resolvedAuthor || (authorSelection === String(post.author || '').trim() ? authorSelection : '')
-    if (!title) return rejectBlogForm(req, res, 400, 'عنوان مقاله الزامی است')
+    if (!title) return rejectBlogForm(req, res, 400, 'عنوان مقاله را وارد کنید')
     if (!hasBlogBodyContent(content)) return rejectBlogForm(req, res, 400, 'متن مقاله را وارد کنید')
     if (!author) return rejectBlogForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
-    if (excerpt.length > 300) return rejectBlogForm(req, res, 400, 'خلاصه مقاله نباید بیشتر از ۳۰۰ نویسه باشد')
-    if (coverImageAlt.length > 200) return rejectBlogForm(req, res, 400, 'متن جایگزین تصویر نباید بیشتر از ۲۰۰ نویسه باشد')
-    if (readingTime === null) return rejectBlogForm(req, res, 400, 'زمان مطالعه باید عددی بین ۱ تا ۹۹۹ دقیقه باشد')
+    if (excerpt.length > 300) return rejectBlogForm(req, res, 400, 'خلاصهٔ مقاله را در حداکثر ۳۰۰ نویسه بنویسید')
+    if (coverImageAlt.length > 200) return rejectBlogForm(req, res, 400, 'متن جایگزین را در حداکثر ۲۰۰ نویسه بنویسید')
+    if (readingTime === null) return rejectBlogForm(req, res, 400, 'زمان مطالعه را بین ۱ تا ۹۹۹ دقیقه وارد کنید')
 
     post.slug = await uniqueBlogPostSlug(req.body.slug || title, post._id)
     post.title = title;
@@ -665,8 +665,8 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     res.redirect('/sw-admin/blog?success=updated');
   } catch (err) {
     console.error(err);
-    if (err.code === 11000) return rejectBlogForm(req, res, 409, 'این نامک قبلاً استفاده شده است؛ نامک دیگری انتخاب کنید')
-    return rejectBlogForm(req, res, 500, 'خطا در به‌روزرسانی مقاله')
+    if (err.code === 11000) return rejectBlogForm(req, res, 409, 'این نامک تکراری است. نامک دیگری انتخاب کنید')
+    return rejectBlogForm(req, res, 500, 'تغییرات مقاله ذخیره نشد')
   }
 });
 

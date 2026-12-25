@@ -1,5 +1,5 @@
 <% const dateOf = item => item.publishedAt || item.createdAt
-   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'یادداشت‌های تیم سُل وب درباره انتخاب امکانات، طراحی و توسعه وب‌سایت.' %>
+   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'نوشته‌های تیم سُل وب دربارهٔ انتخاب امکانات، طراحی و توسعهٔ سایت.' %>
 <%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
 <% if (post) { %>
   <article class="home-container reading home-section">
@@ -12,7 +12,7 @@
 <% } else { %>
   <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'یادداشت‌های',accent:'سُل وب',intro}) %>
   <section class="home-container home-section" aria-label="نوشته‌ها">
-    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز نوشته‌ای منتشر نشده است.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
+    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز نوشته‌ای منتشر نکرده‌ایم.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
     <div class="portfolio-grid">
       <% for (const item of posts) { %>
         <article class="project-card position-relative" data-reveal>

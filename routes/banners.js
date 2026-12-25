@@ -45,34 +45,34 @@ module.exports = function registerBanners(app, { Setting, uploadStorage, require
       const files = req.files || []
       if (err) {
         await removeBannerFiles(files)
-        return bannerRedirect(res, 'error', 'آپلود انجام نشد؛ حداکثر ۱۰ تصویر JPG، PNG، WebP یا GIF و هر فایل تا ۵ مگابایت مجاز است.')
+        return bannerRedirect(res, 'error', 'بارگذاری نشد. هر بار حداکثر ۱۰ تصویر JPG، PNG، WebP یا GIF با حجم حداکثر ۵ مگابایت برای هر تصویر انتخاب کنید.')
       }
-      if (!files.length) return bannerRedirect(res, 'error', 'حداقل یک تصویر انتخاب کنید.')
+      if (!files.length) return bannerRedirect(res, 'error', 'دست‌کم یک تصویر انتخاب کنید.')
       const page = req.body.page === undefined ? 'about' : req.body.page
       if (!bannerPages.includes(page)) {
         await removeBannerFiles(files)
-        return bannerRedirect(res, 'error', 'صفحهٔ مقصد بنر نامعتبر است.')
+        return bannerRedirect(res, 'error', 'صفحهٔ بنر را انتخاب کنید.')
       }
       try {
         const valid = await Promise.all(files.map(validBannerImage))
         if (valid.some(value => !value)) {
           await removeBannerFiles(files)
-          return bannerRedirect(res, 'error', 'محتوای یکی از فایل‌ها با نوع تصویر مطابقت ندارد؛ هیچ بنری اضافه نشد.')
+          return bannerRedirect(res, 'error', 'قالب یکی از تصویرها با محتوای فایل یکسان نیست. هیچ بنری اضافه نشد.')
         }
         await Setting.findOneAndUpdate({}, {
           $push: { banners: { $each: files.map(file => ({ url: '/uploads/banners/' + file.filename, name: file.originalname, page })) } }
         }, { upsert: true, runValidators: true })
-        return bannerRedirect(res, 'success', 'بنرها با موفقیت اضافه شدند.')
+        return bannerRedirect(res, 'success', 'بنرها اضافه شدند.')
       } catch (error) {
         await removeBannerFiles(files)
-        return bannerRedirect(res, 'error', 'ذخیره بنرها انجام نشد؛ دوباره تلاش کنید.')
+        return bannerRedirect(res, 'error', 'بنرها ذخیره نشدند. دوباره تلاش کنید.')
       }
     })
   })
 
   app.post('/sw-admin/settings/banners/:id/page', requireAdminAuth, async (req, res) => {
     if (!/^[a-f\d]{24}$/i.test(req.params.id) || !bannerPages.includes(req.body.page)) {
-      return bannerRedirect(res, 'error', 'بنر یا صفحهٔ مقصد نامعتبر است.')
+      return bannerRedirect(res, 'error', 'بنر و صفحهٔ انتخابی را بررسی کنید.')
     }
     try {
       const setting = await Setting.findOneAndUpdate(
@@ -80,7 +80,7 @@ module.exports = function registerBanners(app, { Setting, uploadStorage, require
       )
       return bannerRedirect(res, setting ? 'success' : 'error', setting ? 'صفحهٔ نمایش بنر ذخیره شد.' : 'بنر پیدا نشد.')
     } catch (err) {
-      return bannerRedirect(res, 'error', 'ذخیره صفحهٔ نمایش بنر انجام نشد.')
+      return bannerRedirect(res, 'error', 'صفحهٔ بنر ذخیره نشد.')
     }
   })
 
@@ -97,7 +97,7 @@ module.exports = function registerBanners(app, { Setting, uploadStorage, require
       }
       return bannerRedirect(res, 'success', 'بنر حذف شد.')
     } catch (err) {
-      return bannerRedirect(res, 'error', 'حذف بنر انجام نشد؛ دوباره تلاش کنید.')
+      return bannerRedirect(res, 'error', 'بنر حذف نشد. دوباره تلاش کنید.')
     }
   })
 }

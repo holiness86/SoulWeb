@@ -38,7 +38,7 @@ function metadata(body, originalName) {
   function invalid(message) { throw Object.assign(new Error(message), { metadataError: true }) }
   for (const [field, max] of Object.entries({ title: 180, caption: 300, alt: 200, description: 500 })) {
     if (!Object.hasOwn(body, field)) continue
-    if (typeof body[field] !== 'string' || body[field].trim().length > max) invalid('طول یا قالب اطلاعات تصویر معتبر نیست.')
+    if (typeof body[field] !== 'string' || body[field].trim().length > max) invalid('طول و قالب اطلاعات تصویر را بررسی کنید.')
     values[field] = body[field].trim()
   }
   const name = body.originalName ?? body.filename
@@ -47,16 +47,16 @@ function metadata(body, originalName) {
         /[\\/:*?"<>|\u0000-\u001f]/.test(name) || /^\.+$/.test(name.trim())) invalid('نام فایل معتبر نیست.')
     const extension = path.extname(originalName)
     const inputExt = path.extname(name.trim())
-    if (inputExt && inputExt.toLowerCase() !== extension.toLowerCase()) invalid('پسوند فایل قابل تغییر نیست.')
+    if (inputExt && inputExt.toLowerCase() !== extension.toLowerCase()) invalid('پسوند فایل را تغییر ندهید.')
     values.originalName = name.trim() + (inputExt ? '' : extension)
-    if (values.originalName.length > 255) invalid('نام فایل بیش از حد طولانی است.')
+    if (values.originalName.length > 255) invalid('نام کوتاه‌تری برای فایل انتخاب کنید.')
   }
   return values
 }
 
 app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, async (req, res) => {
   try {
-    if (!req.file) return res.status(400).json({ message: 'فایل تصویر انتخاب نشده یا نوع فایل پشتیبانی نمی‌شود' })
+    if (!req.file) return res.status(400).json({ message: 'تصویری با یکی از قالب‌های مجاز انتخاب کنید' })
     const item = await actions.create(req, Media, {
       url: `/uploads/media/${req.file.filename}`,
       filename: req.file.filename,
@@ -70,7 +70,7 @@ app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, asyn
     if (req.file) await fs.promises.unlink(req.file.path).catch(() => {})
     if (err.metadataError) return res.status(400).json({ message: err.message })
     console.error('Media upload error:', err)
-    res.status(500).json({ message: 'خطا در ذخیره تصویر' })
+    res.status(500).json({ message: 'تصویر ذخیره نشد' })
   }
 })
 
@@ -78,20 +78,20 @@ app.patch('/sw-admin/api/media/:id', requireAdminAuth, async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: 'شناسه نامعتبر است' })
     const current = await Media.findById(req.params.id).select('originalName filename updatedAt').lean()
-    if (!current) return res.status(404).json({ message: 'رسانه پیدا نشد' })
+    if (!current) return res.status(404).json({ message: 'تصویر پیدا نشد' })
     const body = req.body || {}
     if (body.updatedAt && +new Date(body.updatedAt) !== +current.updatedAt) {
       return res.status(409).json({ message: 'این تصویر تغییر کرده است. کتابخانه را دوباره باز کنید.' })
     }
     const fields = metadata(body, current.originalName || current.filename)
-    if (!Object.keys(fields).length) return res.status(400).json({ message: 'فیلدی برای ویرایش ارسال نشده است.' })
+    if (!Object.keys(fields).length) return res.status(400).json({ message: 'تغییری برای ذخیره وجود ندارد.' })
     const item = await actions.change(req, Media, req.params.id, fields)
-    if (!item) return res.status(404).json({ message: 'رسانه پیدا نشد' })
+    if (!item) return res.status(404).json({ message: 'تصویر پیدا نشد' })
     res.json(item)
   } catch (err) {
     if (err.metadataError) return res.status(400).json({ message: err.message })
     console.error('Media update error:', err)
-    res.status(500).json({ message: 'خطا در ذخیره توضیحات رسانه' })
+    res.status(500).json({ message: 'توضیحات تصویر ذخیره نشد' })
   }
 })
 
@@ -99,7 +99,7 @@ app.get('/sw-admin/api/notifications', requireAdminAuth, require('../push').inbo
 
 app.post('/sw-admin/media/:id/delete', requireAdminAuth, async (req, res) => {
   if (await actions.used({ model: 'Media', key: req.params.id })) {
-    return res.status(409).render('admin/action-error', { error: 'تصویر در حال استفاده است یا از رسانه‌های اصلی سایت است.' })
+    return res.status(409).render('admin/action-error', { error: 'این تصویر در حال استفاده است یا از تصاویر اصلی سایت است.' })
   }
   // Keep the underlying file for undo and existing public URLs.
   await actions.remove(req, Media, req.params.id)

@@ -34,7 +34,7 @@ exports.contact = async (req, res) => {
         !Ticket.schema.path('department').enumValues.includes(department || 'general') ||
         (subject != null && (typeof subject !== 'string' || subject.length > 200)) ||
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return respond(400, 'نام، تلفن، ایمیل معتبر و متن پیام را وارد کنید.')
+      return respond(400, 'نام، شماره تماس، ایمیل و متن پیام را بررسی کنید.')
     }
     const projects = new Map([
       ['dedicated', 'توسعه اختصاصی'], ['ecommerce', 'فروشگاه آنلاین'],
@@ -64,9 +64,9 @@ exports.contact = async (req, res) => {
       colorVariant: 'warning'
     }).catch(error => console.warn('Ticket activity failed', error.name))
 
-    respond(200, 'پیام شما با موفقیت ثبت شد.')
+    respond(200, 'پیامتان ثبت شد.')
   } catch (err) {
-    respond(500, 'پیام ثبت نشد. لطفاً دوباره تلاش کنید.')
+    respond(500, 'پیام ثبت نشد. دوباره تلاش کنید.')
   }
 }
 

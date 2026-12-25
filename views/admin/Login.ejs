@@ -15,25 +15,25 @@
     <div class="lv-blob lv-blob-3"></div>
     <div class="lv-dots"></div>
 
-    <div class="lv-card lv-card-2"><i class="bi bi-shield-lock-fill" style="color:var(--ok);"></i> ورود مخصوص مدیران</div>
-    <div class="lv-card lv-card-1"><span class="lv-green-dot"></span> همه‌چیز در یک پنل</div>
+    <div class="lv-card lv-card-2"><i class="bi bi-shield-lock-fill" style="color:var(--ok);"></i> ورود اعضای تیم</div>
+    <div class="lv-card lv-card-1"><span class="lv-green-dot"></span> پیگیری کارهای تیم</div>
 
     <div class="lv-content">
       <div class="lv-logo fade-up fade-up-1">
         <%- include('../partials/brand', { panelIcon: true, onDark: true, decorative: true }) %>
         <div>
           <div class="lv-logo-text">سُل وب</div>
-          <div class="lv-logo-sub">پنل مدیریت حرفه‌ای</div>
+          <div class="lv-logo-sub">پنل مدیریت</div>
         </div>
       </div>
 
-      <h2 class="lv-title fade-up fade-up-2">مدیریت هوشمند <span>کسب‌وکار آنلاین</span></h2>
-      <p class="lv-desc fade-up fade-up-3">از مدیریت پروژه‌ها تا فاکتورها، همه‌چیز در یک پنل مدرن و سریع — طراحی‌شده برای تیم سُل وب.</p>
+      <h2 class="lv-title fade-up fade-up-2">پروژه‌ها و وظایف <span>تیم سُل وب</span></h2>
+      <p class="lv-desc fade-up fade-up-3">پیشرفت پروژه‌ها را ببینید، به تیکت‌ها پاسخ دهید و فاکتورها را پیگیری کنید.</p>
 
       <div class="lv-features fade-up fade-up-4">
-        <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-kanban-fill"></i></div>مدیریت کامل پروژه‌ها با کانبان</div>
-        <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-people-fill"></i></div>مدیریت مشتریان و تیکت‌ها در یک جا</div>
-        <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-bar-chart-line-fill"></i></div>گزارش‌ها و آمار عملکرد</div>
+        <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-kanban-fill"></i></div>پیگیری پروژه‌ها در تابلوی کانبان</div>
+        <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-people-fill"></i></div>اطلاعات مشتریان و تیکت‌ها</div>
+        <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-bar-chart-line-fill"></i></div>گزارش عملکرد</div>
         <div class="lv-feature"><div class="lv-feature-icon"><i class="bi bi-receipt"></i></div>صدور و مدیریت فاکتورها</div>
       </div>
     </div>
@@ -54,7 +54,7 @@
 
       <div class="login-header fade-up fade-up-1">
         <h1>خوش آمدید 👋</h1>
-        <p>برای ورود به پنل مدیریت، اطلاعات خود را وارد کنید</p>
+        <p>برای ورود، ایمیل و رمز عبورتان را وارد کنید</p>
       </div>
 
       <% if (locals.error) { %>
@@ -99,7 +99,7 @@
         </div>
 
         <button type="submit" class="btn-sol-sm login-submit fade-up fade-up-5">
-          <i class="bi bi-box-arrow-in-left" aria-hidden="true"></i> ورود به داشبورد
+          <i class="bi bi-box-arrow-in-left" aria-hidden="true"></i> ورود به پنل
         </button>
 
       </form>
@@ -127,7 +127,7 @@
     var show = pw.type === 'password';
     pw.type = show ? 'text' : 'password';
     eye.setAttribute('aria-pressed', String(show));
-    eye.setAttribute('aria-label', show ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور');
+    eye.setAttribute('aria-label', show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور');
     eye.firstElementChild.className = 'bi ' + (show ? 'bi-eye-slash' : 'bi-eye');
     pw.focus();
   });

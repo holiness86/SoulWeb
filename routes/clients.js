@@ -68,13 +68,13 @@ app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
 
     const notices = {
       error: {
-        name_required: 'نام مشتری الزامی است',
-        email_invalid: 'ایمیل واردشده معتبر نیست',
+        name_required: 'نام مشتری را وارد کنید',
+        email_invalid: 'نشانی ایمیل را بررسی کنید',
         email_taken: 'این ایمیل قبلاً برای مشتری دیگری ثبت شده است',
-        category_invalid: 'دسته‌بندی انتخاب‌شده معتبر نیست',
+        category_invalid: 'دسته‌بندی را دوباره انتخاب کنید',
         client_missing: 'مشتری پیدا نشد',
-        client_has_records: 'این مشتری در پروژه، فاکتور یا محتوای دیگری استفاده شده؛ برای حفظ ارتباط داده‌ها او را غیرفعال کنید',
-        save_failed: 'ذخیره اطلاعات مشتری انجام نشد'
+        client_has_records: 'این مشتری به پروژه، فاکتور یا محتوای دیگری مرتبط است. به‌جای حذف، او را غیرفعال کنید',
+        save_failed: 'اطلاعات مشتری ذخیره نشد'
       }
     }
 
@@ -167,7 +167,7 @@ app.get('/sw-admin/clients/export' , requireAdminAuth , async (req, res) => {
       return `"${text.replace(/"/g, '""')}"`
     }
     const rows = [[
-      'نام', 'شرکت', 'ایمیل', 'تلفن', 'دسته‌بندی', 'آدرس', 'یادداشت', 'وضعیت', 'تاریخ ثبت'
+      'نام', 'شرکت', 'ایمیل', 'تلفن', 'دسته‌بندی', 'نشانی', 'یادداشت', 'وضعیت', 'تاریخ ثبت'
     ]]
     clients.forEach(client => rows.push([
       client.name,
@@ -242,7 +242,7 @@ app.post('/clients/:id', requireAdminAuth, actions.notices, async (req, res) => 
     const { name, company, email, phone, address, notes } = req.body;
 
     if (!name || !name.trim()) {
-      return res.redirect('/sw-admin/clients?error=نام مشتری الزامی است');
+      return res.redirect('/sw-admin/clients?error=نام مشتری را وارد کنید');
     }
 
     const updateData = {
@@ -270,7 +270,7 @@ app.post('/clients/:id', requireAdminAuth, actions.notices, async (req, res) => 
       return res.redirect('/sw-admin/clients?error=مشتری پیدا نشد');
     }
 
-    res.redirect('/sw-admin/clients?success=اطلاعات مشتری با موفقیت به‌روزرسانی شد');
+    res.redirect('/sw-admin/clients?success=اطلاعات مشتری به‌روز شد');
   } catch (err) {
     console.error('Edit client error:', err);
 
@@ -278,7 +278,7 @@ app.post('/clients/:id', requireAdminAuth, actions.notices, async (req, res) => 
       return res.redirect('/sw-admin/clients?error=این ایمیل قبلاً برای مشتری دیگری ثبت شده');
     }
 
-    res.redirect('/sw-admin/clients?error=خطا در به‌روزرسانی اطلاعات مشتری');
+    res.redirect('/sw-admin/clients?error=تغییرات مشتری ذخیره نشد');
   }
 });
 

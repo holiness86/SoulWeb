@@ -36,10 +36,10 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
     const cleanTitle = typeof title === 'string' ? title.trim() : ''
     const creator = req.session.user.id
     const assignedTo = req.body.assignedTo ?? creator
-    if (!res.locals.manageAccounts && assignedTo !== creator) return respondError(403, 'ارجاع وظیفه به دیگران فقط برای مدیر مجاز است')
+    if (!res.locals.manageAccounts && assignedTo !== creator) return respondError(403, 'فقط مدیر می‌تواند وظیفه را به دیگران واگذار کند')
 
-    if (!cleanTitle) return respondError(400, 'عنوان وظیفه الزامی است')
-    if (cleanTitle.length > 140) return respondError(400, 'عنوان وظیفه نباید بیشتر از ۱۴۰ نویسه باشد')
+    if (!cleanTitle) return respondError(400, 'عنوان وظیفه را وارد کنید')
+    if (cleanTitle.length > 140) return respondError(400, 'عنوان وظیفه را در حداکثر ۱۴۰ نویسه بنویسید')
     if (typeof assignedTo !== 'string' || !mongoose.isObjectIdOrHexString(assignedTo) ||
         !await User.exists({ _id: assignedTo, ...eligibleAssignee })) return respondError(400, 'مسئول انتخاب‌شده معتبر نیست')
 
@@ -58,7 +58,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
           parsedDueDate = jalaliDueDate.locale('en').toDate()
         }
       }
-      if (!parsedDueDate || Number.isNaN(parsedDueDate.getTime())) return respondError(400, 'تاریخ موعد معتبر نیست')
+      if (!parsedDueDate || Number.isNaN(parsedDueDate.getTime())) return respondError(400, 'تاریخ را بررسی کنید')
     }
 
     let projectId = null
@@ -96,7 +96,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
     res.redirect('/sw-admin/tasks')
   } catch (err) {
     console.error('Task create error:', err)
-    respondError(500, 'خطا در ثبت وظیفه؛ لطفاً دوباره تلاش کنید')
+    respondError(500, 'وظیفه ثبت نشد. دوباره تلاش کنید')
   }
 })
 

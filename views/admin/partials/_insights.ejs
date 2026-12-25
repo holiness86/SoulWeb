@@ -43,7 +43,7 @@
     </article>
     <article class="dash-panel">
       <h3>وضعیت فعلی <b>کل <%= number(total) %></b></h3>
-      <p class="insight-caption"><%= focusLabel ? focusLabel + ' · ' + number(pending) + ' مورد' : 'تفکیک فایل‌ها بر اساس نوع' %></p>
+      <p class="insight-caption"><%= focusLabel ? focusLabel + ' · ' + number(pending) + ' مورد' : 'فایل‌ها به تفکیک نوع' %></p>
       <div class="insight-groups">
         <% if (!total) { %><p class="set-desc">هنوز موردی ثبت نشده است.</p><% } %>
         <% for (const group of groups) { %>
@@ -62,12 +62,12 @@
       </div>
       <% if (total) { %>
         <label class="sw-search"><i class="bi bi-search" aria-hidden="true"></i>
-          <input type="search" aria-label="جستجو در ردیف‌های جدول" placeholder="جستجو در این جدول…" autocomplete="off" data-insight-search>
+          <input type="search" aria-label="جست‌وجو در جدول" placeholder="جست‌وجو در این جدول…" autocomplete="off" data-insight-search>
         </label>
       <% } %>
       <a class="panel-action" href="/sw-admin/<%= page %>">مشاهدهٔ همه <i class="bi bi-arrow-left"></i></a>
     </div>
-    <% if (!total) { %><p class="sw-empty">در این بخش هنوز داده‌ای برای نمایش وجود ندارد.</p><% } else { %>
+    <% if (!total) { %><p class="sw-empty">هنوز اطلاعاتی برای نمایش نداریم.</p><% } else { %>
     <div class="table-responsive">
       <table class="table align-middle mb-0" aria-label="<%= accessPages[page] %>">
         <thead><tr><th><%= finance ? 'شماره فاکتور' : 'عنوان' %></th>

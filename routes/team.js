@@ -12,7 +12,7 @@ const teamPath = '/sw-admin/team'
 app.use(teamPath, requireAdminAuth, async (req, res, next) => {
   req.session.teamToken ||= randomUUID()
   if (req.method === 'POST' && req.body?.token !== req.session.teamToken) {
-    return res.status(403).send('فرم منقضی شده است. صفحه را دوباره باز کنید.')
+    return res.status(403).send('مهلت ارسال فرم تمام شده است. صفحه را دوباره باز کنید.')
   }
   res.locals.teamToken = req.session.teamToken
   res.locals.safeImage = TeamMember.safeImage
@@ -52,11 +52,11 @@ function teamFields(body) {
   }
   const rows = value => {
     if (value === undefined) return []
-    if (!Array.isArray(value) || value.length > 20) throw new Error('در هر بخش حداکثر ۲۰ ردیف مجاز است.')
+    if (!Array.isArray(value) || value.length > 20) throw new Error('در هر بخش تا ۲۰ ردیف اضافه کنید.')
     return value.map(scalar)
   }
   const titles = rows(body.contactTitle), icons = rows(body.contactIcon), values = rows(body.contactValue)
-  if (titles.length !== icons.length || titles.length !== values.length) throw new Error('اطلاعات راه ارتباطی ناقص است.')
+  if (titles.length !== icons.length || titles.length !== values.length) throw new Error('اطلاعات راه ارتباطی را کامل کنید.')
   const contacts = titles.map((title, i) => ({ title, icon: icons[i], value: values[i] }))
   return {
     name: scalar(body.name), position: scalar(body.position), bio: scalar(body.bio),
@@ -81,14 +81,14 @@ async function saveTeamMember(req, res) {
     return invalid('برای تصویر، نشانی وب یا مسیر تصویر در سایت را وارد کنید.')
   }
   if (!/^\d+$/.test(fields.order) || !Number.isSafeInteger(Number(fields.order))) {
-    return invalid('ترتیب نمایش باید یک عدد صحیح نامنفی باشد.')
+    return invalid('برای ترتیب نمایش، صفر یا یک عدد صحیح مثبت وارد کنید.')
   }
   member.set({ ...fields, image: fields.image || (removeImage ? '' : member.image) })
   try {
     await actions.save(req, member)
   } catch (err) {
     if (err.name !== 'ValidationError') throw err
-    const error = 'نام و سمت، طول فیلدها و اطلاعات راه‌های ارتباطی را بررسی کنید. هر راه ارتباطی به عنوان، نام آیکون معتبر و مقدار نیاز دارد.'
+    const error = 'نام، سمت و طول متن‌ها را بررسی کنید. برای هر راه ارتباطی، عنوان، نام آیکن معتبر و نشانی یا شماره را وارد کنید.'
     return invalid(error)
   }
   res.redirect(303, teamPath)

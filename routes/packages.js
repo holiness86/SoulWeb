@@ -61,7 +61,7 @@ app.post('/sw-admin/reviews/save', requireAdminAuth, async (req, res) => {
     const { id, name, company, text } = req.body
     const rating = Number(req.body.rating)
     if (!String(name || '').trim() || !String(text || '').trim() || String(text).length > 1000 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-      return res.status(400).send('نام، متن نظر و امتیاز معتبر لازم است')
+      return res.status(400).send('نام، متن نظر و امتیاز را بررسی کنید')
     }
     let client = await Client.findOne({ name: String(name).trim(), company: String(company || '').trim() })
     if (!client) client = await Client.create({ name: String(name).trim(), company: String(company || '').trim() })
@@ -102,14 +102,14 @@ app.post('/sw-admin/reviews/:id/status', requireAdminAuth, async (req, res) => {
     res.json({ success: true, isApproved: review.isApproved, isPublished: review.isPublished })
   } catch (err) {
     console.error('Review status error:', err)
-    res.status(500).json({ success: false, message: 'خطا در تغییر وضعیت نظر' })
+    res.status(500).json({ success: false, message: 'وضعیت نظر تغییر نکرد' })
   }
 })
 
 app.post('/sw-admin/reviews/:id/delete', requireAdminAuth, async (req, res) => {
   try {
 
-    if (!await actions.remove(req, Review, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
+    if (!await actions.remove(req, Review, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
     res.redirect('/sw-admin/reviews')
   } catch (err) {
     res.status(500).render('500')
@@ -154,7 +154,7 @@ app.post('/sw-admin/packages/:id/delete' , requireAdminAuth , async (req,res)=>{
 
 try{
 
-    if (!await actions.remove(req, Package, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
+    if (!await actions.remove(req, Package, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
 
 res.redirect('/sw-admin/packages')
 

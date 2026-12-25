@@ -59,7 +59,7 @@ app.post('/sw-admin/invoices/:id/status', requireAdminAuth, async (req, res) => 
     }
 
     if (!(flow[invoice.status] || []).includes(status)) {
-      return res.status(400).json({ success: false, message: 'این تغییر وضعیت مجاز نیست' })
+      return res.status(400).json({ success: false, message: 'نمی‌توانید فاکتور را به این وضعیت تغییر دهید' })
     }
 
     invoice.status = status
@@ -69,7 +69,7 @@ app.post('/sw-admin/invoices/:id/status', requireAdminAuth, async (req, res) => 
     res.json({ success: true, status: invoice.status })
   } catch (err) {
     console.error('Invoice status error:', err)
-    res.status(500).json({ success: false, message: 'خطا در تغییر وضعیت فاکتور' })
+    res.status(500).json({ success: false, message: 'وضعیت فاکتور تغییر نکرد' })
   }
 })
 
@@ -258,7 +258,8 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
 
           body {
             margin: 0;
-            padding: 32px;
+            padding: 20px;
+            overflow-wrap: anywhere;
             direction: rtl;
             font-family: var(--font-primary);
             color: var(--color-text-primary);
@@ -269,7 +270,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             width: 100%;
             border: 1px solid var(--color-border);
             border-radius: 18px;
-            padding: 28px;
+            padding: 20px;
           }
 
           .header {
@@ -283,21 +284,21 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
 
           .brand h1 {
             margin: 0 0 8px;
-            font-size: 26px;
+            font-size: var(--type-brand);
             color: var(--accent);
           }
 
           .brand p {
             margin: 0;
             color: var(--color-text-muted);
-            font-size: 13px;
+            font-size: var(--type-label);
           }
 
           .invoice-meta {
             text-align: left;
             direction: rtl;
-            font-size: 13px;
-            line-height: 1.9;
+            font-size: var(--type-label);
+            line-height:var(--leading-body);
           }
 
           .section {
@@ -305,7 +306,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
           }
 
           .section-title {
-            font-size: 15px;
+            font-size: var(--type-body);
             font-weight: 700;
             margin-bottom: 10px;
             color: var(--color-text-primary);
@@ -330,7 +331,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             gap: 16px;
             padding: 8px 0;
             border-bottom: 1px dashed var(--color-border);
-            font-size: 13px;
+            font-size: var(--type-label);
           }
 
           .row:last-child {
@@ -356,14 +357,14 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             background: var(--tint);
             color: var(--accent);
             padding: 12px;
-            font-size: 13px;
+            font-size: var(--type-label);
             text-align: right;
             border: 1px solid var(--color-border);
           }
 
           td {
             padding: 12px;
-            font-size: 13px;
+            font-size: var(--type-label);
             border: 1px solid var(--color-border);
           }
 
@@ -371,6 +372,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             margin-top: 24px;
             margin-right: auto;
             width: 320px;
+            max-width: 100%;
             border: 1px solid var(--color-border);
             border-radius: 14px;
             overflow: hidden;
@@ -381,7 +383,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             justify-content: space-between;
             padding: 14px 16px;
             background: var(--tint);
-            font-size: 15px;
+            font-size: var(--type-body);
             font-weight: 700;
             color: var(--accent);
           }
@@ -391,7 +393,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
             padding-top: 18px;
             border-top: 1px solid var(--color-border);
             color: var(--color-text-muted);
-            font-size: 12px;
+            font-size: var(--type-label);
             text-align: center;
           }
         </style>
@@ -469,7 +471,7 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
           </div>
 
           <div class="footer">
-            این فاکتور به‌صورت سیستمی تولید شده است.
+            این فاکتور به‌صورت خودکار صادر شده است.
           </div>
         </div>
       </body>
@@ -581,7 +583,7 @@ app.get('/sw-admin/clients/:clientId/projects' , requireAdminAuth , async (req, 
   } catch (err) {
     console.error('Client projects fetch error:', err)
     res.status(500).json({
-      message: 'خطا در دریافت پروژه‌های مشتری'
+      message: 'پروژه‌های مشتری بارگذاری نشدند'
     })
   }
 })
@@ -601,7 +603,7 @@ app.post('/sw-admin/invoices/add' , requireAdminAuth , async (req, res) => {
     } = req.body
 
     if (!client) {
-      return res.status(400).send('انتخاب مشتری الزامی است')
+      return res.status(400).send('مشتری را انتخاب کنید')
     }
 
     if (!mongoose.Types.ObjectId.isValid(client)) {
@@ -627,7 +629,7 @@ app.post('/sw-admin/invoices/add' , requireAdminAuth , async (req, res) => {
       }).lean()
 
       if (!foundProject) {
-        return res.status(400).send('پروژه انتخاب‌شده متعلق به این مشتری نیست')
+        return res.status(400).send('پروژه‌ای از همین مشتری انتخاب کنید')
       }
     }
 
@@ -671,10 +673,10 @@ const parsedIssueDate = normalizeDate(issue_date)
 const parsedDueDate   = normalizeDate(due_date)
 
 if (issue_date && !parsedIssueDate) {
-  return res.status(400).send('تاریخ صدور نامعتبر است')
+  return res.status(400).send('تاریخ صدور را بررسی کنید')
 }
 if (due_date && !parsedDueDate) {
-  return res.status(400).send('تاریخ سررسید نامعتبر است')
+  return res.status(400).send('تاریخ سررسید را بررسی کنید')
 }
 
 const createdInvoice = await actions.create(req, Invoice, {

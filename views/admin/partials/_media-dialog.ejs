@@ -5,11 +5,11 @@
   </header>
   <div role="tablist" aria-label="بخش‌های کتابخانه رسانه" class="media-tabs">
     <button type="button" role="tab" id="images-tab" aria-controls="images-panel">کتابخانه تصاویر</button>
-    <button type="button" role="tab" id="upload-tab" aria-controls="upload-panel">آپلود تصویر</button>
+    <button type="button" role="tab" id="upload-tab" aria-controls="upload-panel">بارگذاری تصویر</button>
   </div>
   <section id="images-panel" role="tabpanel" aria-labelledby="images-tab">
     <label class="sw-field"><span class="sol-label">جست‌وجوی تصاویر</span>
-      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="نام فایل، عنوان، متن جایگزین یا توضیحات"></span>
+      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-search placeholder="نام فایل، عنوان یا توضیحات"></span>
     </label>
     <div class="media-choices" data-grid role="group" aria-label="تصاویر کتابخانه"></div>
     <button type="button" class="btn-ghost-sm mt-2" data-more hidden>نمایش تصاویر بیشتر</button>
@@ -31,11 +31,11 @@
     </div>
     <label class="file-drop">
       <i class="bi bi-cloud-upload" aria-hidden="true"></i>
-      <span>فایل را اینجا رها کنید یا برای انتخاب کلیک کنید</span>
+      <span>تصویر را اینجا رها کنید یا از دستگاهتان انتخاب کنید</span>
       <small id="upload-hint"></small>
-      <input type="file" id="media-upload" aria-label="آپلود تصویر" aria-describedby="upload-hint upload-error">
+      <input type="file" id="media-upload" aria-label="بارگذاری تصویر" aria-describedby="upload-hint upload-error">
     </label>
-    <progress data-progress max="100" aria-label="پیشرفت آپلود" hidden></progress>
+    <progress data-progress max="100" aria-label="پیشرفت بارگذاری" hidden></progress>
     <p class="file-error" role="alert" id="upload-error"></p>
   </section>
   <footer class="media-dialog-foot">

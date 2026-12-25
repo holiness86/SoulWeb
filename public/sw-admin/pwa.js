@@ -29,7 +29,7 @@
     const message = document.createElement('p')
     message.id = 'install-instructions'
     if (!window.isSecureContext) message.textContent = 'برای نصب، نشانی سایت را با HTTPS باز کنید.'
-    else if (registrationFailed) message.textContent = 'آماده‌سازی برنامه انجام نشد. اتصال را بررسی و صفحه را دوباره بارگذاری کنید.'
+    else if (registrationFailed) message.textContent = 'برنامه آماده نشد. اتصال را بررسی کنید و صفحه را دوباره باز کنید.'
     else if (ios) message.textContent = 'در Safari روی دکمهٔ اشتراک‌گذاری بزنید، «افزودن به صفحهٔ اصلی» (Add to Home Screen) و سپس «افزودن» را انتخاب کنید.'
     else message.textContent = 'از منوی مرورگر «نصب برنامه» یا «افزودن به صفحهٔ اصلی» را انتخاب کنید. اگر این گزینه را نمی‌بینید، نصب قبلی برنامه را بررسی کنید یا سایت را در Chrome یا Edge باز کنید.'
     const close = document.createElement('button')
@@ -95,7 +95,7 @@
   let dialog
   function state(message) {
     if (note) note.textContent = message
-    if (pref) pref.textContent = localStorage.getItem(key) === 'on' ? 'قطع اعلان دستگاه' : 'فعال‌سازی اعلان دستگاه'
+    if (pref) pref.textContent = localStorage.getItem(key) === 'on' ? 'خاموش کردن اعلان‌ها' : 'روشن کردن اعلان‌ها'
   }
   async function sync(enable) {
     if (syncing) return
@@ -131,9 +131,9 @@
         if (!enable) await subscription.unsubscribe()
       }
       localStorage.setItem(key, enable ? 'on' : 'off')
-      state(enable ? 'اعلان‌های مرتبط با حساب شما فعال است.' : 'اعلان دستگاه قطع است.')
+      state(enable ? 'اعلان‌های حسابتان روشن است.' : 'اعلان‌های این دستگاه خاموش است.')
     } catch {
-      const message = 'اتصال اعلان‌ها برقرار نشد. اینترنت و مجوز اعلان را بررسی کنید.'
+      const message = 'اعلان‌ها فعال نشدند. اینترنت و اجازهٔ ارسال اعلان را بررسی کنید.'
       state(message)
       if (!note && !dialog?.open && !enable) window.alert(message)
       if (dialog?.open) {
@@ -153,14 +153,14 @@
       state('اجازهٔ اعلان در تنظیمات دستگاه غیرفعال است.')
       return
     }
-    if (saved === 'off') return state('اعلان دستگاه قطع است.')
+    if (saved === 'off') return state('اعلان‌های این دستگاه خاموش است.')
     if (Notification.permission === 'granted' && (standalone || saved === 'on')) return sync(true)
     if (saved === 'on' && Notification.permission !== 'granted') localStorage.removeItem(key)
     if (!standalone || dialog?.open || sessionStorage.getItem(key)) return
     dialog = document.createElement('dialog')
     dialog.className = 'sw-install-help panel-prompt'
     dialog.setAttribute('aria-labelledby', 'panel-prompt-title')
-    dialog.innerHTML = '<img src="/sw-admin/icon-192.png?v=4" width="64" height="64" alt=""><h2 id="panel-prompt-title">اعلان‌های پنل را دریافت کنید</h2><p>رویدادهای مربوط به نقش شما و موعد وظایفتان روی این دستگاه نمایش داده می‌شوند.</p><button class="sw-install" type="button">اجازهٔ اعلان</button> <button class="btn-ghost-sm" type="button">فعلاً نه</button>'
+    dialog.innerHTML = '<img src="/sw-admin/icon-192.png?v=4" width="64" height="64" alt=""><h2 id="panel-prompt-title">اعلان‌های پنل را دریافت کنید</h2><p>رویدادهای مرتبط با نقش شما و موعد وظایفتان را روی این دستگاه می‌بینید.</p><button class="sw-install" type="button">اجازهٔ اعلان</button> <button class="btn-ghost-sm" type="button">فعلاً نه</button>'
     dialog.querySelector('button').onclick = () => sync(true).then(() => {
       if (Notification.permission !== 'granted') dialog.close()
     })

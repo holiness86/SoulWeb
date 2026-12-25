@@ -27,7 +27,7 @@ app.post('/sw-admin/tickets/:id/assignedTo', requireAdminAuth, async (req, res) 
   const selected = req.body?.assignedTo
   if (typeof selected !== 'string' || !selected) return res.sendStatus(400)
   const assignedTo = await responsible(null, selected)
-  if (!assignedTo) return res.status(400).json({ success: false, message: 'مسئول انتخاب‌شده مجوز رسیدگی ندارد.' })
+  if (!assignedTo) return res.status(400).json({ success: false, message: 'مسئول انتخابی به این تیکت دسترسی ندارد.' })
   const ticket = await actions.change(req, Ticket, req.params.id, { assignedTo })
   if (!ticket) return res.sendStatus(404)
   await push.ticket(ticket, 'تیکت به شما واگذار شد', 'assigned:' + ticket.__v)
@@ -57,13 +57,13 @@ const patchTicket = (field, allowed, errMsg) => async (req, res) => {
   }
 }
 
-app.post('/sw-admin/tickets/:id/status', requireAdminAuth, patchTicket('status', ['open', 'pending', 'closed'], 'خطا در تغییر وضعیت تیکت'))
-app.post('/sw-admin/tickets/:id/priority', requireAdminAuth, patchTicket('priority', ['urgent', 'medium', 'low'], 'خطا در تغییر اولویت تیکت'))
+app.post('/sw-admin/tickets/:id/status', requireAdminAuth, patchTicket('status', ['open', 'pending', 'closed'], 'وضعیت تیکت تغییر نکرد'))
+app.post('/sw-admin/tickets/:id/priority', requireAdminAuth, patchTicket('priority', ['urgent', 'medium', 'low'], 'اولویت تیکت تغییر نکرد'))
 
 app.post('/sw-admin/tickets/:id/reply', requireAdminAuth, async (req, res) => {
   try {
     const body = typeof req.body.body === 'string' ? req.body.body.trim() : ''
-    if (!body) return res.status(400).json({ success: false, message: 'متن پاسخ نمی‌تواند خالی باشد' })
+    if (!body) return res.status(400).json({ success: false, message: 'متن پاسخ را بنویسید' })
 
     const ticket = await Ticket.findById(req.params.id)
     if (!ticket) return res.status(404).json({ success: false, message: 'تیکت پیدا نشد' })
@@ -81,7 +81,7 @@ app.post('/sw-admin/tickets/:id/reply', requireAdminAuth, async (req, res) => {
     })
   } catch (err) {
     console.error('Ticket reply error:', err)
-    res.status(500).json({ success: false, message: 'خطا در ارسال پاسخ' })
+    res.status(500).json({ success: false, message: 'پاسخ ارسال نشد' })
   }
 })
 app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
@@ -89,7 +89,7 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
     const { client, name, email, subject, body, department, priority } = req.body
 
     if (!subject || !subject.trim() || !body || !body.trim()) {
-      return res.redirect('/sw-admin/tickets?error=موضوع و متن تیکت الزامی است')
+      return res.redirect('/sw-admin/tickets?error=موضوع و متن تیکت را بنویسید')
     }
 
     let requester = { requesterName: name, requesterEmail: email, requesterPhone: '' }
@@ -129,16 +129,16 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       colorVariant: 'warning'
     })
 
-    res.redirect('/sw-admin/tickets?success=تیکت با موفقیت ایجاد شد#' + ticket._id)
+    res.redirect('/sw-admin/tickets?success=تیکت ثبت شد#' + ticket._id)
   } catch (err) {
     console.error('Ticket create error:', err)
-    res.redirect('/sw-admin/tickets?error=خطا در ایجاد تیکت')
+    res.redirect('/sw-admin/tickets?error=تیکت ثبت نشد')
   }
 })
 app.post('/sw-admin/tickets/:id/delete', requireAdminAuth, async (req, res) => {
   try {
 
-    if (!await actions.remove(req, Ticket, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
+    if (!await actions.remove(req, Ticket, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
     res.redirect('/sw-admin/tickets')
   } catch (err) {
     res.status(500).render('500')

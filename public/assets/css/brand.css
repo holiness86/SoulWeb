@@ -38,6 +38,52 @@
 :root, html[data-bs-theme] {
   color-scheme: dark;
   font-synthesis: none;
+  --type-caption: .8125rem;
+  --type-label: .875rem;
+  --type-secondary: .9375rem;
+  --type-body: 1rem;
+  --type-emphasis: 1.0625rem;
+  --type-lead: 1.125rem;
+  --type-title: 1.25rem;
+  --type-subheading: 1.375rem;
+  --type-heading: 1.5rem;
+  --type-brand: 1.625rem;
+  --type-feature: 1.75rem;
+  --type-mobile-title: 1.875rem;
+  --type-section: 2rem;
+  --type-display: 2.5rem;
+  --type-score: 2.8125rem;
+  --type-jumbo: 3rem;
+  --type-symbol: 4rem;
+  --type-error: clamp(3rem, 8vw, 5.5rem);
+  --type-h1: clamp(1.75rem, 1.375rem + 1.5vw, 2.5rem);
+  --type-h2: clamp(1.5rem, 1.325rem + .9vw, 2rem);
+  --type-h3: clamp(1.25rem, 1.3rem + .6vw, 1.75rem);
+  --type-hero: clamp(2.3rem, 3.8vw, 3.55rem);
+  --type-home-heading: clamp(1.8rem, 2.7vw, 2.55rem);
+  --type-mobile-hero: clamp(2rem, 7vw, 3rem);
+  --type-page: clamp(1.95rem, 4vw, 3.3rem);
+  --type-login: clamp(1.7rem, 2.5vw, 2.4rem);
+  --type-intro: clamp(1rem, 1.7vw, 1.18rem);
+  --type-article: clamp(1rem, 1.6vw, 1.125rem);
+  --leading-body: 1.8;
+  --leading-label: 1.6;
+  --leading-heading: 1.45;
+  --touch-size: max(44px, 2.75rem);
+  --sw-t-xs: var(--type-label);
+  --sw-t-sm: var(--type-secondary);
+  --sw-t-md: var(--type-body);
+  --sw-t-lg: var(--type-title);
+  --sw-t-xl: var(--type-heading);
+  --sw-t-2xl: var(--type-section);
+  --bs-body-font-size: var(--type-body);
+  --bs-body-line-height: var(--leading-body);
+  --bs-btn-font-size: var(--type-body);
+  --bs-nav-link-font-size: var(--type-secondary);
+  --bs-dropdown-font-size: var(--type-secondary);
+  --bs-pagination-font-size: var(--type-secondary);
+  --bs-tooltip-font-size: var(--type-label);
+  --bs-badge-font-size: var(--type-label);
   --font-primary: "Kalameh";
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m2 5 6 6 6-6' fill='none' stroke='%238dbdff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --font-mono: var(--font-primary);
@@ -345,4 +391,36 @@ body :is(.btn, .pg-btn, .home-button)[aria-disabled="true"] {
   border-color: var(--color-border) !important;
   box-shadow: none !important;
   cursor: not-allowed;
+}
+
+h1, .h1 { font-size:var(--type-h1); }
+h2, .h2 { font-size:var(--type-h2); }
+h3, .h3 { font-size:var(--type-h3); }
+h4, .h4 { font-size:var(--type-heading); }
+h5, .h5 { font-size:var(--type-title); }
+h6, .h6 { font-size:var(--type-body); }
+.fs-3 { font-size:var(--type-h3) !important; }
+.display-2 { font-size:var(--type-error); }
+body { font-size:var(--type-body);line-height:var(--leading-body);letter-spacing:0; }
+:where(p,blockquote,li,dt,dd,figcaption) { overflow-wrap:anywhere; }
+p, blockquote, .article-body li { line-height:var(--leading-body); }
+body :is(.alert, .toast-body, .modal-body) { font-size:var(--type-body);line-height:var(--leading-body); }
+body .tooltip-inner { font-size:var(--type-label);line-height:var(--leading-label);overflow-wrap:anywhere; }
+small, .small, .form-text, .invalid-feedback, .valid-feedback, .text-body-secondary, kbd, code, pre { font-size:var(--type-label); }
+sub, sup { font-size:var(--type-caption); }
+label, legend, .form-label, .form-check-label, .input-group-text { font-size:var(--type-secondary);line-height:var(--leading-label); }
+.btn, .form-control, .form-select { --bs-btn-font-size:var(--type-body);font-size:var(--type-body); }
+.btn-sm, .dropdown-menu, .pagination, .nav, .table, .popover { font-size:var(--type-secondary); }
+.dropdown-menu { --bs-dropdown-font-size:var(--type-secondary); }
+.nav { --bs-nav-link-font-size:var(--type-secondary); }
+.pagination { --bs-pagination-font-size:var(--type-secondary); }
+.tooltip { --bs-tooltip-font-size:var(--type-label); }
+.badge { --bs-badge-font-size:var(--type-label); }
+:where(button,select,textarea,input:not([type=hidden],[type=radio],[type=checkbox],[type=range],[type=color]),.btn,[role=button],summary,.page-link,.dropdown-item) { min-height:var(--touch-size); }
+:where(button,.btn,[role=button],summary,.page-link) { min-width:var(--touch-size); }
+:where(button, .btn, [role=button]) { overflow-wrap:anywhere;line-height:var(--leading-label); }
+:where(input,textarea,select,button)::placeholder { font-size:inherit; }
+:where(h1,h2,h3,h4,h5,h6) { overflow-wrap:anywhere; }
+@media (max-width: 991.98px), (pointer:coarse) {
+  body :is(input:not([type="checkbox"],[type="radio"],[type="hidden"]),textarea,select,[contenteditable="true"]) { font-size:var(--type-body) !important; }
 }

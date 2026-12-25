@@ -27,7 +27,7 @@ for (const [section, form] of Object.entries(forms)) {
   router.post(base + '/:id/update', requireAdminAuth, load, async (req, res) => {
     const { record } = res.locals
     const input = req.body?.[form.field]
-    const reject = () => res.status(422).render('admin/edit', { error: 'مقادیر فرم را بررسی کنید.' })
+    const reject = () => res.status(422).render('admin/edit', { error: 'اطلاعات فرم را بررسی کنید.' })
     if (typeof input !== 'string' || input.length > form.max || (!input.trim() && section !== 'invoices')) return reject()
     record[form.field] = input.trim()
     if (section === 'tasks') {

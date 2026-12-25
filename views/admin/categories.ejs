@@ -2,11 +2,11 @@
 <% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
 <section class="dash-panel p-4">
   <form method="post" action="/sw-admin/settings/categories" class="d-flex flex-wrap gap-3 mb-4">
-    <label>نوع<select class="sol-select" name="type">
+    <label>نوع دسته<select class="sol-select" name="type">
       <% for (const [value,label] of Object.entries(types)) { %><option value="<%= value %>"><%= label %></option><% } %>
     </select></label>
-    <label>عنوان<input class="sol-input" required name="title" maxlength="15"></label>
-    <button class="btn-sol-sm align-self-end">افزودن دسته</button>
+    <label>عنوان دسته<input class="sol-input" required name="title" maxlength="15"></label>
+    <button class="btn-sol-sm align-self-end">ثبت دسته</button>
   </form>
   <% for (const item of categories) { const url = '/sw-admin/settings/categories/' + item._id %>
     <div class="d-flex flex-wrap gap-3 align-items-center border-top py-3">
@@ -14,7 +14,7 @@
         <label><%= types[item.type] %><input class="sol-input" name="title" required maxlength="15" value="<%= item.title %>"></label>
         <button class="btn-ghost-sm">ذخیره</button>
       </form>
-      <form method="post" action="<%= url %>/delete" data-sw-confirm="دسته حذف شود؟"><button class="btn-ghost-sm text-danger">حذف</button></form>
+      <form method="post" action="<%= url %>/delete" data-sw-confirm="این دسته حذف شود؟"><button class="btn-ghost-sm text-danger">حذف</button></form>
     </div>
   <% } %>
 </section>

@@ -70,7 +70,7 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
     } = req.body
 
     if (!title || !String(title).trim() || !client || !category) {
-      return res.status(400).send('نام پروژه، مشتری و نوع پروژه الزامی هستند')
+      return res.status(400).send('نام پروژه را بنویسید و مشتری و نوع پروژه را انتخاب کنید')
     }
 
     if (!mongoose.Types.ObjectId.isValid(req.params.id) ||
@@ -87,17 +87,17 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       String(current.category) === category || Category.exists({ _id: category, type: 'service', isActive: true })
     ])
     if (!validClient || !validCategory) {
-      return res.status(400).send('مشتری یا نوع پروژه انتخاب‌شده معتبر نیست')
+      return res.status(400).send('مشتری و نوع پروژه را دوباره بررسی کنید')
     }
 
     const parsedStartDate = normalizeDate(startDate)
     const parsedDeadline  = normalizeDate(deadline)
 
     if (startDate && !parsedStartDate) {
-      return res.status(400).send('تاریخ شروع نامعتبر است')
+      return res.status(400).send('تاریخ شروع را بررسی کنید')
     }
     if (deadline && !parsedDeadline) {
-      return res.status(400).send('تاریخ ددلاین نامعتبر است')
+      return res.status(400).send('مهلت تحویل را بررسی کنید')
     }
 
     const updatedProject = await actions.change(req, Project, req.params.id, {
@@ -124,7 +124,7 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
 app.post('/sw-admin/projects/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
 
-    if (!await actions.remove(req, Project, req.params.id)) return res.status(404).send('رکورد پیدا نشد.')
+    if (!await actions.remove(req, Project, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
     res.redirect('/sw-admin/projects')
   } catch (err) {
     console.error(err)
@@ -154,7 +154,7 @@ app.post('/sw-admin/projects/:id/status', requireAdminAuth, async (req, res) => 
     res.json({ success: true, status: project.status });
   } catch (err) {
     console.error('Project status error:', err);
-    res.status(500).json({ success: false, message: 'خطا در تغییر وضعیت پروژه' });
+    res.status(500).json({ success: false, message: 'وضعیت پروژه تغییر نکرد' });
   }
 });
 app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
@@ -171,7 +171,7 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
     } = req.body
 
     if (!title || !String(title).trim() || !client || !category) {
-      return res.status(400).send('نام پروژه، مشتری و نوع پروژه الزامی هستند')
+      return res.status(400).send('نام پروژه را بنویسید و مشتری و نوع پروژه را انتخاب کنید')
     }
 
     if (!mongoose.Types.ObjectId.isValid(client) || !mongoose.Types.ObjectId.isValid(category)) {
@@ -181,16 +181,16 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
       Client.exists({ _id: client, isActive: true }),
       Category.exists({ _id: category, type: 'service', isActive: true })
     ])
-    if (!foundClient || !foundCategory) return res.status(400).send('مشتری یا نوع پروژه انتخاب‌شده معتبر نیست')
+    if (!foundClient || !foundCategory) return res.status(400).send('مشتری و نوع پروژه را دوباره بررسی کنید')
 
     const parsedStartDate = normalizeDate(startDate)
     const parsedDeadline  = normalizeDate(deadline)
 
     if (startDate && !parsedStartDate) {
-      return res.status(400).send('تاریخ شروع نامعتبر است')
+      return res.status(400).send('تاریخ شروع را بررسی کنید')
     }
     if (deadline && !parsedDeadline) {
-      return res.status(400).send('تاریخ ددلاین نامعتبر است')
+      return res.status(400).send('مهلت تحویل را بررسی کنید')
     }
 
     await actions.create(req, Project, {
@@ -232,13 +232,13 @@ app.get('/sw-admin/projects/export' , requireAdminAuth , async (req, res) => {
       { header: 'نوع پروژه', key: 'category', width: 25 },
       { header: 'وضعیت', key: 'status', width: 18 },
       { header: 'پیشرفت', key: 'progress', width: 12 },
-      { header: 'ددلاین', key: 'deadline', width: 18 },
+      { header: 'مهلت تحویل', key: 'deadline', width: 18 },
       { header: 'تکنولوژی', key: 'tech', width: 35 }
     ]
 
     const statusMap = {
       active: 'در حال انجام',
-      review: 'در ریویو',
+      review: 'در حال بررسی',
       done: 'تحویل شده',
       hold: 'متوقف',
       cancelled: 'لغو شده'

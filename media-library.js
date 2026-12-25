@@ -41,7 +41,7 @@ function parseUpload(req, res, next) {
     if (!err) return next()
     res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE'
       ? 'حجم تصویر باید کمتر از ' + profiles[field].maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
-      : 'بارگذاری تصویر انجام نشد.' })
+      : 'تصویر بارگذاری نشد.' })
   })
 }
 

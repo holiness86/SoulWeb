@@ -2,9 +2,9 @@ const User      = require('../models/user.model')
 const adminLocals = require('./admin')
 const accessPages = {
   dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', clients: 'مشتریان',
-  prospects: 'مشتریان آینده',
+  prospects: 'مشتریان بالقوه',
   tickets: 'تیکت‌ها', invoices: 'فاکتورها', reports: 'گزارش‌ها', blog: 'وبلاگ',
-  media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'پکیج‌ها',
+  media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'بسته‌ها',
   reviews: 'نظرات', team: 'اعضای تیم', settings: 'تنظیمات'
 }
 
@@ -41,7 +41,7 @@ async function requireAdminAuth(req, res, next) {
       const first = Object.keys(accessPages).find(key => access(key))
       if (first) return res.redirect('/sw-admin/' + first)
     }
-    return res.status(403).send('شما به این بخش دسترسی ندارید.')
+    return res.status(403).send('به این بخش دسترسی ندارید.')
   }
   res.locals.readOnly = access(page) === 'view'
   return adminLocals(req, res, next)

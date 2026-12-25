@@ -7,9 +7,9 @@
 %>
 <section class="home-section home-section--tinted" id="portfolio" aria-labelledby="portfolio-title">
   <div class="home-container">
-    <header class="section-heading" data-reveal><span class="eyebrow">نمونه‌کارها</span><h2 id="portfolio-title">پروژه‌های سُل وب</h2><% if (projects.length) { %><p>برای دیدن پروژه‌های مرتبط، یک دسته را انتخاب کنید.</p><% } %></header>
+    <header class="section-heading" data-reveal><span class="eyebrow">نمونه‌کارها</span><h2 id="portfolio-title">پروژه‌های سُل وب</h2><% if (projects.length) { %><p>برای دیدن نمونه‌کارها، دستهٔ دلخواهتان را انتخاب کنید.</p><% } %></header>
     <% if (projects.length) { %>
-      <div class="portfolio-filters" role="group" aria-label="فیلتر نمونه کارها" hidden>
+      <div class="portfolio-filters" role="group" aria-label="دسته‌بندی نمونه‌کارها" hidden>
         <% [['all','همه'],['web','طراحی وب'],['shop','فروشگاه'],['ui','UI/UX']].forEach(function(filter) { %>
           <button type="button" class="filter-button" data-filter="<%= filter[0] %>" aria-pressed="<%= filter[0] === 'all' %>" aria-controls="portfolio-grid"><%= filter[1] %></button>
         <% }); %>
@@ -22,14 +22,14 @@
               <% if (safeImage) { %><img src="<%= image %>" alt="<%= item.coverImageAlt || item.title %>" width="720" height="480" loading="lazy" decoding="async"><% } else { %><i class="bi bi-<%= cat[2] %>" aria-hidden="true"></i><% } %>
             </div>
             <div class="project-body"><span class="card-label"><%= cat[1] %></span><h3><%= item.title %></h3><p><%= String(item.description || '').replace(/<[^>]*>/g, '') %></p>
-              <% if (url) { %><a class="text-link" href="<%= url %>" aria-label="مشاهده پروژهٔ <%= item.title %>">مشاهده پروژه <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% } %>
+              <% if (url) { %><a class="text-link" href="<%= url %>" aria-label="دیدن پروژهٔ <%= item.title %>">دیدن پروژه <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% } %>
             </div>
           </article>
         <% }); %>
       </div>
-      <p class="empty-state" id="filter-empty" hidden>در این دسته هنوز نمونه‌کاری ثبت نشده است.</p>
+      <p class="empty-state" id="filter-empty" hidden>هنوز نمونه‌کاری در این دسته نداریم.</p>
     <% } else { %>
-      <%- include('../empty',{icon:'window-stack',text:'در حال حاضر نمونه‌کاری برای نمایش نداریم.',url:'/contact#consult',action:'درباره پروژه‌تان بنویسید'}) %>
+      <%- include('../empty',{icon:'window-stack',text:'هنوز نمونه‌کاری منتشر نکرده‌ایم.',url:'/contact#consult',action:'درباره پروژه‌تان بنویسید'}) %>
     <% } %>
   </div>
 </section>

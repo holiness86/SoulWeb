@@ -1,15 +1,15 @@
-<%- include('layouts/public', {route:'/about',pageTitle:'درباره تیم سُل وب',pageDescription:'با اعضای تیم سُل وب و شیوه همکاری ما در طراحی و پیاده‌سازی وب‌سایت آشنا شوید.'}) %>
-<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'تیم',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'ما طراح و توسعه‌دهنده وب هستیم. روی سایت‌های معرفی خدمات، فروشگاه‌های اینترنتی و ابزارهای مدیریت کسب‌وکار کار می‌کنیم.'}) %>
+<%- include('layouts/public', {route:'/about',pageTitle:'درباره تیم سُل وب',pageDescription:'با تیم سُل وب و مراحل طراحی و ساخت سایت آشنا شوید.'}) %>
+<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'تیم',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'ما سایت‌های معرفی خدمات، فروشگاه‌های اینترنتی و ابزارهای مدیریت کسب‌وکار طراحی می‌کنیم و می‌سازیم.'}) %>
 <section class="home-section home-container">
   <div class="row align-items-center gx-4 gx-lg-5 gy-5">
     <div class="col-lg-6">
       <span class="eyebrow">شیوه همکاری</span>
-      <h2 class="mb-3">طراحی را از کار روزمره شما شروع می‌کنیم</h2>
-      <p class="prose"><%= locals.siteSetting?.aboutText || 'برای طراحی یک فروشگاه، هم مسیر خرید مشتری را بررسی می‌کنیم، هم کاری را که تیم شما بعد از ثبت سفارش انجام می‌دهد. این دو مسیر مشخص می‌کنند چه صفحه‌هایی بسازیم و چه اطلاعاتی در پنل مدیریت نمایش دهیم.' %></p>
+      <h2 class="mb-3">طراحی از کارهای روزمرهٔ شما شروع می‌شود</h2>
+      <p class="prose"><%= locals.siteSetting?.aboutText || 'مثلاً برای طراحی فروشگاه، مراحل خرید مشتری و کارهای تیم شما پس از ثبت سفارش را بررسی می‌کنیم. بر همین اساس، صفحه‌های فروشگاه و اطلاعات پنل مدیریت را مشخص می‌کنیم.' %></p>
       <a class="text-link mt-3" href="/#how">مراحل همکاری <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
     </div>
     <div class="col-lg-6">
-      <% for (const [icon,title,copy] of [['phone','طراحی برای اندازه‌های مختلف','چیدمان صفحه را با فضای موبایل، تبلت و دسکتاپ تطبیق می‌دهیم.'],['layout-sidebar','مدیریت محتوا','با هم مشخص می‌کنیم کدام بخش‌ها باید از پنل قابل تغییر باشند.'],['chat-square-text','بازبینی با شما','پیش از انتشار، مسیرهای اصلی سایت را با هم مرور می‌کنیم.']]) { %>
+      <% for (const [icon,title,copy] of [['phone','طراحی برای هر نمایشگر','چیدمان هر صفحه را برای موبایل، تبلت و رایانه تنظیم می‌کنیم.'],['layout-sidebar','مدیریت محتوا','با هم انتخاب می‌کنیم کدام بخش‌ها را از پنل ویرایش کنید.'],['chat-square-text','بازبینی با شما','پیش از انتشار، مسیرهای اصلی سایت را با هم مرور می‌کنیم.']]) { %>
         <div class="d-flex gap-3 align-items-start value-row"><span class="service-icon flex-shrink-0"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h3><%= title %></h3><p><%= copy %></p></div></div>
       <% } %>
     </div>
@@ -41,7 +41,7 @@
         </div>
       <% } %>
     </div>
-    <% if (!locals.members?.length) { %><%- include('partials/empty',{icon:'people',text:'هنوز معرفی اعضای تیم منتشر نشده است.',url:'/contact',action:'ارتباط با تیم'}) %><% } %>
+    <% if (!locals.members?.length) { %><%- include('partials/empty',{icon:'people',text:'هنوز اعضای تیم را معرفی نکرده‌ایم.',url:'/contact',action:'ارتباط با تیم'}) %><% } %>
   </div>
 </section>
 <%- include('partials/footer') %>

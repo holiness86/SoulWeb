@@ -13,7 +13,7 @@ app.post('/sw-admin/login', async (req, res) => {
   try {
     if (typeof email !== 'string' || typeof password !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !password || Buffer.byteLength(password) > 72) {
       return res.status(400).render('admin/Login', {
-        error: 'ایمیل و رمز عبور الزامی هستند',
+        error: 'ایمیل و رمز عبور را وارد کنید',
         email: typeof email === 'string' ? email : ''
       });
     }
@@ -24,14 +24,14 @@ app.post('/sw-admin/login', async (req, res) => {
 
     if (!user) {
       return res.status(401).render('admin/Login', {
-        error: 'ایمیل یا رمز عبور اشتباه است',
+        error: 'ایمیل یا رمز عبور درست نیست',
         email
       });
     }
 
     if (!user.isActive) {
       return res.status(403).render('admin/Login', {
-        error: 'حساب کاربری شما غیرفعال شده است',
+        error: 'حسابتان غیرفعال است',
         email
       });
     }
@@ -40,7 +40,7 @@ app.post('/sw-admin/login', async (req, res) => {
 
     if (!isMatch) {
       return res.status(401).render('admin/Login', {
-        error: 'ایمیل یا رمز عبور اشتباه است',
+        error: 'ایمیل یا رمز عبور درست نیست',
         email
       });
     }
@@ -61,7 +61,7 @@ app.post('/sw-admin/login', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).render('admin/Login', {
-      error: 'خطا در ورود به پنل',
+      error: 'ورود به پنل ممکن نشد. دوباره تلاش کنید',
       email: typeof email === 'string' ? email : ''
     });
   }

@@ -3,14 +3,14 @@ const mongoose = require('mongoose')
 const categorySchema = new mongoose.Schema({
   title: {
     type: String,
-    required: [true, 'عنوان دسته‌بندی الزامی است'],
+    required: [true, 'عنوان دسته‌بندی را وارد کنید'],
     trim: true,
-    maxlength: [15, 'عنوان نمی‌تواند بیشتر از 15 کاراکتر باشد']
+    maxlength: [15, 'عنوان را در حداکثر ۱۵ نویسه بنویسید']
   },
 
   slug: {
     type: String,
-    required: [false, 'اسلاگ الزامی است'],
+    required: [false, 'نامک را وارد کنید'],
     lowercase: true,
     trim: true
   },

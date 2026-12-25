@@ -7,17 +7,17 @@
   <title>پنل مدیریت سُل وب | بدون اتصال</title>
   <style>
     <%- embeddedFont %>
-    body{margin:0;display:grid;place-items:center;min-height:100vh;background:var(--color-bg);color:var(--color-text-primary);font:1rem/1.9 var(--font-primary)}
+    body{margin:0;display:grid;place-items:center;min-height:100vh;background:var(--color-bg);color:var(--color-text-primary);font:var(--type-body)/var(--leading-body) var(--font-primary)}
     main{max-width:24rem;margin:1rem;padding:2rem;border-radius:1.5rem;background:var(--color-surface);text-align:center;box-shadow:var(--shadow-panel)}
-    h1{font-size:1.45rem;margin:.5rem}strong{color:var(--accent)}
+    h1{font-size:var(--type-heading);margin:.5rem}strong{color:var(--accent)}
     button{font:inherit;border:0;border-radius:.8rem;background:var(--primary);color:var(--on-primary);padding:.5rem 1.5rem;cursor:pointer}
     button:hover{background:var(--primary-hover)}button:active{background:var(--primary-active)}
   </style>
 </head>
 <body><main>
   <img src="/sw-admin/icon-192.png?v=4" alt="" width="68" height="68" style="display:block;margin:auto auto 1rem"><strong>پنل مدیریت سُل وب</strong>
-  <h1>اتصال اینترنت قطع است</h1>
-  <p>برای مشاهدهٔ اطلاعات به‌روز پنل، اتصال را بررسی کنید و دوباره تلاش کنید.</p>
+  <h1>به اینترنت وصل نیستید</h1>
+  <p>اتصال اینترنت را بررسی کنید و دوباره پنل را باز کنید.</p>
   <button type="button">تلاش دوباره</button>
 </main>
 <script nonce="<%= locals.cspNonce %>">document.querySelector('button').addEventListener('click', () => location.reload())</script>

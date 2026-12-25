@@ -1,11 +1,11 @@
-<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای طراحی سایت یا تغییر سایت فعلی، نیازها و راه ارتباطی خود را برای تیم سُل وب بفرستید.'}) %>
-<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه‌تان',accent:'صحبت کنیم',intro:'اگر برای انتخاب نوع سایت مطمئن نیستید، بگویید مخاطبان شما چه کسانی هستند و می‌خواهید چه کاری در سایت انجام دهند.'}) %>
+<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای طراحی سایت تازه یا بهبود سایت فعلی، دربارهٔ پروژه‌تان بنویسید و راه تماس را مشخص کنید.'}) %>
+<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه‌تان',accent:'صحبت کنیم',intro:'هنوز نوع سایت را انتخاب نکرده‌اید؟ بگویید مخاطبانتان چه کسانی هستند و قرار است در سایت چه کاری انجام دهند.'}) %>
 <section class="home-container home-section">
   <div class="row gx-4 gx-lg-5 gy-5">
     <div class="col-lg-5">
       <span class="eyebrow">شروع همکاری</span>
-      <h2 class="mb-3">چه اطلاعاتی بفرستم؟</h2>
-      <p class="prose">کسب‌وکارتان را کوتاه معرفی کنید. اگر سایت دارید، نشانی آن و بخشی را که می‌خواهید تغییر کند بنویسید. اگر زمان مشخصی برای راه‌اندازی در نظر دارید، آن را هم ذکر کنید.</p>
+      <h2 class="mb-3">چه بنویسم؟</h2>
+      <p class="prose">کسب‌وکارتان را کوتاه معرفی کنید. اگر سایت دارید، نشانی و تغییرات موردنظرتان را بنویسید. اگر برای راه‌اندازی موعدی دارید، آن را هم بگویید.</p>
       <% if (locals.siteSetting?.phone || locals.siteSetting?.email || locals.siteSetting?.address) { %>
         <h3 class="mt-4 mb-2">راه‌های ارتباطی</h3><%- include('partials/contact-links',{hideForm:true}) %>
       <% } %>
@@ -13,7 +13,7 @@
     <div class="col-lg-7">
       <form id="consult" class="service-card contact-form" action="/contact" method="post" aria-labelledby="form-title">
         <h2 id="form-title" class="h4">ارسال پیام</h2>
-        <p>همه فیلدها به‌جز نوع پروژه ضروری‌اند.</p>
+        <p>فقط انتخاب نوع پروژه اختیاری است.</p>
         <div class="row g-3">
           <% for (const [name,label,type,max,auto] of [['name','نام و نام خانوادگی','text',100,'name'],['phone','شماره تماس','tel',20,'tel'],['email','ایمیل','email',254,'email']]) { %>
             <div class="<%= name === 'email' ? 'col-12' : 'col-sm-6' %>">
@@ -21,7 +21,7 @@
               <input class="form-control" type="<%= type %>" id="client-<%= name %>" name="<%= name %>" required maxlength="<%= max %>" autocomplete="<%= auto %>" aria-describedby="hint-<%= name %>"
                 <% if (name==='phone') { %>dir="ltr" pattern="[+0-9۰-۹٠-٩ ()\-]{7,20}" placeholder="09123456789"<% } %>
                 <% if (name==='email') { %>dir="ltr" pattern=".+@.+[.].+" placeholder="name@example.com"<% } %>>
-              <div id="hint-<%= name %>" class="invalid-feedback"><%= {name:'نام خود را وارد کنید.',phone:'شماره تماس را با ۷ تا ۲۰ نویسه وارد کنید.',email:'نشانی ایمیل را بررسی کنید.'}[name] %></div>
+              <div id="hint-<%= name %>" class="invalid-feedback"><%= {name:'نام خود را وارد کنید.',phone:'شماره تماس باید بین ۷ تا ۲۰ نویسه باشد.',email:'نشانی ایمیل را بررسی کنید.'}[name] %></div>
             </div>
           <% } %>
           <div class="col-12">
@@ -34,8 +34,8 @@
           </div>
           <div class="col-12">
             <label class="form-label" for="client-message">شرح پروژه</label>
-            <textarea class="form-control" id="client-message" name="message" rows="5" required maxlength="5000" aria-describedby="hint-message" placeholder="مثلاً برای فروشگاه پوشاکم به سایت سفارش آنلاین نیاز دارم."></textarea>
-            <div class="invalid-feedback" id="hint-message">کمی درباره نیازتان بنویسید.</div>
+            <textarea class="form-control" id="client-message" name="message" rows="5" required maxlength="5000" aria-describedby="hint-message" placeholder="مثلاً می‌خواهم مشتریان فروشگاهم بتوانند آنلاین سفارش بدهند."></textarea>
+            <div class="invalid-feedback" id="hint-message">نیازتان را کوتاه توضیح دهید.</div>
           </div>
         </div>
         <div role="status" aria-live="polite" aria-atomic="true" class="form-notice"><%= locals.feedback %></div>

@@ -1,4 +1,4 @@
 <% const home = route === '/' ? '' : '/'
-  for (const [url, label] of [[home+'#home','خانه'],['/services','خدمات'],[home+'#portfolio','نمونه‌کارها'],[home+'#packages','پکیج‌ها'],['/blog','وبلاگ'],['/about','درباره ما'],['/contact','تماس']]) { %>
+  for (const [url, label] of [[home+'#home','خانه'],['/services','خدمات'],[home+'#portfolio','نمونه‌کارها'],[home+'#packages','بسته‌ها'],['/blog','وبلاگ'],['/about','درباره ما'],['/contact','تماس']]) { %>
   <a href="<%= url %>" <% if (url === route || url === '#home') { %>aria-current="page"<% } %>><%= label %></a>
 <% } %>

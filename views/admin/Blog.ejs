@@ -30,7 +30,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'وبلاگ' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="blogPage">
@@ -60,7 +60,7 @@
         <button type="button" class="filter-chip" data-status="draft">پیش‌نویس <span class="filter-count" id="chipDraft"><%= fa(draftCount) %></span></button>
 
         <div class="tools">
-          <label class="sw-search" aria-label="جستجو در مقالات">
+          <label class="sw-search" aria-label="جست‌وجو در مقالات">
             <i class="bi bi-search" aria-hidden="true"></i>
             <input type="search" id="blogSearch" placeholder="عنوان، نویسنده یا برچسب…" autocomplete="off">
           </label>
@@ -101,16 +101,16 @@
                   <td>
                     <div class="row-actions">
                       <a href="/sw-admin/blog-form/<%= p._id %>" class="btn-icon" title="ویرایش" aria-label="ویرایش"><i class="bi bi-pencil"></i></a>
-                      <button type="button" class="btn-icon <%= pub ? '' : 'ok' %>" data-pub-toggle title="<%= pub ? 'برگرداندن به پیش‌نویس' : 'انتشار' %>" aria-label="<%= pub ? 'برگرداندن به پیش‌نویس' : 'انتشار' %>"><i class="bi <%= pub ? 'bi-file-earmark' : 'bi-send' %>"></i></button>
+                      <button type="button" class="btn-icon <%= pub ? '' : 'ok' %>" data-pub-toggle title="<%= pub ? 'بازگشت به پیش‌نویس' : 'انتشار' %>" aria-label="<%= pub ? 'بازگشت به پیش‌نویس' : 'انتشار' %>"><i class="bi <%= pub ? 'bi-file-earmark' : 'bi-send' %>"></i></button>
                       <a href="/blog/<%= p.slug || '' %>" class="btn-icon" title="مشاهده در سایت" aria-label="مشاهده در سایت" target="_blank" rel="noopener" data-site-link <%= pub ? '' : 'hidden' %>><i class="bi bi-box-arrow-up-left"></i></a>
-                      <form action="/sw-admin/blog/<%= p._id %>/delete" method="POST" data-sw-confirm="مقاله «<%= p.title || 'بدون عنوان' %>» حذف شود؟ این کار قابل بازگشت نیست.">
+                      <form action="/sw-admin/blog/<%= p._id %>/delete" method="POST" data-sw-confirm="مقاله «<%= p.title || 'بدون عنوان' %>» حذف شود؟ امکان بازگردانی وجود ندارد.">
                         <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف"><i class="bi bi-trash"></i></button>
                       </form>
                     </div>
                   </td>
                 </tr>
               <% }); %>
-              <tr id="blogNoMatch" hidden><td colspan="7"><div class="sw-empty"><i class="bi bi-search"></i>مقاله‌ای با این فیلترها پیدا نشد.</div></td></tr>
+              <tr id="blogNoMatch" hidden><td colspan="7"><div class="sw-empty"><i class="bi bi-search"></i>مقاله‌ای با این مشخصات پیدا نشد.</div></td></tr>
               <% if (!list.length) { %>
                 <tr><td colspan="7"><div class="sw-empty"><i class="bi bi-journal-text"></i>هنوز مقاله‌ای ثبت نشده است.<br><a href="/sw-admin/blog-form" class="btn-sol-sm" style="margin-top:1rem;">اولین مقاله را بنویسید</a></div></td></tr>
               <% } %>
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var from = (state.page - 1) * PAGE, show = list.slice(from, from + PAGE);
     rows.forEach(function (r) { r.hidden = show.indexOf(r) < 0; });
     $('#blogNoMatch').hidden = !(rows.length && !list.length);
-    $('#blogRange').textContent = list.length ? 'نمایش ' + fa(from + 1) + '–' + fa(from + show.length) + ' از ' + fa(list.length) + ' مقاله' : (rows.length ? 'مقاله‌ای یافت نشد' : '—');
+    $('#blogRange').textContent = list.length ? 'نمایش ' + fa(from + 1) + '–' + fa(from + show.length) + ' از ' + fa(list.length) + ' مقاله' : (rows.length ? 'مقاله‌ای پیدا نشد' : '—');
     var pg = $('#blogPager'); pg.textContent = '';
     if (pages < 2) return;
     pg.appendChild(pagerBtn('›', state.page - 1, { disabled: state.page === 1, aria: 'قبلی' }));
@@ -184,12 +184,12 @@ document.addEventListener('DOMContentLoaded', function () {
     r.dataset.status = pub ? 'published' : 'draft';
     var b = $('[data-badge]', r); b.className = 'badge-status ' + (pub ? 'badge-done' : 'badge-review'); b.textContent = pub ? 'منتشرشده' : 'پیش‌نویس';
     var btn = $('[data-pub-toggle]', r); btn.className = 'btn-icon' + (pub ? '' : ' ok');
-    btn.title = pub ? 'برگرداندن به پیش‌نویس' : 'انتشار'; btn.setAttribute('aria-label', btn.title);
+    btn.title = pub ? 'بازگشت به پیش‌نویس' : 'انتشار'; btn.setAttribute('aria-label', btn.title);
     $('i', btn).className = 'bi ' + (pub ? 'bi-file-earmark' : 'bi-send');
     $('[data-site-link]', r).hidden = !pub;
   }
   async function setPublished(r, pub) {
-    if (!await SW.confirm({ title: 'تغییر وضعیت انتشار', text: pub ? 'این محتوا در سایت منتشر شود؟' : 'این محتوا به پیش‌نویس برگردد؟', ok: pub ? 'انتشار' : 'بازگشت به پیش‌نویس', danger: !pub })) return;
+    if (!await SW.confirm({ title: 'تغییر وضعیت انتشار', text: pub ? 'این نوشته منتشر شود؟' : 'این نوشته به پیش‌نویس برگردد؟', ok: pub ? 'انتشار' : 'بازگشت به پیش‌نویس', danger: !pub })) return;
     var prev = r.dataset.status === 'published';
     paint(r, pub); recount(); render();
     return SW.mutation('/sw-admin/blog/' + r.dataset.id + '/status', {
@@ -197,9 +197,9 @@ document.addEventListener('DOMContentLoaded', function () {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ status: pub ? 'published' : 'draft' })
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; });
+      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok || !j.success) throw new Error(j.message || 'ارتباط برقرار نشد. دوباره تلاش کنید'); return j; });
     }).catch(function (err) {
-      paint(r, prev); recount(); render(); toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
+      paint(r, prev); recount(); render(); toast(err.message || 'وضعیت تغییر نکرد', { type: 'error' });
     });
   }
   body.addEventListener('click', function (e) {

@@ -5,8 +5,8 @@
       <span class="set-desc"><%= accounts.filter(a => a.isActive).length.toLocaleString('fa-IR') %> حساب فعال</span>
     </div>
     <div class="set-body">
-      <p class="set-desc">حساب ورود اعضا را اینجا مدیریت کنید. برای تغییر معرفی اعضا در سایت به «همه اعضا» بروید.</p>
-      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="جستجوی نام یا ایمیل" aria-label="جستجوی حساب" id="account-search"></span>
+      <p class="set-desc">حساب و دسترسی اعضا را اینجا تنظیم کنید. برای ویرایش معرفی اعضا در سایت، «فهرست اعضا» را باز کنید.</p>
+      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="نام یا ایمیل عضو" aria-label="جست‌وجوی حساب" id="account-search"></span>
       <p hidden role="status" id="account-empty">حسابی با این مشخصات پیدا نشد.</p>
       <% for (const account of [null, ...accounts]) {
         const self = account && String(account._id) === String(me._id)
@@ -25,7 +25,7 @@
           <i class="bi bi-chevron-down"></i>
         </summary>
         <% if (self) { %>
-          <p>این حساب شماست. نام و ایمیل خود را از تب «حساب کاربری» تغییر دهید.</p>
+          <p>برای تغییر نام یا ایمیل خود، بخش «حساب کاربری» را باز کنید.</p>
         <% } else { %>
         <form action="<%= base + (account ? '/update' : '') %>" method="post" class="account-form">
           <input type="hidden" name="token" value="<%= accountToken %>">
@@ -35,21 +35,21 @@
             <label>نقش<select name="role" class="sol-input">
               <option value="editor">عضو تیم</option>
               <option value="accountant" <%= account?.role === "accountant" ? "selected" : "" %>>حسابدار</option>
-              <option value="admin" <%= owner ? 'selected' : '' %>>ادمین (مدیر کل سیستم)</option>
+              <option value="admin" <%= owner ? 'selected' : '' %>>مدیر کل</option>
             </select></label>
             <label>وضعیت<select name="state" class="sol-input">
               <option value="active">فعال</option>
               <option value="disabled" <%= account && !account.isActive ? 'selected' : '' %>>غیرفعال</option>
             </select></label>
           </div>
-          <label><%= account ? 'رمز تازه (برای حفظ رمز فعلی خالی بگذارید)' : 'رمز ورود (حداقل ۸ نویسه)' %>
+          <label><%= account ? 'رمز جدید (برای حفظ رمز فعلی، خالی بگذارید)' : 'رمز ورود (حداقل ۸ نویسه)' %>
             <input class="sol-input" type="password" dir="ltr" name="password" autocomplete="new-password" minlength="8" <%= account ? '' : 'required' %>>
           </label>
           <p data-owner class="set-desc">مدیر به همهٔ بخش‌ها، از جمله مدیریت حساب‌ها و نقش‌ها، دسترسی کامل دارد.</p>
           <p data-finance class="set-desc">حسابدار به داشبورد و فاکتورها دسترسی دارد و اعلان فاکتورهای جدید را دریافت می‌کند.</p>
           <fieldset>
             <legend class="panel-title">مجوزهای عضو تیم</legend>
-            <p class="set-desc">حداقل یک بخش انتخاب کنید. اعضا فقط وظایف واگذارشده به خودشان را می‌بینند. گزارش‌ها شامل آمار مالی هستند.</p>
+            <p class="set-desc">دست‌کم یک بخش را انتخاب کنید. اعضا فقط وظایف واگذارشده به خودشان را می‌بینند. گزارش‌ها شامل آمار مالی هستند.</p>
             <div class="d-flex gap-2 flex-wrap mb-3">
               <% for (const [level, text] of [['view','مشاهدهٔ همه'],['edit','ویرایش همه'],['none','پاک کردن انتخاب‌ها']]) { %>
                 <button type="button" class="btn-ghost-sm" data-level="<%= level %>"><%= text %></button>
@@ -68,7 +68,7 @@
             </div>
           </fieldset>
           <% if (account) { %><p class="set-desc">بعد از ذخیره، عضو باید دوباره وارد پنل شود.</p><% } %>
-          <button type="submit" class="btn-sol btn-sol-primary"><%= account ? 'ذخیرهٔ تغییرات' : 'ساخت حساب' %></button>
+          <button type="submit" class="btn-sol btn-sol-primary"><%= account ? 'ذخیره تغییرات' : 'ساخت حساب' %></button>
         </form>
         <% if (account) { %>
           <form action="<%= base %>/delete" method="post" data-sw-confirm="حساب <%= account.name %> برای همیشه حذف شود؟">
@@ -105,7 +105,7 @@
       }
       grants.hidden = grants.disabled = owner
       form.querySelector('[data-owner]').hidden = !owner
-      fields[0].setCustomValidity(owner || fields.some(f => f.value !== 'none') ? '' : 'حداقل یک بخش انتخاب کنید.')
+      fields[0].setCustomValidity(owner || fields.some(f => f.value !== 'none') ? '' : 'دست‌کم یک بخش را انتخاب کنید.')
     }
     form.addEventListener('change', update)
     for (const button of grants.querySelectorAll('[data-level]')) button.onclick = () => {

@@ -30,10 +30,10 @@ app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/update
   const id = req.params.id
   const accessOnly = /\/access\/?$/i.test(req.path)
   if (id && (!mongoose.isObjectIdOrHexString(id) || id.toLowerCase() === String(req.session.user.id))) {
-    return finish('error', 'ویرایش دسترسی حساب فعلی مجاز نیست.')
+    return finish('error', 'نمی‌توانید دسترسی حساب خودتان را تغییر دهید.')
   }
   if (!['admin', 'editor', 'accountant'].includes(role) || !['active', 'disabled'].includes(state)) {
-    return finish('error', 'نقش یا وضعیت حساب نامعتبر است.')
+    return finish('error', 'نقش و وضعیت حساب را بررسی کنید.')
   }
   if (!accessOnly && (typeof name !== 'string' || !name.trim() || typeof email !== 'string' ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof password !== 'string' ||
@@ -49,7 +49,7 @@ app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/update
     grants.dashboard ||= 'view'
     grants.invoices ||= 'edit'
   }
-  if (role === 'editor' && !Object.keys(grants).length) return finish('error', 'برای حداقل یک صفحه دسترسی انتخاب کنید.')
+  if (role === 'editor' && !Object.keys(grants).length) return finish('error', 'برای دست‌کم یک صفحه دسترسی تعیین کنید.')
   try {
     const account = id ? await User.findById(id) : new User()
     if (!account) return finish('error', 'حساب پیدا نشد.')
@@ -60,11 +60,11 @@ app.post(['/sw-admin/settings/accounts', '/sw-admin/settings/accounts/:id/update
     }
     if (id) account.$inc('accessVersion', 1)
     await account.save()
-    const message = id ? 'تغییرات ذخیره شد. عضو باید دوباره وارد شود.' : 'حساب عضو تیم ساخته شد.'
+    const message = id ? 'تغییرات ذخیره شد. عضو باید دوباره وارد شود.' : 'حساب عضو تیم ایجاد شد.'
     req.actionNotice = { message }
     return finish('success', message)
   } catch (err) {
-    return finish('error', err.code === 11000 ? 'این ایمیل قبلاً ثبت شده است.' : 'ذخیرهٔ حساب انجام نشد.')
+    return finish('error', err.code === 11000 ? 'این ایمیل قبلاً ثبت شده است.' : 'حساب ذخیره نشد.')
   }
 })
 
@@ -74,14 +74,14 @@ app.post('/sw-admin/settings/accounts/:id/delete', requireAdminAuth, async (req,
   const finish = (key, message) => res.redirect('/sw-admin/settings?tab=accounts&' + key + '=' + encodeURIComponent(message))
   const id = req.params.id
   if (!mongoose.isObjectIdOrHexString(id)) return finish('error', 'شناسهٔ حساب نامعتبر است.')
-  if (id.toLowerCase() === String(req.session.user.id)) return finish('error', 'حساب فعلی شما قابل حذف نیست.')
+  if (id.toLowerCase() === String(req.session.user.id)) return finish('error', 'نمی‌توانید حساب خودتان را حذف کنید.')
   try {
     const result = await User.deleteOne({ _id: id })
     if (!result.deletedCount) return finish('error', 'حساب پیدا نشد.')
     req.actionNotice = { message: 'حساب کاربری حذف شد.' }
     return finish('success', 'حساب کاربری حذف شد.')
   } catch (err) {
-    return finish('error', 'حذف حساب انجام نشد.')
+    return finish('error', 'حساب حذف نشد.')
   }
 })
 
@@ -92,7 +92,7 @@ app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
     const { name, email } = req.body
 
     if (!name || !name.trim() || !email || !email.trim()) {
-      return res.redirect('/sw-admin/settings?tab=account&error=نام و ایمیل الزامی است')
+      return res.redirect('/sw-admin/settings?tab=account&error=نام و ایمیل را وارد کنید')
     }
 
     const user = await User.findById(req.session.user.id)
@@ -106,7 +106,7 @@ app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
     req.session.user.name = user.name
     req.session.user.email = user.email
 
-    res.redirect('/sw-admin/settings?tab=account&success=پروفایل با موفقیت به‌روزرسانی شد')
+    res.redirect('/sw-admin/settings?tab=account&success=نمایه به‌روز شد')
   } catch (err) {
     console.error('Profile update error:', err)
 
@@ -114,7 +114,7 @@ app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
       return res.redirect('/sw-admin/settings?tab=account&error=این ایمیل برای کاربر دیگری ثبت شده است')
     }
 
-    res.redirect('/sw-admin/settings?tab=account&error=خطا در به‌روزرسانی پروفایل')
+    res.redirect('/sw-admin/settings?tab=account&error=تغییرات نمایه ذخیره نشد')
   }
 })
 
@@ -123,7 +123,7 @@ app.post('/sw-admin/settings/password', requireAdminAuth, async (req, res) => {
     const { currentPassword, newPassword } = req.body
 
     if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
-      return res.status(400).json({ success: false, message: 'اطلاعات ارسالی نامعتبر است' })
+      return res.status(400).json({ success: false, message: 'اطلاعات فرم را بررسی کنید' })
     }
 
     if (newPassword.length < 8 || Buffer.byteLength(newPassword) > 72) {
@@ -133,7 +133,7 @@ app.post('/sw-admin/settings/password', requireAdminAuth, async (req, res) => {
     const user = await User.findById(req.session.user.id).select('+password')
 
     if (!user || !(await user.comparePassword(currentPassword))) {
-      return res.status(400).json({ success: false, message: 'رمز عبور فعلی اشتباه است' })
+      return res.status(400).json({ success: false, message: 'رمز عبور فعلی درست نیست' })
     }
 
     user.password = newPassword
@@ -143,7 +143,7 @@ app.post('/sw-admin/settings/password', requireAdminAuth, async (req, res) => {
     res.json({ success: true })
   } catch (err) {
     console.error('Password change error:', err)
-    res.status(500).json({ success: false, message: 'خطا در تغییر رمز عبور' })
+    res.status(500).json({ success: false, message: 'رمز عبور تغییر نکرد' })
   }
 })
 

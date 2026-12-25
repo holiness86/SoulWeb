@@ -1,9 +1,9 @@
-<% const title = code === 404 ? 'این صفحه پیدا نشد' : code >= 500 ? 'خطایی در سرور رخ داد' : 'درخواست انجام نشد' %>
+<% const title = code === 404 ? 'صفحه پیدا نشد' : code >= 500 ? 'صفحه باز نشد' : 'درخواست انجام نشد' %>
 <%- include('public',{route:'',pageTitle:title + ' — سُل وب', privatePage:true}) %>
 <section class="home-container status-page">
   <span class="display-2 fw-bold"><%= code.toLocaleString('fa-IR') %></span>
   <h1><%= title %></h1>
-  <p><%= code === 404 ? 'ممکن است نشانی تغییر کرده باشد. برای پیدا کردن صفحه از منوی سایت استفاده کنید.' : code >= 500 ? 'لطفاً کمی بعد دوباره تلاش کنید.' : 'نشانی صفحه یا اطلاعاتی را که فرستادید بررسی کنید.' %></p>
+  <p><%= code === 404 ? 'نشانی را بررسی کنید یا از منوی سایت به بخش دلخواهتان بروید.' : code >= 500 ? 'کمی بعد دوباره تلاش کنید.' : 'نشانی صفحه و اطلاعاتی را که فرستاده‌اید بررسی کنید.' %></p>
   <a class="home-button home-button--primary" href="/">بازگشت به صفحه اصلی</a>
 </section>
 <%- include('../partials/footer') %>

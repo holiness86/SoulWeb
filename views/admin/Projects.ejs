@@ -11,7 +11,7 @@
   // وضعیت‌ها (کلیدها باید با enum مدل Project یکی باشند)
   const statusMap = {
     active   : { title: 'در حال انجام', badge: 'badge-inprog', dot: 'var(--accent)' },
-    review   : { title: 'در ریویو',     badge: 'badge-review', dot: 'var(--warn)' },
+    review   : { title: 'در حال بررسی',     badge: 'badge-review', dot: 'var(--warn)' },
     done     : { title: 'تحویل‌شده',    badge: 'badge-done',   dot: 'var(--ok)' },
     hold     : { title: 'متوقف',        badge: 'badge-hold',   dot: 'var(--color-text-light)' },
     cancelled: { title: 'لغوشده',       badge: 'badge-hold',   dot: 'var(--danger)' }
@@ -78,7 +78,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'پروژه‌ها' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="projectsPage" data-status-map="<%= JSON.stringify(statusMap) %>">
@@ -102,8 +102,8 @@
       <!-- Stats -->
       <div class="sw-g c4 fade-up fade-up-2">
         <div class="pstat"><div class="pstat-icon"><i class="bi bi-kanban-fill"></i></div><div><div class="pstat-val text-grad" data-stat="active"><%= fa(counts.active) %></div><div class="pstat-lbl">پروژه فعال</div></div></div>
-        <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-check-circle-fill"></i></div><div><div class="pstat-val text-grad" data-stat="done"><%= fa(counts.done) %></div><div class="pstat-lbl">تحویل‌داده‌شده</div></div></div>
-        <div class="pstat"><div class="pstat-icon warn"><i class="bi bi-clock-history"></i></div><div><div class="pstat-val text-grad" data-stat="review"><%= fa(counts.review) %></div><div class="pstat-lbl">در انتظار ریویو</div></div></div>
+        <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-check-circle-fill"></i></div><div><div class="pstat-val text-grad" data-stat="done"><%= fa(counts.done) %></div><div class="pstat-lbl">تحویل‌شده</div></div></div>
+        <div class="pstat"><div class="pstat-icon warn"><i class="bi bi-clock-history"></i></div><div><div class="pstat-val text-grad" data-stat="review"><%= fa(counts.review) %></div><div class="pstat-lbl">در انتظار بررسی</div></div></div>
         <div class="pstat"><div class="pstat-icon danger"><i class="bi bi-pause-circle-fill"></i></div><div><div class="pstat-val text-grad" data-stat="hold"><%= fa(counts.hold) %></div><div class="pstat-lbl">متوقف‌شده</div></div></div>
       </div>
 
@@ -118,15 +118,15 @@
         <% }); %>
 
         <div class="tools">
-          <label class="sw-search" aria-label="جستجو در پروژه‌ها">
+          <label class="sw-search" aria-label="جست‌وجو در پروژه‌ها">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <input type="search" id="projectSearch" placeholder="نام پروژه، مشتری، تکنولوژی…" autocomplete="off">
+            <input type="search" id="projectSearch" placeholder="نام پروژه، مشتری یا فناوری" autocomplete="off">
           </label>
           <select class="sol-select" id="projectSort" aria-label="مرتب‌سازی">
-            <option value="newest">مرتب: جدیدترین</option>
-            <option value="deadline">مرتب: ددلاین</option>
-            <option value="progress">مرتب: پیشرفت</option>
-            <option value="title">مرتب: نام پروژه</option>
+            <option value="newest">جدیدترین</option>
+            <option value="deadline">بر اساس مهلت تحویل</option>
+            <option value="progress">بر اساس پیشرفت</option>
+            <option value="title">بر اساس نام پروژه</option>
           </select>
           <div class="view-switch" role="group" aria-label="نوع نمایش">
             <button type="button" class="view-btn active" id="viewKanban" title="کانبان" aria-label="نمایش کانبان" aria-pressed="true"><i class="bi bi-grid-3x3-gap"></i></button>
@@ -146,7 +146,7 @@
                 <span class="kanban-count"><%= fa(colProjects.length) %></span>
               </div>
               <div class="kanban-cards">
-                <div class="kanban-empty">پروژه‌ای وجود ندارد</div>
+                <div class="kanban-empty">هنوز پروژه‌ای ندارید</div>
                 <% colProjects.forEach(function (p) { const a = attrs(p), near = isNear(p); %>
                   <article class="kcard <%= p.status === 'done' ? 'is-done' : '' %>" tabindex="0"
                            data-id="<%= a.id %>" data-status="<%= a.status %>" data-title="<%= a.title %>"
@@ -183,7 +183,7 @@
           <div class="sw-tw">
             <table class="sol-table">
               <thead>
-                <tr><th>#</th><th>نام پروژه</th><th>مشتری</th><th>نوع</th><th>وضعیت</th><th>پیشرفت</th><th>ددلاین</th><th>عملیات</th></tr>
+                <tr><th>#</th><th>نام پروژه</th><th>مشتری</th><th>نوع</th><th>وضعیت</th><th>پیشرفت</th><th>مهلت تحویل</th><th>عملیات</th></tr>
               </thead>
               <tbody>
                 <% safeProjects.forEach(function (p, i) { const a = attrs(p), near = isNear(p); %>
@@ -193,7 +193,7 @@
                     <td class="cell-sub">#<%= fa(i + 1) %></td>
                     <td>
                       <div class="cell-title"><%= p.title || 'بدون عنوان' %></div>
-                      <div class="cell-sub" dir="ltr" style="text-align:right;"><%= techArray(p).join(' · ') || 'بدون تکنولوژی' %></div>
+                      <div class="cell-sub" dir="ltr" style="text-align:right;"><%= techArray(p).join(' · ') || 'بدون فناوری' %></div>
                     </td>
                     <td><%= clientName(p) %></td>
                     <td><%= categoryName(p) %></td>
@@ -209,7 +209,7 @@
                       <div class="row-actions">
                         <button type="button" class="btn-icon" title="مشاهده" aria-label="مشاهده" data-modal-open="projectViewModal" data-project-view><i class="bi bi-eye"></i></button>
                         <button type="button" class="btn-icon" title="ویرایش" aria-label="ویرایش" data-modal-open="projectModal" data-project-edit><i class="bi bi-pencil"></i></button>
-                        <form action="/sw-admin/projects/<%= p._id %>/delete" method="POST" data-sw-confirm="آیا از حذف پروژه «<%= p.title || 'بدون عنوان' %>» مطمئن هستید؟ این کار قابل بازگشت نیست.">
+                        <form action="/sw-admin/projects/<%= p._id %>/delete" method="POST" data-sw-confirm="آیا از حذف پروژه «<%= p.title || 'بدون عنوان' %>» مطمئن هستید؟ امکان بازگردانی وجود ندارد.">
                           <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف"><i class="bi bi-trash"></i></button>
                         </form>
                       </div>
@@ -262,10 +262,10 @@
                 <% safeCategories.forEach(function (cat) { %><option value="<%= cat._id %>"><%= cat.title || cat.name || 'دسته‌بندی بدون عنوان' %></option><% }); %>
               </select>
             </div>
-            <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن نوع جدید" aria-label="افزودن نوع پروژه جدید" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
+            <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن نوع جدید" aria-label="افزودن نوع جدید پروژه" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
           </div>
           <div class="sw-inline" id="addCategoryBox" hidden style="margin-top:.6rem;">
-            <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان نوع پروژه جدید…" aria-label="عنوان نوع پروژه جدید"></div>
+            <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان نوع جدید پروژه…" aria-label="عنوان نوع جدید پروژه"></div>
             <button type="button" class="btn-sol-sm" id="confirmAddCategory">افزودن</button>
           </div>
         </div>
@@ -277,7 +277,7 @@
           <input class="sol-input" type="text" name="startDate" id="projectStartDate" placeholder="۱۴۰۵/۰۱/۱۵" autocomplete="off" data-jdp data-jdp-only-date>
         </div>
         <div class="sw-field">
-          <label class="sol-label" for="projectDeadline">ددلاین</label>
+          <label class="sol-label" for="projectDeadline">مهلت تحویل</label>
           <input class="sol-input" type="text" name="deadline" id="projectDeadline" placeholder="۱۴۰۵/۰۲/۱۵" autocomplete="off" data-jdp data-jdp-only-date>
         </div>
       </div>
@@ -291,14 +291,14 @@
       </div>
 
       <div class="sw-field">
-        <span class="sol-label">تکنولوژی‌ها</span>
+        <span class="sol-label">فناوری‌ها</span>
         <div class="tech-checklist" id="techChecklist">
           <% defaultTechOptions.forEach(function (tech) { %>
             <label class="tech-check-item"><input type="checkbox" name="techStack[]" value="<%= tech %>"><span><%= tech %></span></label>
           <% }); %>
         </div>
         <div class="sw-inline" style="margin-top:.65rem;">
-          <div class="grow"><input type="text" class="sol-input" id="newTechInput" placeholder="افزودن تکنولوژی جدید…" aria-label="تکنولوژی جدید"></div>
+          <div class="grow"><input type="text" class="sol-input" id="newTechInput" placeholder="افزودن فناوری جدید…" aria-label="فناوری جدید"></div>
           <button type="button" class="btn-ghost-sm" id="addTechBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
         </div>
       </div>
@@ -313,7 +313,7 @@
 
       <div class="sw-field">
         <label class="sol-label" for="projectDescriptionInput">توضیحات</label>
-        <textarea class="sol-input" name="description" id="projectDescriptionInput" rows="3" placeholder="توضیح مختصر پروژه…"></textarea>
+        <textarea class="sol-input" name="description" id="projectDescriptionInput" rows="3" placeholder="هدف و محدودهٔ پروژه را بنویسید…"></textarea>
       </div>
 
       <div class="modal-foot">
@@ -336,11 +336,11 @@
       <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-person"></i> مشتری</span><span class="view-info-val" id="projectViewClient">—</span></div>
       <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-folder"></i> نوع پروژه</span><span class="view-info-val" id="projectViewCategory">—</span></div>
       <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-calendar-event"></i> تاریخ شروع</span><span class="view-info-val" id="projectViewStart">—</span></div>
-      <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-calendar-x"></i> ددلاین</span><span class="view-info-val" id="projectViewDeadline">—</span></div>
+      <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-calendar-x"></i> مهلت تحویل</span><span class="view-info-val" id="projectViewDeadline">—</span></div>
     </div>
 
     <div class="view-block">
-      <span class="view-info-lbl"><i class="bi bi-cpu"></i> تکنولوژی‌ها</span>
+      <span class="view-info-lbl"><i class="bi bi-cpu"></i> فناوری‌ها</span>
       <div class="view-tech" id="projectViewTech"></div>
     </div>
     <div class="view-block">
@@ -398,7 +398,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function sortVal(el, t) {
     if (t === 'progress') return Number(el.dataset.progress || 0);
-    if (t === 'deadline') return Number(el.dataset.deadline || 0) || 9e15;   // بدون ددلاین = آخر
+    if (t === 'deadline') return Number(el.dataset.deadline || 0) || 9e15;   // بدون مهلت تحویل = آخر
     return Number(el.dataset.created || 0);
   }
   function sortIn(container, selector) {
@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', function () {
       body: JSON.stringify({ status: to })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || !j.success) throw new Error(j.message || 'تغییر وضعیت انجام نشد');
+        if (!r.ok || !j.success) throw new Error(j.message || 'وضعیت تغییر نکرد');
         return j;
       });
     });
@@ -477,7 +477,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function persist(card, from, to, undoable) {
     return saveStatus(card.dataset.id, to).catch(function (err) {
       moveCard(card, from);
-      toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
+      toast(err.message || 'وضعیت تغییر نکرد', { type: 'error' });
     });
   }
 
@@ -692,7 +692,7 @@ document.addEventListener('DOMContentLoaded', function () {
       body: JSON.stringify({ title: title })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok || !j.ok) throw new Error(j.message || 'خطا در ثبت نوع پروژه');
+        if (!r.ok || !j.ok) throw new Error(j.message || 'نوع پروژه ثبت نشد');
         return j;
       });
     }).then(function (j) {
@@ -700,7 +700,7 @@ document.addEventListener('DOMContentLoaded', function () {
       fCategory.appendChild(opt); fCategory.value = j.category._id;
       newCat.value = ''; addCatBox.hidden = true; addCatBtn.setAttribute('aria-expanded', 'false');
     }).catch(function (err) {
-      toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' });
+      toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' });
     }).then(function () { confirmCat.classList.remove('sw-loading'); confirmCat.disabled = false; });
   }
   confirmCat.addEventListener('click', addCategory);
@@ -728,7 +728,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (data.tech && data.tech.length) {
       data.tech.forEach(function (t) { var p = document.createElement('span'); p.className = 'tech-pill'; p.textContent = t; techEl.appendChild(p); });
     } else {
-      var none = document.createElement('span'); none.className = 'view-none'; none.textContent = 'تکنولوژی ثبت نشده است.'; techEl.appendChild(none);
+      var none = document.createElement('span'); none.className = 'view-none'; none.textContent = 'فناوری ثبت نشده است.'; techEl.appendChild(none);
     }
     $('#projectViewDescription').textContent = (data.description && data.description.trim()) ? data.description : 'توضیحی ثبت نشده است.';
   }

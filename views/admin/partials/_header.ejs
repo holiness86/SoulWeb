@@ -8,13 +8,13 @@
 -%>
 <%
   const crumbs   = locals.breadcrumbs || [];
-  const initials = (locals.adminUser && locals.adminUser.initials) || 'ادم';
+  const initials = (locals.adminUser && locals.adminUser.initials) || 'ح';
 %>
 
 <header class="admin-header">
 
   <!-- Sidebar Toggle -->
-  <button class="header-toggle" id="sidebarToggle" title="باز/بسته کردن منو">
+  <button class="header-toggle" id="sidebarToggle" title="باز و بسته کردن منو">
     <i class="bi bi-layout-sidebar-reverse"></i>
   </button>
 
@@ -34,10 +34,10 @@
   <% if (locals.readOnly) { %><span class="text-muted">فقط مشاهده</span><% } %>
 
   <!-- Search -->
-  <button type="button" class="hdr-btn d-md-none" id="openPanelSearch" aria-label="جستجو در پنل" aria-controls="panelSearch" aria-expanded="false"><i class="bi bi-search"></i></button>
+  <button type="button" class="hdr-btn d-md-none" id="openPanelSearch" aria-label="جست‌وجو در پنل" aria-controls="panelSearch" aria-expanded="false"><i class="bi bi-search"></i></button>
   <div class="header-search d-none d-md-flex" id="panelSearch">
     <i class="bi bi-search"></i>
-    <input type="search" id="headerSearch" role="combobox" aria-controls="panel-suggestions" aria-expanded="false" aria-autocomplete="list" aria-label="جستجوی صفحات پنل و جدول" autocomplete="off" placeholder="<%= locals.searchPlaceholder || 'جستجو در پنل…' %>">
+    <input type="search" id="headerSearch" role="combobox" aria-controls="panel-suggestions" aria-expanded="false" aria-autocomplete="list" aria-label="جست‌وجو در صفحه‌ها و جدول‌ها" autocomplete="off" placeholder="<%= locals.searchPlaceholder || 'جست‌وجو در پنل…' %>">
   </div>
 
   <!-- Actions -->
@@ -55,7 +55,7 @@
       <i class="bi bi-fullscreen"></i>
     </button>
 
-    <div class="hdr-avatar" title="پروفایل"><%= initials %></div>
+    <div class="hdr-avatar" title="نمایه"><%= initials %></div>
   </div>
 
 </header>

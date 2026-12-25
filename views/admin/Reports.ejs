@@ -60,15 +60,15 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'گزارش‌ها' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="repPage">
 
       <div class="page-header fade-up fade-up-1">
         <div>
-          <h1 class="page-title">گزارش‌ها و آمار عملکرد</h1>
-          <p class="page-subtitle">نمای کلی از وضعیت کسب‌وکار — <%= full ? rangeLabel : 'خلاصه' %></p>
+          <h1 class="page-title">گزارش عملکرد</h1>
+          <p class="page-subtitle">وضعیت درآمد، پروژه‌ها و مشتریان — <%= full ? rangeLabel : 'خلاصه' %></p>
         </div>
         <div class="d-flex gap-2 sw-noprint">
           <% if (full) { %>
@@ -85,10 +85,10 @@
 
       <% if (!full) { %>
         <!-- حالت ساده: روت قدیمی فقط stats می‌فرستد -->
-        <div class="sw-note">برای نمایش نمودارها و مقایسهٔ بازه‌ها، روت <code>/sw-admin/reports</code> را با نسخهٔ جدید جایگزین کنید. فعلاً فقط خلاصهٔ آمار نمایش داده می‌شود.</div>
+        <div class="sw-note">فعلاً فقط خلاصهٔ آمار در دسترس است.</div>
         <% const st = (typeof stats !== 'undefined' && stats) ? stats : {}; %>
         <div class="sw-g c4 fade-up fade-up-2">
-          <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-cash-coin"></i></div><div><div class="pstat-val money"><%= compact(st.totalRevenue) %></div><div class="pstat-lbl">درآمد پرداخت‌شده (تومان)</div></div></div>
+          <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-cash-coin"></i></div><div><div class="pstat-val money"><%= compact(st.totalRevenue) %></div><div class="pstat-lbl">مبلغ دریافتی (تومان)</div></div></div>
           <div class="pstat"><div class="pstat-icon"><i class="bi bi-kanban-fill"></i></div><div><div class="pstat-val text-grad"><%= fa(st.totalProjects) %></div><div class="pstat-lbl">کل پروژه‌ها</div></div></div>
           <div class="pstat"><div class="pstat-icon accent"><i class="bi bi-people-fill"></i></div><div><div class="pstat-val text-grad"><%= fa(st.totalClients) %></div><div class="pstat-lbl">کل مشتریان</div></div></div>
           <div class="pstat"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div><div><div class="pstat-val text-grad"><%= fa(st.totalReviews) %></div><div class="pstat-lbl">نظرات تأییدشده</div></div></div>
@@ -100,7 +100,7 @@
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon"><i class="bi bi-cash-coin"></i></div><%- trendChip(kpi.revenue.trend) %></div>
           <div class="kpi-val text-grad"><%= compact(kpi.revenue.value) %></div>
-          <div class="kpi-lbl">درآمد دریافتی (تومان)</div>
+          <div class="kpi-lbl">مبلغ دریافتی (تومان)</div>
           <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.revenue) %>" pathLength="1" class="spark-line" style="stroke:var(--accent);"/></svg>
         </div>
         <div class="kpi-card">
@@ -118,7 +118,7 @@
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div></div>
           <div class="kpi-val text-grad"><%= kpi.rating.avg ? fa(kpi.rating.avg) : '—' %></div>
-          <div class="kpi-lbl"><%= kpi.rating.count ? 'میانگین امتیاز از ' + fa(kpi.rating.count) + ' نظر تأییدشده' : 'هنوز نظر امتیازداری ثبت نشده' %></div>
+          <div class="kpi-lbl"><%= kpi.rating.count ? 'میانگین امتیاز از ' + fa(kpi.rating.count) + ' نظر تأییدشده' : 'هنوز امتیازی ثبت نشده است' %></div>
           <div class="kpi-stars" aria-hidden="true"><% for (let i = 1; i <= 5; i++) { %><i class="bi <%= kpi.rating.avg && i <= Math.round(kpi.rating.avg) ? 'bi-star-fill' : 'bi-star' %>"></i><% } %></div>
         </div>
       </div>
@@ -131,19 +131,22 @@
             <% if (!hasRevenue) { %>
               <div class="sw-empty"><i class="bi bi-graph-up"></i>در این بازه فاکتور پرداخت‌شده‌ای ثبت نشده است.</div>
             <% } else { %>
-            <svg viewBox="0 0 600 224" class="rep-svg" role="img" aria-label="نمودار روند درآمد ماهانه">
+            <svg viewBox="-78 -6 690 236" class="rep-svg" role="img" aria-label="نمودار روند درآمد ماهانه">
               <defs>
                 <linearGradient id="revg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--chart-secondary)"/></linearGradient>
                 <linearGradient id="revfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient>
               </defs>
               <% for (let g = 0; g <= 3; g++) { const gy = BASE - g * (BASE - TOP) / 3; %>
                 <line x1="0" y1="<%= gy %>" x2="600" y2="<%= gy %>" class="rep-grid-line"/>
-                <% if (g > 0) { %><text x="6" y="<%= gy - 5 %>" class="rep-ylabel" text-anchor="end"><%= compact(revMax * g / 3) %></text><% } %>
+                <% if (g > 0) { %><text x="-5" y="<%= gy + 5 %>" class="rep-ylabel" direction="rtl" text-anchor="start"><%= compact(revMax * g / 3) %></text><% } %>
               <% } %>
               <path d="<%= areaPath %>" fill="url(#revfill)" class="rep-area"/>
               <path d="<%= linePath %>" fill="none" stroke="url(#revg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="rep-line"/>
               <% revPts.forEach(function (p, i) { %>
-                <circle cx="<%= p[0].toFixed(1) %>" cy="<%= p[1].toFixed(1) %>" r="4.5" class="rep-dot" tabindex="0" data-tip="<%= mon[i] %>: <%= fa(ser.revenue[i]) %> تومان" aria-label="<%= mon[i] %>: <%= fa(ser.revenue[i]) %> تومان"/>
+                <g transform="translate(<%= p[0].toFixed(1) %> <%= p[1].toFixed(1) %>)" class="rep-dot" tabindex="0" data-tip="<%= mon[i] %>: <%= fa(ser.revenue[i]) %> تومان" aria-label="<%= mon[i] %>: <%= fa(ser.revenue[i]) %> تومان">
+                  <circle r="22" fill="transparent"/>
+                  <circle r="4.5" class="rep-marker"/>
+                </g>
                 <text x="<%= p[0].toFixed(1) %>" y="214" class="rep-xlabel" text-anchor="middle"><%= mon[i] %></text>
               <% }); %>
             </svg>
@@ -193,7 +196,7 @@
         </div>
 
         <div class="dash-panel">
-          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-trophy-fill" style="color:var(--accent);"></i> برترین مشتریان (بر اساس درآمد)</h2></div>
+          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-trophy-fill" style="color:var(--accent);"></i> مشتریان با بیشترین پرداخت</h2></div>
           <div class="rep-clients">
             <% if (!topClients.length) { %><div class="sw-empty"><i class="bi bi-people"></i>در این بازه پرداختی ثبت نشده است.</div><% } %>
             <% topClients.forEach(function (c, i) { %>
@@ -212,7 +215,7 @@
 
       <!-- خروجی‌ها -->
       <div class="dash-panel fade-up fade-up-5 sw-noprint" style="margin-top:var(--sw-s3);">
-        <div class="panel-header"><h2 class="panel-title"><i class="bi bi-download" style="color:var(--accent);"></i> دانلود گزارش‌ها</h2></div>
+        <div class="panel-header"><h2 class="panel-title"><i class="bi bi-download" style="color:var(--accent);"></i> دریافت گزارش‌ها</h2></div>
         <div class="rep-exports">
           <a class="export-btn" href="/sw-admin/invoices/export/pdf"><i class="bi bi-cash-coin"></i><span>گزارش مالی (PDF فاکتورها)</span></a>
           <a class="export-btn" href="/sw-admin/projects/export"><i class="bi bi-kanban-fill"></i><span>گزارش پروژه‌ها (Excel)</span></a>
@@ -240,13 +243,13 @@ document.addEventListener('DOMContentLoaded', function () {
     tip.textContent = el.dataset.tip; tip.hidden = false;
     var r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
     tip.style.left = Math.max(8, Math.min(window.innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2)) + 'px';
-    tip.style.top = (r.top - t.height - 10) + 'px';
+    tip.style.top = (r.top > t.height + 16 ? r.top - t.height - 10 : r.bottom + 10) + 'px';
   }
   document.addEventListener('mouseover', function (e) { var d = e.target.closest('.rep-dot'); if (d) show(d); });
   document.addEventListener('focusin', function (e) { var d = e.target.closest && e.target.closest('.rep-dot'); if (d) show(d); });
   document.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.rep-dot')) tip.hidden = true; });
   document.addEventListener('focusout', function () { tip.hidden = true; });
-  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true, capture: true });
 });
 </script>
 

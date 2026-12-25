@@ -2,7 +2,7 @@
   const settings = locals.siteSetting || {};
   const seo = settings.seo || {};
   const pageTitle = seo.metaTitle || ((settings.siteName || 'سُل وب') + ' — طراحی و توسعه وب‌سایت');
-  const pageDescription = seo.metaDescription || 'سُل وب؛ طراحی و توسعه وب‌سایت، فروشگاه اینترنتی و راهکارهای دیجیتال.';
+  const pageDescription = seo.metaDescription || 'طراحی سایت معرفی خدمات، فروشگاه اینترنتی و سامانه‌های تحت وب با سُل وب. نمونه‌کارها و مراحل همکاری را ببینید.';
   const projects = Array.isArray(locals.portfolio) ? locals.portfolio : [];
   const plans = Array.isArray(locals.packages) ? locals.packages : [];
   const safeWebUrl = value => /^https?:\/\//i.test(String(value || '').trim()) ? String(value).trim() : '';

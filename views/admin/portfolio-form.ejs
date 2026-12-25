@@ -18,7 +18,7 @@
   const itemTech = Array.isArray(safeItem.techStack) ? safeItem.techStack : [];
   const formAction = isEdit ? ('/sw-admin/portfolio/' + safeItem._id + '/update') : '/sw-admin/portfolio';
   const published = !!safeItem.isPublished;
-  const pageTitle = isEdit ? 'ویرایش نمونه کار' : 'نمونه کار جدید';
+  const pageTitle = isEdit ? 'ویرایش نمونه‌کار' : 'نمونه‌کار جدید';
 %>
 <%- include('partials/_head', {
   title: pageTitle,
@@ -36,10 +36,10 @@
     <%- include('partials/_header', {
       breadcrumbs: [
         { label: 'داشبورد', href: '/sw-admin/' },
-        { label: 'پورتفولیو', href: '/sw-admin/portfolio' },
+        { label: 'نمونه‌کارها', href: '/sw-admin/portfolio' },
         { label: pageTitle }
       ],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content">
@@ -47,9 +47,9 @@
       <div class="page-header fade-up fade-up-1">
         <div>
           <h1 class="page-title"><%= pageTitle %></h1>
-          <p class="page-subtitle"><%= isEdit ? 'ویرایش اطلاعات پروژه «' + (safeItem.title || '') + '»' : 'افزودن یک پروژه جدید به گالری پورتفولیو' %></p>
+          <p class="page-subtitle"><%= isEdit ? 'ویرایش اطلاعات پروژه «' + (safeItem.title || '') + '»' : 'افزودن پروژه به نمونه‌کارها' %></p>
         </div>
-        <a href="/sw-admin/portfolio" class="btn-ghost-sm"><i class="bi bi-arrow-right"></i> بازگشت به پورتفولیو</a>
+        <a href="/sw-admin/portfolio" class="btn-ghost-sm"><i class="bi bi-arrow-right"></i> بازگشت به نمونه‌کارها</a>
       </div>
 
       <form id="portfolioForm" action="<%= formAction %>" method="POST" enctype="multipart/form-data" data-validate novalidate>
@@ -85,14 +85,14 @@
 
                 <label class="sw-switch-row pf-feat">
                   <span class="sw-toggle"><input type="checkbox" name="isFeatured" id="portFeatured" <%= safeItem.isFeatured ? 'checked' : '' %>><span class="sw-slider"></span></span>
-                  <span>نمونه کار ویژه</span>
+                  <span>نمونه‌کار ویژه</span>
                 </label>
 
                 <!-- دکمهٔ اول = دکمهٔ پیش‌فرض Enter: برای نمونه‌ی منتشرشده باید «ذخیره» (publish=1) باشد تا ناخواسته پیش‌نویس نشود -->
                 <div class="pf-publish-actions">
                   <% if (published) { %>
                     <button class="btn-sol-sm w-100" type="submit" name="publish" value="1"><i class="bi bi-check-lg"></i> ذخیره تغییرات</button>
-                    <button class="btn-ghost-sm w-100" type="submit" name="publish" value="0"><i class="bi bi-file-earmark"></i> برگرداندن به پیش‌نویس</button>
+                    <button class="btn-ghost-sm w-100" type="submit" name="publish" value="0"><i class="bi bi-file-earmark"></i> بازگشت به پیش‌نویس</button>
                   <% } else { %>
                     <button class="btn-ghost-sm w-100" type="submit" name="publish" value="0"><i class="bi bi-file-earmark"></i> ذخیره پیش‌نویس</button>
                     <button class="btn-sol-sm w-100" type="submit" name="publish" value="1"><i class="bi bi-send"></i> انتشار</button>
@@ -113,7 +113,7 @@
                   </select>
                 </div>
                 <div class="sw-field" style="margin-bottom:0;">
-                  <label class="sol-label" for="portUrl">لینک زنده پروژه</label>
+                  <label class="sol-label" for="portUrl">نشانی پروژه</label>
                   <input class="sol-input" type="url" name="liveUrl" id="portUrl" placeholder="https://…" dir="ltr" value="<%= safeItem.liveUrl || '' %>" data-rule="url">
                 </div>
               </div>
@@ -121,7 +121,7 @@
 
             <!-- دسته‌بندی و تکنولوژی -->
             <div class="pf-box">
-              <div class="pf-box-header"><i class="bi bi-tags"></i> دسته‌بندی و تکنولوژی‌ها</div>
+              <div class="pf-box-header"><i class="bi bi-tags"></i> دسته‌بندی و فناوری‌ها</div>
               <div class="pf-box-body">
                 <div class="sw-field">
                   <label class="sol-label" for="portCategory">دسته‌بندی</label>
@@ -133,7 +133,7 @@
                         <% if (itemCategorySlug && !cats.find(function (c) { return c.slug === itemCategorySlug; })) { %><option value="<%= itemCategorySlug %>" selected><%= itemCategorySlug %></option><% } %>
                       </select>
                     </div>
-                    <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن دسته جدید" aria-label="افزودن دسته جدید" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
+                    <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن دسته" aria-label="افزودن دسته" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
                   </div>
                   <div class="sw-inline" id="addCategoryBox" hidden style="margin-top:.6rem;">
                     <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان دسته جدید…" aria-label="عنوان دسته جدید"></div>
@@ -142,14 +142,14 @@
                 </div>
 
                 <div class="sw-field" style="margin-bottom:0;">
-                  <span class="sol-label">تکنولوژی‌های استفاده‌شده</span>
+                  <span class="sol-label">فناوری‌های پروژه</span>
                   <div class="tech-checklist" id="techChecklist">
                     <% defaultTechOptions.concat(itemTech.filter(function (t) { return defaultTechOptions.indexOf(t) === -1; })).forEach(function (tech) { %>
                       <label class="tech-check-item"><input type="checkbox" name="techStack[]" value="<%= tech %>" <%= itemTech.indexOf(tech) > -1 ? 'checked' : '' %>><span><%= tech %></span></label>
                     <% }); %>
                   </div>
                   <div class="sw-inline" style="margin-top:.65rem;">
-                    <div class="grow"><input type="text" class="sol-input" id="newTechInput" placeholder="افزودن تکنولوژی جدید…" aria-label="تکنولوژی جدید"></div>
+                    <div class="grow"><input type="text" class="sol-input" id="newTechInput" placeholder="افزودن فناوری جدید…" aria-label="فناوری جدید"></div>
                     <button type="button" class="btn-ghost-sm" id="addTechBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
                   </div>
                 </div>
@@ -169,25 +169,25 @@
 
         <!-- ═══════ سئو داخلی ═══════ -->
         <div class="pf-seo-box fade-up fade-up-3">
-          <div class="pf-seo-header"><i class="bi bi-graph-up-arrow"></i><span>سئو داخلی (پایه)</span></div>
+          <div class="pf-seo-header"><i class="bi bi-graph-up-arrow"></i><span>تنظیمات جست‌وجو</span></div>
           <div class="pf-seo-body">
             <div class="pf-seo-grid">
               <div>
                 <div class="sw-field">
-                  <label class="sol-label" for="focusKeyword">کلمه کلیدی تمرکزی (Focus Keyword)</label>
+                  <label class="sol-label" for="focusKeyword">کلیدواژهٔ اصلی (Focus Keyword)</label>
                   <input class="sol-input" type="text" id="focusKeyword" name="seoKeywords" placeholder="مثلاً: طراحی وب‌سایت فروشگاهی" value="<%= safeItem.seoKeywords || '' %>" autocomplete="off">
                 </div>
                 <div class="sw-field" style="margin-bottom:0;">
                   <label class="sol-label" for="metaDescription">توضیحات متا (Meta Description)</label>
-                  <textarea class="sol-input" id="metaDescription" name="metaDescription" rows="3" maxlength="160" placeholder="خلاصه‌ای گیرا برای نمایش در نتایج گوگل…"><%= safeItem.metaDescription || '' %></textarea>
-                  <div class="pf-char-counter"><span id="metaCharCount">۰</span> / ۱۶۰ کاراکتر</div>
+                  <textarea class="sol-input" id="metaDescription" name="metaDescription" rows="3" maxlength="160" placeholder="خلاصهٔ پروژه برای نتایج جست‌وجو"><%= safeItem.metaDescription || '' %></textarea>
+                  <div class="pf-char-counter"><span id="metaCharCount">۰</span> / ۱۶۰ نویسه</div>
                 </div>
               </div>
 
               <div class="pf-seo-checklist" id="seoChecklist">
-                <div class="pf-seo-check" data-check="titleHasKeyword"><i class="bi bi-circle"></i><span>کلمه کلیدی تمرکزی در «عنوان پروژه» استفاده شده است</span></div>
-                <div class="pf-seo-check" data-check="metaHasKeyword"><i class="bi bi-circle"></i><span>کلمه کلیدی تمرکزی در «توضیحات متا» وجود دارد</span></div>
-                <div class="pf-seo-check" data-check="bodyHasKeyword"><i class="bi bi-circle"></i><span>کلمه کلیدی تمرکزی در متن توضیحات اصلی استفاده شده است</span></div>
+                <div class="pf-seo-check" data-check="titleHasKeyword"><i class="bi bi-circle"></i><span>کلیدواژهٔ اصلی در «عنوان پروژه» استفاده شده است</span></div>
+                <div class="pf-seo-check" data-check="metaHasKeyword"><i class="bi bi-circle"></i><span>کلیدواژهٔ اصلی در «توضیحات متا» وجود دارد</span></div>
+                <div class="pf-seo-check" data-check="bodyHasKeyword"><i class="bi bi-circle"></i><span>کلیدواژهٔ اصلی در متن توضیحات اصلی استفاده شده است</span></div>
                 <div class="pf-seo-check" data-check="bodyLength"><i class="bi bi-circle"></i><span>حداقل ۳۰۰ کلمه در توضیحات اصلی وجود دارد (<span id="wordCountLabel">۰</span> کلمه)</span></div>
               </div>
             </div>
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.Quill) {
     quill = new Quill('#quillEditor', {
       theme: 'snow',
-      placeholder: 'توضیحات کامل پروژه را اینجا بنویسید…',
+      placeholder: 'هدف پروژه و کارهایی را که انجام دادید بنویسید…',
       modules: { toolbar: [
         [{ header: [1, 2, 3, 4, 5, 6, false] }], ['bold', 'italic', 'underline', 'strike'],
         [{ align: '' }, { align: 'center' }, { align: 'right' }, { align: 'justify' }],
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
     quill.on('text-change', function (d, o, source) { if (source === 'user') markDirty(); });
   } else {
     editorEl.hidden = true; descInput.hidden = false;
-    toast('ویرایشگر پیشرفته بارگذاری نشد', { type: 'warning', detail: 'از کادر متن ساده استفاده کنید؛ برای ویرایشگر کامل اتصال اینترنت لازم است.' });
+    toast('ویرایشگر کامل باز نشد', { type: 'warning', detail: 'می‌توانید در کادر ساده بنویسید. برای استفاده از ویرایشگر کامل، اتصال اینترنت را بررسی کنید.' });
   }
   function bodyText() { return quill ? quill.getText() : descInput.value; }
 
@@ -255,12 +255,12 @@ document.addEventListener('DOMContentLoaded', function () {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ title: title, type: 'portfolio' })
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.message || 'خطا در ثبت دسته‌بندی'); return j; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.message || 'دسته‌بندی ثبت نشد'); return j; });
     }).then(function (j) {
       var value = j.category.slug || j.category.title;     // اگر سرور slug برنگرداند، عنوان به‌عنوان مقدار استفاده می‌شود
       var o = document.createElement('option'); o.value = value; o.textContent = j.category.title; cat.appendChild(o); cat.value = value;
       newCat.value = ''; addBox.hidden = true; addBtn.setAttribute('aria-expanded', 'false'); markDirty();
-    }).catch(function (err) { toast(err.message || 'خطا در ارتباط با سرور', { type: 'error' }); })
+    }).catch(function (err) { toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' }); })
       .then(function () { okCat.classList.remove('sw-loading'); okCat.disabled = false; });
   }
   okCat.addEventListener('click', addCategory);

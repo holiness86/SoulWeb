@@ -64,7 +64,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'فاکتورها' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content" id="invPage" data-today="<%= todayJalali %>">
@@ -91,7 +91,7 @@
 
       <!-- Filter & Search -->
       <div class="sw-toolbar fade-up fade-up-2">
-        <label class="sw-search" aria-label="جستجوی فاکتور">
+        <label class="sw-search" aria-label="جست‌وجوی فاکتور">
           <i class="bi bi-search" aria-hidden="true"></i>
           <input type="search" id="invSearch" placeholder="شماره فاکتور، مشتری یا پروژه…" autocomplete="off">
         </label>
@@ -141,16 +141,16 @@
                       </span>
                       <a href="/sw-admin/invoices/<%= inv._id %>/pdf" class="btn-icon" title="دانلود PDF" aria-label="دانلود PDF" target="_blank" rel="noopener"><i class="bi bi-download"></i></a>
                       <% if (!locals.readOnly) { %><a class="btn-icon" href="/sw-admin/invoices/<%= inv._id %>/edit" aria-label="ویرایش"><i class="bi bi-pencil"></i></a><% } %>
-              <form action="/sw-admin/invoices/<%= inv._id %>/delete" method="POST" data-sw-confirm="آیا از حذف فاکتور «<%= inv.invoiceNumber || '' %>» مطمئن هستید؟ این کار قابل بازگشت نیست.">
+              <form action="/sw-admin/invoices/<%= inv._id %>/delete" method="POST" data-sw-confirm="آیا از حذف فاکتور «<%= inv.invoiceNumber || '' %>» مطمئن هستید؟ امکان بازگردانی وجود ندارد.">
                         <button type="submit" class="btn-icon danger" title="حذف" aria-label="حذف"><i class="bi bi-trash"></i></button>
                       </form>
                     </div>
                   </td>
                 </tr>
               <% }); %>
-              <tr id="invNoMatch" hidden><td colspan="8"><div class="sw-empty"><i class="bi bi-search"></i>هیچ فاکتوری با این فیلترها پیدا نشد.</div></td></tr>
+              <tr id="invNoMatch" hidden><td colspan="8"><div class="sw-empty"><i class="bi bi-search"></i>فاکتوری با این مشخصات پیدا نشد.</div></td></tr>
               <% if (!safeInvoices.length) { %>
-                <tr><td colspan="8"><div class="sw-empty"><i class="bi bi-receipt"></i>هنوز هیچ فاکتوری ثبت نشده است.</div></td></tr>
+                <tr><td colspan="8"><div class="sw-empty"><i class="bi bi-receipt"></i>هنوز فاکتوری ثبت نشده است.</div></td></tr>
               <% } %>
             </tbody>
           </table>
@@ -234,7 +234,7 @@
   <div class="inv-row">
     <div class="inv-cell inv-desc"><input class="sol-input" type="text" name="item_desc[]" placeholder="شرح خدمات" aria-label="شرح خدمات" data-rule="required" autocomplete="off"></div>
     <div class="inv-cell inv-qty"><input class="sol-input" type="number" name="item_qty[]" placeholder="تعداد" aria-label="تعداد" min="1" value="1" dir="ltr" data-rule="required|num|min:1"></div>
-    <div class="inv-cell inv-price"><input class="sol-input" type="number" name="item_price[]" placeholder="مبلغ واحد" aria-label="مبلغ واحد" min="0" dir="ltr" data-rule="required|num|min:1"></div>
+    <div class="inv-cell inv-price"><input class="sol-input" type="number" name="item_price[]" placeholder="قیمت واحد" aria-label="قیمت واحد" min="0" dir="ltr" data-rule="required|num|min:1"></div>
     <button type="button" class="btn-icon danger inv-remove" aria-label="حذف آیتم"><i class="bi bi-trash"></i></button>
   </div>
 </template>
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var from = (state.page - 1) * PAGE, show = list.slice(from, from + PAGE);
     rows.forEach(function (r) { r.hidden = show.indexOf(r) < 0; });
     $('#invNoMatch').hidden = !(rows.length && !list.length);
-    $('#invRange').textContent = list.length ? 'نمایش ' + fa(from + 1) + '–' + fa(from + show.length) + ' از ' + fa(list.length) + ' فاکتور' : (rows.length ? 'فاکتوری یافت نشد' : '—');
+    $('#invRange').textContent = list.length ? 'نمایش ' + fa(from + 1) + '–' + fa(from + show.length) + ' از ' + fa(list.length) + ' فاکتور' : (rows.length ? 'فاکتوری پیدا نشد' : '—');
     var pg = $('#invPager'); pg.textContent = '';
     if (pages < 2) return;
     pg.appendChild(pagerBtn('›', state.page - 1, { disabled: state.page === 1, aria: 'قبلی' }));
@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ───────── تغییر وضعیت (JSON) با بازگردانی ───────── */
   function post(url, data) {
     return SW.mutation(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'خطا در ارتباط با سرور'); return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.success) throw new Error(j.message || 'ارتباط برقرار نشد. دوباره تلاش کنید'); return j; }); });
   }
   function paintRow(r) {
     var e = eff(r), badge = $('[data-badge]', r);
@@ -391,7 +391,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var num = JSON.parse(r.dataset.invoice).number;
     }).catch(function (err) {
       r.dataset.status = prev; paintRow(r); recompute(); render(); if (current === r) fillView(r);
-      toast(err.message || 'تغییر وضعیت انجام نشد', { type: 'error' });
+      toast(err.message || 'وضعیت تغییر نکرد', { type: 'error' });
     });
   }
   body.addEventListener('click', function (e) {
@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var nb = $('#invViewNotesBox'); nb.hidden = !(d.notes && d.notes.trim()); $('#invViewNotes').textContent = d.notes || '';
     $('#modalPdfBtn').href = '/sw-admin/invoices/' + r.dataset.id + '/pdf';
     var primary = $('#invViewPrimary'), cancel = $('#invViewCancel');
-    var act = e === 'draft' ? ['sent', 'bi-rocket-takeoff-fill', 'انتشار فاکتور'] : (e === 'sent' || e === 'overdue') ? ['paid', 'bi-check2-circle', 'ثبت پرداخت'] : e === 'cancelled' ? ['draft', 'bi-arrow-counterclockwise', 'بازگردانی به پیش‌نویس'] : null;
+    var act = e === 'draft' ? ['sent', 'bi-rocket-takeoff-fill', 'انتشار فاکتور'] : (e === 'sent' || e === 'overdue') ? ['paid', 'bi-check2-circle', 'ثبت پرداخت'] : e === 'cancelled' ? ['draft', 'bi-arrow-counterclockwise', 'بازگشت به پیش‌نویس'] : null;
     primary.hidden = !act; if (act) { primary.dataset.to = act[0]; primary.innerHTML = '<i class="bi ' + act[1] + '"></i> ' + act[2]; }
     cancel.hidden = !(e === 'draft' || e === 'sent' || e === 'overdue');
   }
@@ -435,7 +435,7 @@ document.addEventListener('DOMContentLoaded', function () {
   $('#invViewPrimary').addEventListener('click', function () { if (current) setStatus(current, this.dataset.to); });
   $('#invViewCancel').addEventListener('click', function () {
     if (!current) return; var r = current;
-    SW.confirm({ title: 'لغو فاکتور', text: 'این فاکتور لغو شود؟ بعداً می‌توانید آن را به پیش‌نویس برگردانید.', ok: 'لغو فاکتور', cancel: 'انصراف', from: this }).then(function (yes) { if (yes) setStatus(r, 'cancelled', true); });
+    SW.confirm({ title: 'لغو فاکتور', text: 'فاکتور لغو شود؟ بعداً می‌توانید آن را به پیش‌نویس برگردانید.', ok: 'لغو فاکتور', cancel: 'انصراف', from: this }).then(function (yes) { if (yes) setStatus(r, 'cancelled', true); });
   });
 
   /* ───────── فاکتور جدید: آیتم‌ها، جمع زنده، پروژه‌ی وابسته، تاریخ‌ها ───────── */
@@ -452,7 +452,7 @@ document.addEventListener('DOMContentLoaded', function () {
   items.addEventListener('click', function (e) {
     var rm = e.target.closest('.inv-remove'); if (!rm) return;
     var rowsNow = $$('.inv-row', items);
-    if (rowsNow.length <= 1) return toast('حداقل یک آیتم برای فاکتور لازم است', { type: 'warning' });
+    if (rowsNow.length <= 1) return toast('حداقل یک ردیف به فاکتور اضافه کنید', { type: 'warning' });
     var row = rm.closest('.inv-row'); row.classList.add('leaving');
     setTimeout(function () { row.remove(); total(); }, 180);
   });
@@ -468,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var first = document.createElement('option'); first.value = ''; first.textContent = list.length ? 'بدون پروژه / انتخاب پروژه…' : 'این مشتری پروژه‌ای ندارد'; projSel.appendChild(first);
         list.forEach(function (p) { var o = document.createElement('option'); o.value = p._id; o.textContent = p.title; projSel.appendChild(o); });
       })
-      .catch(function (err) { if (err && err.name === 'AbortError') return; projSel.innerHTML = '<option value="">خطا در دریافت پروژه‌ها</option>'; toast('دریافت پروژه‌های مشتری انجام نشد', { type: 'error' }); });
+      .catch(function (err) { if (err && err.name === 'AbortError') return; projSel.innerHTML = '<option value="">پروژه‌ها بارگذاری نشدند</option>'; toast('پروژه‌های مشتری بارگذاری نشدند', { type: 'error' }); });
   });
 
   // تاریخ‌ها به‌صورت شمسی همان‌طور که تایپ/انتخاب شده‌اند ارسال می‌شوند (سرور jYYYY/jMM/jDD را می‌خواند)

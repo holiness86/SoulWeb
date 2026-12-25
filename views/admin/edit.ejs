@@ -15,7 +15,7 @@
     <div class="row g-2">
       <label class="col-md-6">شرح<input class="sol-input" required name="items[<%= i %>][description]" value="<%= item.description %>"></label>
       <label class="col-md-3">تعداد<input class="sol-input" type="number" min="1" required name="items[<%= i %>][quantity]" value="<%= item.quantity %>"></label>
-      <label class="col-md-3">مبلغ واحد<input class="sol-input" type="number" min="1" required name="items[<%= i %>][unitPrice]" value="<%= item.unitPrice %>"></label>
+      <label class="col-md-3">قیمت واحد<input class="sol-input" type="number" min="1" required name="items[<%= i %>][unitPrice]" value="<%= item.unitPrice %>"></label>
     </div>
   <% }) %>
   <div><button class="btn-sol-sm">ذخیره تغییرات</button> <a class="btn-ghost-sm" href="/sw-admin/<%= section %>">انصراف</a></div>

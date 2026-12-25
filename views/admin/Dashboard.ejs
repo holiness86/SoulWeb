@@ -4,7 +4,7 @@
   const ago = (v) => {
     const s = Math.round((Date.now() - new Date(v).getTime()) / 1000);
     if (!isFinite(s)) return '';
-    if (s < 60) return 'همین الان';
+    if (s < 60) return 'همین حالا';
     const m = Math.round(s / 60); if (m < 60) return fa(m) + ' دقیقه پیش';
     const h = Math.round(m / 60); if (h < 24) return fa(h) + ' ساعت پیش';
     const dd = Math.round(h / 24); return dd === 1 ? 'دیروز' : fa(dd) + ' روز پیش';
@@ -25,7 +25,7 @@
 
     <%- include('partials/_header', {
       breadcrumbs: [{ label: 'داشبورد' }],
-      searchPlaceholder: 'جستجو در پنل…'
+      searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
     <main class="page-content dashboard-grid">
@@ -34,7 +34,7 @@
       <div class="page-header fade-up fade-up-1">
         <div>
           <h1 class="page-title">خوش آمدید<%= firstName ? '، ' + firstName : '' %> 👋</h1>
-          <p class="page-subtitle">امروز <%= todayFa %> — وضعیت کلی پروژه‌ها و فعالیت‌های تیم</p>
+          <p class="page-subtitle">امروز <%= todayFa %> — وضعیت پروژه‌ها و کارهای تیم</p>
         </div>
         <div class="d-flex gap-2">
           <a href="/sw-admin/reports" class="btn-ghost-sm"><i class="bi bi-bar-chart-line-fill"></i> گزارش‌ها</a>
@@ -74,7 +74,7 @@
           </div>
           <div>
             <div class="stat-value text-grad" data-count="<%= stats.doneProjects %>"><%= fa(stats.doneProjects) %></div>
-            <div class="stat-label">پروژه تحویل‌داده‌شده</div>
+            <div class="stat-label">پروژه تحویل‌شده</div>
             <div class="stat-note"><%= fa(stats.donePct) %>٪ از کل پروژه‌ها</div>
           </div>
         </a>
@@ -98,7 +98,7 @@
           <div class="mini-ico ok"><i class="bi bi-cash-stack"></i></div>
           <div>
             <div class="mini-val"><%= fa(minis.paidAmount) %> تومان</div>
-            <div class="stat-note">مجموع فاکتورهای پرداخت‌شده</div>
+            <div class="stat-note">مجموع مبلغ فاکتورهای پرداخت‌شده</div>
           </div>
         </a>
         <a href="/sw-admin/invoices" class="mini-card">
@@ -112,7 +112,7 @@
           <div class="mini-ico accent"><i class="bi bi-stars"></i></div>
           <div>
             <div class="mini-val"><%= minis.ratingAvg ? fa(minis.ratingAvg) + ' / ۵' : '—' %></div>
-            <div class="stat-note"><%= minis.ratingCount ? 'میانگین از ' + fa(minis.ratingCount) + ' نظر تاییدشده' : 'هنوز نظری ثبت نشده' %></div>
+            <div class="stat-note"><%= minis.ratingCount ? 'میانگین از ' + fa(minis.ratingCount) + ' نظر تأییدشده' : 'هنوز نظری ثبت نشده' %></div>
           </div>
         </a>
       </div>
@@ -124,7 +124,7 @@
         <!-- Chart Panel -->
         <div class="dash-panel">
           <div class="panel-header">
-            <h2 class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent);"></i> پروژه‌های ثبت‌شده در ۶ ماه اخیر</h2>
+            <h2 class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent);"></i> پروژه‌های جدید در ۶ ماه گذشته</h2>
             <a href="/sw-admin/reports" class="panel-action">جزئیات <i class="bi bi-arrow-left"></i></a>
           </div>
           <div class="chart-bars" role="img" aria-label="نمودار تعداد پروژه‌های ثبت‌شده در هر ماه">
@@ -169,7 +169,7 @@
         <div class="sw-tw">
           <table class="sol-table">
             <thead>
-              <tr><th>پروژه</th><th>مشتری</th><th>نوع</th><th>وضعیت</th><th>پیشرفت</th><th>ددلاین</th></tr>
+              <tr><th>پروژه</th><th>مشتری</th><th>نوع</th><th>وضعیت</th><th>پیشرفت</th><th>مهلت تحویل</th></tr>
             </thead>
             <tbody>
               <% if (!projects.length) { %>
@@ -293,7 +293,7 @@
           set(j.isDone);
           document.dispatchEvent(new Event('dashboard:tasks'));
         })
-        .catch(function () { set(was); SW.island('تغییر وضعیت وظیفه انجام نشد', { type: 'error' }); })
+        .catch(function () { set(was); SW.island('وضعیت وظیفه تغییر نکرد', { type: 'error' }); })
         .finally(function () { row.removeAttribute('aria-busy'); });
     }
     document.addEventListener('click', function (e) {
@@ -322,9 +322,9 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ title: value, priority: priority.value, assignedTo: form.elements.assignedTo?.value })
       }).then(function (r) {
-        if (r.redirected && r.url.indexOf('/login') > -1) { location.href = r.url; throw new Error('نشست شما پایان یافته است؛ دوباره وارد شوید'); }
+        if (r.redirected && r.url.indexOf('/login') > -1) { location.href = r.url; throw new Error('برای ادامه دوباره وارد شوید'); }
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok || !j.success) throw new Error(j.message || 'ثبت وظیفه انجام نشد');
+          if (!r.ok || !j.success) throw new Error(j.message || 'وظیفه ثبت نشد');
           return j;
         });
       }).then(function (j) {
@@ -343,7 +343,7 @@
         title.value = '';
         if (window.closeModal) closeModal('taskModal');
       }).catch(function (err) {
-        if (window.SW) SW.island(err.message || 'خطا در ارتباط با سرور', { type: 'error' });
+        if (window.SW) SW.island(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' });
       }).then(function () {
         submit.disabled = false; submit.classList.remove('sw-loading');
       });

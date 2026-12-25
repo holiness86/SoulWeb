@@ -15,10 +15,10 @@
   <% if (access('tasks')) { %>
     <section class="dash-panel">
       <div class="panel-header">
-        <h2 class="panel-title"><i class="bi bi-calendar-check"></i> نزدیک‌ترین موعدها</h2>
+        <h2 class="panel-title"><i class="bi bi-calendar-check"></i> موعدهای نزدیک</h2>
         <a class="panel-action" href="/sw-admin/tasks">همهٔ وظایف <i class="bi bi-arrow-left"></i></a>
       </div>
-      <% if (!tasks.length) { %><p class="sw-empty">وظیفهٔ باز با تاریخ سررسید ندارید.</p><% } %>
+      <% if (!tasks.length) { %><p class="sw-empty">هیچ وظیفهٔ باز با موعد مشخص ندارید.</p><% } %>
       <% for (const task of tasks) { %>
         <a class="personal-row" href="/sw-admin/tasks#<%= task._id %>">
           <span><%= task.title %></span>
@@ -33,7 +33,7 @@
         <h2 class="panel-title"><i class="bi bi-chat-dots"></i> تیکت‌های باز من</h2>
         <a href="/sw-admin/tickets" class="panel-action">همهٔ تیکت‌ها <i class="bi bi-arrow-left"></i></a>
       </div>
-      <% if (!tickets.length) { %><p class="sw-empty">در حال حاضر تیکت باز ندارید.</p><% } %>
+      <% if (!tickets.length) { %><p class="sw-empty">هیچ تیکت بازی ندارید.</p><% } %>
       <% for (const ticket of tickets) { %>
         <a class="personal-row" href="/sw-admin/tickets#<%= ticket._id %>">
           <span><%= ticket.subject %></span>
@@ -45,7 +45,7 @@
 </div>
 <% } %>
 <h2 class="panel-title mb-3">بخش‌های در دسترس</h2>
-<% if (!sections.length) { %><p>برای دسترسی به بخش‌های دیگر با مدیر تیم تماس بگیرید.</p><% } %>
+<% if (!sections.length) { %><p>برای دسترسی بیشتر با مدیر تیم تماس بگیرید.</p><% } %>
 <div class="member-links">
   <% for (const [page, label] of sections) { %>
     <a href="/sw-admin/<%= page %>">

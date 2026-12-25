@@ -50,7 +50,7 @@
         if (!item.hidden) count++;
       });
       document.getElementById('filter-empty').hidden = count !== 0;
-      document.getElementById('filter-status').textContent = `${count.toLocaleString('fa-IR')} پروژه در دستهٔ ${button.textContent} نمایش داده می‌شود.`;
+      document.getElementById('filter-status').textContent = `${count.toLocaleString('fa-IR')} پروژه در «${button.textContent}»`;
     });
   }
 

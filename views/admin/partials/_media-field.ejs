@@ -6,6 +6,6 @@
   </button>
   <input type="hidden" name="<%= fieldName %>" data-url value="<%= submitted %>" <%= submitted ? '' : 'disabled' %>>
   <input type="hidden" name="<%= removeName %>" data-detach value="<%= removeValue %>" <%= removed ? '' : 'disabled' %>>
-  <button type="button" class="btn-ghost-sm" data-remove <%= current ? '' : 'hidden' %>>حذف از این فیلد</button>
+  <button type="button" class="btn-ghost-sm" data-remove <%= current ? '' : 'hidden' %>>حذف از فرم</button>
   <div class="file-error" id="<%= fieldName %>-error" role="alert"><%= locals.uploadError || '' %></div>
 </div>

@@ -1,7 +1,7 @@
 <%- include('../layouts/admin', { section: 'media', pageTitle: 'کتابخانه رسانه' }) %>
 <div class="media-home" data-edit="<%= !locals.readOnly %>">
   <div class="media-intro">
-    <p class="page-subtitle">تصاویر سایت را پیدا کنید و اطلاعات هر تصویر را مدیریت کنید.</p>
+    <p class="page-subtitle">تصویر را جست‌وجو کنید و مشخصاتش را ویرایش کنید.</p>
     <% if (!locals.readOnly) { %>
       <button type="button" class="btn-sol-sm" id="manage-images"><i class="bi bi-cloud-arrow-up"></i> افزودن تصویر</button>
     <% } %>
@@ -10,7 +10,7 @@
     <summary><i class="bi bi-images"></i> تصاویر کتابخانه <small id="media-total"><%= count.toLocaleString('fa-IR') %> تصویر</small><i class="bi bi-chevron-down"></i></summary>
     <div class="library-tools">
       <label class="sw-search"><i class="bi bi-search" aria-hidden="true"></i>
-        <input type="search" id="media-query" aria-label="جستجو در رسانه‌ها" maxlength="100" placeholder="نام، عنوان، متن جایگزین یا توضیحات…">
+        <input type="search" id="media-query" aria-label="جست‌وجو در رسانه‌ها" maxlength="100" placeholder="نام فایل، عنوان یا توضیحات…">
       </label>
       <span role="status" id="media-info"></span>
       <button type="button" id="media-retry" class="btn-ghost-sm" hidden>تلاش دوباره</button>
@@ -44,7 +44,7 @@
       <form id="media-edit">
         <fieldset <%= locals.readOnly ? 'disabled' : '' %>>
           <label>نام فایل<input class="sol-input" dir="auto" name="originalName" required maxlength="255"></label>
-          <small>تغییر نام، نشانی تصویر و پسوند فایل را حفظ می‌کند.</small>
+          <small>با تغییر نام، نشانی تصویر و پسوند فایل تغییر نمی‌کنند.</small>
           <label>عنوان تصویر<input class="sol-input" name="title" maxlength="180"></label>
           <label>متن جایگزین (Alt)<input class="sol-input" name="alt" maxlength="200"></label>
           <label>زیرنویس<input class="sol-input" name="caption" maxlength="300"></label>
@@ -58,7 +58,7 @@
         <form method="post" id="media-delete" data-sw-confirm="این تصویر از کتابخانه حذف شود؟">
           <button type="submit" class="btn-ghost-sm text-danger"><i class="bi bi-trash"></i> حذف</button>
         </form>
-        <button class="btn-sol-sm" form="media-edit" type="submit">ذخیرهٔ تغییرات</button>
+        <button class="btn-sol-sm" form="media-edit" type="submit">ذخیره تغییرات</button>
       <% } %>
     </footer>
   </dialog>

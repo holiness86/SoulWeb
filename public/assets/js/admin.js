@@ -338,8 +338,8 @@
     const title = form.elements.namedItem('title')?.value?.trim()
     const ok = await confirmBox({
       title: danger ? 'تأیید حذف' : 'تأیید ثبت',
-      text: form.dataset.swConfirm || (danger ? 'این مورد حذف شود؟' : title ? '«' + title.slice(0, 100) + '» ذخیره شود؟' : 'اطلاعات واردشده ذخیره شود؟'),
-      ok: danger ? 'حذف' : 'تأیید و ثبت', danger
+      text: form.dataset.swConfirm || (danger ? 'این مورد حذف شود؟' : title ? '«' + title.slice(0, 100) + '» ذخیره شود؟' : 'تغییرات را ذخیره می‌کنید؟'),
+      ok: danger ? 'حذف' : 'ثبت', danger
     })
     if (!ok || !form.isConnected || trigger?.disabled) return
     approved.add(form)
@@ -396,7 +396,7 @@
           }
         }
       } catch (error) {
-        if (!controller.signal.aborted) island('به‌روزرسانی داشبورد انجام نشد', { type: 'error', detail: 'اتصال را بررسی کنید و دوباره نمایش را بزنید.' })
+        if (!controller.signal.aborted) island('داشبورد به‌روز نشد', { type: 'error', detail: 'اتصال را بررسی کنید و دوباره «نمایش» را بزنید.' })
       } finally {
         if (!controller.signal.aborted) {
           current.removeAttribute('aria-busy')
@@ -528,7 +528,7 @@
   var NF = { url: '/sw-admin/api/notifications', items: [], seen: null, off: false, timer: 0, last: 0, every: 45000 };
   function relTime(v) {
     var s = Math.round((Date.now() - new Date(v).getTime()) / 1000); if (!isFinite(s)) return '';
-    if (s < 45) return 'همین الان'; var m = Math.round(s / 60); if (m < 60) return fa(m) + ' دقیقه پیش';
+    if (s < 45) return 'همین حالا'; var m = Math.round(s / 60); if (m < 60) return fa(m) + ' دقیقه پیش';
     var h = Math.round(m / 60); if (h < 24) return fa(h) + ' ساعت پیش'; return fa(Math.round(h / 24)) + ' روز پیش';
   }
   function initNotif() {
@@ -600,8 +600,8 @@
 
   /* ═══════════ اتصال اینترنت ═══════════ */
   var offIsl;
-  addEventListener('offline', function () { offIsl = island('اتصال اینترنت قطع است', { type: 'warning', icon: 'wifi-off', ms: 0, detail: 'تا وصل‌شدن دوباره، ذخیره و دریافت اطلاعات انجام نمی‌شود.' }); });
-  addEventListener('online', function () { if (offIsl) offIsl.close(); offIsl = null; island('دوباره آنلاین شدید', { type: 'success', icon: 'wifi' }); });
+  addEventListener('offline', function () { offIsl = island('اتصال اینترنت قطع است', { type: 'warning', icon: 'wifi-off', ms: 0, detail: 'تا برقراری اتصال نمی‌توانید اطلاعات را دریافت یا ذخیره کنید.' }); });
+  addEventListener('online', function () { if (offIsl) offIsl.close(); offIsl = null; island('اتصال برقرار شد', { type: 'success', icon: 'wifi' }); });
 
   d.addEventListener('close', function (e) { if (host && e.target.contains(host)) body.appendChild(host); }, true);
   function showResult(notice) {
@@ -609,17 +609,17 @@
     var opts = { type: notice.type || 'success' };
     if (notice.undo) {
       opts.ms = 8500;
-      opts.actions = [{ label: 'واگرد', fn: async function () {
+      opts.actions = [{ label: 'بازگردانی', fn: async function () {
         try {
           var response = await fetch('/sw-admin/actions/' + encodeURIComponent(notice.undo) + '/undo', {
             method: 'POST', headers: { Accept: 'application/json', 'X-SW-Undo': '1' }
           });
           var result = await response.json();
-          if (!response.ok) throw Error(result.message || 'واگرد انجام نشد.');
+          if (!response.ok) throw Error(result.message || 'تغییر برگردانده نشد.');
           var handled = !d.dispatchEvent(new CustomEvent('sw:undo', { detail: result, cancelable: true }));
           if (handled) island(result.message, { type: 'success' });
           else { sessionStorage.setItem('sw-undo-result', result.message); location.reload(); }
-        } catch (err) { island(err.message || 'واگرد انجام نشد.', { type: 'error' }); }
+        } catch (err) { island(err.message || 'تغییر برگردانده نشد.', { type: 'error' }); }
       }}];
     }
     island(notice.message, opts);
@@ -627,7 +627,7 @@
   function responseNotice(header) { if (header) showResult(JSON.parse(decodeURIComponent(header))); }
   async function mutation(url, options) {
     var response = await fetch(url, options);
-    if (response.redirected) throw Error('نشست شما پایان یافته است. دوباره وارد پنل شوید.');
+    if (response.redirected) throw Error('برای ادامه دوباره وارد شوید.');
     if (response.ok) responseNotice(response.headers.get('X-SW-Notice'));
     return response;
   }
@@ -643,7 +643,7 @@
   }
 
   /* ═══════════ ارتقای صفحات موجود ═══════════ */
-  var ICON_LABELS = { 'bi-pencil': 'ویرایش', 'bi-trash': 'حذف', 'bi-eye': 'مشاهده', 'bi-x-lg': 'بستن', 'bi-plus-lg': 'افزودن', 'bi-download': 'دانلود', 'bi-three-dots': 'گزینه‌ها', 'bi-three-dots-vertical': 'گزینه‌ها', 'bi-check-lg': 'تایید', 'bi-search': 'جستجو', 'bi-bell-fill': 'اعلان‌ها', 'bi-moon-stars-fill': 'تغییر تم', 'bi-sun-fill': 'تغییر تم', 'bi-chevron-right': 'قبلی', 'bi-chevron-left': 'بعدی', 'bi-fullscreen': 'تمام‌صفحه', 'bi-layout-sidebar-reverse': 'منو' };
+  var ICON_LABELS = { 'bi-pencil': 'ویرایش', 'bi-trash': 'حذف', 'bi-eye': 'مشاهده', 'bi-x-lg': 'بستن', 'bi-plus-lg': 'افزودن', 'bi-download': 'دریافت فایل', 'bi-three-dots': 'گزینه‌ها', 'bi-three-dots-vertical': 'گزینه‌ها', 'bi-check-lg': 'تأیید', 'bi-search': 'جست‌وجو', 'bi-bell-fill': 'اعلان‌ها', 'bi-moon-stars-fill': 'تغییر تم', 'bi-sun-fill': 'تغییر تم', 'bi-chevron-right': 'قبلی', 'bi-chevron-left': 'بعدی', 'bi-fullscreen': 'تمام‌صفحه', 'bi-layout-sidebar-reverse': 'منو' };
   function labelIcons(r) {
     $$('button,a', r).forEach(function (b) {
       if (b.hasAttribute('aria-label') || (b.textContent || '').trim()) return;
@@ -731,7 +731,7 @@
   function table(o) {
     var S = { q: '', f: {}, sort: null, dir: 1, page: 1 }, ps = o.pageSize || 8, rows = o.rows;
     var tb = h('tbody'), pg = h('div', { class: 'sw-pager' }), cnt = h('span', { class: 'badge-status' });
-    var q = h('input', { type: 'search', placeholder: 'جستجو…', 'aria-label': 'جستجو', oninput: function (e) { S.q = e.target.value.trim(); S.page = 1; draw(); } });
+    var q = h('input', { type: 'search', placeholder: 'جست‌وجو…', 'aria-label': 'جست‌وجو', oninput: function (e) { S.q = e.target.value.trim(); S.page = 1; draw(); } });
     var fs = (o.filters || []).map(function (f) {
       return h('select', { class: 'sol-select', 'aria-label': f.label, onchange: function (e) { S.f[f.k] = e.target.value; S.page = 1; draw(); } }, h('option', { value: '' }, f.label + ': همه'), f.options.map(function (op) { return h('option', { value: op[0] }, op[1]); }));
     });
@@ -749,7 +749,7 @@
       var r = view(), pages = Math.max(1, Math.ceil(r.length / ps)); S.page = Math.min(S.page, pages);
       var cur = r.slice((S.page - 1) * ps, S.page * ps);
       tb.replaceChildren.apply(tb, cur.length ? cur.map(function (x) { return h('tr', {}, o.columns.map(function (c) { return h('td', {}, c.render ? c.render(x) : x[c.k]); }).concat(o.actions ? [h('td', { style: 'white-space:nowrap' }, o.actions(x))] : [])); })
-        : [h('tr', {}, h('td', { colspan: o.columns.length + (o.actions ? 1 : 0) }, h('div', { class: 'sw-empty' }, h('i', { class: 'bi bi-inbox' }), h('strong', {}, o.empty || 'موردی یافت نشد'), h('div', {}, o.emptyHint || 'فیلترها یا عبارت جستجو را تغییر دهید.'))))]);
+        : [h('tr', {}, h('td', { colspan: o.columns.length + (o.actions ? 1 : 0) }, h('div', { class: 'sw-empty' }, h('i', { class: 'bi bi-inbox' }), h('strong', {}, o.empty || 'موردی پیدا نشد'), h('div', {}, o.emptyHint || 'فیلترها یا عبارت جست‌وجو را تغییر دهید.'))))]);
       cnt.textContent = fa(r.length) + ' مورد';
       var btn = function (t, dis, fn, on, label) { return h('button', { type: 'button', class: on ? 'pg-btn active' : 'pg-btn', disabled: dis, 'aria-label': label, 'aria-current': on ? 'page' : null, onclick: fn }, t); };
       var nums = []; for (var i = 1; i <= pages; i++) (function (i) { nums.push(btn(fa(i), false, function () { S.page = i; draw(); }, i === S.page)); })(i);
@@ -762,14 +762,14 @@
     return { refresh: function (nr) { if (nr) rows = nr; draw(); } };
   }
   // اعتبارسنجی فرم کلاینتی: data-rule="required|email|phone|min:0|max:100|url|num" (جایگزین اعتبارسنجی سرور نیست)
-  var RULES = { email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'ایمیل معتبر نیست.'], phone: [/^0?9\d{9}$|^0\d{10}$/, 'شماره تماس معتبر نیست.'], url: [/^https?:\/\/[^\s]+$/i, 'آدرس باید با http:// یا https:// شروع شود.'] };
+  var RULES = { email: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'نشانی ایمیل را بررسی کنید.'], phone: [/^0?9\d{9}$|^0\d{10}$/, 'شماره تماس را بررسی کنید.'], url: [/^https?:\/\/[^\s]+$/i, 'نشانی باید با http:// یا https:// شروع شود.'] };
   function validate(form) {
     var first = null;
     $$('[data-rule]', form).forEach(function (x) {
       var v = (x.value || '').trim(), msg = '';
       x.getAttribute('data-rule').split('|').forEach(function (r) {
         if (msg) return; var p = r.split(':'), n = p[0];
-        if (n === 'required' && !v) msg = 'این فیلد الزامی است.';
+        if (n === 'required' && !v) msg = 'این بخش را تکمیل کنید.';
         else if (v && RULES[n] && !RULES[n][0].test(v)) msg = RULES[n][1];
         else if (v && n === 'min' && Number(v) < Number(p[1])) msg = 'مقدار نمی‌تواند کمتر از ' + fa(p[1]) + ' باشد.';
         else if (v && n === 'max' && Number(v) > Number(p[1])) msg = 'مقدار نمی‌تواند بیشتر از ' + fa(p[1]) + ' باشد.';
@@ -779,14 +779,14 @@
       err.textContent = msg; x.classList.toggle('is-invalid', !!msg); x.setAttribute('aria-invalid', msg ? 'true' : 'false');
       if (msg && !first) first = x;
     });
-    if (first) { first.focus(); island('فرم را بررسی کنید', { type: 'error', detail: 'برخی فیلدها نامعتبرند.' }); }
+    if (first) { first.focus(); island('فرم را بررسی کنید', { type: 'error', detail: 'بخش‌های مشخص‌شده را بررسی کنید.' }); }
     return !first;
   }
   // فرم‌های data-mock: تا وصل‌شدن Backend، ذخیره‌ی واقعی انجام نمی‌شود و فقط بازخورد نمایشی می‌دهند
   d.addEventListener('submit', function (e) {
     var f = e.target; if (!f.matches || !f.matches('form[data-validate]')) return;
     if (!validate(f)) { e.preventDefault(); e.stopImmediatePropagation(); $$('.sw-loading', f).forEach(function (b) { b.classList.remove('sw-loading'); }); return; }
-    if (f.hasAttribute('data-mock')) { e.preventDefault(); e.stopImmediatePropagation(); island(f.getAttribute('data-mock-msg') || 'ذخیره شد (حالت نمایشی)', { type: 'info', detail: 'هنوز Backend متصل نیست؛ داده‌ای به سرور ارسال نشد.' }); }
+    if (f.hasAttribute('data-mock')) { e.preventDefault(); e.stopImmediatePropagation(); island(f.getAttribute('data-mock-msg') || 'تغییرات ذخیره نشد', { type: 'info', detail: 'این فرم نمایشی است و اطلاعاتی ارسال نمی‌کند.' }); }
   }, true);
 
   d.addEventListener('submit', confirmSubmission, true)

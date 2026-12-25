@@ -1,12 +1,12 @@
 <% const services = [
-  ['custom','code-slash','توسعه اختصاصی','سامانه تحت وب','وقتی کارتان به فرایند خاصی مثل رزرو نوبت یا گردش سفارش نیاز دارد، فرم‌ها، سطح دسترسی و پنل مدیریت را متناسب با آن طراحی می‌کنیم.'],
-  ['wordpress','wordpress','سایت وردپرسی','مدیریت محتوا','برای معرفی شرکت یا انتشار مقاله، ساختار صفحه‌ها و قالب را آماده می‌کنیم تا تیم شما بتواند متن و تصویر را تغییر دهد.'],
-  ['store','cart4','فروشگاه اینترنتی','فروش آنلاین','از نمایش مشخصات و موجودی محصول تا سبد خرید و ثبت سفارش را پیاده می‌کنیم. روش پرداخت و ارسال را با شما مشخص می‌کنیم.'],
-  ['design','bezier2','طراحی رابط کاربری','طراحی تجربه کاربر','مسیرهای اصلی کاربر را مشخص می‌کنیم و پیش از کدنویسی، چیدمان و نمونه تعاملی صفحه‌های موبایل و دسکتاپ را به شما نشان می‌دهیم.']
+  ['custom','code-slash','توسعه اختصاصی','سامانه تحت وب','برای کارهایی مثل رزرو نوبت یا پیگیری سفارش، فرم‌ها، دسترسی‌ها و پنل مدیریت را متناسب با روند کارتان طراحی می‌کنیم.'],
+  ['wordpress','wordpress','سایت وردپرسی','مدیریت محتوا','برای معرفی شرکت یا انتشار مقاله، سایتی آماده می‌کنیم که تیم شما بتواند متن و تصویرهای آن را ویرایش کند.'],
+  ['store','cart4','فروشگاه اینترنتی','فروش آنلاین','مشتری مشخصات و موجودی کالا را می‌بیند و سفارش می‌دهد. روش‌های پرداخت و ارسال را با شما انتخاب می‌کنیم.'],
+  ['design','bezier2','طراحی رابط کاربری','طراحی تجربه کاربری','پیش از کدنویسی، نمونهٔ تعاملی سایت را روی موبایل و رایانه با هم بررسی می‌کنیم.']
 ] %>
 <section class="home-section <%= locals.full ? '' : 'home-section--tinted' %>" id="services" aria-labelledby="services-title">
   <div class="home-container">
-    <header class="section-heading" data-reveal><span class="eyebrow">خدمات سُل وب</span><h2 id="services-title">چه نوع سایتی نیاز دارید؟</h2></header>
+    <header class="section-heading" data-reveal><span class="eyebrow">خدمات سُل وب</span><h2 id="services-title">به چه سایتی نیاز دارید؟</h2></header>
     <div class="service-grid <%= locals.full ? 'service-grid--full' : '' %>">
       <% for (const [id,icon,title,label,description] of services.slice(0,locals.full ? 4 : 3)) { %>
         <article class="service-card" id="<%= id %>" data-reveal>
@@ -16,6 +16,6 @@
         </article>
       <% } %>
     </div>
-    <% if (!locals.full) { %><div class="text-center mt-4"><a class="text-link" href="/services">همه خدمات و پرسش‌های متداول <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div><% } %>
+    <% if (!locals.full) { %><div class="text-center mt-4"><a class="text-link" href="/services">خدمات و پرسش‌های متداول <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div><% } %>
   </div>
 </section>

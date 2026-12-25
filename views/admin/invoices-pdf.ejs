@@ -8,12 +8,12 @@
 
     body {
       margin: 0;
-      padding: 24px;
+      padding: 12px;
       direction: rtl;
       font-family: var(--font-primary);
       color: var(--color-text-primary);
       background:var(--color-bg);
-      font-size: 12px;
+      font-size: var(--type-body);
     }
 
     .pdf-header {
@@ -28,7 +28,7 @@
 
     .pdf-title {
       margin: 0 0 6px;
-      font-size: 22px;
+      font-size: var(--type-subheading);
       font-weight: 700;
       color: var(--color-text-primary);
     }
@@ -36,13 +36,13 @@
     .pdf-subtitle {
       margin: 0;
       color: var(--color-text-muted);
-      font-size: 12px;
+      font-size: var(--type-label);
     }
 
     .pdf-date {
       text-align: left;
       color: var(--color-text-muted);
-      font-size: 11px;
+      font-size: var(--type-label);
       line-height: 1.8;
     }
 
@@ -62,13 +62,13 @@
 
     .stat-label {
       color: var(--color-text-muted);
-      font-size: 10px;
+      font-size: var(--type-label);
       margin-bottom: 6px;
     }
 
     .stat-value {
       font-weight: 700;
-      font-size: 16px;
+      font-size: var(--type-body);
       color: var(--color-text-primary);
     }
 
@@ -85,17 +85,20 @@
     th {
       background: var(--color-surface);
       color: var(--color-text-primary);
-      font-size: 11px;
-      padding: 9px 8px;
+      font-size: var(--type-label);
+      padding: 8px 4px;
       border: 1px solid var(--color-border);
       text-align: right;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
+    th, td, .stat-card { overflow-wrap: anywhere; line-height: var(--leading-label); }
+
     td {
-      padding: 8px;
+      padding: 7px 4px;
       border: 1px solid var(--color-border);
-      font-size: 11px;
+      font-size: var(--type-label);
       vertical-align: middle;
     }
 
@@ -107,7 +110,8 @@
       direction: ltr;
       text-align: right;
       font-weight: 700;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .invoice-num {
@@ -115,7 +119,8 @@
       font-family: var(--font-primary);
       color: var(--accent);
       font-weight: 700;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .muted {
@@ -124,11 +129,12 @@
 
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 5px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: var(--type-label);
       font-weight: 700;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .badge-draft {
@@ -317,7 +323,7 @@
       <% } else { %>
         <tr>
           <td colspan="7" class="empty">
-            هنوز هیچ فاکتوری ثبت نشده است.
+            هنوز فاکتوری ثبت نشده است.
           </td>
         </tr>
       <% } %>

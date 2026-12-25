@@ -9,13 +9,13 @@
   const service = params.get('service')
   const plan = params.get('plan')?.trim().slice(0,100)
   if (plan && !form.elements.message.value) {
-    form.elements.message.value = 'درباره پکیج «' + plan + '» پرسشی دارم.\n'
+    form.elements.message.value = 'درباره بستهٔ «' + plan + '» پرسشی دارم.\n'
   }
   const options = new Map([['custom','dedicated'], ['store','ecommerce'], ['design','uiux'], ['wordpress','wordpress']])
   if (options.has(service)) form.elements.projectType.value = options.get(service)
 
   function validate(field) {
-    field.setCustomValidity(field.value.trim() ? '' : 'این فیلد ضروری است.')
+    field.setCustomValidity(field.value.trim() ? '' : 'این بخش را تکمیل کنید.')
     const valid = field.validity.valid
     field.classList.toggle('is-invalid', !valid)
     field.setAttribute('aria-invalid', String(!valid))
@@ -43,11 +43,11 @@
     if (button.disabled) return
     const invalid = fields.filter(field => !validate(field))
     if (invalid.length) {
-      show('فیلدهای مشخص‌شده را بررسی کنید.', 'error')
+      show('بخش‌های مشخص‌شده را بررسی کنید.', 'error')
       invalid[0].focus()
       return
     }
-    if (!navigator.onLine) return show('اتصال اینترنت قطع است. پس از اتصال، پیام را دوباره بفرستید.', 'error')
+    if (!navigator.onLine) return show('اینترنت قطع است. پس از اتصال، پیام را دوباره بفرستید.', 'error')
     const body = new URLSearchParams(new FormData(form))
     pending(true)
     show('در حال ارسال پیام…', 'loading')
@@ -59,7 +59,7 @@
       fields.forEach(field => field.removeAttribute('aria-invalid'))
       show(result.message, 'success')
     } catch {
-      show('ثبت پیام تأیید نشد. اتصال را بررسی کنید. متن شما در فرم باقی مانده است.', 'error')
+      show('نتوانستیم ثبت پیام را تأیید کنیم. متن پیام در فرم مانده است. اتصال را بررسی کنید.', 'error')
     } finally { pending(false) }
   })
   form.noValidate = true

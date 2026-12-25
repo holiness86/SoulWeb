@@ -5,9 +5,12 @@
     <div class="package-grid">
       <% plans.forEach(function(pkg) { %>
         <article class="package-card <%= pkg.isFeatured ? 'package-card--featured' : '' %>" data-reveal>
-          <div class="package-top"><i class="bi bi-<%= icons[pkg.category] || icons.other %>" aria-hidden="true"></i><% if (pkg.isFeatured) { %><span class="featured-label">پیشنهاد تیم</span><% } %></div>
-          <h3><%= pkg.name %></h3><p><%= pkg.description %></p>
-          <ul class="package-features"><% (pkg.features || []).forEach(function(feature) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% }); %></ul>
+          <div class="package-top"><i class="bi <%= /^bi-[a-z0-9-]+$/.test(pkg.duration) ? pkg.duration : "bi-" + (icons[pkg.category] || icons.other) %>" aria-hidden="true"></i><% if (pkg.isFeatured) { %><span class="featured-label">پیشنهاد تیم</span><% } %></div>
+          <% if (pkg.coverImage) { %><img class="tile-image" src="<%= pkg.coverImage %>" alt="<%= pkg.coverImageAlt || '' %>" loading="lazy"><% } %>
+          <h3><a class="text-link" href="/packages/<%= encodeURIComponent(pkg.slug) %>"><%= pkg.name %> <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a></h3>
+          <% if (pkg.description) { %><p><%= pkg.description %></p><% } %>
+          <% if (Number.isFinite(pkg.price)) { %><strong><%= pkg.price.toLocaleString("fa-IR") %> میلیون تومان</strong><% } %>
+          <% if (pkg.features?.length) { %><ul class="package-features"><% (pkg.features || []).forEach(function(feature) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% }); %></ul><% } %>
           <a class="home-button <%= pkg.isFeatured ? 'home-button--primary' : 'home-button--outline' %>" href="/contact?plan=<%= encodeURIComponent(pkg.name) %>#consult" aria-label="درخواست مشاوره برای <%= pkg.name %>">درخواست مشاوره</a>
         </article>
       <% }); %>

@@ -1,27 +1,27 @@
 ﻿<%
-  const categories = {
-    web: ['web', 'طراحی وب', 'laptop'], store: ['shop', 'فروشگاه', 'cart3'],
-    ui_ux: ['ui', 'UI/UX', 'palette2'], webapp: ['web', 'اپلیکیشن وب', 'window-stack'],
-    branding: ['web', 'برندینگ', 'award'], other: ['web', 'سایر', 'grid-3x3-gap']
-  };
+  const categories = new Map(Object.entries({web:'طراحی وب',store:'فروشگاه',ui_ux:'رابط و تجربه کاربری',webapp:'اپلیکیشن وب',branding:'برندینگ',other:'سایر'}));
+  for (const row of locals.portfolioCategories || []) categories.set(row.slug, row.title);
+  const filters = [...categories].filter(([key]) => projects.some(item => item.category === key));
 %>
 <section class="home-section home-section--tinted" id="portfolio" aria-labelledby="portfolio-title">
   <div class="home-container">
-    <header class="section-heading" data-reveal><span class="eyebrow">نمونه‌کارها</span><h2 id="portfolio-title">پروژه‌های سُل وب</h2><% if (projects.length) { %><p>برای دیدن نمونه‌کارها، دستهٔ دلخواهتان را انتخاب کنید.</p><% } %></header>
+    <header class="section-heading" data-reveal><span class="eyebrow">نمونه‌کارها</span><h2 id="portfolio-title">پروژه‌های سُل وب</h2><% if (projects.length) { %><p>هر پروژه را باز کنید تا با جزئیات طراحی و اجرای آن آشنا شوید.</p><% } %></header>
     <% if (projects.length) { %>
+      <% if (filters.length) { %>
       <div class="portfolio-filters" role="group" aria-label="دسته‌بندی نمونه‌کارها" hidden>
-        <% [['all','همه'],['web','طراحی وب'],['shop','فروشگاه'],['ui','UI/UX']].forEach(function(filter) { %>
+        <% [['all','همه'],...filters].forEach(function(filter) { %>
           <button type="button" class="filter-button" data-filter="<%= filter[0] %>" aria-pressed="<%= filter[0] === 'all' %>" aria-controls="portfolio-grid"><%= filter[1] %></button>
         <% }); %>
       </div>
       <p class="visually-hidden" id="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <% } %>
       <div class="portfolio-grid" id="portfolio-grid">
-        <% projects.forEach(function(item) { const cat = categories[item.category] || categories.other; const url = safeWebUrl(item.liveUrl); const image = String(item.coverImage || ''); const safeImage = /^\/(?!\/)/.test(image) || safeWebUrl(image); %>
-          <article class="project-card" data-category="<%= cat[0] %>" data-reveal>
-            <div class="project-image">
-              <% if (safeImage) { %><img src="<%= image %>" alt="<%= item.coverImageAlt || item.title %>" width="720" height="480" loading="lazy" decoding="async"><% } else { %><i class="bi bi-<%= cat[2] %>" aria-hidden="true"></i><% } %>
-            </div>
-            <div class="project-body"><span class="card-label"><%= cat[1] %></span><h3><%= item.title %></h3><p><%= String(item.description || '').replace(/<[^>]*>/g, '') %></p>
+        <% projects.forEach(function(item) { const cat = categories.get(item.category); const url = safeWebUrl(item.liveUrl); const image = String(item.coverImage || ''); const safeImage = /^\/(?!\/)/.test(image) || safeWebUrl(image); %>
+          <article class="project-card" data-category="<%= item.category %>" data-reveal>
+            <% if (safeImage) { %><a class="project-image" href="/portfolio/<%= encodeURIComponent(item.slug) %>" aria-label="<%= item.title %>">
+              <img src="<%= image %>" alt="<%= item.coverImageAlt || item.title %>" width="720" height="480" loading="lazy" decoding="async">
+            </a><% } %>
+            <div class="project-body"><% if (cat) { %><span class="card-label"><%= cat %></span><% } %><h3><a class="text-link" href="/portfolio/<%= encodeURIComponent(item.slug) %>"><%= item.title %> <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a></h3><% if (item.description) { %><p><%= String(item.description || '').replace(/<[^>]*>/g, '').slice(0,200) %></p><% } %>
               <% if (url) { %><a class="text-link" href="<%= url %>" aria-label="دیدن پروژهٔ <%= item.title %>">دیدن پروژه <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% } %>
             </div>
           </article>

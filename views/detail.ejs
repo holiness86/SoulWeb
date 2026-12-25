@@ -1,0 +1,49 @@
+<%- include('layouts/public', { route: kind === 'team' ? '/about' : '/' + kind, pageTitle: title + ' | ' + label + ' — ' + (siteSetting?.siteName || 'سُل وب') }) %>
+<div class="home-container detail-page">
+  <nav class="crumbs" aria-label="مسیر صفحه">
+    <a href="/">خانه</a><i class="bi bi-chevron-left" aria-hidden="true"></i>
+    <a href="<%= listUrl %>"><%= label %></a><i class="bi bi-chevron-left" aria-hidden="true"></i>
+    <span aria-current="page"><%= title %></span>
+  </nav>
+  <article class="detail-grid">
+    <div class="detail-copy" data-reveal>
+      <span class="eyebrow"><%= item.position || item.label || label %></span>
+      <h1><%= title %></h1>
+      <% if (item.summary) { %><p class="prose"><%= item.summary %></p><% } %>
+      <% if (kind === 'portfolio' && item.description) { %>
+        <div class="detail-rich article-body"><%- richText(item.description) %></div>
+      <% } else if (item.description || item.bio) { %><p class="detail-text"><%= item.description || item.bio %></p><% } %>
+      <% if (item.features?.length) { %><ul class="package-features">
+        <% for (const feature of item.features) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% } %>
+      </ul><% } %>
+      <% if (item.duration && !/^bi-/.test(item.duration)) { %><p>زمان اجرا <bdi><%= item.duration %></bdi></p><% } %>
+      <% if (Number.isFinite(item.price)) { %><p class="detail-price"><%= item.price.toLocaleString('fa-IR') %> میلیون تومان</p><% } %>
+      <% if (item.skills?.length || item.techStack?.length) { %>
+        <ul class="d-flex flex-wrap gap-2 list-unstyled" aria-label="<%= item.skills ? 'مهارت‌ها' : 'فناوری‌ها' %>">
+          <% for (const tag of item.skills || item.techStack) { %><li class="skill"><bdi><%= tag %></bdi></li><% } %>
+        </ul>
+      <% } %>
+      <div class="button-group">
+        <a class="home-button home-button--primary" href="<%= consult %>">درخواست مشاوره <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
+        <% if (/^https?:\/\//i.test(item.liveUrl)) { %><a class="text-link" href="<%= item.liveUrl %>">مشاهده پروژه <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% } %>
+        <% for (const c of item.contacts || []) { const href = contactHref(c.value); if (href && c.value !== '#') { %>
+          <a class="text-link" href="<%= href %>"><%= c.title %></a>
+        <% } } %>
+      </div>
+    </div>
+    <% if (image) { %><figure class="detail-art"><img src="<%= image %>" alt="<%= item.coverImageAlt || title %>"></figure><% } %>
+  </article>
+  <% for (const src of item.images || []) { if (safeImage(src)) { %>
+    <img class="detail-gallery" src="<%= safeImage(src) %>" alt="<%= title %>" loading="lazy">
+  <% } } %>
+  <% if (related.length) { %>
+    <section class="home-section"><h2><%= kind === 'team' ? 'دیگر اعضای تیم' : label + 'ی مرتبط' %></h2>
+      <div class="related-grid">
+      <% for (const other of related) { %>
+        <a data-reveal href="<%= prefix + encodeURIComponent(other.slug) %>"><%= other.title || other.name %><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+      <% } %>
+      </div>
+    </section>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

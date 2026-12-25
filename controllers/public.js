@@ -7,16 +7,17 @@ const Package   = require('../models/package.model')
 const BlogPost  = require('../models/blogPost.model')
 const siteSettings = require('../controllers/site-settings')
 exports.home = async (req, res) => {
-  const [portfolio, packages, reviews, siteSetting] = await Promise.all([
+  const [portfolio, packages, reviews, siteSetting, portfolioCategories] = await Promise.all([
     Portfolio.find({ isPublished: true }).sort({ order: 1 }),
     Package.find({ isActive: true }).sort({ order: 1, createdAt: -1 }),
     Review.find({ isPublished: true, isApproved: true }).sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
-    siteSettings()
+    siteSettings(),
+    require('../models/category').find({ type: 'portfolio', isActive: true }).sort({ order: 1 }).select('title slug').lean()
   ]);
 
   res.render('index', {
     portfolio,
-    packages, reviews,
+    packages, reviews, portfolioCategories,
     siteSetting
   });
 }
@@ -40,6 +41,10 @@ exports.contact = async (req, res) => {
       ['dedicated', 'توسعه اختصاصی'], ['ecommerce', 'فروشگاه آنلاین'],
       ['wordpress', 'وب‌سایت وردپرس'], ['uiux', 'طراحی رابط کاربری']
     ])
+    if (typeof projectType === 'string' && /^service:[a-f0-9]{24}$/i.test(projectType)) {
+      const service = await require('../models/service.model').findOne({ published:true, _id: projectType.slice(8) }).select('title').lean()
+      if (service) projects.set(projectType, service.title)
+    }
     const ticket = await Ticket.create({
       assignedTo: await require('./ticket-access').responsible(department),
       requesterName : name,

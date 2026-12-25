@@ -4,7 +4,7 @@
     <div class="footer-grid">
       <div class="footer-intro">
         <a class="home-brand" href="/"><%- include('brand') %></a>
-        <p><%= locals.siteSetting?.footerText || 'در سُل وب، رابط کاربری، وب‌سایت و فروشگاه اینترنتی طراحی می‌کنیم.' %></p>
+        <p><%= locals.siteSetting?.footerText || 'سُل وب، تیم طراحی سایت، گرافیک و تولید محتوا.' %></p>
         <div class="social-links">
           <% for (const [key,label] of [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['github','گیت‌هاب']]) {
             const url = locals.siteSetting?.socialLinks?.[key]
@@ -14,10 +14,8 @@
         </div>
       </div>
       <nav aria-label="خدمات"><h2>خدمات</h2><ul class="footer-links">
-        <li><a href="/services#custom">توسعه اختصاصی</a></li>
-        <li><a href="/services#wordpress">وردپرس</a></li>
-        <li><a href="/services#store">فروشگاه اینترنتی</a></li>
-        <li><a href="/services#design">طراحی رابط کاربری</a></li>
+        <li><a href="/services">همه خدمات</a></li>
+        <% for (const service of locals.services || []) { %><li><a href="/services/<%= encodeURIComponent(service.slug) %>"><%= service.title %></a></li><% } %>
       </ul></nav>
       <nav aria-label="دسترسی سریع"><h2>سُل وب</h2><ul class="footer-links">
         <li><a href="/#portfolio">نمونه‌کارها</a></li><li><a href="/#packages">بسته‌ها</a></li>

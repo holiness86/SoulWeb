@@ -36,6 +36,8 @@ const contact = new mongoose.Schema({
 }, { _id: false })
 
 const schema = new mongoose.Schema({
+  slug: { type: String, unique: true, sparse: true },
+  aliases: [String],
   name: field(200, true),
   image: { type: String, default: '' },
   avatarIcon: { type: String, default: 'person-fill' },

@@ -1,5 +1,5 @@
 <%- include('layouts/public', {route:'/about',pageTitle:'درباره تیم سُل وب',pageDescription:'با تیم سُل وب و مراحل طراحی و ساخت سایت آشنا شوید.'}) %>
-<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'تیم',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'ما سایت‌های معرفی خدمات، فروشگاه‌های اینترنتی و ابزارهای مدیریت کسب‌وکار طراحی می‌کنیم و می‌سازیم.'}) %>
+<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'تیم',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'در سُل وب، طراحی، محتوا و توسعه را کنار هم پیش می‌بریم. برای هر پروژه هم مسیر مشتری را می‌بینیم و هم کار تیمی را که سایت را اداره می‌کند.'}) %>
 <section class="home-section home-container">
   <div class="row align-items-center gx-4 gx-lg-5 gy-5">
     <div class="col-lg-6">
@@ -10,12 +10,12 @@
     </div>
     <div class="col-lg-6">
       <% for (const [icon,title,copy] of [['phone','طراحی برای هر نمایشگر','چیدمان هر صفحه را برای موبایل، تبلت و رایانه تنظیم می‌کنیم.'],['layout-sidebar','مدیریت محتوا','با هم انتخاب می‌کنیم کدام بخش‌ها را از پنل ویرایش کنید.'],['chat-square-text','بازبینی با شما','پیش از انتشار، مسیرهای اصلی سایت را با هم مرور می‌کنیم.']]) { %>
-        <div class="d-flex gap-3 align-items-start value-row"><span class="service-icon flex-shrink-0"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h3><%= title %></h3><p><%= copy %></p></div></div>
+        <div data-reveal class="d-flex gap-3 align-items-start value-row"><span class="service-icon flex-shrink-0"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h3><%= title %></h3><p><%= copy %></p></div></div>
       <% } %>
     </div>
   </div>
 </section>
-<section class="home-section home-section--tinted">
+<section id="team" class="home-section home-section--tinted">
   <div class="home-container">
     <header class="section-heading"><h2>اعضای تیم</h2></header>
     <div class="row g-4 justify-content-center">
@@ -26,7 +26,7 @@
               <% if (image) { %><img width="104" height="104" src="<%= image %>" alt="<%= member.name %>" loading="lazy" decoding="async">
               <% } else { %><i class="bi bi-<%= member.avatarIcon %>" aria-hidden="true"></i><% } %>
             </div>
-            <h3><%= member.name %></h3><span class="eyebrow"><%= member.position %></span>
+            <h3><a class="text-link" href="/team/<%= encodeURIComponent(member.slug) %>"><%= member.name %> <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a></h3><% if (member.position) { %><span class="eyebrow"><%= member.position %></span><% } %>
             <% if (member.bio) { %><p><%= member.bio %></p><% } %>
             <% if (member.skills?.length) { %><ul class="list-unstyled d-flex flex-wrap justify-content-center gap-2" aria-label="مهارت‌ها">
               <% for (const skill of member.skills) { %><li class="skill"><%= skill %></li><% } %>

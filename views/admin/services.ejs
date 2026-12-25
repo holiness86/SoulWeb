@@ -1,0 +1,47 @@
+<% const title = !item ? 'خدمات' : item._id ? 'ویرایش خدمت' : 'افزودن خدمت' %>
+<%- include('partials/_head', {title}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell">
+  <%- include('partials/_sidebar', {activePage:'services'}) %>
+  <div class="main-content" id="mainContent">
+    <%- include('partials/_header', {breadcrumbs:[{label:'خدمات', href:'/sw-admin/services'}, {label:title}]}) %>
+    <main class="page-content">
+      <div class="page-header"><h1 class="page-title"><%= title %></h1>
+        <% if (!item && access('services') === 'edit') { %><a class="btn-sol-sm" href="/sw-admin/services/new">افزودن خدمت</a><% } %>
+      </div>
+      <% if (!item) { %>
+        <div class="dash-panel p-3">
+          <% if (!items.length) { %><p>هنوز خدمتی ثبت نشده است.</p><% } %>
+          <% for (const row of items) { %>
+            <div class="d-flex gap-3 align-items-center flex-wrap border-bottom py-3">
+              <i class="bi bi-<%= row.icon %>" aria-hidden="true"></i>
+              <strong class="me-auto"><%= row.title %></strong>
+              <% if (row.published) { %><a href="/services/<%= encodeURIComponent(row.slug) %>">مشاهده صفحه</a><% } else { %>پیش‌نویس<% } %>
+              <% if (access('services') === 'edit') { %>
+                <a class="btn-ghost-sm" href="/sw-admin/services/<%= row._id %>/edit">ویرایش</a>
+                <form method="post" action="/sw-admin/services/<%= row._id %>/delete"><button class="btn-ghost-sm text-danger">حذف</button></form>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <form class="dash-panel p-4 d-grid gap-3" method="post" action="/sw-admin/services<%= item._id ? '/' + item._id + '/update' : '' %>">
+          <% if (locals.error) { %><p class="alert alert-danger" role="alert"><%= error %></p><% } %>
+          <label class="sw-field">عنوان خدمت<input class="sol-input" name="title" value="<%= item.title || '' %>" required maxlength="120"></label>
+          <%- include('partials/_page-slug', {record:item}) %>
+          <label class="sw-field">معرفی کوتاه<textarea class="sol-input" name="summary" rows="3" maxlength="300"><%= item.summary || '' %></textarea></label>
+          <label class="sw-field">شرح خدمت<textarea class="sol-input" name="description" rows="7" maxlength="10000"><%= item.description || '' %></textarea></label>
+          <div class="form-row two">
+            <label class="sw-field">نام آیکن Bootstrap بدون پیشوند bi-<input class="sol-input" dir="ltr" name="icon" value="<%= item.icon %>" maxlength="60"></label>
+            <label class="sw-field">ترتیب نمایش<input class="sol-input" type="number" name="order" min="0" required value="<%= item.order %>"></label>
+          </div>
+          <%- include('partials/_cover-field', {safeItem:item, profile:'catalog', required:false}) %>
+          <label><input type="checkbox" name="published" <%= item.published ? 'checked' : '' %>> انتشار در سایت</label>
+          <div><button class="btn-sol-sm">ذخیره خدمت</button> <a class="btn-ghost-sm" href="/sw-admin/services">بازگشت</a></div>
+        </form>
+      <% } %>
+    </main>
+  </div>
+</div>
+<% if (item) { %><%- include('partials/_media-dialog') %><% } %>
+<%- include('partials/_scripts') %>

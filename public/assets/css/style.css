@@ -11,21 +11,6 @@
 .home-page :is(.icon-button,.filter-button) { min-width:44px; min-height:44px }
 .home-page :where(button:disabled) { cursor:wait; opacity:.8 }
 .home-page button.sw-install { font-size:var(--type-body); font-weight:700 }
-.home-page .home-header { background:var(--layer),var(--home-surface) }
-.home-page .mobile-menu[open] summary { background:var(--home-soft); color:var(--home-brand) }
-.home-page .mobile-menu nav { overscroll-behavior:contain }
-.home-page .mobile-menu a { min-height:44px; align-items:center }
-.home-page .header-actions { flex-shrink:0 }
-.desktop-nav a { white-space:nowrap }
-.inner-page .home-header { background:var(--layer),var(--color-surface); border-bottom:1px solid var(--color-border) }
-.inner-page .header-inner > :is(.home-brand,.desktop-nav,.header-actions) {
-  border-radius:1.6rem; padding:.45rem .8rem; background:var(--home-surface);
-  border:1px solid var(--home-border); box-shadow:var(--home-shadow)
-}
-.inner-page .header-inner > .home-brand { --logo-width:4.4rem; padding-block:.2rem }
-.inner-page .header-inner > .desktop-nav { padding-inline:1.6rem }
-.inner-page .header-inner > .header-actions { padding:.4rem }
-.inner-page .header-cta { border-radius:1.15rem }
 .inner-hero {
   color:var(--color-text-primary); background:var(--hero-light),
     radial-gradient(ellipse at 90% 100%, rgba(var(--sky-rgb),.065), transparent 55%),var(--grad-hero);
@@ -48,7 +33,7 @@
 .article-body :is(pre,blockquote) { padding:1rem; background:var(--home-tint); border-inline-start:3px solid var(--home-brand) }
 .article-body pre { direction:ltr; text-align:left }
 .article-body :is(td,th) { padding:.75rem; border:1px solid var(--home-border) }
-.service-grid--full { grid-template-columns:repeat(2,minmax(0,1fr)) }
+
 .value-row { padding-block:1.25rem }
 .value-row + .value-row,.faq + .faq { border-top:1px solid var(--home-border) }
 .team-avatar { width:104px; height:104px; border-radius:50%; overflow:hidden; background:var(--grad-main); color:var(--on-primary); display:grid; place-items:center; font-size:var(--type-display) }
@@ -83,14 +68,11 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
   .project-card,.package-card,.icon-button,.sw-install { transition:transform .2s,box-shadow .2s,border-color .2s,background-color .2s }
   .project-card:has(a):hover,.package-card:hover { box-shadow:var(--home-shadow); transform:translateY(-3px) }
 }
-@media (max-width:1199px) {
-  .header-inner { gap:.7rem }
-  .inner-page .header-inner > .desktop-nav { padding-inline:1rem }
-}
+
 @media (max-width:767px) {
-  .service-grid--full { grid-template-columns:1fr }
+
   .workflow { gap:1.75rem 1rem }
-  .inner-page .header-inner > .home-brand { --logo-width:3.8rem; padding:.35rem .7rem }
+
   .hero-description { max-width:32rem }
   .hero-art { min-height:280px }
   .soul-mark { width:180px }
@@ -98,7 +80,7 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
   .art-label--bottom { bottom:26px }
 }
 @media (max-width:420px) {
-  .header-actions { gap:.25rem }
+
   .hero .button-group { display:grid; grid-template-columns:1fr }
   .workflow { grid-template-columns:1fr }
   .workflow li { display:grid; grid-template-columns:3rem 1fr; column-gap:1rem; text-align:start }
@@ -136,6 +118,6 @@ main .contact-links a:hover { color:var(--home-brand-hover) }
 .article-body :is(.ql-size-large,.ql-size-huge) { line-height:var(--leading-heading) }
 .home-page .article-body pre { max-width:100%;overflow:auto }
 @media(max-width:440px) {
-  .inner-page .header-inner>.header-actions { padding:.25rem }
+
   .home-page .contact-form { padding-inline:1rem }
 }

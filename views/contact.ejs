@@ -1,10 +1,10 @@
-<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای طراحی سایت تازه یا بهبود سایت فعلی، دربارهٔ پروژه‌تان بنویسید و راه تماس را مشخص کنید.'}) %>
-<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه‌تان',accent:'صحبت کنیم',intro:'هنوز نوع سایت را انتخاب نکرده‌اید؟ بگویید مخاطبانتان چه کسانی هستند و قرار است در سایت چه کاری انجام دهند.'}) %>
+<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای مشاوره درباره طراحی سایت، منوی آنلاین، گرافیک یا محتوا، از پروژه‌تان بنویسید و راه تماس را مشخص کنید.'}) %>
+<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه‌تان',accent:'صحبت کنیم',intro:'از ایده یا مسئله‌ای بنویسید که می‌خواهید حل کنید. برای شروع لازم نیست همه جزئیات را بدانید.'}) %>
 <section class="home-container home-section">
   <div class="row gx-4 gx-lg-5 gy-5">
     <div class="col-lg-5">
       <span class="eyebrow">شروع همکاری</span>
-      <h2 class="mb-3">چه بنویسم؟</h2>
+      <h2 class="mb-3">چه اطلاعاتی به ما کمک می‌کند؟</h2>
       <p class="prose">کسب‌وکارتان را کوتاه معرفی کنید. اگر سایت دارید، نشانی و تغییرات موردنظرتان را بنویسید. اگر برای راه‌اندازی موعدی دارید، آن را هم بگویید.</p>
       <% if (locals.siteSetting?.phone || locals.siteSetting?.email || locals.siteSetting?.address) { %>
         <h3 class="mt-4 mb-2">راه‌های ارتباطی</h3><%- include('partials/contact-links',{hideForm:true}) %>
@@ -28,8 +28,7 @@
             <label class="form-label" for="projectType">نوع پروژه (اختیاری)</label>
             <select class="form-select" name="projectType" id="projectType">
               <option value="">هنوز تصمیم نگرفته‌ام</option>
-              <option value="dedicated">توسعه اختصاصی</option><option value="wordpress">سایت وردپرسی</option>
-              <option value="ecommerce">فروشگاه اینترنتی</option><option value="uiux">طراحی رابط کاربری</option>
+              <% for(const service of services) { %><option data-service="<%= service.legacyKey || service.slug %>" value="service:<%= service._id %>"><%= service.title %></option><% } %>
             </select>
           </div>
           <div class="col-12">

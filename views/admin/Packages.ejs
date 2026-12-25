@@ -15,7 +15,7 @@
   const best         = list.reduce((m, p) => ((Number(p.sales) || 0) > (m ? Number(m.sales) || 0 : 0) ? p : m), null);
 
   const payload = (p) => JSON.stringify({
-    id: String(p._id), name: p.name || '', slug: p.label ?? p.slug ?? '', price: p.price ?? '', icon: p.duration || '',
+    id: String(p._id), name: p.name || '', slug: p.label ?? '', pageSlug: p.slug, cover: p.coverImage, alt: p.coverImageAlt, category:p.category, price: p.price ?? '', icon: p.duration || '',
     description: p.description || '', features: (p.features || []).join('\n'),
     featured: !!p.isFeatured, sales: Number(p.sales) || 0, views: Number(p.views) || 0
   });
@@ -61,7 +61,7 @@
         <% list.forEach(function (p, i) { %>
           <article class="pkg-admin-card <%= p.isFeatured ? 'featured' : '' %> <%= p.isActive ? '' : 'is-off' %>" style="--i:<%= Math.min(i, 8) %>" data-package="<%= payload(p) %>">
             <div class="pkg-admin-top">
-              <span class="pkg-admin-badge <%= p.isFeatured ? 'featured' : '' %>"><%= p.isFeatured ? 'ویژه' : ((p.label ?? p.slug) || 'بسته') %></span>
+              <span class="pkg-admin-badge <%= p.isFeatured ? 'featured' : '' %>"><%= p.isFeatured ? 'ویژه' : (p.label || 'بسته') %></span>
               <label class="sw-toggle" title="فعال / غیرفعال">
                 <input type="checkbox" data-pkg-toggle aria-label="بسته فعال است <%= p.name %>" <%= p.isActive ? 'checked' : '' %>>
                 <span class="sw-slider"></span>
@@ -110,6 +110,11 @@
 
     <form action="/sw-admin/packages/save" method="POST" id="packageForm" data-validate novalidate>
       <input type="hidden" name="id" id="packageId">
+      <div class="form-row two">
+        <%- include('partials/_page-slug', {record:{}}) %>
+        <label class="sw-field">دسته<select class="sol-input" name="category"><% for(const [key,text] of Object.entries({web:"وب",store:"فروشگاه",ui_ux:"رابط کاربری",seo:"سئو",maintenance:"پشتیبانی",other:"سایر"})) { %><option value="<%= key %>"><%= text %></option><% } %></select></label>
+      </div>
+      <%- include('partials/_cover-field', {safeItem:{},profile:"catalog",required:false}) %>
 
       <div class="form-row two">
         <div class="sw-field">
@@ -218,6 +223,10 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       title.textContent = 'افزودن بسته'; form.reset(); F.id.value = ''; F.sales.value = 0; F.views.value = 0;
     }
+    form.elements.pageSlug.value = d?.pageSlug || '';
+    form.elements.category.value = d?.category || 'web';
+    form.elements.coverImageAlt.value = d?.alt || '';
+    form.querySelector('[data-media-field]').dispatchEvent(new CustomEvent('media:reset', {detail:d?.cover}));
     syncIcon(); syncFeats();
   }
   $('#newPackageBtn').addEventListener('click', function () { setMode(null); });
@@ -253,4 +262,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<%- include('partials/_media-dialog') %>
 <%- include('partials/_scripts') %>

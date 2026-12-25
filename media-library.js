@@ -10,6 +10,7 @@ const mediaTypes = 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml'
 const profiles = {
   media: { accept: mediaTypes, maxMiB: 8 },
   blog: { accept: 'image/*', maxMiB: 10 },
+  catalog: { accept: 'image/jpeg,image/png,image/webp,image/gif', maxMiB: 5 },
   portfolio: { accept: 'image/*', maxMiB: 5 },
   editor: { accept: 'image/png,image/gif,image/jpeg,image/bmp,image/x-icon', maxMiB: 8 }
 }

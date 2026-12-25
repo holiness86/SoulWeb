@@ -12,7 +12,7 @@ const schema = new mongoose.Schema({
   expires: { type: Date, expires: 0 }
 }, { minimize: false, versionKey: false })
 const Receipt = mongoose.model('AdminUndo', schema)
-const labels = { Project: 'پروژه', Client: 'مشتری', Ticket: 'تیکت', Invoice: 'فاکتور', Portfolio: 'نمونه‌کار',
+const labels = { Service: 'خدمت', Project: 'پروژه', Client: 'مشتری', Ticket: 'تیکت', Invoice: 'فاکتور', Portfolio: 'نمونه‌کار',
   Package: 'بسته', Review: 'نظر', BlogPost: 'مقاله', Task: 'وظیفه', TeamMember: 'عضو تیم',
   User: 'نمایه', Setting: 'تنظیمات', Media: 'تصویر', Category: 'دسته‌بندی' }
 
@@ -103,7 +103,7 @@ async function used(receipt) {
     const url = media.url
     if (!/^\/uploads\/media\/[a-f0-9-]{36}[.][a-z0-9]+$/i.test(url)) return true
     const embedded = new RegExp(url.replaceAll('.', '[.]'))
-    const references = { Portfolio: { $or: [{ coverImage: url }, { images: url }, { description: embedded }] },
+    const references = { Service: { coverImage: url }, Package: { coverImage: url }, Portfolio: { $or: [{ coverImage: url }, { images: url }, { description: embedded }] },
       BlogPost: { $or: [{ coverImage: url }, { body: embedded }] }, TeamMember: { image: url },
       Client: { avatar: url }, User: { avatar: url }, Review: { avatarUrl: url }, Setting: { $or: [{ logo: url }, { favicon: url }] } }
     for (const [name, query] of Object.entries(references)) {

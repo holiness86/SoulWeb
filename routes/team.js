@@ -75,7 +75,7 @@ async function saveTeamMember(req, res) {
     return res.status(422).send(err.message)
   }
   const removeImage = req.body.removeImage === 'on'
-  const draft = { ...member.toObject(), ...fields, _id: req.teamMember?._id, image: member.image }
+  const draft = { ...member.toObject(), ...fields, slug: typeof req.body.pageSlug === 'string' ? req.body.pageSlug : member.slug, _id: req.teamMember?._id, image: member.image }
   const invalid = message => renderTeamForm(res.status(422), draft, message, fields.image, removeImage)
   if (fields.image && (fields.image.length > 2048 || TeamMember.safeImage(fields.image) !== fields.image || fields.image.startsWith('data:'))) {
     return invalid('برای تصویر، نشانی وب یا مسیر تصویر در سایت را وارد کنید.')
@@ -83,7 +83,9 @@ async function saveTeamMember(req, res) {
   if (!/^\d+$/.test(fields.order) || !Number.isSafeInteger(Number(fields.order))) {
     return invalid('برای ترتیب نمایش، صفر یا یک عدد صحیح مثبت وارد کنید.')
   }
-  member.set({ ...fields, image: fields.image || (removeImage ? '' : member.image) })
+  const address = await require('../controllers/page-fields').address(TeamMember, member, req.body.pageSlug, fields.name)
+  if (!address) return invalid('نشانی صفحه نامعتبر یا تکراری است.')
+  member.set({ ...address, ...fields, image: fields.image || (removeImage ? '' : member.image) })
   try {
     await actions.save(req, member)
   } catch (err) {

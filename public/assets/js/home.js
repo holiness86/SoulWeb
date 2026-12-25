@@ -4,26 +4,59 @@
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Native details remains usable even when this script is unavailable.
-  const menu = document.querySelector('.mobile-menu');
-  const summary = menu.querySelector('summary');
-  function closeMenu(restoreFocus = false) {
-    if (!menu.open) return;
-    menu.open = false;
-    if (restoreFocus) summary.focus();
+  const header = document.querySelector('#siteHeader');
+  const menu = header.querySelector('.nav-switch');
+  const nav = header.querySelector('#siteNav');
+  const services = nav.querySelector('details');
+  const compact = matchMedia('(max-width: 67.99rem)');
+  function setOpen(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    menu.firstElementChild.className = open ? 'bi bi-x-lg' : 'bi bi-list';
+    if (!open && services) services.open = false;
   }
+  menu.hidden = false;
+  header.classList.add('enhanced');
+  menu.addEventListener('click', () => setOpen(menu.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('click', event => {
-    if (!menu.contains(event.target) || event.target.closest('.mobile-menu a')) closeMenu();
+    if (!header.contains(event.target) || event.target.closest('a')) setOpen(false);
+    else if (services && !services.contains(event.target)) services.open = false;
   });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu(true);
+  header.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (services?.open) {
+      services.open = false;
+      services.querySelector('summary').focus();
+    } else if (compact.matches) {
+      setOpen(false);
+      menu.focus();
+    }
   });
-  menu.addEventListener('focusout', () => {
-    requestAnimationFrame(() => { if (!menu.contains(document.activeElement)) closeMenu(); });
-  });
-  matchMedia('(min-width: 992px)').addEventListener('change', event => {
-    if (event.matches) closeMenu();
-  });
+  header.addEventListener('focusout', () => requestAnimationFrame(() => {
+    if (!header.contains(document.activeElement)) setOpen(false);
+    else if (services && !services.contains(document.activeElement)) services.open = false;
+  }));
+  compact.addEventListener('change', () => setOpen(false));
+  const anchors = [...nav.querySelectorAll('a[href^="#"]')];
+  function markSection(hash = location.hash) {
+    const current = anchors.find(a => a.hash === hash) || anchors[0];
+    anchors.forEach(a => {
+      if (a === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  markSection();
+  addEventListener('hashchange', () => markSection());
+  if (anchors.length && 'IntersectionObserver' in window) {
+    const sections = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) markSection('#' + entry.target.id);
+      }
+    }, { rootMargin: '-84px 0px -40% 0px' });
+    for (const a of anchors) {
+      const section = document.getElementById(a.hash.slice(1));
+      if (section) sections.observe(section);
+    }
+  }
   // Preserve native anchor navigation, URL fragments and modifier-key behavior.
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
@@ -87,6 +120,7 @@
   let scrollFrame = 0;
   function updateProgress() {
     scrollFrame = 0;
+    header.classList.toggle('is-compact', scrollY > 36);
     back.hidden = scrollY < innerHeight;
     const range = root.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${range > 0 ? Math.max(0, Math.min(1, scrollY / range)) : 0})`;

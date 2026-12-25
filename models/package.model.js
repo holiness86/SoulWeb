@@ -7,6 +7,9 @@ const packageSchema = new mongoose.Schema({
     trim: true    // e.g. "پکیج طلایی"
   },
   slug:        { type: String, unique: true },   // for URL
+  aliases: [String],
+  coverImage: String,
+  coverImageAlt: { type: String, maxlength: 200 },
   label:       { type: String, trim: true },
   description: { type: String },
   price:       { type: Number, required: true, min: 0 },

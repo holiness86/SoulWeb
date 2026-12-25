@@ -275,7 +275,11 @@
     const img = box.querySelector('img');
     const remove = box.querySelector('[data-remove]');
     const error = box.querySelector('.file-error');
-    const original = box.dataset.original;
+    let original = box.dataset.original;
+    box.addEventListener('media:reset', event => {
+      original = event.detail || '';
+      apply(original ? {url: original} : null);
+    });
     const initial = img.getAttribute('src');
     let current = initial ? { url: initial } : null;
     function apply(item) {

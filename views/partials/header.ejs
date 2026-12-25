@@ -1,16 +1,11 @@
 <header class="home-header" id="siteHeader">
   <div class="home-container header-inner">
     <a class="home-brand" href="<%= route === '/' ? '#home' : '/' %>" aria-label="سُل وب، صفحهٔ اصلی"><%- include('brand') %></a>
-    <nav class="desktop-nav" aria-label="منوی اصلی"><%- include('nav') %></nav>
+    <button class="icon-button nav-switch" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="منوی اصلی" hidden><i class="bi bi-list" aria-hidden="true"></i></button>
+    <nav class="site-nav" id="siteNav" aria-label="منوی اصلی"><%- include('nav') %></nav>
     <div class="header-actions">
       <button class="icon-button" type="button" id="themeToggle" aria-label="تغییر تم"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button>
-      <a class="home-button home-button--primary header-cta" href="/contact#consult">شروع همکاری</a>
-      <details class="mobile-menu">
-        <summary class="icon-button" aria-label="منوی اصلی"><i class="bi bi-list" aria-hidden="true"></i></summary>
-        <nav aria-label="منوی موبایل"><%- include('nav') %>
-          <a class="home-button home-button--primary" href="/contact#consult">شروع همکاری</a>
-        </nav>
-      </details>
+      <a class="home-button home-button--primary header-cta" href="/contact#consult">درخواست مشاوره</a>
     </div>
   </div>
 </header>

@@ -63,6 +63,7 @@
                      value="<%= safeItem.title || '' %>" autocomplete="off" data-rule="required" aria-label="عنوان پروژه">
             </div>
 
+            <%- include('partials/_page-slug', {record:safeItem}) %>
             <div class="pf-editor-box">
               <label class="sol-label" for="descriptionInput">توضیحات کامل پروژه</label>
               <div id="quillEditor" class="pf-quill"><%- richText(safeItem.description) %></div>

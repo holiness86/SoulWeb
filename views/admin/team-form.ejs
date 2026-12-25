@@ -10,6 +10,7 @@
       <form class="dash-panel p-4" method="post" action="<%= editing ? '/sw-admin/team/' + member._id + '/update' : '/sw-admin/team' %>">
         <input type="hidden" name="token" value="<%= teamToken %>">
         <% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
+        <%- include('partials/_page-slug', {record:member}) %>
         <div class="form-row two mb-3">
           <label class="sw-field"><span class="sol-label">نام</span><input class="sol-input" name="name" value="<%= member.name || '' %>" maxlength="200" required></label>
           <label class="sw-field"><span class="sol-label">سمت</span><input class="sol-input" name="position" value="<%= member.position || '' %>" maxlength="200" required></label>

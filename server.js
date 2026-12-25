@@ -68,6 +68,7 @@ app.use(require('./routes/tickets'))
 app.use(require('./routes/invoices'))
 app.use(require('./routes/content'))
 app.use(require('./routes/packages'))
+app.use(require('./routes/services'))
 app.use(require('./routes/tasks'))
 app.use(require('./routes/edit'))
 app.use(require('./routes/team'))
@@ -75,6 +76,10 @@ app.use(require('./routes/settings'))
 app.use(require('./routes/categories'))
 app.use(require('./routes/auth'))
 app.use(require('./routes/media'))
+app.use((req, res, next) => {
+  if (res.locals.services || req.method !== 'GET' || !req.accepts('html') || req.path.startsWith('/sw-admin') || path.extname(req.path)) return next()
+  return require('./controllers/catalog').navigation(req, res, next)
+})
 app.use((req, res) => res.status(404).render('404'))
 app.use(require('./middlewares/error'))
 module.exports = app
@@ -89,6 +94,7 @@ async function initialize() {
 
 if (require.main === module) initialize()
   .then(migrateTeamMembers)
+  .then(require('./migrations/public-pages'))
   .then(require('./migrations/category-colors'))
   .then(async () => {
     await Client.createIndexes()

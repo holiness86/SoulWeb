@@ -117,13 +117,22 @@ app.post('/sw-admin/reviews/:id/delete', requireAdminAuth, async (req, res) => {
 })
 app.post(['/sw-admin/packages/save', '/sw-admin/packages'], requireAdminAuth, async (req, res) => {
   const { id, name, slug, description, price, duration, category, features, isFeatured, sales, views } = req.body || {}
-  if (typeof name !== 'string' || !name.trim() || price == null || !String(price).trim() ||
+  if ([price, sales, views].some(v => v != null && !['string', 'number'].includes(typeof v)) ||
+      typeof name !== 'string' || !name.trim() || price == null || !String(price).trim() ||
       !Number.isFinite(Number(price)) || Number(price) < 0 ||
       [sales, views].some(n => n != null && (!Number.isSafeInteger(Number(n)) || Number(n) < 0)) ||
       (category && !Package.schema.path('category').enumValues.includes(category))) {
     return res.status(400).send('نام، قیمت، تعداد فروش و بازدید را بررسی کنید.')
   }
+  if (id && !mongoose.isObjectIdOrHexString(id)) return res.status(400).send('شناسه نامعتبر است.')
+  const item = id ? await Package.findById(id) : null
+  if (id && !item) return res.status(404).render('404')
+  const page = require('../controllers/page-fields')
+  const address = await page.address(Package, item, req.body.pageSlug, name)
+  const image = await page.cover(req.body, item)
+  if (!address || !image || [slug, description, duration, features].some(v => v != null && typeof v !== 'string')) return res.status(422).send('نشانی یکتا، تصویر و متن بسته را بررسی کنید.')
   const fields = {
+    ...address, ...image,
     name: name.trim(), label: String(slug || '').trim(), description, price: Number(price), duration,
     category: category || undefined, sales, views,
     features: String(features || '').split('\n').map(f => f.trim()).filter(Boolean),
@@ -132,7 +141,7 @@ app.post(['/sw-admin/packages/save', '/sw-admin/packages'], requireAdminAuth, as
   if (id) {
     if (!await actions.change(req, Package, id, fields)) return res.status(404).render('404')
   } else {
-    await actions.create(req, Package, { ...fields, slug: require('node:crypto').randomUUID() })
+    await actions.create(req, Package, fields)
   }
   res.redirect('/sw-admin/packages')
 })

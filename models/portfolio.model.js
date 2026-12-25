@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const portfolioSchema = new mongoose.Schema({
+  slug: { type: String, unique: true, sparse: true },
+  aliases: [String],
   title:       { type: String, required: true, trim: true },
   description: { type: String },
   coverImage:  { type: String, required: true },  // URL

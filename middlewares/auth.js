@@ -4,7 +4,7 @@ const accessPages = {
   dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', clients: 'مشتریان',
   prospects: 'مشتریان بالقوه',
   tickets: 'تیکت‌ها', invoices: 'فاکتورها', reports: 'گزارش‌ها', blog: 'وبلاگ',
-  media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'بسته‌ها',
+  services: 'خدمات', media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'بسته‌ها',
   reviews: 'نظرات', team: 'اعضای تیم', settings: 'تنظیمات'
 }
 
@@ -31,7 +31,7 @@ async function requireAdminAuth(req, res, next) {
   if (section === 'blog-form' || section === 'categories') page = 'blog'
   if (section === 'service-categories') page = access('projects') === 'edit' ? 'projects' : 'portfolio'
   const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' || path.endsWith('/edit') ||
-    /^\/(team\/(new|[^/]+\/edit)|portfolio\/form)$/.test(path)
+    /^\/(team\/(new|[^/]+\/edit)|services\/new|portfolio\/form)$/.test(path)
   req.permissionPage = page
   if (page === 'notifications' && !write) return next()
   if (section === 'actions') return next() // The receipt identifies the page for undo.

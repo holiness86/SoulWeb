@@ -11,8 +11,10 @@
   if (plan && !form.elements.message.value) {
     form.elements.message.value = 'درباره بستهٔ «' + plan + '» پرسشی دارم.\n'
   }
-  const options = new Map([['custom','dedicated'], ['store','ecommerce'], ['design','uiux'], ['wordpress','wordpress']])
-  if (options.has(service)) form.elements.projectType.value = options.get(service)
+  if (service) {
+    const option = Array.from(form.elements.projectType.options).find(row => row.dataset.service === service)
+    if (option) option.selected = true
+  }
 
   function validate(field) {
     field.setCustomValidity(field.value.trim() ? '' : 'این بخش را تکمیل کنید.')

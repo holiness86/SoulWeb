@@ -177,6 +177,8 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
       seoKeywords, metaDescription
     } = req.body
 
+    const address = await portfolioAddress(req.body, null)
+    if (!address) return res.status(422).send('عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
     const coverImage = updatedCover(req, 'portfolio', '')
     if (!coverImage) {
       res.locals.uploadError = 'تصویر شاخص نمونه‌کار را انتخاب کنید.'
@@ -190,6 +192,7 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
       : (techStack ? techStack.split(',').map(t => t.trim()).filter(Boolean) : [])
 
     await actions.create(req, Portfolio, {
+      ...address,
       title          : (title || '').trim(),
       description    : richText(description),
       coverImage     : coverImage,
@@ -257,6 +260,8 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
       seoKeywords, metaDescription
     } = req.body
 
+    const address = await portfolioAddress(req.body, portfolio)
+    if (!address) return res.status(422).send('عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
     const coverImage = updatedCover(req, 'portfolio', portfolio.coverImage)
     if (!coverImage) {
       res.locals.uploadError = 'تصویر شاخص نمونه‌کار را انتخاب کنید.'
@@ -269,6 +274,7 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
       ? techStack.map(t => t.trim()).filter(Boolean)
       : (techStack ? techStack.split(',').map(t=>t.trim()).filter(Boolean) : [])
 
+    portfolio.set(address)
     portfolio.title = (title || '').trim()
     portfolio.description = richText(description)
     portfolio.coverImage = coverImage
@@ -671,3 +677,15 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
 });
 
 module.exports = app
+
+async function portfolioAddress(body, item) {
+  const { title, liveUrl, metaDescription, coverImageAlt, techStack, client, category } = body
+  if ([category, body.seoKeywords, body.description, metaDescription, coverImageAlt, client].some(v => v != null && typeof v !== 'string')) return null
+  if (techStack && ![techStack].flat().every(v => typeof v === 'string')) return null
+  if (client && (!mongoose.isObjectIdOrHexString(client) || !await Client.exists({ _id: client }))) return null
+  if (category && category !== item?.category && !['web', 'store', 'ui_ux', 'webapp', 'branding', 'other'].includes(category) &&
+      !await Category.exists({ type: 'portfolio', slug: category, isActive: true })) return null
+  if (typeof title !== 'string' || !title.trim() || metaDescription?.length > 160 || coverImageAlt?.length > 200) return null
+  if (liveUrl && (typeof liveUrl !== 'string' || !URL.canParse(liveUrl) || !/^https?:\/\//i.test(liveUrl))) return null
+  return require('../controllers/page-fields').address(Portfolio, item, body.pageSlug, title)
+}

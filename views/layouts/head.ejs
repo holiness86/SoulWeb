@@ -15,7 +15,8 @@
       if (['http:', 'https:'].includes(url.protocol)) base = url.origin
     } catch {}
     const canonical = base.replace(/\/$/, '') + (locals.pagePath || locals.route || '/')
-    const preview = base + (/^\/uploads\//.test(locals.post?.coverImage) ? post.coverImage : '/static/icon-512.png')
+    const shareImage = locals.socialImage || locals.post?.coverImage
+    const preview = /^https?:\/\//i.test(shareImage) ? shareImage : base + (/^\/(?!\/)/.test(shareImage) ? shareImage : '/static/icon-512.png')
     const brand = locals.siteSetting?.siteName || 'سُل وب'
     const summary = locals.pageDescription || pageTitle
   %>
@@ -24,14 +25,14 @@
   <meta name="robots" content="<%= locals.privatePage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' %>">
   <link rel="canonical" href="<%= canonical %>">
   <meta property="og:url" content="<%= canonical %>">
-  <meta property="og:type" content="<%= locals.post ? 'article' : 'website' %>">
+  <meta property="og:type" content="<%= locals.kind === 'team' ? 'profile' : locals.post ? 'article' : 'website' %>">
   <meta property="og:title" content="<%= pageTitle %>">
   <meta property="og:description" content="<%= summary %>">
   <meta property="og:locale" content="fa_IR">
   <meta property="og:site_name" content="<%= brand %>">
   <meta property="og:image" content="<%= preview %>">
-  <meta property="og:image:alt" content="<%= locals.post?.coverImageAlt || brand %>">
-  <meta name="twitter:card" content="<%= locals.post?.coverImage ? 'summary_large_image' : 'summary' %>">
+  <meta property="og:image:alt" content="<%= locals.socialAlt || locals.post?.coverImageAlt || brand %>">
+  <meta name="twitter:card" content="<%= shareImage ? 'summary_large_image' : 'summary' %>">
   <meta name="twitter:title" content="<%= pageTitle %>">
   <meta name="twitter:description" content="<%= summary %>">
   <meta name="twitter:image" content="<%= preview %>">

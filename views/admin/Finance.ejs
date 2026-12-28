@@ -2,7 +2,7 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div><div class="admin-shell"><%- include('partials/_sidebar',{activePage:'finance'}) %>
 <div class="main-content" id="mainContent"><%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'امور مالی'}]}) %>
 <main class="page-content"><div class="page-header"><div><h1 class="page-title">امور مالی</h1><p class="page-subtitle">مبالغ به تومان، بر اساس واحد نمایش فاکتورهای موجود</p></div>
-<form method="get" class="d-flex gap-2"><input class="sol-input" name="month" value="<%= range.key %>" placeholder="۱۴۰۵/۱۰" aria-label="ماه شمسی" dir="ltr"><button class="btn-sol btn-sol-primary">نمایش</button></form></div>
+<a class="btn-ghost-sm" href="/sw-admin/finance/subscriptions">اشتراک ها و تمدید</a><form method="get" class="d-flex gap-2"><input class="sol-input" name="month" value="<%= range.key %>" placeholder="۱۴۰۵/۱۰" aria-label="ماه شمسی" dir="ltr"><button class="btn-sol btn-sol-primary">نمایش</button></form></div>
 <div class="row g-2 mb-3"><% [['درآمد دریافتی ماه',revenue],['هزینه ثبت شده ماه',cost],['مازاد / کسری نقدی ثبت شده',net],['مطالبات جاری کل',receivables.total],['مطالبات معوق کل',receivables.overdue]].forEach(([label,value])=>{ %><div class="col-6 col-lg"><div class="dash-panel p-3"><small><%= label %></small><div class="fs-5 fw-bold"><%= Number(value).toLocaleString('fa-IR') %></div></div></div><% }) %></div>
 <p class="small">این گزارش بر اساس فاکتورهای پرداخت شده و هزینه های ثبت شده است و جایگزین صورت سود و زیان رسمی نیست.</p>
 <% if (!readOnly) { %><form class="dash-panel p-3 mb-3" method="post" action="<%= path %>"><input type="hidden" name="token" value="<%= token %>"><input type="hidden" name="month" value="<%= range.key %>">

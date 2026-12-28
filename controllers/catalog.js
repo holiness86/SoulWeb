@@ -3,7 +3,7 @@ const Team = require('../models/teamMember.model')
 const siteSettings = require('./site-settings')
 const sections = {
   services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey'],
-  packages: [require('../models/package.model'), { isActive: true }, 'بسته‌ها', '/#packages', 'name description label features price duration category coverImage coverImageAlt'],
+  packages: [require('../models/package.model'), { isActive: true }, 'بسته‌ها', '/#packages', 'name description label features price billingPeriod duration category coverImage coverImageAlt'],
   portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه‌کارها', '/#portfolio', 'title description metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
   team: [Team, { published: true, removed: { $ne: true } }, 'اعضای تیم', '/about#team', 'name position bio image skills contacts']
 }

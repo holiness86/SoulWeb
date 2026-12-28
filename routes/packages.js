@@ -116,12 +116,13 @@ app.post('/sw-admin/reviews/:id/delete', requireAdminAuth, async (req, res) => {
   }
 })
 app.post(['/sw-admin/packages/save', '/sw-admin/packages'], requireAdminAuth, async (req, res) => {
-  const { id, name, slug, description, price, duration, category, features, isFeatured, sales, views } = req.body || {}
+  const { id, name, slug, description, price, duration, category, features, isFeatured, sales, views, billingPeriod } = req.body || {}
   if ([price, sales, views].some(v => v != null && !['string', 'number'].includes(typeof v)) ||
       typeof name !== 'string' || !name.trim() || price == null || !String(price).trim() ||
       !Number.isFinite(Number(price)) || Number(price) < 0 ||
       [sales, views].some(n => n != null && (!Number.isSafeInteger(Number(n)) || Number(n) < 0)) ||
-      (category && !Package.schema.path('category').enumValues.includes(category))) {
+      (category && !Package.schema.path('category').enumValues.includes(category)) ||
+      (billingPeriod && !['once','monthly','yearly'].includes(billingPeriod))) {
     return res.status(400).send('نام، قیمت، تعداد فروش و بازدید را بررسی کنید.')
   }
   if (id && !mongoose.isObjectIdOrHexString(id)) return res.status(400).send('شناسه نامعتبر است.')
@@ -134,7 +135,7 @@ app.post(['/sw-admin/packages/save', '/sw-admin/packages'], requireAdminAuth, as
   const fields = {
     ...address, ...image,
     name: name.trim(), label: String(slug || '').trim(), description, price: Number(price), duration,
-    category: category || undefined, sales, views,
+    category: category || undefined, billingPeriod:billingPeriod || item?.billingPeriod || 'once', sales, views,
     features: String(features || '').split('\n').map(f => f.trim()).filter(Boolean),
     isFeatured: isFeatured === 'on' || isFeatured === true
   }

@@ -15,7 +15,7 @@
   const best         = list.reduce((m, p) => ((Number(p.sales) || 0) > (m ? Number(m.sales) || 0 : 0) ? p : m), null);
 
   const payload = (p) => JSON.stringify({
-    id: String(p._id), name: p.name || '', slug: p.label ?? '', pageSlug: p.slug, cover: p.coverImage, alt: p.coverImageAlt, category:p.category, price: p.price ?? '', icon: p.duration || '',
+    id: String(p._id), name: p.name || '', slug: p.label ?? '', pageSlug: p.slug, cover: p.coverImage, alt: p.coverImageAlt, category:p.category, price: p.price ?? '', billingPeriod:p.billingPeriod || 'once', icon: p.duration || '',
     description: p.description || '', features: (p.features || []).join('\n'),
     featured: !!p.isFeatured, sales: Number(p.sales) || 0, views: Number(p.views) || 0
   });
@@ -70,7 +70,7 @@
 
             <div class="pkg-admin-icon <%= p.isFeatured ? 'featured' : '' %>"><i class="bi <%= iconOf(p) %>"></i></div>
             <h2 class="pkg-admin-name"><%= p.name %></h2>
-            <div class="pkg-admin-price"><%= fa(p.price) %><small>میلیون تومان</small></div>
+            <div class="pkg-admin-price"><%= fa(p.price) %><small>میلیون تومان<%= p.billingPeriod === 'monthly' ? ' / ماه' : p.billingPeriod === 'yearly' ? ' / سال' : '' %></small></div>
             <p class="pkg-admin-desc"><%= p.description || '' %></p>
 
             <ul class="pkg-admin-feat">
@@ -141,6 +141,7 @@
         </div>
       </div>
 
+      <label class="sol-label">دوره پرداخت<select name="billingPeriod" class="sol-input"><option value="once">یکباره</option><option value="monthly">ماهانه</option><option value="yearly">سالانه</option></select></label>
       <div class="icon-picks" id="iconPicks" role="group" aria-label="انتخاب سریع آیکن">
         <% ['bi-rocket-takeoff', 'bi-box-seam', 'bi-lightning-charge', 'bi-gem', 'bi-building', 'bi-shop', 'bi-code-slash', 'bi-palette', 'bi-globe2', 'bi-shield-check'].forEach(function (ic) { %>
           <button type="button" class="icon-pick" data-icon="<%= ic %>" title="<%= ic %>" aria-label="<%= ic %>"><i class="bi <%= ic %>"></i></button>
@@ -223,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       title.textContent = 'افزودن بسته'; form.reset(); F.id.value = ''; F.sales.value = 0; F.views.value = 0;
     }
+    form.elements.billingPeriod.value = d?.billingPeriod || 'once';
     form.elements.pageSlug.value = d?.pageSlug || '';
     form.elements.category.value = d?.category || 'web';
     form.elements.coverImageAlt.value = d?.alt || '';

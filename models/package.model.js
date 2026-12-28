@@ -14,6 +14,7 @@ const packageSchema = new mongoose.Schema({
   description: { type: String },
   price:       { type: Number, required: true, min: 0 },
   currency:    { type: String, default: 'IRR' },
+  billingPeriod: { type:String,enum:['once','monthly','yearly'],default:'once' },
   duration:    { type: String },                 // e.g. "۱۴ روز کاری"
   features: [{ type: String }],                  // list of included features
   category: {

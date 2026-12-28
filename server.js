@@ -24,12 +24,13 @@ app.locals.themeColor = require('./public/sw-admin/manifest.json').theme_color
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, 'views'))
 app.disable('x-powered-by')
+if (production) app.set('trust proxy', 1)
+app.use(require('./middlewares/security').securityHeaders)
 app.use((req, res, next) => {
   res.locals.cspNonce = randomBytes(18).toString('base64')
   res.set('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.cspNonce}' https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.js`)
   res.locals.pagePath = req.path
   res.locals.origin = process.env.SITE_URL || 'http://localhost:' + PORT
-  if (req.get('sec-fetch-site') === 'cross-site' && !['GET','HEAD'].includes(req.method)) return res.sendStatus(403)
   next()
 })
 app.use(['/sw-admin', '/api', '/clients'], (req, res, next) => {
@@ -53,7 +54,6 @@ app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use(methodOverride('_method'))
-if (production) app.set('trust proxy', 1)
 const createSession = require('./middlewares/session')
 const sessions = express.Router()
 if (require.main !== module) sessions.use(createSession({ production }))

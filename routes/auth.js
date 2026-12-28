@@ -1,13 +1,14 @@
 const User      = require('../models/user.model')
 const push = require('../push')
 const app = require('express').Router()
+const loginThrottle = require('../middlewares/security').throttle({ limit: 15, windowMs: 15 * 60 * 1000 })
 
 app.get('/sw-admin/login', async (req, res) => {
   if (req.session?.user) return res.redirect('/sw-admin/');
   res.render('./admin/Login');
 });
 
-app.post('/sw-admin/login', async (req, res) => {
+app.post('/sw-admin/login', loginThrottle, async (req, res) => {
   const { email, password, remember } = req.body || {};
 
   try {

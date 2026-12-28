@@ -4,3 +4,7 @@ dist/
 build/
 .local/
 public/uploads/
+# Local configuration and credentials
+.env
+.env.*
+!.env.example

@@ -1,6 +1,7 @@
 const siteSettings = require('../controllers/site-settings')
 const TeamMember = require('../models/teamMember.model')
 const app = require('express').Router()
+const contactThrottle = require('../middlewares/security').throttle({ limit: 12, windowMs: 10 * 60 * 1000 })
 const pages = require('../controllers/public')
 const catalog = require('../controllers/catalog')
 app.get(['/', '/about', '/services', '/contact', '/blog', '/blog/:slug', ...catalog.paths], catalog.navigation)
@@ -8,7 +9,7 @@ app.get(catalog.paths, catalog.detail)
 app.get('/', pages.home)
 app.get('/blog', pages.blog)
 app.get('/blog/:slug', pages.blog)
-app.post('/contact', pages.contact)
+app.post('/contact', contactThrottle, pages.contact)
 app.get('/services', async (req, res) => {
     res.render('services', { siteSetting: await siteSettings() });
 });

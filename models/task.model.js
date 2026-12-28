@@ -14,6 +14,9 @@ const taskSchema = new mongoose.Schema({
     default: 'medium'
   },
   isDone:  { type: Boolean, default: false },
+  workState: { type: String, enum: ['todo','doing'], default:'todo' },
+  recurringTask: { type: mongoose.Schema.Types.ObjectId, ref:'RecurringTask' },
+  occurrenceDate: String,
   doneAt:  { type: Date },
   dueDate: { type: Date },
   project: {
@@ -32,6 +35,7 @@ const taskSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 taskSchema.index({ isDone: 1, dueDate: 1 })
+taskSchema.index({ recurringTask:1, occurrenceDate:1 }, {unique:true,partialFilterExpression:{recurringTask:{$type:'objectId'},occurrenceDate:{$type:'string'}}})
 
 // Auto-set doneAt when task is marked done
 taskSchema.pre('save', function() {

@@ -51,6 +51,7 @@
           <h1 class="page-title">مدیریت وظایف</h1>
           <p class="page-subtitle"><span id="subOpen"><%= fa(openCount) %></span> وظیفهٔ باز · <span id="subOver"><%= fa(overdueCount) %></span> عقب‌افتاده</p>
         </div>
+        <% if (locals.manageAccounts) { %><a href="/sw-admin/tasks/recurring" class="btn-sol btn-sol-primary">وظایف تکرارشونده و گزارش روزانه</a><% } %>
       </div>
 
       <!-- خلاصه -->
@@ -100,6 +101,7 @@
       <div class="filter-bar fade-up fade-up-3" role="toolbar" aria-label="فیلتر وظایف">
         <button type="button" class="filter-chip active" data-filter="all">همه</button>
         <button type="button" class="filter-chip" data-filter="open">باز</button>
+        <button type="button" class="filter-chip" data-filter="doing">در حال انجام</button>
         <button type="button" class="filter-chip" data-filter="today">امروز</button>
         <button type="button" class="filter-chip" data-filter="overdue">عقب‌افتاده</button>
         <button type="button" class="filter-chip" data-filter="done">انجام‌شده</button>
@@ -115,8 +117,8 @@
       <div class="dash-panel task-panel fade-up fade-up-3">
         <div id="taskList">
           <% list.forEach(function (t) { const over = isOverdue(t); const proj = t.project && t.project.title ? t.project.title : ''; %>
-            <div class="task-item" id="<%= t._id %>" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-pri="<%= t.priority || 'medium' %>"
-                 data-due="<%= ms(t.dueDate) %>" data-created="<%= ms(t.createdAt) %>" data-title="<%= t.title || '' %>" data-q="<%= [t.title, proj].join(' ') %>">
+            <div class="task-item" id="<%= t._id %>" data-id="<%= t._id %>" data-done="<%= !!t.isDone %>" data-state="<%= t.workState || 'todo' %>" data-pri="<%= t.priority || 'medium' %>"
+                 data-due="<%= ms(t.dueDate) %>" data-created="<%= ms(t.createdAt) %>" data-title="<%= t.title || '' %>" data-q="<%= [t.title, proj, t.assignedTo?.name].join(' ') %>">
               <div class="task-check <%= t.isDone ? 'done' : '' %>" role="checkbox" aria-disabled="<%= !!locals.readOnly %>" tabindex="<%= locals.readOnly ? -1 : 0 %>" aria-checked="<%= !!t.isDone %>" aria-label="انجام شد"><%- t.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
               <div class="task-main">
                 <span class="task-text <%= t.isDone ? 'done' : '' %>"><%= t.title %></span>
@@ -126,6 +128,7 @@
                   <span class="task-due <%= over ? 'over' : '' %>" data-due-label <%= t.dueDate ? '' : 'hidden' %>><i class="bi bi-calendar3"></i> <span><%= dueLabel(t) %></span></span>
                 </div>
               </div>
+              <% if (!locals.readOnly && !t.isDone) { %><form method="post" action="/sw-admin/tasks/<%= t._id %>/state"><input type="hidden" name="state" value="<%= t.workState === 'doing' ? 'todo' : 'doing' %>"><button class="btn-ghost-sm" type="submit"><%= t.workState === 'doing' ? 'در حال انجام' : 'شروع' %></button></form><% } %>
               <span class="pri <%= t.priority || 'medium' %>"><%= PRI[t.priority] || PRI.medium %></span>
               <% if (!locals.readOnly) { %><a class="btn-icon" href="/sw-admin/tasks/<%= t._id %>/edit" aria-label="ویرایش"><i class="bi bi-pencil"></i></a><% } %>
               <form action="/sw-admin/tasks/<%= t._id %>/delete" method="POST" class="task-del" data-sw-confirm="وظیفه «<%= t.title || '' %>» حذف شود؟">
@@ -199,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var q = norm(state.q), shown = 0, rows = items();
     rows.forEach(function (el) {
       var f = state.filter, d = dueMs(el);
-      var ok = f === 'all' || (f === 'open' && !done(el)) || (f === 'done' && done(el)) || (f === 'overdue' && overdue(el)) || (f === 'today' && !done(el) && d && d >= T0 && d < T0 + DAY);
+      var ok = f === 'all' || (f === 'open' && !done(el)) || (f === 'doing' && !done(el) && el.dataset.state === 'doing') || (f === 'done' && done(el)) || (f === 'overdue' && overdue(el)) || (f === 'today' && !done(el) && d && d >= T0 && d < T0 + DAY);
       ok = ok && (!q || norm(el.dataset.q).indexOf(q) > -1);
       el.hidden = !ok; if (ok) shown++;
     });
@@ -230,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.success) throw new Error('fail');
-        paint(el, j.isDone); recount(); apply(); sortList();
+        paint(el, j.isDone); recount(); apply(); sortList(); if (el.querySelector('form[action$="/state"]') || !j.isDone) location.reload();
       })
       .catch(function () { paint(el, was); recount(); apply(); toast('وضعیت وظیفه تغییر نکرد', { type: 'error' }); });
   }
@@ -253,8 +256,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var d = jalaliToDate(Number(m[1]), Number(m[2]), Number(m[3])); return d ? { ok: true, iso: iso(d), date: d } : { ok: false };
   }
   function buildRow(task, projTitle) {
-    var el = document.createElement('div'); el.className = 'task-item'; el.dataset.id = task._id; el.dataset.done = 'false'; el.dataset.pri = task.priority;
-    el.dataset.due = task.due || 0; el.dataset.created = Date.now(); el.dataset.title = task.title; el.dataset.q = task.title + ' ' + (projTitle || '');
+    var el = document.createElement('div'); el.className = 'task-item'; el.dataset.id = task._id; el.dataset.done = 'false'; el.dataset.state = 'todo'; el.dataset.pri = task.priority;
+    el.dataset.due = task.due || 0; el.dataset.created = Date.now(); el.dataset.title = task.title; el.dataset.q = task.title + ' ' + (projTitle || '') + ' ' + (task.person || '');
     var chk = document.createElement('div'); chk.className = 'task-check'; chk.setAttribute('role', 'checkbox'); chk.tabIndex = 0; chk.setAttribute('aria-checked', 'false'); chk.setAttribute('aria-label', 'انجام شد');
     var main = document.createElement('div'); main.className = 'task-main';
     var tx = document.createElement('span'); tx.className = 'task-text'; tx.textContent = task.title;
@@ -268,7 +271,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var del = document.createElement('form'); del.action = '/sw-admin/tasks/' + task._id + '/delete'; del.method = 'POST'; del.className = 'task-del'; del.setAttribute('data-sw-confirm', 'وظیفه «' + task.title + '» حذف شود؟');
     var db = document.createElement('button'); db.type = 'submit'; db.className = 'btn-icon danger'; db.title = 'حذف'; db.setAttribute('aria-label', 'حذف وظیفه'); var dbi = document.createElement('i'); dbi.className = 'bi bi-trash'; db.appendChild(dbi); del.appendChild(db);
     var edit = document.createElement('a'); edit.className = 'btn-icon bi bi-pencil'; edit.href = '/sw-admin/tasks/' + task._id + '/edit'; edit.setAttribute('aria-label','ویرایش');
-    [chk, main, pri, edit, del].forEach(function (n) { el.appendChild(n); });
+    var start = document.createElement('form'); start.method = 'post'; start.action = '/sw-admin/tasks/' + task._id + '/state';
+    var stateField = document.createElement('input'); stateField.type = 'hidden'; stateField.name = 'state'; stateField.value = 'doing'; start.appendChild(stateField);
+    var startBtn = document.createElement('button'); startBtn.className = 'btn-ghost-sm'; startBtn.textContent = 'شروع'; start.appendChild(startBtn);
+    [chk, main, start, pri, edit, del].forEach(function (n) { el.appendChild(n); });
     return el;
   }
 

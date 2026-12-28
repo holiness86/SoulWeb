@@ -113,11 +113,13 @@ if (require.main === module) initialize()
       }
     }
   })
+  .then(() => require('./models/task.model').createIndexes())
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')
     require('./image-references').start()
     push.start()
+    require('./controllers/recurring-tasks').start()
     const listener = app.listen(PORT, () => {
       console.log(`Server running on port ${listener.address().port}`)
     })

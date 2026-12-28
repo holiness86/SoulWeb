@@ -4,6 +4,8 @@ const moment     = require('jalali-moment');
 const User      = require('../models/user.model')
 const Project   = require('../models/project.model')
 const Task      = require('../models/task.model')
+const Rule = require('../models/recurringTask.model')
+const { randomUUID } = require('node:crypto')
 const actions = require('../admin-actions')
 const { requireAdminAuth } = require('../middlewares/auth')
 const { toEnglishDigits } = require('../controllers/normalize')
@@ -107,12 +109,52 @@ app.post('/sw-admin/tasks/:id/toggle' , requireAdminAuth , async (req, res) => {
     const task   = await Task.findOne({ _id: req.params.id, ...taskScope(req, res) })
     if (!task) return res.status(404).json({ success: false, message: 'وظیفه پیدا نشد' })
     task.isDone  = !task.isDone
+    if (!task.isDone) task.workState = 'todo'
     task.doneAt  = task.isDone ? new Date() : null
     await actions.save(req, task)
     res.json({ success: true, isDone: task.isDone })
   } catch (err) {
     res.status(500).json({ success: false })
   }
+})
+
+app.post('/sw-admin/tasks/:id/state', requireAdminAuth, async (req,res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id) || !['todo','doing'].includes(req.body?.state)) return res.sendStatus(400)
+  const task = await Task.findOne({_id:req.params.id,...taskScope(req,res),isDone:false})
+  if (!task) return res.sendStatus(404)
+  task.workState=req.body.state
+  await actions.save(req,task)
+  res.redirect(303,'/sw-admin/tasks')
+})
+
+const recurrencePath = '/sw-admin/tasks/recurring'
+const recurrenceAccess = (req,res,next) => res.locals.manageAccounts ? next() : res.sendStatus(403)
+app.get(recurrencePath,requireAdminAuth,recurrenceAccess,async(req,res)=>{
+  req.session.recurringToken ||= randomUUID()
+  const [rules,assignees] = await Promise.all([Rule.find().populate('assignedTo','name').sort({createdAt:-1}).lean(),availableTaskAssignees(res)])
+  const today = new Date()
+  const date = require('../controllers/crm').dateKey(today)
+  const dayStart = new Date(date+'T00:00:00+03:30'), dayEnd = new Date(dayStart.getTime()+86400000)
+  const performance = await Task.aggregate([{$match:{isDone:true,doneAt:{$gte:dayStart,$lt:dayEnd}}},{$group:{_id:'$assignedTo',count:{$sum:1}}}])
+  res.render('admin/RecurringTasks',{rules,assignees,token:req.session.recurringToken,performance,path:recurrencePath})
+})
+app.post(recurrencePath,requireAdminAuth,recurrenceAccess,async(req,res)=>{
+  const b = req.body || {}
+  if (!b.token || b.token !== req.session.recurringToken) return res.sendStatus(403)
+  if (typeof b.title !== 'string' || !b.title.trim() || b.title.length>140 || !mongoose.isObjectIdOrHexString(b.assignedTo) || !await User.exists({_id:b.assignedTo,...eligibleAssignee})) return res.status(400).send('عنوان و مسئول را بررسی کنید')
+  const frequency = b.frequency, weekday = Number(b.weekday), monthday = Number(b.monthday)
+  if (!['daily','weekly','monthly'].includes(frequency) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(b.time||'') || (frequency==='weekly'&&(!Number.isInteger(weekday)||weekday<0||weekday>6)) || (frequency==='monthly'&&(!Number.isInteger(monthday)||monthday<1||monthday>31))) return res.status(400).send('زمان تکرار را بررسی کنید')
+  await Rule.create({title:b.title,assignedTo:b.assignedTo,createdBy:req.session.user.id,frequency,weekday:frequency==='weekly'?weekday:undefined,monthday:frequency==='monthly'?monthday:undefined,time:b.time,priority:['low','medium','high'].includes(b.priority)?b.priority:'medium'})
+  res.redirect(303,recurrencePath)
+})
+app.post(recurrencePath+'/:id/toggle',requireAdminAuth,recurrenceAccess,async(req,res)=>{
+  if (!req.body?.token || req.body.token!==req.session.recurringToken) return res.sendStatus(403)
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.sendStatus(404)
+  const rule = await Rule.findById(req.params.id)
+  if (!rule) return res.sendStatus(404)
+  rule.active=!rule.active
+  await rule.save()
+  res.redirect(303,recurrencePath)
 })
 
 app.post('/sw-admin/tasks/:id/delete' , requireAdminAuth , async (req, res) => {

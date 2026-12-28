@@ -10,10 +10,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <%
     let base = locals.origin || 'https://soulweb.ir'
-    try {
-      const url = new URL(locals.siteSetting?.siteUrl || base)
-      if (['http:', 'https:'].includes(url.protocol)) base = url.origin
-    } catch {}
+    if (typeof locals.resolveSiteOrigin === 'function') {
+      base = locals.resolveSiteOrigin(locals.siteSetting?.siteUrl, base)
+    } else {
+      try {
+        const url = new URL(locals.siteSetting?.siteUrl || base)
+        if (['http:', 'https:'].includes(url.protocol)) base = url.origin
+      } catch {}
+    }
     const canonical = base.replace(/\/$/, '') + (locals.pagePath || locals.route || '/')
     const shareImage = locals.socialImage || locals.post?.coverImage
     const preview = /^https?:\/\//i.test(shareImage) ? shareImage : base + (/^\/(?!\/)/.test(shareImage) ? shareImage : '/static/icon-512.png')

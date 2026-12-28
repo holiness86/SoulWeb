@@ -7,7 +7,7 @@ const {dateKey}=require('../controllers/crm')
 const settings=require('../controllers/site-settings')
 async function origin(req,res) {
  const s=await settings()
- return marketing.safeOrigin(s?.siteUrl)||marketing.safeOrigin(res.locals.origin)||marketing.safeOrigin('https://soulweb.ir')
+ return marketing.resolveSiteOrigin(s?.siteUrl,res.locals.origin)
 }
 router.get('/robots.txt',async(req,res)=>{
  const base=await origin(req,res)

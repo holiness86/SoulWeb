@@ -9,6 +9,13 @@ const definitions={
 function safeOrigin(value) {
  try {const url=new URL(value);return ['http:','https:'].includes(url.protocol)?url.origin:null}catch{return null}
 }
+function resolveSiteOrigin(value, fallback='https://soulweb.ir') {
+ const base=safeOrigin(fallback)||'https://soulweb.ir'
+ const candidate=safeOrigin(value)
+ const loopback=origin=>/^(localhost|127\.|\[::1\])/.test(new URL(origin).hostname)
+ // A local placeholder must never become the public canonical URL.
+ return candidate&&(!loopback(candidate)||loopback(base))?candidate:base
+}
 function xmlEscape(value) {
  return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
 }
@@ -42,4 +49,4 @@ async function urls(origin) {
  }))
  return fixed.concat(...groups)
 }
-module.exports={safeOrigin,xmlEscape,landingKey,validateLanding,view,urls,modelFor}
+module.exports={safeOrigin,resolveSiteOrigin,xmlEscape,landingKey,validateLanding,view,urls,modelFor}

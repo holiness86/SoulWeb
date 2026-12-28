@@ -14,7 +14,11 @@ const { requireAdminAuth } = require('./middlewares/auth')
 const production = process.env.NODE_ENV === 'production'
 const mongoUrl = require('./mongo-url')
 const PORT = process.env.PORT || 3000
+const { resolveSiteOrigin } = require('./controllers/marketing')
+const localRun = !production && (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test' || process.env.npm_lifecycle_event === 'dev' || require.main !== module)
+const siteOrigin = resolveSiteOrigin(process.env.SITE_URL, localRun ? 'http://localhost:' + PORT : 'https://soulweb.ir')
 const app = express()
+app.locals.resolveSiteOrigin = resolveSiteOrigin
 
 // ─────────────────────────────────────────
 //  MIDDLEWARE
@@ -30,7 +34,9 @@ app.use((req, res, next) => {
   res.locals.cspNonce = randomBytes(18).toString('base64')
   res.set('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.cspNonce}' https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.js`)
   res.locals.pagePath = req.path
-  res.locals.origin = process.env.SITE_URL || 'http://localhost:' + PORT
+  const publicHost = [req.hostname, req.get('x-forwarded-host')]
+    .some(host => ['soulweb.ir', 'www.soulweb.ir'].includes(String(host || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '')))
+  res.locals.origin = publicHost ? resolveSiteOrigin(process.env.SITE_URL, 'https://soulweb.ir') : siteOrigin
   next()
 })
 app.use(['/sw-admin', '/api', '/clients'], (req, res, next) => {

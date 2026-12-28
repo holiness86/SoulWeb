@@ -13,8 +13,16 @@ function securityHeaders(req, res, next) {
   })
   if (safeMethods.has(req.method)) return next()
   const origin = req.get('origin')
-  const allowed = new Set([originOf(process.env.SITE_URL), originOf(req.protocol + '://' + req.get('host'))].filter(Boolean))
-  if (req.get('sec-fetch-site') === 'cross-site' || (origin && !allowed.has(originOf(origin)))) {
+  const fetchSite = req.get('sec-fetch-site')
+  // Express resolves req.host through a trusted proxy when configured.
+  // Browser same-origin metadata remains valid even when hosting rewrites Host.
+  const allowed = new Set([
+    originOf(process.env.SITE_URL),
+    originOf(req.protocol + '://' + (req.host || req.get('host'))),
+    originOf(req.protocol + '://' + req.get('host'))
+  ].filter(Boolean))
+  const requestOrigin = originOf(origin)
+  if (fetchSite === 'cross-site' || (origin && (!requestOrigin || (fetchSite !== 'same-origin' && !allowed.has(requestOrigin))))) {
     return res.sendStatus(403)
   }
   next()

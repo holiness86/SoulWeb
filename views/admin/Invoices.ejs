@@ -495,7 +495,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var b = e.target.closest('[data-invoice-status]'); if (b) $('#invoiceStatusInput').value = b.dataset.invoiceStatus || 'sent';
   });
 
-  if (window.jalaliDatepicker) jalaliDatepicker.startWatch({ time: false, persianDigits: true, autoHide: true, topSpace: 4, zIndex: 99999 });
 
   recompute(); render();
 });

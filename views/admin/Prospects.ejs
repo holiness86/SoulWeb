@@ -7,34 +7,34 @@
     <main class="page-content sw-workflow">
       <div class="page-header">
         <h1 class="page-title">مشتریان بالقوه</h1>
-        <% if (!readOnly) { %><a class="btn-sol btn-sol-primary" href="<%= base %>/new"><i class="bi bi-person-plus"></i> افزودن مشتری بالقوه</a><% } %>
+        <% if (!readOnly) { %><a class="btn-sol-sm" href="<%= base %>/new"><i class="bi bi-person-plus"></i> افزودن مشتری بالقوه</a><% } %>
       </div>
-      <div class="row g-2 mb-3">
+      <div class="sw-g c4 workflow-metrics">
         <% const metrics = [['کل مشتریان بالقوه',total],['مشتریان تبدیل شده',converted],['نرخ تبدیل',total ? Math.round(converted/total*100)+'%' : '—'],['پیگیری امروز و عقب افتاده',dueCount]] %>
-        <% metrics.forEach(([label,value])=>{ %><div class="col-6 col-lg-3"><div class="dash-panel p-3"><small><%= label %></small><div class="fs-4 fw-bold"><%= value.toLocaleString('fa-IR') %></div></div></div><% }) %>
+        <% metrics.forEach(([label,value])=>{ %><article class="pstat workflow-stat"><div class="pstat-icon"><i class="bi bi-people" aria-hidden="true"></i></div><div><div class="pstat-val text-grad"><%= value.toLocaleString('fa-IR') %></div><div class="pstat-lbl"><%= label %></div></div></article><% }) %>
       </div>
       <section class="dash-panel">
         <form class="row g-2 align-items-center p-3" method="get">
           <div class="col-md-4"><input class="sol-input" type="search" name="q" maxlength="100" value="<%= q %>" aria-label="جست‌وجو" placeholder="نام، شماره تلفن یا نام کسب‌وکار"></div>
-          <div class="col-md-3"><select class="sol-input" name="stage" aria-label="مرحله مذاکره">
+          <div class="col-md-3"><select class="sol-select" name="stage" aria-label="مرحله مذاکره">
             <option value="">همه مراحل</option>
             <% stages.forEach(s => { %><option <%= stage === s ? 'selected' : '' %>><%= s %></option><% }) %>
           </select></div>
-          <div class="col-md-2"><select class="sol-input" name="follow" aria-label="پیگیری"><option value="">همه زمان ها</option><option value="due" <%= follow === "due" ? "selected" : "" %>>سررسید</option></select></div>
-          <div class="col-md-3"><button class="btn-sol btn-sol-primary">جست‌وجو</button> <a class="btn-ghost-sm" href="<%= base %>">پاک کردن</a></div>
+          <div class="col-md-2"><select class="sol-select" name="follow" aria-label="پیگیری"><option value="">همه زمان ها</option><option value="due" <%= follow === "due" ? "selected" : "" %>>سررسید</option></select></div>
+          <div class="col-md-3"><button class="btn-sol-sm">جست‌وجو</button> <a class="btn-ghost-sm" href="<%= base %>">پاک کردن</a></div>
         </form>
         <% if (!rows.length) { %>
           <div class="sw-empty"><%= q || stage ? 'موردی پیدا نشد.' : 'هنوز مشتری بالقوه‌ای ثبت نشده است.' %></div>
         <% } else { %>
-          <div class="table-responsive" tabindex="0" role="region" aria-label="جدول اطلاعات">
-            <table class="table align-middle mb-0">
+          <div class="sw-tw table-responsive" tabindex="0" role="region" aria-label="جدول اطلاعات">
+            <table class="sol-table mb-0">
               <thead><tr><th>نام و نام خانوادگی</th><th>کسب‌وکار</th><th>تلفن</th><th>مرحله مذاکره</th><th>پیگیری بعدی</th><th>آخرین تغییر</th><th>سوابق</th></tr></thead>
               <tbody>
                 <% rows.forEach(p => { %>
                   <tr>
                     <td><%= p.firstName %> <%= p.lastName %></td><td><%= p.company || '—' %></td>
                     <td><a dir="ltr" href="tel:<%= p.phone %>"><%= p.phone %></a></td>
-                    <td><%= p.stage %></td><td><%= p.nextFollowUp ? new Date(p.nextFollowUp+"T12:00:00Z").toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran"}) : "—" %></td><td><%= p.updatedAt.toLocaleDateString('fa-IR', { timeZone:'Asia/Tehran' }) %></td>
+                    <td><span class="badge-status <%= p.stage === 'توافق شد' ? 'badge-done' : p.stage === 'عدم همکاری' ? 'badge-hold' : 'badge-review' %>"><%= p.stage %></span></td><td><%= p.nextFollowUp ? new Date(p.nextFollowUp+"T12:00:00Z").toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran"}) : "—" %></td><td><%= p.updatedAt.toLocaleDateString('fa-IR', { timeZone:'Asia/Tehran' }) %></td>
                     <td><a class="btn-ghost-sm" href="<%= base %>/<%= p._id %>">پرونده و گفت‌وگوها</a></td>
                   </tr>
                 <% }) %>
@@ -43,9 +43,9 @@
           </div>
           <% if (pages > 1) { const link = n => '?' + new URLSearchParams({ q, stage, follow, page:n }) %>
             <nav class="d-flex justify-content-center gap-3 p-3">
-              <% if (page > 1) { %><a href="<%= link(page-1) %>">قبلی</a><% } %>
+              <% if (page > 1) { %><a class="pg-btn" href="<%= link(page-1) %>">قبلی</a><% } %>
               <%= page.toLocaleString('fa-IR') %> از <%= pages.toLocaleString('fa-IR') %>
-              <% if (page < pages) { %><a href="<%= link(page+1) %>">بعدی</a><% } %>
+              <% if (page < pages) { %><a class="pg-btn" href="<%= link(page+1) %>">بعدی</a><% } %>
             </nav>
           <% } %>
         <% } %>

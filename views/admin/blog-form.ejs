@@ -89,7 +89,7 @@
             <div class="pf-box">
               <div class="pf-box-header"><i class="bi bi-broadcast"></i> انتشار</div>
               <div class="pf-box-body">
-                <label class="sol-label">تاریخ برنامه ریزی انتشار<input class="sol-input" type="date" name="plannedDate" value="<%= safeItem.plannedDate || '' %>" dir="ltr"></label>
+                <label class="sol-label">تاریخ برنامه ریزی انتشار<input class="sol-input" type="date" data-sw-jalali-iso name="plannedDate" value="<%= safeItem.plannedDate || '' %>" dir="ltr"></label>
                 <div class="pf-status-row">
                   <span>وضعیت فعلی:</span>
                   <% if (published) { %><span class="badge-status badge-done">منتشرشده</span><% } else { %><span class="badge-status badge-review">پیش‌نویس</span><% } %>

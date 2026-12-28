@@ -112,7 +112,7 @@
       <input type="hidden" name="id" id="packageId">
       <div class="form-row two">
         <%- include('partials/_page-slug', {record:{}}) %>
-        <label class="sw-field">دسته<select class="sol-input" name="category"><% for(const [key,text] of Object.entries({web:"وب",store:"فروشگاه",ui_ux:"رابط کاربری",seo:"سئو",maintenance:"پشتیبانی",other:"سایر"})) { %><option value="<%= key %>"><%= text %></option><% } %></select></label>
+        <label class="sw-field">دسته<select class="sol-select" name="category"><% for(const [key,text] of Object.entries({web:"وب",store:"فروشگاه",ui_ux:"رابط کاربری",seo:"سئو",maintenance:"پشتیبانی",other:"سایر"})) { %><option value="<%= key %>"><%= text %></option><% } %></select></label>
       </div>
       <%- include('partials/_cover-field', {safeItem:{},profile:"catalog",required:false}) %>
 
@@ -141,7 +141,7 @@
         </div>
       </div>
 
-      <label class="sol-label">دوره پرداخت<select name="billingPeriod" class="sol-input"><option value="once">یکباره</option><option value="monthly">ماهانه</option><option value="yearly">سالانه</option></select></label>
+      <label class="sol-label">دوره پرداخت<select name="billingPeriod" class="sol-select"><option value="once">یکباره</option><option value="monthly">ماهانه</option><option value="yearly">سالانه</option></select></label>
       <div class="icon-picks" id="iconPicks" role="group" aria-label="انتخاب سریع آیکن">
         <% ['bi-rocket-takeoff', 'bi-box-seam', 'bi-lightning-charge', 'bi-gem', 'bi-building', 'bi-shop', 'bi-code-slash', 'bi-palette', 'bi-globe2', 'bi-shield-check'].forEach(function (ic) { %>
           <button type="button" class="icon-pick" data-icon="<%= ic %>" title="<%= ic %>" aria-label="<%= ic %>"><i class="bi <%= ic %>"></i></button>

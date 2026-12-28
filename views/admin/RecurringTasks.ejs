@@ -6,22 +6,22 @@
 <div class="page-header"><h1 class="page-title">وظایف تکرارشونده</h1><a class="btn-ghost-sm" href="/sw-admin/tasks">بازگشت</a></div>
 <form class="dash-panel p-3 mb-3" method="post" action="<%= path %>">
 <input type="hidden" name="token" value="<%= token %>">
-<div class="row g-3">
+<h2 class="panel-title mb-3">ثبت برنامه جدید</h2><div class="row g-3">
 <label class="col-md-6 sol-label">عنوان<input class="sol-input" name="title" required maxlength="140"></label>
-<label class="col-md-6 sol-label">مسئول<select class="sol-input" name="assignedTo" required><% assignees.forEach(a=>{ %><option value="<%= a._id %>"><%= a.name %></option><% }) %></select></label>
-<label class="col-md-3 sol-label">دوره<select class="sol-input" name="frequency"><option value="daily">روزانه</option><option value="weekly">هفتگی</option><option value="monthly">ماهانه (میلادی)</option></select></label>
-<label class="col-md-3 sol-label">روز هفته<select class="sol-input" name="weekday"><% ['یکشنبه','دوشنبه','سه شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'].forEach((d,i)=>{ %><option value="<%= i %>"><%= d %></option><% }) %></select></label>
+<label class="col-md-6 sol-label">مسئول<select class="sol-select" name="assignedTo" required><% assignees.forEach(a=>{ %><option value="<%= a._id %>"><%= a.name %></option><% }) %></select></label>
+<label class="col-md-3 sol-label">دوره<select class="sol-select" name="frequency"><option value="daily">روزانه</option><option value="weekly">هفتگی</option><option value="monthly">ماهانه (میلادی)</option></select></label>
+<label class="col-md-3 sol-label">روز هفته<select class="sol-select" name="weekday"><% ['یکشنبه','دوشنبه','سه شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'].forEach((d,i)=>{ %><option value="<%= i %>"><%= d %></option><% }) %></select></label>
 <label class="col-md-3 sol-label">روز ماه<input class="sol-input" type="number" name="monthday" min="1" max="31" value="1"></label>
 <label class="col-md-3 sol-label">ساعت تهران<input class="sol-input" type="time" name="time" value="08:00" required></label>
-<label class="col-md-4 sol-label">اولویت<select class="sol-input" name="priority"><option value="medium">متوسط</option><option value="high">بالا</option><option value="low">کم</option></select></label>
-<div class="col-12"><button class="btn-sol btn-sol-primary">ثبت برنامه</button></div>
+<label class="col-md-4 sol-label">اولویت<select class="sol-select" name="priority"><option value="medium">متوسط</option><option value="high">بالا</option><option value="low">کم</option></select></label>
+<div class="col-12"><button class="btn-sol-sm">ثبت برنامه</button></div>
 </div>
 <small>وظیفه از زمان تعیین شده تا پایان همان روز ساخته می شود؛ غیرفعال کردن برنامه وظایف قبلی را حذف نمی کند.</small>
 </form>
 <section class="dash-panel p-3 mb-3">
 <h2 class="panel-title">برنامه های ثبت شده</h2>
-<div class="table-responsive" tabindex="0" role="region" aria-label="جدول اطلاعات"><table class="table align-middle"><thead><tr><th>عنوان</th><th>مسئول</th><th>تکرار</th><th>زمان</th><th>وضعیت</th><th>عملیات</th></tr></thead>
-<tbody><% rules.forEach(r=>{ %><tr><td><%= r.title %></td><td><%= r.assignedTo?.name || 'نامشخص' %></td><td><%= ({daily:'روزانه',weekly:'هفتگی',monthly:'ماهانه'})[r.frequency] %><%= r.frequency==='weekly'?' - '+['یکشنبه','دوشنبه','سه شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][r.weekday]:r.frequency==='monthly'?' - '+r.monthday:'' %></td><td><%= r.time %></td><td><%= r.active?'فعال':'متوقف' %></td><td><form method="post" action="<%= path %>/<%= r._id %>/toggle"><input type="hidden" name="token" value="<%= token %>"><button class="btn-ghost-sm"><%= r.active?'توقف':'فعال سازی' %></button></form></td></tr><% }) %></tbody></table></div>
+<div class="sw-tw table-responsive" tabindex="0" role="region" aria-label="جدول اطلاعات"><table class="sol-table mb-0"><thead><tr><th>عنوان</th><th>مسئول</th><th>تکرار</th><th>زمان</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+<tbody><% rules.forEach(r=>{ %><tr><td><%= r.title %></td><td><%= r.assignedTo?.name || 'نامشخص' %></td><td><%= ({daily:'روزانه',weekly:'هفتگی',monthly:'ماهانه'})[r.frequency] %><%= r.frequency==='weekly'?' - '+['یکشنبه','دوشنبه','سه شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][r.weekday]:r.frequency==='monthly'?' - '+r.monthday:'' %></td><td><%= r.time %></td><td><span class="badge-status <%= r.active ? 'badge-done' : 'badge-hold' %>"><%= r.active?'فعال':'متوقف' %></span></td><td><form method="post" action="<%= path %>/<%= r._id %>/toggle"><input type="hidden" name="token" value="<%= token %>"><button class="btn-ghost-sm"><%= r.active?'توقف':'فعال سازی' %></button></form></td></tr><% }) %></tbody></table></div><% if (!rules.length) { %><div class="sw-empty">هنوز برنامه ای ثبت نشده است.</div><% } %>
 </section>
 <section class="dash-panel p-3"><h2 class="panel-title">عملکرد امروز اعضا</h2><div class="row g-2"><% assignees.forEach(a=>{const count=performance.find(p=>String(p._id)===String(a._id))?.count||0;%><div class="col-md-4"><div class="dash-panel p-2"><strong><%= a.name %></strong><div><%= count.toLocaleString('fa-IR') %> وظیفه تکمیل شده</div></div></div><% }) %></div></section>
 </main></div></div><%- include('partials/_scripts') %>

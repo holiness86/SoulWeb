@@ -32,12 +32,12 @@
           <div class="account-fields">
             <label>نام عضو<input class="sol-input" name="name" value="<%= account?.name || '' %>" required></label>
             <label>ایمیل ورود<input type="email" class="sol-input" name="email" dir="ltr" value="<%= account?.email || '' %>" required></label>
-            <label>نقش<select name="role" class="sol-input">
+            <label>نقش<select name="role" class="sol-select">
               <option value="editor">عضو تیم</option>
               <option value="accountant" <%= account?.role === "accountant" ? "selected" : "" %>>حسابدار</option>
               <option value="admin" <%= owner ? 'selected' : '' %>>مدیر کل</option>
             </select></label>
-            <label>وضعیت<select name="state" class="sol-input">
+            <label>وضعیت<select name="state" class="sol-select">
               <option value="active">فعال</option>
               <option value="disabled" <%= account && !account.isActive ? 'selected' : '' %>>غیرفعال</option>
             </select></label>
@@ -59,7 +59,7 @@
               <% for (const [page, label] of Object.entries(accessPages)) {
                 const level = account && !owner && permissionFor(account, page)
               %>
-                <label><%= label %><select class="sol-input" name="permissions[<%= page %>]">
+                <label><%= label %><select class="sol-select" name="permissions[<%= page %>]">
                   <option value="none">بدون دسترسی</option>
                   <option value="view" <%= level === 'view' ? 'selected' : '' %>>فقط مشاهده</option>
                   <option value="edit" <%= level === 'edit' ? 'selected' : '' %>>مشاهده و ویرایش</option>
@@ -68,7 +68,7 @@
             </div>
           </fieldset>
           <% if (account) { %><p class="set-desc">بعد از ذخیره، عضو باید دوباره وارد پنل شود.</p><% } %>
-          <button type="submit" class="btn-sol btn-sol-primary"><%= account ? 'ذخیره تغییرات' : 'ساخت حساب' %></button>
+          <button type="submit" class="btn-sol-sm"><%= account ? 'ذخیره تغییرات' : 'ساخت حساب' %></button>
         </form>
         <% if (account) { %>
           <form action="<%= base %>/delete" method="post" data-sw-confirm="حساب <%= account.name %> برای همیشه حذف شود؟">

@@ -37,7 +37,13 @@ app.use(['/sw-admin', '/api', '/clients'], (req, res, next) => {
   next()
 })
 app.use(require('./routes/pwa'))
-app.use('/uploads', express.static(uploadStorage.root, { dotfiles: 'deny' }))
+app.use('/uploads', express.static(uploadStorage.root, {
+  dotfiles: 'deny',
+  setHeaders(res) {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'")
+  }
+}))
 // Missing uploads must not fall through to an obsolete copy in the deployment.
 app.use('/uploads', (req, res) => res.status(404).render('404', { pagePath: req.originalUrl.split('?')[0] }))
 app.use('/assets/css/icons-1.13.1', express.static(path.join(__dirname, 'public/assets/css/icons-1.13.1'), {
@@ -110,6 +116,7 @@ if (require.main === module) initialize()
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')
+    require('./image-references').start()
     push.start()
     const listener = app.listen(PORT, () => {
       console.log(`Server running on port ${listener.address().port}`)

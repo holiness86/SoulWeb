@@ -55,6 +55,7 @@ function metadata(body, originalName) {
 }
 
 app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, async (req, res) => {
+  let saved = false
   try {
     if (!req.file) return res.status(400).json({ message: 'تصویری با یکی از قالب‌های مجاز انتخاب کنید' })
     const item = await actions.create(req, Media, {
@@ -65,9 +66,10 @@ app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, asyn
       size: req.file.size,
       ...metadata(req.body, req.file.originalname)
     })
+    saved = true
     res.status(201).json(item)
   } catch (err) {
-    if (req.file) await fs.promises.unlink(req.file.path).catch(() => {})
+    if (req.file && !saved) await fs.promises.unlink(req.file.path).catch(() => {})
     if (err.metadataError) return res.status(400).json({ message: err.message })
     console.error('Media upload error:', err)
     res.status(500).json({ message: 'تصویر ذخیره نشد' })

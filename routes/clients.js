@@ -122,7 +122,8 @@ app.post('/sw-admin/clients' , requireAdminAuth , async (req, res) => {
       phone: toEnglishDigits(String(phone || '').trim()),
       address: String(address || '').trim(),
       notes: String(notes || '').trim(),
-      avatar: avatar || undefined,
+      // The client list renders initials as plain text, never an embedded image.
+      avatar: typeof avatar === 'string' && !/^\s*data:/i.test(avatar) && avatar.length <= 2048 ? avatar || undefined : undefined,
       category: category || null
     })
 

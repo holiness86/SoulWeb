@@ -117,8 +117,8 @@
                   </select>
                   <p class="set-hint">بنر جای معرفی ابتدای صفحه را می‌گیرد. اگر چند بنر انتخاب کنید، به‌ترتیب نمایش داده می‌شوند. با حذف همهٔ بنرها، معرفی صفحه برمی‌گردد.</p>
                   <label class="sol-label" for="bannerFiles">بارگذاری بنر جدید</label>
-                  <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif" multiple required aria-describedby="bannerHint">
-                  <p class="set-hint" id="bannerHint">هر بار تا ۱۰ تصویر انتخاب کنید. حجم هر تصویر حداکثر ۵ مگابایت است. قالب‌های مجاز: JPG، PNG، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
+                  <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/x-ms-bmp,image/avif,image/tiff" multiple required aria-describedby="bannerHint">
+                  <p class="set-hint" id="bannerHint">هر بار تا ۱۰ تصویر انتخاب کنید. حجم هر تصویر حداکثر ۵ مگابایت است. قالب‌های مجاز: JPG، PNG، BMP، AVIF، TIFF، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
                   <div id="bannerPreview" class="site-banner-grid" aria-live="polite"></div>
                 </div>
                 <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-cloud-arrow-up"></i> بارگذاری و ذخیره بنرها</button></div>
@@ -307,7 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
     previewUrls.forEach(function (url) { URL.revokeObjectURL(url); });
     previewUrls = []; bannerPreview.replaceChildren(); bannerFiles.setCustomValidity('');
     var files = Array.from(bannerFiles.files);
-    if (files.length > 10 || files.some(function (file) { return file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type); })) {
+    if (files.length > 10 || files.some(function (file) { return file.size > 5 * 1024 * 1024 || !document.getElementById('bannerFiles').accept.split(',').includes(file.type); })) {
       bannerFiles.setCustomValidity('حداکثر ۱۰ تصویر مجاز، هر کدام تا ۵ مگابایت انتخاب کنید.');
       bannerFiles.reportValidity(); return;
     }

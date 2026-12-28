@@ -1,34 +1,27 @@
 const fs = require('node:fs/promises')
 const path = require('node:path')
-const { randomUUID } = require('node:crypto')
+const images = require('./image-service')
 const multer = require('multer')
 const mime = require('mime-types')
 const Media = require('./models/media.model')
 const uploadStorage = require('./upload-storage')
 
-const mediaTypes = 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml'
+const mediaTypes = images.raster + ',image/svg+xml'
 const profiles = {
   media: { accept: mediaTypes, maxMiB: 8 },
-  blog: { accept: 'image/*', maxMiB: 10 },
-  catalog: { accept: 'image/jpeg,image/png,image/webp,image/gif', maxMiB: 5 },
-  portfolio: { accept: 'image/*', maxMiB: 5 },
-  editor: { accept: 'image/png,image/gif,image/jpeg,image/bmp,image/x-icon', maxMiB: 8 }
+  team: { accept: mediaTypes, maxMiB: 8 },
+  blog: { accept: mediaTypes, maxMiB: 10 },
+  catalog: { accept: images.raster, maxMiB: 5 },
+  portfolio: { accept: mediaTypes, maxMiB: 5 },
+  editor: { accept: images.raster + ',image/x-icon,image/vnd.microsoft.icon', maxMiB: 8 }
 }
 
-const storage = multer.diskStorage({
-  destination: (req, file, done) => {
-    const dir = uploadStorage.directory('media')
-    fs.mkdir(dir, { recursive: true }).then(() => done(null, dir), done)
-  },
-  filename: (req, file, done) => done(null, randomUUID() + '.' + (mime.extension(file.mimetype) || 'img'))
-})
 const parsers = Object.fromEntries(Object.entries(profiles).map(([field, policy]) => {
   const parse = multer({
-    storage,
+    storage: images.storage(uploadStorage.directory('media'), field, policy.maxMiB),
     defParamCharset: 'utf8',
-    limits: { fileSize: policy.maxMiB * 1024 * 1024 },
-    fileFilter: (req, file, done) => done(null, policy.accept === 'image/*'
-      ? file.mimetype.startsWith('image/') : policy.accept.split(',').includes(file.mimetype))
+    limits: { fields: 8, files: 1, fieldSize: 4096, fileSize: policy.maxMiB * 1024 * 1024 },
+    fileFilter: (req, file, done) => done(null, policy.accept.split(',').includes(file.mimetype))
   }).single('file')
   return [field, parse]
 }))
@@ -56,8 +49,10 @@ async function indexLegacyCovers() {
     })
     for (const entry of entries) {
       const mimeType = mime.lookup(entry.name)
+      if (/^[a-f0-9-]{36}\./i.test(entry.name)) continue // Managed covers have their own lifecycle.
       if (!entry.isFile() || !mimeType || !mimeType.startsWith('image/')) continue
       const url = '/uploads/' + section + '/' + entry.name
+      if (await Media.db.db.collection('webpMigration').findOne({ _id: url, status: { $ne: 'reverted' } })) continue
       const stat = await fs.stat(path.join(directory, entry.name))
       try {
         await Media.updateOne({ url }, { $setOnInsert: { url, filename: entry.name, originalName: entry.name,

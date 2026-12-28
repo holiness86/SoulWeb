@@ -79,11 +79,11 @@ test('media feedback, keyboard focus, undo persistence and stale receipts', {
   await page.waitForSelector('#media-dialog[open]')
   await page.$eval('#media-dialog input[type=file]', input => {
     const files = new DataTransfer()
-    files.items.add(new File(['fixture'], 'feedback-test.png', { type: 'image/png' }))
+    files.items.add(new File([Uint8Array.from(atob(document.createElement('canvas').toDataURL().split(',')[1]), c => c.charCodeAt(0))], 'feedback-test.png', { type: 'image/png' }))
     input.files = files.files; input.dispatchEvent(new Event('change'))
   })
   await page.waitForSelector('#media-dialog .sw-island.success .ab')
-  const uploaded = await Media.findOne({ originalName: 'feedback-test.png' })
+  const uploaded = await Media.findOne({ originalName: 'feedback-test.webp' })
   assert.ok(uploaded)
   assert.equal((await fetch(origin + uploaded.url)).status, 200)
   await page.locator('#media-dialog .sw-island.success .ab').click()

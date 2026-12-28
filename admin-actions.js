@@ -1,5 +1,6 @@
 const mongoose = require('mongoose')
 const { randomUUID } = require('node:crypto')
+const images = require('./image-references')
 const { unlink } = require('node:fs/promises')
 const path = require('node:path')
 const uploadStorage = require('./upload-storage')
@@ -49,6 +50,7 @@ async function recordChange(req, Model, before, doc) {
     else unset.push(key)
   }
   await remember(req, Model, 'update', doc, previous, unset)
+  if (previous.coverImage) await images.retire(previous.coverImage)
   return doc
 }
 
@@ -102,13 +104,7 @@ async function used(receipt) {
     if (!media) return true
     const url = media.url
     if (!/^\/uploads\/media\/[a-f0-9-]{36}[.][a-z0-9]+$/i.test(url)) return true
-    const embedded = new RegExp(url.replaceAll('.', '[.]'))
-    const references = { Service: { coverImage: url }, Package: { coverImage: url }, Portfolio: { $or: [{ coverImage: url }, { images: url }, { description: embedded }] },
-      BlogPost: { $or: [{ coverImage: url }, { body: embedded }] }, TeamMember: { image: url },
-      Client: { avatar: url }, User: { avatar: url }, Review: { avatarUrl: url }, Setting: { $or: [{ logo: url }, { favicon: url }] } }
-    for (const [name, query] of Object.entries(references)) {
-      if (await mongoose.model(name).exists(query)) return true
-    }
+    return images.referenced(mongoose.connection.db, url, true)
   }
   const links = {
     Client: ['Project.client', 'Invoice.client', 'Ticket.client', 'Review.client', 'Portfolio.client'],

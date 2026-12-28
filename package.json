@@ -16,6 +16,7 @@
   "main": "server.js",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
+    "images:migrate": "node migrations/webp.js",
     "dev": "node --watch server.js",
     "start": "node server.js",
     "admin:create": "node set-admin.js"
@@ -36,6 +37,8 @@
     "nodemon": "^3.1.14",
     "puppeteer-core": "^25.1.0",
     "sanitize-html": "^2.19.0",
+    "saxes": "^5.0.1",
+    "sharp": "^0.35.6",
     "web-push": "^4.0.0"
   }
 }

@@ -51,13 +51,16 @@ test('real media uploader and public URLs use configured persistent directory', 
   })
   const origin = 'http://127.0.0.1:' + server.address().port
   const body = new FormData()
-  body.append('file', new Blob(['image fixture'], { type: 'image/png' }), 'image.png')
+  body.append('file', new Blob([await require('sharp')({ create: { width: 3, height: 2, channels: 3, background: 'blue' } }).png().toBuffer()], { type: 'image/png' }), 'image.png')
   const response = await fetch(origin + '/test-upload', { method: 'POST', body })
   assert.equal(response.status, 200)
   const uploaded = await response.json()
   assert.equal(uploaded.path, path.join(temp, 'media', uploaded.filename))
   const url = origin + '/uploads/media/' + uploaded.filename
-  assert.equal(await (await fetch(url)).text(), 'image fixture')
+  assert.match(uploaded.filename, /\.webp$/)
+  const stored = await fetch(url)
+  assert.equal(stored.headers.get('content-type'), 'image/webp')
+  assert.equal((await require('sharp')(Buffer.from(await stored.arrayBuffer())).metadata()).format, 'webp')
   await fs.writeFile(path.join(temp, '.legacy-uploads-migrated-v1'), 'private migration marker')
   assert.equal((await fetch(origin + '/uploads/.legacy-uploads-migrated-v1')).status, 404)
   await fs.unlink(uploaded.path)

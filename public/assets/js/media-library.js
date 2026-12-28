@@ -114,7 +114,7 @@
     }
   }
   function open(field, current, onConfirm, firstTab = 0) {
-    const policy = policies[field === 'team' ? 'media' : field];
+    const policy = policies[field];
     session = { field, policy, onConfirm, limit: 30, original: current?.url, selected: current,
       items: new Map(current ? [[current.url, current]] : []), abort: new AbortController(), uploading: false };
     search.value = upload.value = error.textContent = '';
@@ -191,7 +191,7 @@
     }
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', '/sw-admin/api/media?field=' + (state.field === 'team' ? 'media' : state.field));
+      xhr.open('POST', '/sw-admin/api/media?field=' + state.field);
       xhr.responseType = 'json';
       xhr.upload.onprogress = event => {
         if (state === session && event.lengthComputable) progress.value = Math.round(event.loaded * 100 / event.total);

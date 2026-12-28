@@ -37,7 +37,8 @@ test('banner routes handle uploads, append, deletion and failures without a live
     fs.rmSync(directory, { recursive: true, force: true });
   });
   const url = `http://127.0.0.1:${server.address().port}/sw-admin/settings/banners`;
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
+  const png = await require("sharp")({ create: { width: 2, height: 2, channels: 3, background: "red" } }).png().toBuffer();
+  const corrupt = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
   const upload = async (count, options = {}) => {
     const body = new FormData();
     if (options.page !== undefined) body.append('page', options.page);
@@ -51,6 +52,8 @@ test('banner routes handle uploads, append, deletion and failures without a live
   assert.equal(saved.banners.length, 1);
   assert.equal(saved.banners[0].page, 'about');
   const original = saved.banners[0].url;
+  assert.match(original, /\.webp$/);
+  isError(await upload(1, { data: corrupt }));
   await upload(2, { page: 'home' });
   assert.equal(saved.banners.length, 3);
   assert.equal(saved.banners[1].page, 'home');
@@ -90,7 +93,7 @@ test('banner routes handle uploads, append, deletion and failures without a live
 
 test('public pages replace only their hero and retain fallback and legacy about banners', async () => {
   const render = (file, banners) => ejs.renderFile(path.join(root, `views/${file}.ejs`), {
-    siteSetting: { banners }, members: [], portfolio: [], packages: []
+    themeColor: '#222', lightThemeColor: '#fff', siteSetting: { banners }, members: [], services: [], portfolio: [], packages: []
   });
   const banner = { url: '/uploads/banners/abc-123.png', name: 'Banner' };
   const fallback = await render('about', []);
@@ -117,12 +120,12 @@ test('public pages replace only their hero and retain fallback and legacy about 
 test('settings renders old records, multiple banners and escaped names', async () => {
   const template = path.join(root, 'views/admin/Settings.ejs');
   const themeColor = require('../public/sw-admin/manifest.json').theme_color;
-  const empty = await ejs.renderFile(template, { setting: {}, themeColor });
+  const empty = await ejs.renderFile(template, { setting: {}, themeColor, lightThemeColor: '#fff' });
   assert.match(empty, /هنوز بنری اضافه نشده/);
   assert.match(empty, /data-tab="site"/);
   assert.match(empty, /enctype="multipart\/form-data"/);
   const setting = new Setting({ banners: [{ url: '/uploads/banners/a.png', name: '<script>alert(1)</script>' }, { url: '/uploads/banners/b.png' }] });
-  const html = await ejs.renderFile(template, { setting, themeColor });
+  const html = await ejs.renderFile(template, { setting, themeColor, lightThemeColor: '#fff' });
   assert.match(html, /&lt;script&gt;alert/);
   assert.equal((html.match(/aria-label="حذف بنر /g) || []).length, 2);
   for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);

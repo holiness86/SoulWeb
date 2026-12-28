@@ -1,6 +1,6 @@
 const richText = require('../controllers/rich-text')
 const mongoose   = require('mongoose')
-const path       = require('path')
+const images = require('../image-service')
 const fs         = require('fs')
 const multer     = require('multer')
 const uploadStorage = require('../upload-storage')
@@ -16,40 +16,15 @@ const { requireAdminAuth } = require('../middlewares/auth')
 const { toEnglishDigits } = require('../controllers/normalize')
 const app = require('express').Router()
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const dir = uploadStorage.directory('portfolio')
-    fs.mkdir(dir, { recursive: true }, err => cb(err, dir))
-  },
-  filename: function (req, file, cb) {
-    const uniqueName = Date.now() + path.extname(file.originalname)
-    cb(null, uniqueName)
-  }
-})
-
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!/^image\/(jpeg|png|gif|webp)$/.test(file.mimetype) || !/\.(jpe?g|png|webp|gif)$/i.test(file.originalname)) return cb(new Error('Only image files are allowed'));
-    cb(null, true);
-  }
-})
-const blogStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = uploadStorage.directory('blog')
-    fs.mkdir(dir, { recursive: true }, err => cb(err, dir))
-  },
-  filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname).toLowerCase())
-})
-const blogUpload = multer({
-  storage: blogStorage,
-  limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (!/^image\/(jpeg|png|gif|webp)$/.test(file.mimetype) || !/\.(jpe?g|png|webp|gif)$/i.test(file.originalname)) return cb(new Error('Only image files are allowed'));
-    cb(null, true);
-  }
-})
+function coverParser(section, maxMiB) {
+  return multer({
+    storage: images.storage(uploadStorage.directory(section), section, maxMiB),
+    limits: { fileSize: maxMiB * 1024 * 1024, files: 1, fields: 100 },
+    fileFilter: (req, file, cb) => cb(images.raster.split(',').includes(file.mimetype) ? null : Error('Invalid image'), true)
+  })
+}
+const upload = coverParser('portfolio', 5)
+const blogUpload = coverParser('blog', 10)
 // ─────────────────────────────────────────────────────────────
 //  PORTFOLIO ROUTES
 //  در server.js جایگزین بلوک قبلی portfolio بکن
@@ -178,7 +153,7 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
     } = req.body
 
     const address = await portfolioAddress(req.body, null)
-    if (!address) return res.status(422).send('عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
+    if (!address) return rejectCoverForm(req, res, 422, 'عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
     const coverImage = updatedCover(req, 'portfolio', '')
     if (!coverImage) {
       res.locals.uploadError = 'تصویر شاخص نمونه‌کار را انتخاب کنید.'
@@ -208,6 +183,7 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
       order          : await Portfolio.countDocuments()
     })
 
+    req.coverSaved = true
     await Activity.create({
       type        : 'project_created',
       title       : `نمونه کار «${(title || '').trim()}» به پورتفولیو اضافه شد`,
@@ -217,6 +193,7 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
 
     res.redirect('/sw-admin/portfolio')
   } catch (err) {
+    await discardCover(req)
     console.error(err)
     res.status(500).render('500')
   }
@@ -251,7 +228,7 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
     const portfolio = await Portfolio.findById(req.params.id)
 
     if(!portfolio){
-      return res.status(404).send('پروژه پیدا نشد')
+      return rejectCoverForm(req, res, 404, 'پروژه پیدا نشد')
     }
 
     const {
@@ -261,7 +238,7 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
     } = req.body
 
     const address = await portfolioAddress(req.body, portfolio)
-    if (!address) return res.status(422).send('عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
+    if (!address) return rejectCoverForm(req, res, 422, 'عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
     const coverImage = updatedCover(req, 'portfolio', portfolio.coverImage)
     if (!coverImage) {
       res.locals.uploadError = 'تصویر شاخص نمونه‌کار را انتخاب کنید.'
@@ -289,10 +266,12 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
     portfolio.metaDescription = (metaDescription || '').trim()
 
     await actions.save(req, portfolio)
+    req.coverSaved = true
 
     res.redirect('/sw-admin/portfolio')
 
   } catch(err){
+    await discardCover(req)
     console.error(err)
     res.status(500).render('500')
   }
@@ -394,12 +373,17 @@ function coverUpload(parser, maxMiB, renderForm) {
 
 function updatedCover(req, directory, current) {
   if (req.file) return '/uploads/' + directory + '/' + req.file.filename
-  if (req.body.coverImage) return req.body.coverImage
+  const value = req.body.coverImage
+  if (typeof value === 'string' && /^(?:\/(?!\/)|https?:\/\/)/i.test(value)) return value
   return req.body.removeCoverImage === '1' ? '' : current
 }
 
-async function rejectBlogForm(req, res, status, message) {
-  if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {})
+async function discardCover(req) {
+  if (req.file?.path && !req.coverSaved) await fs.promises.rm(req.file.path, { force: true }).catch(console.error)
+}
+
+async function rejectCoverForm(req, res, status, message) {
+  await discardCover(req)
   return res.status(status).send(message)
 }
 
@@ -599,12 +583,12 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     const tags = normalizeBlogTags(req.body['tags[]'] ?? req.body.tags)
     const readingTime = parseBlogReadingTime(req.body.readTime)
 
-    if (!title) return rejectBlogForm(req, res, 400, 'عنوان مقاله را وارد کنید')
-    if (!hasBlogBodyContent(content)) return rejectBlogForm(req, res, 400, 'متن مقاله را وارد کنید')
-    if (!author) return rejectBlogForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
-    if (excerpt.length > 300) return rejectBlogForm(req, res, 400, 'خلاصهٔ مقاله را در حداکثر ۳۰۰ نویسه بنویسید')
-    if (coverImageAlt.length > 200) return rejectBlogForm(req, res, 400, 'متن جایگزین را در حداکثر ۲۰۰ نویسه بنویسید')
-    if (readingTime === null) return rejectBlogForm(req, res, 400, 'زمان مطالعه را بین ۱ تا ۹۹۹ دقیقه وارد کنید')
+    if (!title) return rejectCoverForm(req, res, 400, 'عنوان مقاله را وارد کنید')
+    if (!hasBlogBodyContent(content)) return rejectCoverForm(req, res, 400, 'متن مقاله را وارد کنید')
+    if (!author) return rejectCoverForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
+    if (excerpt.length > 300) return rejectCoverForm(req, res, 400, 'خلاصهٔ مقاله را در حداکثر ۳۰۰ نویسه بنویسید')
+    if (coverImageAlt.length > 200) return rejectCoverForm(req, res, 400, 'متن جایگزین را در حداکثر ۲۰۰ نویسه بنویسید')
+    if (readingTime === null) return rejectCoverForm(req, res, 400, 'زمان مطالعه را بین ۱ تا ۹۹۹ دقیقه وارد کنید')
 
     const newPost = new BlogPost({
       title,
@@ -621,11 +605,12 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     });
 
     await actions.save(req, newPost);
+    req.coverSaved = true
     res.redirect('/sw-admin/blog?success=created');
   } catch (err) {
     console.error(err);
-    if (err.code === 11000) return rejectBlogForm(req, res, 409, 'این نامک تکراری است. نامک دیگری انتخاب کنید')
-    return rejectBlogForm(req, res, 500, 'مقاله ذخیره نشد. فرم را بررسی کنید')
+    if (err.code === 11000) return rejectCoverForm(req, res, 409, 'این نامک تکراری است. نامک دیگری انتخاب کنید')
+    return rejectCoverForm(req, res, 500, 'مقاله ذخیره نشد. فرم را بررسی کنید')
   }
 });
 // ─────────────────────────────────────
@@ -633,7 +618,7 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
 // ─────────────────────────────────────
 app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 10, renderEditBlogForm), async (req, res) => {
   try {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return rejectBlogForm(req, res, 400, 'شناسه مقاله معتبر نیست')
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return rejectCoverForm(req, res, 400, 'شناسه مقاله معتبر نیست')
     const title = String(req.body.title || '').trim()
     const content = richText(req.body.content).trim()
     const excerpt = String(req.body.excerpt || '').trim()
@@ -645,14 +630,14 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     const readingTime = parseBlogReadingTime(req.body.readTime)
 
     const post = await BlogPost.findById(req.params.id);
-    if (!post) return rejectBlogForm(req, res, 404, 'مقاله پیدا نشد')
+    if (!post) return rejectCoverForm(req, res, 404, 'مقاله پیدا نشد')
     const author = resolvedAuthor || (authorSelection === String(post.author || '').trim() ? authorSelection : '')
-    if (!title) return rejectBlogForm(req, res, 400, 'عنوان مقاله را وارد کنید')
-    if (!hasBlogBodyContent(content)) return rejectBlogForm(req, res, 400, 'متن مقاله را وارد کنید')
-    if (!author) return rejectBlogForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
-    if (excerpt.length > 300) return rejectBlogForm(req, res, 400, 'خلاصهٔ مقاله را در حداکثر ۳۰۰ نویسه بنویسید')
-    if (coverImageAlt.length > 200) return rejectBlogForm(req, res, 400, 'متن جایگزین را در حداکثر ۲۰۰ نویسه بنویسید')
-    if (readingTime === null) return rejectBlogForm(req, res, 400, 'زمان مطالعه را بین ۱ تا ۹۹۹ دقیقه وارد کنید')
+    if (!title) return rejectCoverForm(req, res, 400, 'عنوان مقاله را وارد کنید')
+    if (!hasBlogBodyContent(content)) return rejectCoverForm(req, res, 400, 'متن مقاله را وارد کنید')
+    if (!author) return rejectCoverForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
+    if (excerpt.length > 300) return rejectCoverForm(req, res, 400, 'خلاصهٔ مقاله را در حداکثر ۳۰۰ نویسه بنویسید')
+    if (coverImageAlt.length > 200) return rejectCoverForm(req, res, 400, 'متن جایگزین را در حداکثر ۲۰۰ نویسه بنویسید')
+    if (readingTime === null) return rejectCoverForm(req, res, 400, 'زمان مطالعه را بین ۱ تا ۹۹۹ دقیقه وارد کنید')
 
     post.slug = await uniqueBlogPostSlug(req.body.slug || title, post._id)
     post.title = title;
@@ -668,11 +653,12 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
 
     post.coverImage = updatedCover(req, 'blog', post.coverImage);
     await actions.save(req, post);
+    req.coverSaved = true
     res.redirect('/sw-admin/blog?success=updated');
   } catch (err) {
     console.error(err);
-    if (err.code === 11000) return rejectBlogForm(req, res, 409, 'این نامک تکراری است. نامک دیگری انتخاب کنید')
-    return rejectBlogForm(req, res, 500, 'تغییرات مقاله ذخیره نشد')
+    if (err.code === 11000) return rejectCoverForm(req, res, 409, 'این نامک تکراری است. نامک دیگری انتخاب کنید')
+    return rejectCoverForm(req, res, 500, 'تغییرات مقاله ذخیره نشد')
   }
 });
 

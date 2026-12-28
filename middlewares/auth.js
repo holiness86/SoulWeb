@@ -3,7 +3,7 @@ const adminLocals = require('./admin')
 const accessPages = {
   dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', clients: 'مشتریان',
   prospects: 'مشتریان بالقوه',
-  tickets: 'تیکت‌ها', invoices: 'فاکتورها', reports: 'گزارش‌ها', blog: 'وبلاگ',
+  tickets: 'تیکت‌ها', invoices: 'فاکتورها', finance:'امور مالی', reports: 'گزارش‌ها', blog: 'وبلاگ',
   services: 'خدمات', media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'بسته‌ها',
   reviews: 'نظرات', team: 'اعضای تیم', settings: 'تنظیمات'
 }
@@ -49,10 +49,10 @@ async function requireAdminAuth(req, res, next) {
 function permissionFor(user, page) {
   if (!Object.hasOwn(accessPages, page)) return
   if (user.role === 'admin') return 'edit'
-  if (user.role === 'accountant') return user.permissions?.[page] || ({ dashboard: 'view', invoices: 'edit' })[page]
+  if (user.role === 'accountant') return user.permissions?.[page] || ({ dashboard: 'view', invoices: 'edit', finance:'edit' })[page]
   if (user.role !== 'editor') return
   // Preserve legacy editors created before per-page permissions existed.
-  if (!user.permissions) return ['team', 'prospects'].includes(page) ? undefined : 'edit'
+  if (!user.permissions) return ['team', 'prospects', 'finance'].includes(page) ? undefined : 'edit'
   return user.permissions[page]
 }
 

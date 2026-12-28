@@ -1,0 +1,18 @@
+<%- include('partials/_head',{title:'امور مالی'}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div><div class="admin-shell"><%- include('partials/_sidebar',{activePage:'finance'}) %>
+<div class="main-content" id="mainContent"><%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'امور مالی'}]}) %>
+<main class="page-content"><div class="page-header"><div><h1 class="page-title">امور مالی</h1><p class="page-subtitle">مبالغ به تومان، بر اساس واحد نمایش فاکتورهای موجود</p></div>
+<form method="get" class="d-flex gap-2"><input class="sol-input" name="month" value="<%= range.key %>" placeholder="۱۴۰۵/۱۰" aria-label="ماه شمسی" dir="ltr"><button class="btn-sol btn-sol-primary">نمایش</button></form></div>
+<div class="row g-2 mb-3"><% [['درآمد دریافتی ماه',revenue],['هزینه ثبت شده ماه',cost],['مازاد / کسری نقدی ثبت شده',net],['مطالبات جاری کل',receivables.total],['مطالبات معوق کل',receivables.overdue]].forEach(([label,value])=>{ %><div class="col-6 col-lg"><div class="dash-panel p-3"><small><%= label %></small><div class="fs-5 fw-bold"><%= Number(value).toLocaleString('fa-IR') %></div></div></div><% }) %></div>
+<p class="small">این گزارش بر اساس فاکتورهای پرداخت شده و هزینه های ثبت شده است و جایگزین صورت سود و زیان رسمی نیست.</p>
+<% if (!readOnly) { %><form class="dash-panel p-3 mb-3" method="post" action="<%= path %>"><input type="hidden" name="token" value="<%= token %>"><input type="hidden" name="month" value="<%= range.key %>">
+<h2 class="panel-title mb-2">ثبت هزینه پرداخت شده</h2><div class="row g-3">
+<label class="col-md-6 sol-label">عنوان<input required name="title" maxlength="140" class="sol-input"></label>
+<label class="col-md-3 sol-label">دسته<select class="sol-input" name="category"><% Object.entries(categories).forEach(([k,v])=>{ %><option value="<%= k %>"><%= v %></option><% }) %></select></label>
+<label class="col-md-3 sol-label">مبلغ (تومان)<input class="sol-input" name="amount" inputmode="numeric" required></label>
+<label class="col-md-4 sol-label">تاریخ پرداخت<input class="sol-input" name="date" type="date" required dir="ltr"></label>
+<label class="col-md-8 sol-label">توضیحات<input class="sol-input" name="notes" maxlength="1000"></label>
+<div class="col-12"><button class="btn-sol btn-sol-primary">ثبت</button></div></div></form><% } %>
+<section class="dash-panel p-3"><h2 class="panel-title">هزینه های ماه</h2><div class="table-responsive"><table class="table align-middle"><thead><tr><th>عنوان</th><th>دسته</th><th>تاریخ</th><th>مبلغ</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+<tbody><% expenses.forEach(e=>{ %><tr><td><strong><%= e.title %></strong><div class="small"><%= e.notes || '' %></div></td><td><%= categories[e.category] %></td><td><%= e.occurredAt.toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) %></td><td><%= e.amount.toLocaleString('fa-IR') %></td><td><%= e.voidedAt?'ابطال شده':'ثبت شده' %></td><td><% if (!readOnly&&!e.voidedAt) { %><form method="post" action="<%= path %>/<%= e._id %>/void" data-sw-confirm="این هزینه ابطال شود؟"><input type="hidden" name="token" value="<%= token %>"><input type="hidden" name="month" value="<%= range.key %>"><button class="btn-ghost-sm">ابطال</button></form><% } %></td></tr><% }) %></tbody></table></div><% if(!expenses.length){ %><div class="sw-empty">هزینه ای ثبت نشده است.</div><% } %><% if(expenses.length===200){ %><small>۲۰۰ ردیف آخر نمایش داده شده است؛ مجموع شامل همه ردیف های ماه است.</small><% } %></section>
+</main></div></div><%- include('partials/_scripts') %>

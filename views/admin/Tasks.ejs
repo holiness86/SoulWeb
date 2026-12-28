@@ -51,6 +51,7 @@
           <h1 class="page-title">مدیریت وظایف</h1>
           <p class="page-subtitle"><span id="subOpen"><%= fa(openCount) %></span> وظیفهٔ باز · <span id="subOver"><%= fa(overdueCount) %></span> عقب‌افتاده</p>
         </div>
+        <% if (locals.access?.("dailyreports")) { %><a href="/sw-admin/dailyreports" class="btn-ghost-sm">گزارش روزانه</a><% } %>
         <% if (locals.manageAccounts) { %><a href="/sw-admin/tasks/recurring" class="btn-sol btn-sol-primary">وظایف تکرارشونده و گزارش روزانه</a><% } %>
       </div>
 

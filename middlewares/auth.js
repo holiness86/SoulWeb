@@ -1,7 +1,7 @@
 const User      = require('../models/user.model')
 const adminLocals = require('./admin')
 const accessPages = {
-  dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', clients: 'مشتریان',
+  dashboard: 'داشبورد', projects: 'پروژه‌ها', tasks: 'وظایف', dailyreports:'گزارش روزانه اعضا', clients: 'مشتریان',
   prospects: 'مشتریان بالقوه',
   tickets: 'تیکت‌ها', invoices: 'فاکتورها', finance:'امور مالی', reports: 'گزارش‌ها', blog: 'وبلاگ',
   services: 'خدمات', media: 'کتابخانه رسانه', portfolio: 'نمونه‌کارها', packages: 'بسته‌ها',
@@ -49,6 +49,7 @@ async function requireAdminAuth(req, res, next) {
 function permissionFor(user, page) {
   if (!Object.hasOwn(accessPages, page)) return
   if (user.role === 'admin') return 'edit'
+  if(page==='dailyreports')return user.permissions?.dailyreports || (permissionFor(user,'tasks')?'edit':undefined)
   if (user.role === 'accountant') return user.permissions?.[page] || ({ dashboard: 'view', invoices: 'edit', finance:'edit' })[page]
   if (user.role !== 'editor') return
   // Preserve legacy editors created before per-page permissions existed.

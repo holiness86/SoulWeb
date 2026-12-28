@@ -37,6 +37,11 @@ test('new workflows persist and render from a disposable database',{skip:!proces
  }
  await request('/sw-admin/login',{email,password},302)
  async function token(path){const html=await (await request(path)).text();return html.match(/name="token" value="([^"]+)"/)[1]}
+ const reportPath='/sw-admin/dailyreports', reportToken=await token(reportPath)
+ await request(reportPath,{token:reportToken,day:dateKey(),completed:'Test completed',next:'Next test'},303)
+ await request(reportPath,{token:reportToken,day:dateKey(),completed:'Updated test',next:'Next test'},303)
+ assert.equal(await require('../models/dailyReport.model').countDocuments({member:admin.id}),1)
+ assert.match(await (await request(reportPath)).text(),/Updated test/)
  const recurring='/sw-admin/tasks/recurring'
  const taskToken=await token(recurring)
  await request(recurring,{token:taskToken,title:'Daily test',assignedTo:admin.id,frequency:'daily',time:'00:00',priority:'medium'},303)

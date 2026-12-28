@@ -15,8 +15,13 @@ const prospect = new mongoose.Schema({
   company: { type: String, maxlength: 150 },
   need: { type: String, maxlength: 300 },
   stage: { type: String, enum: stages, required: true },
+  nextFollowUp: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },
+  client: { type: mongoose.Schema.Types.ObjectId, ref: 'Client' },
+  convertedAt: Date,
   reports: [report]
 }, { timestamps: true })
 prospect.index({ updatedAt: -1, _id: -1 })
+prospect.index({ nextFollowUp: 1, stage: 1 })
+prospect.index({ client: 1 })
 prospect.statics.stages = stages
 module.exports = mongoose.model('Prospect', prospect)

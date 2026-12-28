@@ -144,7 +144,8 @@ app.post('/sw-admin/clients/:id/delete' , requireAdminAuth , async (req, res) =>
       Invoice.exists({ client: clientId }),
       Ticket.exists({ client: clientId }),
       Review.exists({ client: clientId }),
-      Portfolio.exists({ client: clientId })
+      Portfolio.exists({ client: clientId }),
+      require('../models/prospect.model').exists({ client: clientId })
     ])
     if (linkedRecords.some(Boolean)) return res.redirect('/sw-admin/clients?error=client_has_records')
     const deleted = await actions.remove(req, Client, req.params.id)

@@ -471,6 +471,15 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function (err) { if (err && err.name === 'AbortError') return; projSel.innerHTML = '<option value="">پروژه‌ها بارگذاری نشدند</option>'; toast('پروژه‌های مشتری بارگذاری نشدند', { type: 'error' }); });
   });
 
+  var preselectedClient = new URLSearchParams(location.search).get('client');
+  if (preselectedClient && Array.from(clientSel.options).some(function(o){return o.value===preselectedClient;})) {
+    setTimeout(function(){
+      $('#newInvoiceBtn').click();
+      clientSel.value = preselectedClient;
+      clientSel.dispatchEvent(new Event('change'));
+    },0);
+  }
+
   // تاریخ‌ها به‌صورت شمسی همان‌طور که تایپ/انتخاب شده‌اند ارسال می‌شوند (سرور jYYYY/jMM/jDD را می‌خواند)
   var issue = $('#invoiceIssueDate'), due = $('#invoiceDueDate'), todayJ = $('#invPage').dataset.today;
   issue.value = fa(todayJ);

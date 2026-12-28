@@ -21,7 +21,8 @@ const clientSchema = new mongoose.Schema({
   phone: { type: String, trim: true },
   avatar: { type: String },
   notes: { type: String },
-  isActive: { type: Boolean, default: true }
+  isActive: { type: Boolean, default: true },
+  sourceProspect: { type: mongoose.Schema.Types.ObjectId, ref: 'Prospect' }
 }, { timestamps: true });
 
 clientSchema.index({ email: 1 }, {
@@ -29,5 +30,7 @@ clientSchema.index({ email: 1 }, {
   unique: true,
   partialFilterExpression: { email: { $type: 'string', $gt: '' } }
 });
+
+clientSchema.index({ sourceProspect: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('Client', clientSchema);

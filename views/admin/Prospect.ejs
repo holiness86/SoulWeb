@@ -26,6 +26,9 @@
                   <% stages.forEach(s => { %><option <%= person.stage === s ? 'selected' : '' %>><%= s %></option><% }) %>
                 </select>
               </label>
+              <label class="col-sm-6 sol-label">تاریخ پیگیری بعدی
+                <input class="sol-input" type="date" name="nextFollowUp" value="<%= person.nextFollowUp || '' %>" dir="ltr">
+              </label>
               <% if (!readOnly) { %>
                 <label class="col-12 sol-label">ثبت گفت‌وگوی تازه
                   <textarea class="sol-input" style="height:auto" rows="6" name="report" maxlength="10000" placeholder="موضوع گفت‌وگو، توافق‌ها و گام بعدی را بنویسید"><%= draft %></textarea>
@@ -34,6 +37,29 @@
               <% } %>
             </div>
           </form>
+          <% if (person._id && person.client) { %>
+            <section class="dash-panel p-3 mt-3">
+              <strong>تبدیل شده به مشتری</strong>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <% if (access('clients')) { %><a class="btn-ghost-sm" href="/sw-admin/clients?q=<%= encodeURIComponent(person.phone) %>">مشاهده مشتری</a><% } %>
+                <% if (access('projects') === 'edit') { %><a class="btn-ghost-sm" href="/sw-admin/projects?client=<%= person.client %>">ثبت پروژه</a><% } %>
+                <% if (access('invoices') === 'edit') { %><a class="btn-ghost-sm" href="/sw-admin/invoices?client=<%= person.client %>">صدور فاکتور</a><% } %>
+              </div>
+            </section>
+          <% } else if (person._id && person.stage === 'توافق شد' && !readOnly && access('clients') === 'edit') { %>
+            <form class="dash-panel p-3 mt-3" method="post" action="<%= base %>/<%= person._id %>/convert">
+              <input type="hidden" name="token" value="<%= token %>">
+              <% if (matchingClients.length) { %>
+                <label class="sol-label">اتصال به مشتری موجود (شماره یکسان)
+                  <select class="sol-input" name="clientId" required>
+                    <option value="">انتخاب مشتری</option>
+                    <% matchingClients.forEach(c => { %><option value="<%= c._id %>"><%= c.name %> - <%= c.company || '' %></option><% }) %>
+                  </select>
+                </label>
+              <% } %>
+              <button class="btn-sol btn-sol-primary mt-2">تبدیل به مشتری</button>
+            </form>
+          <% } %>
         </div>
         <% if (person._id) { %>
           <div class="col-lg-6">

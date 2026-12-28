@@ -660,7 +660,8 @@ document.addEventListener('DOMContentLoaded', function () {
     syncProgress();
   }
 
-  $('#newProjectBtn').addEventListener('click', function () { setMode('create'); });
+  $('#newProjectBtn').addEventListener('click', function () { setMode('create'); var id = new URLSearchParams(location.search).get('client'); if (id) fClient.value = id; });
+  if (new URLSearchParams(location.search).has('client') && $('#newProjectBtn')) setTimeout(function(){ $('#newProjectBtn').click(); }, 0);
 
   function dataOf(btn) {
     var holder = btn.closest('[data-project]');

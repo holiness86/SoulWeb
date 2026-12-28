@@ -54,6 +54,8 @@
       <% if (locals.notice) { %><span hidden data-action-notice="<%= JSON.stringify(notice) %>"></span><% } %>
 
       <!-- Filter / Search -->
+      <% const scheduled = list.filter(p=>p.plannedDate && p.status==='draft').sort((a,b)=>a.plannedDate.localeCompare(b.plannedDate)); %>
+      <% if(scheduled.length){ %><section class="dash-panel p-3 mb-3"><h2 class="panel-title">تقویم انتشار پیش نویس ها</h2><div class="row g-2"><% scheduled.forEach(p=>{ %><div class="col-md-4"><a class="btn-ghost-sm" href="/sw-admin/blog-form/<%= p._id %>"><%= new Date(p.plannedDate+'T12:00:00Z').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) %> · <%= p.title %></a></div><% }) %></div></section><% } %>
       <div class="filter-bar fade-up fade-up-2" role="toolbar" aria-label="فیلتر مقالات">
         <button type="button" class="filter-chip active" data-status="all">همه <span class="filter-count" id="chipAll"><%= fa(list.length) %></span></button>
         <button type="button" class="filter-chip" data-status="published">منتشرشده <span class="filter-count" id="chipPub"><%= fa(publishedCount) %></span></button>

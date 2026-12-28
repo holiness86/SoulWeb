@@ -35,6 +35,7 @@ app.use((req, res, next) => {
 })
 app.use(['/sw-admin', '/api', '/clients'], (req, res, next) => {
   res.set('Cache-Control', 'private, no-store')
+  res.set('X-Robots-Tag', 'noindex, nofollow')
   next()
 })
 app.use(require('./routes/pwa'))
@@ -59,6 +60,7 @@ const sessions = express.Router()
 if (require.main !== module) sessions.use(createSession({ production }))
 app.use(sessions)
 app.use(require('./middlewares/flash'))
+app.use(require('./routes/marketing'))
 app.use(require('./routes/public'))
 push.install(app)
 app.locals.richText = require('./controllers/rich-text')
@@ -116,6 +118,7 @@ if (require.main === module) initialize()
     }
   })
   .then(() => require('./models/task.model').createIndexes())
+  .then(() => require('./models/landingMetric.model').createIndexes())
   .then(mediaLibrary.indexLegacyCovers)
   .then(() => {
     console.log('DB is connected ✅')

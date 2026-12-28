@@ -22,6 +22,7 @@ const blogPostSchema = new mongoose.Schema({
     enum: ['draft', 'published', 'archived'],
     default: 'draft'
   },
+  plannedDate: {type:String,match:/^\d{4}-\d{2}-\d{2}$/},
   publishedAt: { type: Date }
 }, { timestamps: true });
 

@@ -1,0 +1,11 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {safeOrigin,xmlEscape,landingKey}=require('../controllers/marketing')
+test('marketing only accepts safe origins and bounded landing keys',()=>{
+ assert.equal(safeOrigin('https://example.com/path'),'https://example.com')
+ assert.equal(safeOrigin('javascript:alert(1)'),null)
+ assert.equal(xmlEscape('a&<b>'),'a&amp;&lt;b&gt;')
+ assert.equal(landingKey('home'),'home')
+ assert.equal(landingKey('services:123456789012345678901234'),'services:123456789012345678901234')
+ assert.equal(landingKey('https://bad.example'),null)
+})

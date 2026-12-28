@@ -65,6 +65,7 @@
 
             <%- include('partials/_page-slug', {record:safeItem}) %>
             <div class="pf-editor-box">
+              <% for(const [key,label] of [["caseProblem","مسئله مشتری"],["caseSolution","راه حل اجرا شده"],["caseOutcome","نتیجه مستند (بدون ادعای تایید نشده)"]]){ %><label class="sol-label"><%= label %><textarea class="sol-input" name="<%= key %>" maxlength="2000" rows="3"><%= safeItem[key] || "" %></textarea></label><% } %>
               <label class="sol-label" for="descriptionInput">توضیحات کامل پروژه</label>
               <div id="quillEditor" class="pf-quill"><%- richText(safeItem.description) %></div>
               <textarea name="description" id="descriptionInput" class="sol-input pf-desc-fallback" rows="12" hidden><%= safeItem.description || '' %></textarea>

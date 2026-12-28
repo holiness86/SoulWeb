@@ -79,6 +79,7 @@ const ticketSchema = new mongoose.Schema({
     default: 'contact_form'
   },
 
+  landingKey: {type:String, maxlength:40},
   isStarred: { type: Boolean, default: false },
   closedAt:  { type: Date }
 

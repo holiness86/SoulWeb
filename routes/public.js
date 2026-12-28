@@ -28,6 +28,6 @@ app.get('/about', async (req, res) => {
 app.get('/contact', async (req, res) => {
     const feedback = req.flash('contact')
     if (feedback) res.set('Cache-Control', 'private, no-store')
-    res.render('contact', { feedback, siteSetting: await siteSettings() });
+    res.render('contact', { feedback, siteSetting: await siteSettings(), landingKey: await require('../controllers/marketing').validateLanding(req.query.landing) });
 });
 module.exports = app

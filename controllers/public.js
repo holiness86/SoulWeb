@@ -6,6 +6,7 @@ const Review    = require('../models/review.model')
 const Package   = require('../models/package.model')
 const BlogPost  = require('../models/blogPost.model')
 const siteSettings = require('../controllers/site-settings')
+const marketing = require('./marketing')
 exports.home = async (req, res) => {
   const [portfolio, packages, reviews, siteSetting, portfolioCategories] = await Promise.all([
     Portfolio.find({ isPublished: true }).sort({ order: 1 }),
@@ -15,6 +16,7 @@ exports.home = async (req, res) => {
     require('../models/category').find({ type: 'portfolio', isActive: true }).sort({ order: 1 }).select('title slug').lean()
   ]);
 
+  if (req.method === 'GET') void marketing.view('home').catch(()=>{})
   res.render('index', {
     portfolio,
     packages, reviews, portfolioCategories,
@@ -45,6 +47,7 @@ exports.contact = async (req, res) => {
       const service = await require('../models/service.model').findOne({ published:true, _id: projectType.slice(8) }).select('title').lean()
       if (service) projects.set(projectType, service.title)
     }
+    const landingKey = await marketing.validateLanding(req.body.landingKey)
     const ticket = await Ticket.create({
       assignedTo: await require('./ticket-access').responsible(department),
       requesterName : name,
@@ -54,7 +57,7 @@ exports.contact = async (req, res) => {
       department    : department || 'general',
       priority      : 'medium',
       status        : 'open',
-      source        : 'contact_form',
+      source        : 'contact_form', landingKey,
       messages: [{
         sender : 'client',
         body
@@ -85,6 +88,7 @@ exports.blog = async (req, res, next) => {
   }
   const post = await BlogPost.findOneAndUpdate({ ...filter, slug: req.params.slug }, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean()
   if (!post) return next()
+  if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
   post.body = richText(post.body)
   res.render('blog', { post, siteSetting })
 }

@@ -152,6 +152,8 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
       seoKeywords, metaDescription
     } = req.body
 
+    const cases = caseFields(req.body)
+    if (!cases) return rejectCoverForm(req,res,422,'متن مطالعه موردی را بررسی کنید')
     const address = await portfolioAddress(req.body, null)
     if (!address) return rejectCoverForm(req, res, 422, 'عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
     const coverImage = updatedCover(req, 'portfolio', '')
@@ -167,7 +169,7 @@ app.post('/sw-admin/portfolio' , requireAdminAuth , coverUpload(upload, 5, rende
       : (techStack ? techStack.split(',').map(t => t.trim()).filter(Boolean) : [])
 
     await actions.create(req, Portfolio, {
-      ...address,
+      ...address, ...cases,
       title          : (title || '').trim(),
       description    : richText(description),
       coverImage     : coverImage,
@@ -237,6 +239,8 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
       seoKeywords, metaDescription
     } = req.body
 
+    const cases = caseFields(req.body)
+    if (!cases) return rejectCoverForm(req,res,422,'متن مطالعه موردی را بررسی کنید')
     const address = await portfolioAddress(req.body, portfolio)
     if (!address) return rejectCoverForm(req, res, 422, 'عنوان، نشانی یکتا، توضیحات و لینک پروژه را بررسی کنید.')
     const coverImage = updatedCover(req, 'portfolio', portfolio.coverImage)
@@ -251,7 +255,7 @@ app.post('/sw-admin/portfolio/:id/update' , requireAdminAuth , coverUpload(uploa
       ? techStack.map(t => t.trim()).filter(Boolean)
       : (techStack ? techStack.split(',').map(t=>t.trim()).filter(Boolean) : [])
 
-    portfolio.set(address)
+    portfolio.set({...address,...cases})
     portfolio.title = (title || '').trim()
     portfolio.description = richText(description)
     portfolio.coverImage = coverImage
@@ -582,6 +586,8 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     const coverImageAlt = String(req.body.coverImageAlt || '').trim()
     const tags = normalizeBlogTags(req.body['tags[]'] ?? req.body.tags)
     const readingTime = parseBlogReadingTime(req.body.readTime)
+    const plannedDate=String(req.body.plannedDate||'').trim()
+    if(plannedDate&&!require('../controllers/crm').validDateKey(plannedDate))return rejectCoverForm(req,res,400,'تاریخ برنامه محتوا معتبر نیست')
 
     if (!title) return rejectCoverForm(req, res, 400, 'عنوان مقاله را وارد کنید')
     if (!hasBlogBodyContent(content)) return rejectCoverForm(req, res, 400, 'متن مقاله را وارد کنید')
@@ -598,7 +604,7 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
       category,
       author,
       tags,
-      readingTime,
+      readingTime, plannedDate:plannedDate||undefined,
       status: req.body.publish === '1' ? 'published' : 'draft',
       coverImage: updatedCover(req, 'blog', undefined),
       coverImageAlt
@@ -628,6 +634,8 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     const coverImageAlt = String(req.body.coverImageAlt || '').trim()
     const tags = normalizeBlogTags(req.body['tags[]'] ?? req.body.tags)
     const readingTime = parseBlogReadingTime(req.body.readTime)
+    const plannedDate=String(req.body.plannedDate||'').trim()
+    if(plannedDate&&!require('../controllers/crm').validDateKey(plannedDate))return rejectCoverForm(req,res,400,'تاریخ برنامه محتوا معتبر نیست')
 
     const post = await BlogPost.findById(req.params.id);
     if (!post) return rejectCoverForm(req, res, 404, 'مقاله پیدا نشد')
@@ -647,6 +655,7 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     post.author = author;
     post.tags = tags;
     post.readingTime = readingTime;
+    if(req.body.plannedDate!==undefined)post.plannedDate=plannedDate||undefined;
     if (req.body.publish === '1') post.status = 'published'
     else if (req.body.publish === '0') post.status = 'draft'
     post.coverImageAlt = coverImageAlt;
@@ -663,6 +672,16 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
 });
 
 module.exports = app
+
+function caseFields(body) {
+  const out = {}
+  for (const key of ['caseProblem','caseSolution','caseOutcome']) {
+    if(body[key] == null)continue
+    if(typeof body[key]!=='string'||body[key].length>2000)return null
+    out[key]=body[key].trim()
+  }
+  return out
+}
 
 async function portfolioAddress(body, item) {
   const { title, liveUrl, metaDescription, coverImageAlt, techStack, client, category } = body

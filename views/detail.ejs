@@ -13,6 +13,7 @@
       <% if (kind === 'portfolio' && item.description) { %>
         <div class="detail-rich article-body"><%- richText(item.description) %></div>
       <% } else if (item.description || item.bio) { %><p class="detail-text"><%= item.description || item.bio %></p><% } %>
+      <% if(kind==='portfolio'){ for(const [key,heading] of [['caseProblem','مسئله مشتری'],['caseSolution','راه حل'],['caseOutcome','نتیجه']]){ if(item[key]){ %><section class="mt-3"><h2 class="h5"><%= heading %></h2><p class="detail-text"><%= item[key] %></p></section><% } } } %>
       <% if (item.features?.length) { %><ul class="package-features">
         <% for (const feature of item.features) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% } %>
       </ul><% } %>

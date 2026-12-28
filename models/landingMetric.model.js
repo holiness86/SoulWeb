@@ -1,0 +1,5 @@
+const mongoose=require('mongoose')
+const schema=new mongoose.Schema({key:{type:String,required:true},day:{type:String,required:true},views:{type:Number,default:0,min:0}})
+schema.index({key:1,day:1},{unique:true})
+schema.index({day:1})
+module.exports=mongoose.model('LandingMetric',schema)

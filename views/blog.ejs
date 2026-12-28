@@ -8,6 +8,7 @@
     <p class="byline mb-4"><%= post.author %> · <time datetime="<%= dateOf(post).toISOString() %>"><%= dateOf(post).toLocaleDateString('fa-IR') %></time></p>
     <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4 w-100" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt || '' %>" fetchpriority="high"><% } %>
     <div class="article-body"><%- post.body %></div>
+    <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">مشاوره درباره پروژه شما</a>
   </article>
 <% } else { %>
   <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'یادداشت‌های',accent:'سُل وب',intro}) %>

@@ -5,6 +5,9 @@ const portfolioSchema = new mongoose.Schema({
   aliases: [String],
   title:       { type: String, required: true, trim: true },
   description: { type: String },
+  caseProblem: {type:String,maxlength:2000},
+  caseSolution: {type:String,maxlength:2000},
+  caseOutcome: {type:String,maxlength:2000},
   coverImage:  { type: String, required: true },  // URL
   coverImageAlt: { type: String, trim: true, maxlength: 200 },
   images:      [{ type: String }],                // additional gallery URLs

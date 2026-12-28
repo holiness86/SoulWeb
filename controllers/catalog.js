@@ -4,7 +4,7 @@ const siteSettings = require('./site-settings')
 const sections = {
   services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey'],
   packages: [require('../models/package.model'), { isActive: true }, 'بسته‌ها', '/#packages', 'name description label features price billingPeriod duration category coverImage coverImageAlt'],
-  portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه‌کارها', '/#portfolio', 'title description metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
+  portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه‌کارها', '/#portfolio', 'title description caseProblem caseSolution caseOutcome metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
   team: [Team, { published: true, removed: { $ne: true } }, 'اعضای تیم', '/about#team', 'name position bio image skills contacts']
 }
 
@@ -34,12 +34,14 @@ exports.detail = async (req, res, next) => {
   const title = item.title || item.name
   const image = Team.safeImage(item.coverImage || item.image || '')
   const description = item.metaDescription || item.summary || item.bio || item.description || item.position || title
+  const landingKey = kind + ':' + item._id
+  if(req.method==='GET') void require('./marketing').view(landingKey).catch(()=>{})
   const query = kind === 'services' ? '?service=' + encodeURIComponent(item.legacyKey || slug)
     : kind === 'packages' ? '?plan=' + encodeURIComponent(title) : ''
   res.render('detail', {
     kind, prefix, label, listUrl, title, image, item, related, siteSetting,
     contactHref: Team.contactHref, safeImage: Team.safeImage,
-    consult: '/contact' + query + '#consult',
+    consult: '/contact' + query + (query?'&':'?') + 'landing=' + encodeURIComponent(landingKey) + '#consult',
     pageDescription: description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || title,
     pagePath: prefix + encodeURIComponent(item.slug), socialImage: image, socialAlt: item.coverImageAlt || title
   })

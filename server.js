@@ -51,6 +51,7 @@ app.use('/uploads', (req, res) => res.status(404).render('404', { pagePath: req.
 app.use('/assets/css/icons-1.13.1', express.static(path.join(__dirname, 'public/assets/css/icons-1.13.1'), {
   maxAge: '1y', immutable: true
 }))
+app.use('/assets', express.static(path.join(__dirname,'public/assets'), {maxAge:'1h', etag:true}))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())

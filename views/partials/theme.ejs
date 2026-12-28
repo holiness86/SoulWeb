@@ -1,8 +1,9 @@
+<% const safeTheme = /^#[0-9a-f]{6}$/i.test(locals.themeColor || "") ? locals.themeColor : "#111111"; const safeLightTheme = /^#[0-9a-f]{6}$/i.test(locals.lightThemeColor || "") ? locals.lightThemeColor : "#ffffff"; %>
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="<%= themeColor %>">
+<meta name="theme-color" content="<%= safeTheme %>">
 <style nonce="<%= locals.cspNonce %>">
-  html[data-bs-theme="dark"] { background-color: var(--color-bg, <%= themeColor %>); }
-  html[data-bs-theme="light"] { background-color: var(--color-bg, <%= lightThemeColor %>); }
+  html[data-bs-theme="dark"] { background-color: var(--color-bg, <%= safeTheme %>); }
+  html[data-bs-theme="light"] { background-color: var(--color-bg, <%= safeLightTheme %>); }
 </style>
 <script nonce="<%= locals.cspNonce %>">
   (() => {
@@ -12,6 +13,6 @@
     const root = document.documentElement
     root.dataset.bsTheme = dark ? 'dark' : 'light'
     root.style.colorScheme = root.dataset.bsTheme
-    document.querySelector('meta[name="theme-color"]').content = dark ? '<%= themeColor %>' : '<%= lightThemeColor %>'
+    document.querySelector('meta[name=theme-color]').content = dark ? '<%= safeTheme %>' : '<%= safeLightTheme %>'
   })()
 </script>

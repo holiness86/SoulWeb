@@ -1,8 +1,9 @@
+<% const serviceRows=Array.isArray(locals.services)?locals.services:[]; %>
 <section class="home-section home-section--tinted" id="services" aria-labelledby="services-title">
   <div class="home-container">
     <header class="section-heading" data-reveal><span class="eyebrow">خدمات سُل وب</span><h2 id="services-title">برای کدام بخش از کارتان به ما نیاز دارید؟</h2></header>
     <div class="service-mosaic <%= locals.full ? 'service-directory' : '' %>">
-      <% for (const service of services) { %>
+      <% for (const service of serviceRows) { %>
         <article class="service-card mosaic-tile" id="<%= service.legacyKey || 'service-' + service.slug %>" data-reveal>
           <% if (service.coverImage) { %><img class="tile-image" src="<%= service.coverImage %>" alt="<%= service.coverImageAlt || '' %>" loading="lazy"><% } %>
           <span class="service-icon"><i class="bi bi-<%= service.icon %>" aria-hidden="true"></i></span>
@@ -13,6 +14,6 @@
       <% } %>
     </div>
     <% if (!locals.full) { %><div class="text-center mt-4"><a class="text-link" href="/services">همه خدمات و پرسش‌های متداول <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div><% } %>
-    <% if (!services.length) { %><a class="text-link" href="/contact#consult">درباره نیازتان با ما صحبت کنید</a><% } %>
+    <% if (!serviceRows.length) { %><a class="text-link" href="/contact#consult">درباره نیازتان با ما صحبت کنید</a><% } %>
   </div>
 </section>

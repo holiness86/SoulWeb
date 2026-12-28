@@ -1,0 +1,29 @@
+/* Responsive workflow surfaces use the existing SoulWeb palette and theme. */
+.sw-workflow { min-width:0; }
+.sw-workflow .page-header { display:flex; flex-wrap:wrap; align-items:center; gap:.85rem; }
+.sw-workflow .page-header > * { min-width:0; }
+.sw-workflow .dash-panel { min-width:0; overflow-wrap:anywhere; }
+.sw-workflow .sol-label { display:flex; flex-direction:column; gap:.45rem; min-width:0; }
+.sw-workflow .sol-input { width:100%; min-width:0; }
+.sw-workflow input[type="date"], .sw-workflow input[type="time"] { min-height:44px; }
+.sw-workflow .btn-sol, .sw-workflow .btn-ghost-sm { min-height:44px; white-space:normal; text-align:center; }
+.sw-workflow .table-responsive { overflow-x:auto; overscroll-behavior-inline:contain; }
+.sw-workflow .table { min-width:42rem; }
+.sw-workflow .table td { max-width:22rem; overflow-wrap:anywhere; }
+.sw-workflow .table form { margin-block:.2rem; }
+.sw-workflow :focus-visible { outline:2px solid var(--primary,#214199); outline-offset:3px; }
+.sw-workflow .table-responsive:focus-visible { border-radius:.6rem; }
+@media (max-width:575px) {
+ .sw-workflow .page-header > form { width:100%; flex-wrap:wrap; }
+ .sw-workflow .page-header > form > .sol-input { flex:1 1 9rem; }
+ .sw-workflow .page-header .btn-sol { flex:0 0 auto; }
+ .sw-workflow .dash-panel { padding-inline:.8rem!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .sw-workflow *, .sw-workflow *::before,.sw-workflow *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
+}
+.task-board:not([hidden]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; padding:.8rem; }
+.task-board-col { min-width:0; border:1px solid var(--border,rgba(127,127,127,.25)); border-radius:1rem; padding:.65rem; }
+.task-board-col .task-item { flex-wrap:wrap; align-items:center; gap:.45rem; margin:.4rem 0; border:1px solid var(--border,rgba(127,127,127,.22)); border-radius:.8rem; padding:.65rem; }
+.task-board-col .task-main { flex:1 1 60%; min-width:0; overflow-wrap:anywhere; }
+@media(max-width:991px) { .task-board:not([hidden]) { grid-template-columns:1fr; } }

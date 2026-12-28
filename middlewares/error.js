@@ -7,5 +7,8 @@ module.exports = (err, req, res, next) => {
   if (req.is('json') || req.path.includes('/api/') || req.xhr) {
     return res.json({ success: false, message: status === 500 ? 'درخواست انجام نشد. کمی بعد دوباره تلاش کنید' : 'اطلاعات درخواست را بررسی کنید' })
   }
-  res.render(status === 404 ? '404' : '500', { status })
+  res.render(status === 404 ? '404' : '500', { status }, (renderError,html)=>{
+    if(renderError){console.error('Error page render failed',renderError.name);return res.type('html').send('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>درخواست انجام نشد</title><h1>خطایی در سرور رخ داد</h1><a href="/">بازگشت به صفحه اصلی</a></html>')}
+    res.send(html)
+  })
 }

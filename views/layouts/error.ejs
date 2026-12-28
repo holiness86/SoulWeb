@@ -1,4 +1,4 @@
-<% const title = code === 404 ? 'صفحه پیدا نشد' : code >= 500 ? 'صفحه باز نشد' : 'درخواست انجام نشد' %>
+<% const title = code === 404 ? 'صفحه پیدا نشد' : code >= 500 ? 'خطایی در سرور رخ داد' : 'درخواست انجام نشد' %>
 <%- include('public',{route:'',pageTitle:title + ' — سُل وب', privatePage:true}) %>
 <section class="home-container status-page">
   <span class="display-2 fw-bold"><%= code.toLocaleString('fa-IR') %></span>

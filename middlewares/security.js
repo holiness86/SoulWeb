@@ -22,6 +22,7 @@ function securityHeaders(req, res, next) {
 
 function throttle({ limit, windowMs, maxKeys = 10000, clock = Date.now }) {
   const records = new Map()
+  function blocked(req,res) { const message='تعداد درخواست ها زیاد است. کمی بعد دوباره تلاش کنید.'; return req.get?.('accept')?.includes('application/json') ? res.status(429).json({success:false,message}) : res.status(429).send(message) }
   return (req, res, next) => {
     const now = clock()
     const key = req.ip || req.socket?.remoteAddress || 'unknown'
@@ -31,7 +32,7 @@ function throttle({ limit, windowMs, maxKeys = 10000, clock = Date.now }) {
         for (const [id, entry] of records) if (entry.until <= now) records.delete(id)
         if (records.size >= maxKeys) {
           res.set('Retry-After', String(Math.ceil(windowMs / 1000)))
-          return res.status(429).send('تعداد درخواست ها زیاد است. کمی بعد دوباره تلاش کنید.')
+          return blocked(req,res)
         }
       }
       record = { count: 0, until: now + windowMs }
@@ -39,7 +40,7 @@ function throttle({ limit, windowMs, maxKeys = 10000, clock = Date.now }) {
     }
     if (record.count >= limit) {
       res.set('Retry-After', String(Math.max(1, Math.ceil((record.until - now) / 1000))))
-      return res.status(429).send('تعداد درخواست ها زیاد است. کمی بعد دوباره تلاش کنید.')
+      return blocked(req,res)
     }
     record.count++
     next()

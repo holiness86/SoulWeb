@@ -17,8 +17,8 @@ app.get('/sw-admin/projects', requireAdminAuth, async (req, res) => {
     const { status, search } = req.query
     const filter = {}
 
-    if (status) filter.status = status
-    if (search) filter.title = { $regex: search, $options: 'i' }
+    if (typeof status==='string' && Project.schema.path('status').enumValues.includes(status)) filter.status=status
+    if (typeof search==='string' && search.trim()) filter.title={ $regex:search.trim().slice(0,100).replace(/[.*+?^{}()|[\]\\$]/g, '\\$&'), $options:'i' }
 
     const projects = await Project.find(filter)
       .populate('client', 'name company')

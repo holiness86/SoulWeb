@@ -26,6 +26,8 @@ const blogPostSchema = new mongoose.Schema({
   publishedAt: { type: Date }
 }, { timestamps: true });
 
+blogPostSchema.index({status:1,publishedAt:-1,createdAt:-1,_id:-1})
+
 // Auto-set publishedAt when status changes to published
 blogPostSchema.pre('save', function() {
   if (this.isModified('status') && this.status === 'published' && !this.publishedAt) {

@@ -9,9 +9,9 @@ const siteSettings = require('../controllers/site-settings')
 const marketing = require('./marketing')
 exports.home = async (req, res) => {
   const [portfolio, packages, reviews, siteSetting, portfolioCategories] = await Promise.all([
-    Portfolio.find({ isPublished: true }).sort({ order: 1 }),
-    Package.find({ isActive: true }).sort({ order: 1, createdAt: -1 }),
-    Review.find({ isPublished: true, isApproved: true }).sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
+    Portfolio.find({ isPublished: true }).select('slug title description category coverImage coverImageAlt liveUrl').sort({ order: 1 }).lean(),
+    Package.find({ isActive: true }).select('slug name description price billingPeriod category duration coverImage coverImageAlt features isFeatured').sort({ order: 1, createdAt: -1 }).lean(),
+    Review.find({ isPublished: true, isApproved: true }).select('rating text authorName authorRole').sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
     siteSettings(),
     require('../models/category').find({ type: 'portfolio', isActive: true }).sort({ order: 1 }).select('title slug').lean()
   ]);
@@ -72,7 +72,7 @@ exports.contact = async (req, res) => {
       colorVariant: 'warning'
     }).catch(error => console.warn('Ticket activity failed', error.name))
 
-    respond(200, 'پیامتان ثبت شد.')
+    respond(200, 'پیام شما با موفقیت ثبت شد.')
   } catch (err) {
     respond(500, 'پیام ثبت نشد. دوباره تلاش کنید.')
   }
@@ -83,8 +83,13 @@ exports.blog = async (req, res, next) => {
   const filter = { status: 'published' }
   const siteSetting = await siteSettings()
   if (!req.params.slug) {
-    const posts = await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt').sort({ publishedAt: -1 }).lean()
-    return res.render('blog', { posts, post: null, siteSetting })
+    const limit=12
+    const total=await BlogPost.countDocuments(filter)
+    const pages=Math.max(1,Math.ceil(total/limit))
+    const page=Math.max(1,Math.min(pages,Number.parseInt(req.query.page,10)||1))
+    const posts=await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt').sort({publishedAt:-1,createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean()
+    if(page>1)res.locals.pagePath='/blog?page='+page
+    return res.render('blog',{posts,post:null,siteSetting,page,pages})
   }
   const post = await BlogPost.findOneAndUpdate({ ...filter, slug: req.params.slug }, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean()
   if (!post) return next()

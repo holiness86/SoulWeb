@@ -13,9 +13,10 @@ test('empty collections render useful content and navigation without JavaScript'
   const html = await render({});
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /<main id="main" tabindex="-1">/);
-  assert.match(html, /<details class="mobile-menu">/);
-  assert.match(html, /نمونه‌کاری برای نمایش نداریم/);
-  assert.match(html, /برای انتخاب راهکار مناسب/);
+  assert.match(html, /class="nav-switch"[^>]*aria-controls="siteNav"/);
+  assert.match(html, /<nav class="site-nav" id="siteNav"/);
+  assert.match(html, /هنوز نمونه‌کاری منتشر نکرده‌ایم/);
+  assert.match(html, /برای برآورد هزینه/);
   assert.doesNotMatch(html, /id="preloader"|href="#"|\.html["']/);
   for (const match of html.matchAll(/href="#([^"]+)"/g)) {
     assert.ok(html.includes(`id="${match[1]}"`), `Missing anchor target: ${match[1]}`);
@@ -27,7 +28,7 @@ test('project data, category filtering and package features survive rendering', 
     portfolio: [{title:'فروشگاه آزمایشی', category:'store', description:'<p>متن توضیح</p>', liveUrl:'https://example.com/store', coverImage:'/uploads/portfolio/example.jpg', coverImageAlt:'تصویر فروشگاه'}],
     packages: [{name:'پکیج ویژه', category:'store', isFeatured:true, features:['پرداخت آنلاین','پشتیبانی']}]
   });
-  assert.match(html, /data-category="shop"/);
+  assert.match(html, /data-category="store"/);
   assert.match(html, /aria-controls="portfolio-grid"/);
   assert.match(html, /href="https:\/\/example.com\/store"/);
   assert.match(html, /alt="تصویر فروشگاه"/);
@@ -60,15 +61,15 @@ test('SEO settings and configured social/contact links remain dynamic', async ()
 test('all homepage static resources exist and local page links resolve to project routes', async () => {
   const html = await render({});
   for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)"/g)) {
-    assert.ok(fs.existsSync(path.join(root, 'public', match[1])), `Missing resource: ${match[1]}`);
+    assert.ok(fs.existsSync(path.join(root, 'public', decodeURIComponent(match[1]))), `Missing resource: ${match[1]}`);
   }
   const server = fs.readFileSync(path.join(root, 'routes/public.js'), 'utf8');
   for (const match of html.matchAll(/href="(\/[^"#?]*)"/g)) {
-    if (match[1] === '/manifest.json' || fs.existsSync(path.join(root, 'public', match[1])) && match[1] !== '/') continue;
+    if (match[1] === '/manifest.json' || fs.existsSync(path.join(root, 'public', decodeURIComponent(match[1]))) && match[1] !== '/') continue;
     assert.ok(server.includes(`app.get('${match[1]}'`), `Missing route: ${match[1]}`);
   }
   const css = fs.readFileSync(path.join(root, 'public/assets/css/home.css'),'utf8');
   for (const match of css.matchAll(/url\(['"]?(\/assets\/[^)'" ]+)/g)) {
-    assert.ok(fs.existsSync(path.join(root, 'public', match[1])), `Missing CSS asset: ${match[1]}`);
+    assert.ok(fs.existsSync(path.join(root, 'public', decodeURIComponent(match[1]))), `Missing CSS asset: ${match[1]}`);
   }
 });

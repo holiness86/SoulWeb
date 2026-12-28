@@ -32,10 +32,10 @@
         <% } } %>
       </div>
     </div>
-    <% if (image) { %><figure class="detail-art"><img src="<%= image %>" alt="<%= item.coverImageAlt || title %>"></figure><% } %>
+    <% if (image) { %><figure class="detail-art"><img src="<%= image %>" alt="<%= item.coverImageAlt || title %>" decoding="async" fetchpriority="high"></figure><% } %>
   </article>
   <% for (const src of item.images || []) { if (safeImage(src)) { %>
-    <img class="detail-gallery" src="<%= safeImage(src) %>" alt="<%= title %>" loading="lazy">
+    <img class="detail-gallery" src="<%= safeImage(src) %>" alt="<%= title %>" loading="lazy" decoding="async">
   <% } } %>
   <% if (related.length) { %>
     <section class="home-section"><h2><%= kind === 'team' ? 'دیگر اعضای تیم' : label + 'ی مرتبط' %></h2>

@@ -11,7 +11,11 @@ const { requireAdminAuth } = require('../middlewares/auth')
 const { normalizeDate, toEnglishDigits } = require('../controllers/normalize')
 const app = require('express').Router()
 
-const CHROME_PATH = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const chromeCandidates = process.platform==='win32'
+  ? ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
+  : process.platform==='darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+  : ['/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chrome']
+const CHROME_PATH = process.env.CHROME_PATH || chromeCandidates.find(file=>require('node:fs').existsSync(file)) || chromeCandidates[0]
 
 function invoiceTheme(req) {
   return /(?:^|;\s*)sol-pdf-theme=dark(?:;|$)/.test(req.headers.cookie || '') ? 'dark' : 'light'

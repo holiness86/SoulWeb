@@ -37,4 +37,6 @@ const packageSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+packageSchema.index({isActive:1,order:1,createdAt:-1})
+
 module.exports = mongoose.model('Package', packageSchema);

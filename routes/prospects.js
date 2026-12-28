@@ -114,7 +114,7 @@ router.post(base + '/:id/convert', requireAdminAuth, async (req, res) => {
         client = await Client.findOneAndUpdate({sourceProspect:person._id}, {$setOnInsert:{
           sourceProspect:person._id, name:person.firstName+' '+person.lastName,
           company:person.company, phone:person.phone, notes:person.need, isActive:true
-        }},{upsert:true,new:true,runValidators:true,setDefaultsOnInsert:true})
+        }},{upsert:true,returnDocument:'after',runValidators:true,setDefaultsOnInsert:true})
       } catch (error) {
         if (error.code !== 11000) throw error
         client = await Client.findOne({sourceProspect:person._id})

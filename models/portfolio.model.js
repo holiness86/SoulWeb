@@ -43,4 +43,6 @@ const portfolioSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+portfolioSchema.index({isPublished:1,order:1})
+
 module.exports = mongoose.model('Portfolio', portfolioSchema);

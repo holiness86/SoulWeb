@@ -597,14 +597,15 @@
           input.addEventListener('change', function() {
             if(input.checked === item.enabled) delete changes[item.key]; else changes[item.key] = input.checked;
             save.disabled = !Object.keys(changes).length || pending;
-            status.textContent = save.disabled ? '' : 'تغییرات ذخیره نشده اند.';
+            status.textContent = save.disabled ? 'تغییرات با ذخیره اعمال می شوند.' : 'تغییرات ذخیره نشده اند.';
           });
         });
         rows.push(section);
       });
       if (!rows.length) { status.textContent = 'اعلانی متناسب با سطح دسترسی شما وجود ندارد.'; box.replaceChildren(status); return; }
-      actions.append(save,status); status.textContent = '';
-      box.replaceChildren(...rows,actions);
+      actions.append(status,save); status.textContent = 'تغییرات با ذخیره اعمال می شوند.';
+      if(box.closest('.sw-notification-settings')) box.replaceChildren(actions,...rows);
+      else box.replaceChildren(...rows,actions);
       save.addEventListener('click',async function() {
         if (pending || !Object.keys(changes).length) return;
         pending=true; save.disabled=true; controls.forEach(function(input){input.disabled=true;});

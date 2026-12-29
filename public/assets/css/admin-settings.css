@@ -101,3 +101,68 @@ body.sw-ios .cms-category-panel .cms-category-item .btn-icon {width:var(--sw-hit
  body.sw-ios .cms-category-panel .cms-category-form {grid-template-columns:minmax(0,1fr)}
  body.sw-ios .cms-category-panel .cms-category-form button {width:100%}
 }
+
+/* Compact account hub: modular controls rather than repeated identity cards. */
+body.sw-ios #setPage .settings-hero { padding:1rem 1.3rem; margin-block-end:.85rem; border-color:color-mix(in srgb,var(--color-text-primary) 10%,var(--color-surface)); box-shadow:none; background:var(--color-surface); gap:.65rem }
+body.sw-ios #setPage .settings-eyebrow { margin-bottom:.25rem; font-size:.75rem; }
+body.sw-ios #setPage .settings-hero .page-title { font-size:clamp(1.35rem,2vw,1.7rem); margin:0 0 .25rem; line-height:1.45 }
+body.sw-ios #setPage .settings-hero .page-subtitle { font-size:.86rem; line-height:1.7 }
+body.sw-ios #setPage .settings-content .dash-panel,body.sw-ios #setPage .settings-tabs { background:var(--color-surface); border-color:color-mix(in srgb,var(--color-text-primary) 11%,var(--color-surface)); box-shadow:0 5px 22px -15px rgba(var(--ink-rgb),.25) }
+body.sw-ios #setPage .settings-profile-card { background:var(--color-bg-soft); padding:.75rem 1rem; border-color:color-mix(in srgb,var(--color-text-primary) 9%,var(--color-surface)); }
+body.sw-ios #setPage .settings-tabs .stab { min-height:3.4rem; }
+body.sw-ios #setPage .settings-tabs .stab.active { background:var(--tint); border-color:transparent; }
+body.sw-ios #setPage .settings-tabs .stab.active .settings-tab-icon { background:var(--primary); box-shadow:var(--shadow-xs) }
+body.sw-ios #setPage .settings-tab-copy strong,.settings-panel-copy .panel-title { font-size:.95rem }
+body.sw-ios #setPage .settings-tab-copy small,.settings-panel-copy p { font-size:.78rem }
+body.sw-ios #setPage .sol-label { font-size:.9rem; font-weight:700 }
+body.sw-ios #setPage .set-foot { padding:.8rem 1.2rem }
+body.sw-ios #setPage .sw-notif-pref-group { border:1px solid color-mix(in srgb,var(--color-text-primary) 11%,var(--color-surface)); border-radius:var(--radius-md); background:var(--color-bg-soft); padding:.65rem .85rem; }
+body.sw-ios #setPage .sw-notif-pref-row { font-size:.92rem; min-height:3rem; }
+body.sw-ios #setPage .sw-notification-settings .panel-header { padding:.85rem 1.15rem }
+@media(min-width:992px) {
+ body.sw-ios #setPage.settings-page .settings-layout:not(.settings-layout-cms) { grid-template-columns:minmax(13rem,15rem) minmax(0,1fr) }
+ body.sw-ios #setPage .settings-tabs { position:sticky;top:calc(68px + 1rem) }
+}
+@media(max-width:767.98px) {
+ body.sw-ios #setPage.settings-page .settings-layout,body.sw-ios #setPage.settings-page .settings-layout-cms { display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem }
+ body.sw-ios #setPage .settings-hero { display:block; background:none; border:0; box-shadow:none; padding:.15rem .15rem .4rem; margin:0 0 .5rem }
+ body.sw-ios #setPage .settings-eyebrow { display:none }
+ body.sw-ios #setPage .settings-hero .page-title { font-size:1.3rem; line-height:1.5; }
+ body.sw-ios #setPage .settings-hero .page-subtitle { font-size:.86rem; }
+ body.sw-ios #setPage .settings-site-link { width:auto; margin-top:.5rem }
+ body.sw-ios #setPage .settings-tabs { display:flex; flex-wrap:nowrap; align-items:center; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; -webkit-overflow-scrolling:touch; padding:.35rem; gap:.3rem; width:100%; border-radius:var(--radius-lg); scrollbar-width:thin; }
+ body.sw-ios #setPage .settings-nav-title { display:none }
+ body.sw-ios #setPage .settings-tabs .stab { flex:0 0 auto; width:auto; min-width:0; min-height:3rem; padding:.35rem .55rem; border-radius:var(--radius-md); gap:.35rem; white-space:nowrap; box-shadow:none; }
+ body.sw-ios #setPage .settings-tab-icon { flex:0 0 1.8rem; height:1.8rem; border-radius:var(--radius-sm); }
+ body.sw-ios #setPage .settings-tab-copy strong { font-size:.88rem; white-space:nowrap }
+ body.sw-ios #setPage .settings-tab-copy small { display:none }
+ body.sw-ios #setPage .settings-content .dash-panel .panel-header { padding:.85rem;gap:.55rem }
+ body.sw-ios #setPage .settings-panel-copy .panel-title {font-size:1rem}
+ body.sw-ios #setPage .settings-panel-copy p {font-size:.78rem}
+ body.sw-ios #setPage .set-body { padding:.85rem }
+ body.sw-ios #setPage .set-foot { padding:.65rem .85rem }
+ body.sw-ios #setPage .settings-profile-card {padding:.65rem .75rem}
+ body.sw-ios #setPage .settings-profile-card .set-av {width:2.65rem;height:2.65rem}
+ body.sw-ios #setPage .sw-notif-pref-group {padding:.5rem .7rem}
+}
+body.sw-ios #setPage .sw-notification-settings {overflow:visible}
+body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions {position:sticky;top:calc(68px + .35rem);z-index:4;display:flex;justify-content:space-between; margin:0 0 .65rem; padding:.45rem .5rem; background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md); }
+body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions .btn-sol-sm {min-height:2.6rem}
+body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions .set-desc {font-size:.8rem;flex:1;min-width:0}
+body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions .set-desc:empty {display:none}
+@media(max-width:767.98px) {
+ body.sw-ios #setPage .settings-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem;overflow:visible;padding:.35rem}
+ body.sw-ios #setPage .settings-tabs .stab {grid-column:span 2; width:100%; min-width:0; min-height:2.7rem; justify-content:center;gap:.3rem;padding:.3rem .35rem;white-space:normal}
+ body.sw-ios #setPage .settings-tabs .stab:nth-of-type(4):nth-last-of-type(2),body.sw-ios #setPage .settings-tabs .stab:nth-of-type(5):last-of-type {grid-column:span 3}
+ body.sw-ios #setPage .settings-tabs .stab:nth-of-type(4):last-of-type {grid-column:span 6}
+ body.sw-ios #setPage .settings-tab-icon { flex:0 0 1.5rem;height:1.5rem }
+ body.sw-ios #setPage .settings-tab-copy { flex:0 1 auto }
+ body.sw-ios #setPage .settings-tab-copy strong { font-size:.82rem;white-space:normal;line-height:1.45 }
+ body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions {top:calc(64px + .3rem)}
+ body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions .btn-sol-sm {width:auto;flex:0 0 auto}
+}
+@media(min-width:992px) {
+ body.sw-ios #setPage .sw-notification-settings [data-notification-preferences] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}
+ body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions {grid-column:1/-1;margin-bottom:0}
+ body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-group {margin:0}
+}

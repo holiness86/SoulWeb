@@ -107,7 +107,16 @@
       nav.append(a);
     });
     const more = button('sw-mobile-link','بیشتر','bi-grid'); more.setAttribute('aria-label','نمایش همه بخش های پنل'); more.addEventListener('click',()=>toggle.click());
+    if (!nav.querySelector('.sw-mobile-link.active')) more.classList.add('active');
     nav.append(more); d.body.append(nav); d.body.classList.add('sw-has-mobile-nav');
+    function revealSection() {
+      const active=sidebar.querySelector('.nav-item-sol.active');
+      if(!active)return;
+      const area=sidebar.getBoundingClientRect(), rect=active.getBoundingClientRect();
+      if(rect.top<area.top||rect.bottom>area.bottom)sidebar.scrollTop+=rect.top-area.top-Math.max(24,area.height*.28);
+    }
+    requestAnimationFrame(revealSection);
+    new MutationObserver(()=>{if(d.body.classList.contains('sidebar-open'))requestAnimationFrame(revealSection)}).observe(d.body,{attributes:true,attributeFilter:['class']});
   }
   function directCreate() {
     if (new URLSearchParams(location.search).get('create') !== '1') return;

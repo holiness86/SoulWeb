@@ -31,7 +31,7 @@
   const subheading = isCms ? cmsTabs[selectedTab].description : 'حساب کاربری، ظاهر، اعلان ها و امنیت پنل را مدیریت کنید.';
   const activePage = isCms ? cmsTabs[selectedTab].activePage : selectedTab === 'accounts' ? 'accounts' : 'settings';
 %>
-<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css">' }) %>
+<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-visual2">' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -54,9 +54,7 @@
           <h1 class="page-title"><%= heading %></h1>
           <p class="page-subtitle"><%= subheading %></p>
         </div>
-        <% if (isCms) { %><a class="btn-ghost-sm settings-site-link" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-left"></i> مشاهده سایت</a><% } else { %>
-          <div class="settings-account-chip"><span class="settings-avatar"><%= initials(meUser.name) %></span><div><strong><%= meUser.name || 'حساب کاربری' %></strong><small><%= ROLE[meUser.role] || meUser.role || 'مدیر' %></small></div></div>
-        <% } %>
+        <% if (isCms) { %><a class="btn-ghost-sm settings-site-link" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-left"></i> مشاهده سایت</a><% } %>
       </div>
 
       <div class="settings-layout <%= isCms ? 'settings-layout-cms' : '' %>">
@@ -239,6 +237,7 @@
 
           <!-- ═════ اعلان‌ها (فقط روی همین مرورگر) ═════ -->
           <section class="tab-pane-sol" id="tab-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" <%= selectedTab !== 'notifications' ? 'hidden' : '' %>>
+            <%- include('partials/_notification-preferences') %>
             <div class="dash-panel p-3"><div class="set-row"><div><div class="set-title">اعلان این دستگاه</div><div id="panelPushNote" class="set-desc" role="status">برای دریافت اعلان، پنل را نصب و از صفحهٔ اصلی باز کنید.</div></div><button hidden id="panelPush" type="button" class="btn-ghost-sm">روشن کردن اعلان‌ها</button></div></div>
             <div class="dash-panel">
               <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-bell-fill" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">اعلان‌ها</h2><p>تعامل و پیش نمایش اعلان های داخل پنل.</p></div></div>
@@ -259,7 +258,6 @@
                 </div>
               </div>
             </div>
-            <%- include('partials/_notification-preferences') %>
           </section>
 
 
@@ -336,6 +334,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!tabs.some(function (t) { return t.dataset.tab === key; })) key = 'account';
     tabs.forEach(function (t) { var on = t.dataset.tab === key; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     panes.forEach(function (p) { p.hidden = p.id !== 'tab-' + key; });
+
     [['/sw-admin/settings', key !== 'accounts'], ['/sw-admin/settings?tab=accounts', key === 'accounts']].forEach(function (entry) {
       var link = $('.nav-item-sol[href="' + entry[0] + '"]'); if (!link) return;
       link.classList.toggle('active', entry[1]);

@@ -1,4 +1,4 @@
-const cacheName = 'soulweb-admin-v6'
+const cacheName = 'soulweb-admin-v7'
 const offline = '/sw-admin/offline'
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', event => {
 })
 
 function target(value) {
-  return /^\/sw-admin\/(tickets|tasks|invoices)#[a-f0-9]{24}$/.test(value) ? value : '/sw-admin/'
+  return /^\/sw-admin\/(tickets|tasks|invoices|projects|blog|portfolio)#[a-f0-9]{24}$/.test(value) ? value : '/sw-admin/'
 }
 self.addEventListener('push', event => {
   let data

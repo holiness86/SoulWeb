@@ -28,7 +28,7 @@ router.get('/sw-admin/reports/marketing',requireAdminAuth,async(req,res)=>{
  const rows=new Map(views.map(r=>[r._id,{key:r._id,views:r.views,leads:0}]))
  for(const t of tickets){if(!rows.has(t._id))rows.set(t._id,{key:t._id,views:0,leads:0});rows.get(t._id).leads=t.leads}
  const items=await Promise.all([...rows.values()].map(async row=>{
-  if(row.key==='home')return {...row,title:'صفحه اصلی'}
+  if(marketing.fixedLandings.has(row.key))return {...row,title:marketing.fixedLandings.get(row.key)}
   const [kind,id]=row.key.split(':'), found=marketing.modelFor(kind)
   const item=found&&await found[0].findById(id).select('title name').lean()
   return {...row,title:item?.title||item?.name||'صفحه حذف شده'}

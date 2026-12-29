@@ -44,4 +44,5 @@
     <% if (!locals.members?.length) { %><%- include('partials/empty',{icon:'people',text:'معرفی اعضای تیم هنوز منتشر نشده است.',url:'/contact',action:'ارتباط با تیم'}) %><% } %>
   </div>
 </section>
+<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=about#consult'}) %>
 <%- include('partials/footer') %>

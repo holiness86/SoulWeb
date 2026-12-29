@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/studio.css">
   <link rel="stylesheet" href="/assets/css/header.css">
+  <link rel="stylesheet" href="/assets/css/conversion.css?v=1">
   <script src="/assets/js/home.js" defer></script>
   <% if (locals.siteSetting?.banners?.some(item => (item.page || 'about') === (route.slice(1) || 'home'))) { %>
     <link rel="stylesheet" href="/assets/css/page-banners.css">
     <script src="/assets/js/page-banners.js" defer></script>
   <% } %>
-  <% if (route === '/contact') { %><script src="/assets/js/script.js?v=20261229-brand1" defer></script><% } %>
+  <% if (route === '/contact') { %><script src="/assets/js/script.js?v=20261229-conversion1" defer></script><% } %>
 </head>
 <body id="top" class="home-page <%= route === '/' ? 'front-page' : 'inner-page' %>">
   <a class="skip-link" href="#main">پرش به محتوای اصلی</a>

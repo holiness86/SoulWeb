@@ -1,0 +1,55 @@
+/* Conversion components use the existing SoulWeb tokens and visual system. */
+.home-page .consult-cta-section{padding-block:clamp(2rem,5vw,4rem)}
+.consult-cta-panel,.consult-banner-action,.consult-service-action{
+  display:flex;align-items:center;justify-content:space-between;gap:clamp(1rem,3vw,2rem);
+  border:1px solid var(--home-border);border-radius:var(--home-radius);
+  background:var(--layer),var(--home-surface);padding:clamp(1.15rem,3vw,2.4rem);
+}
+.consult-cta-panel{box-shadow:var(--home-shadow)}
+.consult-cta-copy{min-width:0;max-width:38rem}
+.consult-cta-copy h2{margin:.6rem 0;font-size:clamp(1.3rem,2.6vw,2rem);line-height:1.55}
+.consult-cta-copy p,.consult-service-action small,.consult-banner-action small{color:var(--home-muted);margin:0;line-height:1.9}
+.consult-cta-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.6rem;flex-shrink:0}
+.consult-banner-action{margin-top:1rem;margin-bottom:1rem;max-width:calc(min(100%,var(--container-width,1200px)) - 2rem)}
+.consult-banner-action strong,.consult-service-action strong{display:block;font-size:1.05rem}
+.consult-banner-action small,.consult-service-action small{display:block;margin-top:.25rem}
+.consult-portfolio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-top:.5rem}
+.consultation-layout{padding-top:clamp(1rem,3vw,2.5rem)}
+.home-page .consultation-layout #consult{scroll-margin-top:.5rem}
+.consult-form-head{margin-bottom:1.25rem}
+.consult-form-head h2{font-size:clamp(1.3rem,2.5vw,1.75rem);margin:.5rem 0}
+.consult-form-head p{margin:0;color:var(--home-muted)}
+.consult-context{display:flex;align-items:center;gap:.75rem;background:var(--home-soft);border:1px solid var(--home-border);border-radius:1rem;padding:.8rem;margin-bottom:1rem}
+.consult-context-icon,.consult-steps li>span{width:2.45rem;height:2.45rem;display:grid;place-items:center;flex-shrink:0;border-radius:.85rem;background:var(--home-surface);color:var(--home-brand);border:1px solid var(--home-border)}
+.consult-context>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.consult-context small,.consult-context strong{display:block}
+.consult-context small,.consult-optional{font-weight:400;color:var(--home-muted);font-size:.8rem}
+.consult-required{color:var(--home-brand)}
+.home-page .contact-form .consult-submit{display:flex;width:100%;justify-content:center;gap:.65rem}
+.home-page .form-notice[data-state=""]{display:none}
+.consult-reference{display:block;margin-top:.4rem;font-weight:700}
+.consult-reference[hidden]{display:none}
+.consult-privacy{margin:.85rem 0 0;color:var(--home-muted);font-size:.8rem;line-height:1.8;text-align:center}
+.consult-steps{list-style:none;padding:0;margin:1.25rem 0;display:grid;gap:.75rem}
+.consult-steps li{display:flex;gap:.75rem;align-items:flex-start;border-bottom:1px solid var(--home-border);padding-bottom:.75rem}
+.consult-steps li:last-child{border-bottom:0}
+.consult-steps li p{margin:.15rem 0 0;line-height:1.8;color:var(--home-muted)}
+.consult-direct{background:var(--home-soft);border:1px solid var(--home-border);border-radius:var(--home-radius);padding:1rem;margin:1.2rem 0}
+.consult-direct h3{font-size:1rem;margin-bottom:.6rem}
+@media(max-width:767.98px){
+ .consult-cta-panel,.consult-banner-action,.consult-service-action{flex-direction:column;align-items:stretch;text-align:right;padding:1.05rem;gap:.9rem}
+ .consult-cta-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem}
+ .consult-banner-action>a,.consult-cta-actions>a{width:100%;justify-content:center}
+ .consult-service-action .button-group{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.65rem}
+ .consult-form-head{margin-bottom:1rem}
+ .consultation-layout .row{--bs-gutter-y:1rem}
+ .consult-context{padding:.65rem;gap:.5rem}
+ .consult-context>a{font-size:.78rem}
+}
+@media print{.consult-cta-section,.consult-banner-action,.consult-service-action{display:none}}
+.consult-optional-fields{border:1px solid var(--home-border);border-radius:1rem;padding:.75rem 1rem;background:var(--home-surface)}
+.consult-optional-fields summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;cursor:pointer;font-weight:650;min-height:34px;list-style:none;color:var(--home-text)}
+.consult-optional-fields summary::-webkit-details-marker{display:none}
+.consult-optional-fields summary small{font-size:.8rem;color:var(--home-muted);font-weight:400}
+.consult-optional-fields[open] summary>i{transform:rotate(180deg)}
+@media(max-width:767.98px){.home-page .consultation-layout .contact-form>.row{--bs-gutter-y:.7rem}.home-page .consultation-layout .contact-form .form-label{font-size:.88rem}.consultation-layout .contact-form textarea{min-height:96px}}

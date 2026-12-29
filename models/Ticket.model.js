@@ -41,7 +41,7 @@ const ticketSchema = new mongoose.Schema({
   },
   prospect: { type: mongoose.Schema.Types.ObjectId, ref: 'Prospect' },
   requesterName:  { type: String, required: true, trim: true },
-  requesterEmail: { type: String, required: true, lowercase: true, trim: true },
+  requesterEmail: { type: String, required: function(){ return this.source !== 'contact_form' }, default: '', lowercase: true, trim: true },
   requesterPhone: { type: String, trim: true },
 
   // ── محتوای تیکت ──

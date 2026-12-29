@@ -19,8 +19,9 @@ function resolveSiteOrigin(value, fallback='https://soulweb.ir') {
 function xmlEscape(value) {
  return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
 }
+const fixedLandings = new Map([['home','صفحه اصلی'],['services-index','فهرست خدمات'],['about','درباره ما'],['blog-index','فهرست مقالات']])
 function landingKey(value) {
- if(value==='home')return value
+ if(fixedLandings.has(value))return value
  return typeof value==='string'&&/^(services|packages|portfolio|team|blog):[a-f0-9]{24}$/.test(value)?value:null
 }
 function modelFor(kind) {
@@ -28,7 +29,7 @@ function modelFor(kind) {
 }
 async function validateLanding(value) {
  const key=landingKey(value)
- if(!key||key==='home')return key
+ if(!key||fixedLandings.has(key))return key
  const [kind,id]=key.split(':')
  const [Model,filter]=modelFor(kind)
  return await Model.exists({_id:id,...filter})?key:null
@@ -49,4 +50,4 @@ async function urls(origin) {
  }))
  return fixed.concat(...groups)
 }
-module.exports={safeOrigin,resolveSiteOrigin,xmlEscape,landingKey,validateLanding,view,urls,modelFor}
+module.exports={fixedLandings,safeOrigin,resolveSiteOrigin,xmlEscape,landingKey,validateLanding,view,urls,modelFor}

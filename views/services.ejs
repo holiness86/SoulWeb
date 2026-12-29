@@ -12,7 +12,8 @@
     ]) { %>
       <details class="faq"><summary><%= question %></summary><p><%= answer %></p></details>
     <% } %>
-    <div class="text-center mt-5"><a class="home-button home-button--primary" href="/contact#consult">درخواست مشاوره</a></div>
+
   </div>
 </section>
+<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=services-index#consult',ctaTitle:'راهکار مناسب پروژه شما را با هم بررسی کنیم.'}) %>
 <%- include('partials/footer') %>

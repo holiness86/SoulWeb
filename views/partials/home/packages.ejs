@@ -11,7 +11,7 @@
           <% if (pkg.description) { %><p><%= pkg.description %></p><% } %>
           <% if (Number.isFinite(pkg.price)) { %><strong><%= pkg.price.toLocaleString("fa-IR") %> میلیون تومان<%= pkg.billingPeriod === 'monthly' ? ' / ماه' : pkg.billingPeriod === 'yearly' ? ' / سال' : '' %></strong><% } %>
           <% if (pkg.features?.length) { %><ul class="package-features"><% (pkg.features || []).forEach(function(feature) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% }); %></ul><% } %>
-          <a class="home-button <%= pkg.isFeatured ? 'home-button--primary' : 'home-button--outline' %>" href="/contact?plan=<%= encodeURIComponent(pkg.name) %>&amp;landing=home#consult" aria-label="درخواست مشاوره برای <%= pkg.name %>">درخواست مشاوره</a>
+          <a class="home-button <%= pkg.isFeatured ? 'home-button--primary' : 'home-button--outline' %>" href="/contact?<%= pkg.slug?"package="+encodeURIComponent(pkg.slug):"plan="+encodeURIComponent(pkg.name) %>&amp;landing=home#consult" aria-label="درخواست مشاوره برای <%= pkg.name %>">درخواست مشاوره</a>
         </article>
       <% }); %>
     </div>

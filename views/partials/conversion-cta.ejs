@@ -1,0 +1,13 @@
+<section class="home-container home-section consult-cta-section" aria-labelledby="consult-cta-title">
+  <div class="consult-cta-panel" data-reveal>
+    <div class="consult-cta-copy">
+      <span class="eyebrow"><i class="bi bi-chat-dots" aria-hidden="true"></i> شروع همکاری</span>
+      <h2 id="consult-cta-title"><%= locals.ctaTitle || 'درباره پروژه شما گفتگو کنیم.' %></h2>
+      <p>اهداف کسب و کارتان را با ما در میان بگذارید تا نیازها، مسیر اجرا و هزینه را بررسی کنیم.</p>
+    </div>
+    <div class="consult-cta-actions">
+      <a class="home-button home-button--primary" href="<%= locals.ctaHref || include('consult-target').trim() %>">درخواست مشاوره <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+      <% if(locals.siteSetting?.phone){ %><a class="home-button home-button--outline" href="tel:<%= siteSetting.phone %>"><i class="bi bi-telephone" aria-hidden="true"></i> تماس مستقیم</a><% } %>
+    </div>
+  </div>
+</section>

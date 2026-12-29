@@ -39,7 +39,7 @@ exports.detail = async (req, res, next) => {
   const landingKey = kind + ':' + item._id
   if(req.method==='GET') void require('./marketing').view(landingKey).catch(()=>{})
   const query = kind === 'services' ? '?service=' + encodeURIComponent(item.legacyKey || slug)
-    : kind === 'packages' ? '?plan=' + encodeURIComponent(title) : ''
+    : kind === 'packages' ? '?package=' + encodeURIComponent(item.slug) : ''
   res.render('detail', {
     kind, prefix, label, listUrl, title, image, item, related, siteSetting,
     contactHref: Team.contactHref, safeImage: Team.safeImage,

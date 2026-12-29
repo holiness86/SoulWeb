@@ -7,6 +7,7 @@ const Package   = require('../models/package.model')
 const BlogPost  = require('../models/blogPost.model')
 const siteSettings = require('../controllers/site-settings')
 const marketing = require('./marketing')
+const {contactDraft,validateContact,selectedPackage}=require('./consultation')
 exports.home = async (req, res) => {
   const [portfolio, packages, reviews, siteSetting, portfolioCategories] = await Promise.all([
     Portfolio.find({ isPublished: true }).select('slug title description category coverImage coverImageAlt liveUrl').sort({ order: 1 }).lean(),
@@ -25,42 +26,47 @@ exports.home = async (req, res) => {
 }
 
 exports.contact = async (req, res) => {
-  function respond(status, message) {
-    if (!req.get('accept')?.includes('text/html')) return res.status(status).json({ success: status === 200, message })
-    req.flash('contact', message)
+  const draft=contactDraft(req.body||{})
+  function respond(status, message, reference='') {
+    const success=status===200
+    if (!req.get('accept')?.includes('text/html')) return res.status(status).json({ success, message, ...(reference?{reference}:{}) })
+    // Only keep bounded form values in the existing, one-use session flash; never in the URL.
+    req.flash('contact', {message,state:success?'success':'error',reference,...(!success?{draft}:{})})
     return res.redirect(303, '/contact#consult')
   }
   try {
-    const { name, email, phone, subject, body = req.body?.message, department, projectType } = req.body || {}
-    if (![name, email, body, phone].every(value => typeof value === 'string' && value.trim()) ||
-        name.length > 100 || email.length > 254 || body.length > 5000 || !/^[+0-9۰-۹٠-٩ ()-]{7,20}$/.test(phone) ||
-        !Ticket.schema.path('department').enumValues.includes(department || 'general') ||
-        (subject != null && (typeof subject !== 'string' || subject.length > 200)) ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return respond(400, 'نام، شماره تماس، ایمیل و متن پیام را بررسی کنید.')
+    const input=validateContact(req.body||{})
+    const {subject,department}=req.body||{}
+    if (!input || !Ticket.schema.path('department').enumValues.includes(department || 'sales') ||
+        (subject != null && (typeof subject !== 'string'||subject.length>200))) {
+      return respond(400,'نام، شماره تماس، شرح پروژه و در صورت ورود، ایمیل را بررسی کنید.')
     }
+    const {name,email,phone,projectType,message:body}=input
     const projects = new Map([
       ['dedicated', 'توسعه اختصاصی'], ['ecommerce', 'فروشگاه آنلاین'],
       ['wordpress', 'وب‌سایت وردپرس'], ['uiux', 'طراحی رابط کاربری']
     ])
     if (typeof projectType === 'string' && /^service:[a-f0-9]{24}$/i.test(projectType)) {
       const service = await require('../models/service.model').findOne({ published:true, _id: projectType.slice(8) }).select('title').lean()
-      if (service) projects.set(projectType, service.title)
+      if (!service) return respond(400,'خدمت انتخاب شده دیگر در دسترس نیست. دوباره درخواست را بررسی کنید.')
+      projects.set(projectType, service.title)
     }
-    const landingKey = await marketing.validateLanding(req.body.landingKey)
+    const plan = input.package ? await selectedPackage(input.package) : null
+    if(input.package && !plan) return respond(400,'پکیج انتخاب شده دیگر در دسترس نیست. دوباره درخواست را بررسی کنید.')
+    const landingKey = await marketing.validateLanding(input.landingKey)
     const ticket = await Ticket.create({
-      assignedTo: await require('./ticket-access').responsible(department),
+      assignedTo: await require('./ticket-access').responsible(department || 'sales'),
       requesterName : name,
       requesterEmail: email,
       requesterPhone: phone  || '',
-      subject       : subject || projects.get(projectType) || 'بدون موضوع',
-      department    : department || 'general',
+      subject       : subject?.trim() || (plan ? ('مشاوره پکیج: '+plan.name).slice(0,200) : projects.get(projectType) || 'درخواست مشاوره'),
+      department    : department || 'sales',
       priority      : 'medium',
       status        : 'open',
       source        : 'contact_form', landingKey,
       messages: [{
         sender : 'client',
-        body
+        body: plan && projects.has(projectType) ? body+'\n\nخدمت انتخابی: '+projects.get(projectType) : body
       }]
     })
     await push.ticket(ticket)
@@ -72,7 +78,7 @@ exports.contact = async (req, res) => {
       colorVariant: 'warning'
     }).catch(error => console.warn('Ticket activity failed', error.name))
 
-    respond(200, 'از ارتباط شما متشکریم. پیام دریافت شد.')
+    respond(200, 'از ارتباط شما متشکریم. پیام دریافت شد.',ticket.ticketNo || '')
   } catch (err) {
     respond(500, 'پیام ثبت نشد. لطفا دوباره تلاش کنید.')
   }
@@ -89,6 +95,7 @@ exports.blog = async (req, res, next) => {
     const page=Math.max(1,Math.min(pages,Number.parseInt(req.query.page,10)||1))
     const posts=await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt').sort({publishedAt:-1,createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean()
     if(page>1)res.locals.pagePath='/blog?page='+page
+    if(req.method==='GET')void marketing.view('blog-index').catch(()=>{})
     return res.render('blog',{posts,post:null,siteSetting,page,pages})
   }
   const post = await BlogPost.findOneAndUpdate({ ...filter, slug: req.params.slug }, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean()

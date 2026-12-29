@@ -1,5 +1,5 @@
 <% const home = route === '/' ? '' : '/'
-  for (const [url, label, key] of [[home+'#home','خانه','/'],['/services','خدمات','/services'],['/portfolio','نمونه کارها','/portfolio'],[home+'#packages','پکیج ها','/packages'],['/blog','وبلاگ','/blog'],['/about','درباره ما','/about'],['/contact','تماس با ما','/contact']]) { %>
+  for (const [url, label, key] of [[home+'#home','خانه','/'],['/services','خدمات','/services'],['/portfolio','نمونه کارها','/portfolio'],[home+'#packages','پکیج ها','/packages'],['/blog','وبلاگ','/blog'],['/about','درباره ما','/about'],['/contact','تماس با ما','/contact'],['/clients/portal/login','پرتال مشتریان','/clients/portal']]) { %>
   <% if (key === '/services' && locals.services?.length) { %>
     <details class="nav-services">
       <summary <%= route === key ? 'data-active' : '' %>>خدمات <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>

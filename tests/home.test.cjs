@@ -1,4 +1,4 @@
-﻿const { test } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -66,6 +66,7 @@ test('all homepage static resources exist and local page links resolve to projec
   const server = fs.readFileSync(path.join(root, 'routes/public.js'), 'utf8');
   for (const match of html.matchAll(/href="(\/[^"#?]*)"/g)) {
     if (match[1] === '/manifest.json' || fs.existsSync(path.join(root, 'public', decodeURIComponent(match[1]))) && match[1] !== '/') continue;
+    if(match[1]==='/clients/portal/login'){assert.match(fs.readFileSync(path.join(root,'routes/client-portal.js'),'utf8'),/router\.get\(BASE\+'\/login'/);continue;}
     assert.ok(server.includes(`app.get('${match[1]}'`), `Missing route: ${match[1]}`);
   }
   const css = fs.readFileSync(path.join(root, 'public/assets/css/home.css'),'utf8');

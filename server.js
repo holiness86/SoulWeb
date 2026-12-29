@@ -78,6 +78,7 @@ app.post('/sw-admin/actions/:token/undo', requireAdminAuth, actions.undo)
 
 app.use(require('./routes/dashboard'))
 app.use(require('./routes/projects'))
+app.use(require('./routes/client-portal'))
 app.use(require('./routes/clients'))
 app.use(require('./routes/prospects'))
 app.use(require('./routes/tickets'))

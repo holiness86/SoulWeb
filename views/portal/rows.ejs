@@ -1,0 +1,9 @@
+<% if(!data.rows.length){ %><div class="cp-empty"><i class="bi bi-inbox" aria-hidden="true"></i><span>هنوز موردی برای نمایش ثبت نشده است.</span></div><% } %>
+<div class="cp-rows">
+<% for(const row of data.rows){ %>
+  <% if(kind==='projects'){ %><a class="cp-row cp-project-row" href="<%= rowLink(kind,row) %>"><div class="cp-row-main"><strong><%= row.title %></strong><small>مهلت تحویل: <%= date(row.deadline) %></small><div class="cp-row-progress"><progress max="100" value="<%= progress(row.progress) %>" aria-label="پیشرفت <%= row.title %>"></progress><b><%= fa(progress(row.progress)) %>٪</b></div></div><span class="cp-badge cp-<%= tone(row.status) %>"><%= status(row.status) %></span><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+  <% }else if(kind==='invoices'){ %><a class="cp-row" href="<%= rowLink(kind,row) %>"><div class="cp-row-main"><strong><bdi><%= row.invoiceNumber %></bdi></strong><small>سررسید: <%= date(row.dueDate) %></small><b><%= money(row.total) %></b></div><span class="cp-badge cp-<%= tone(row.status) %>"><%= status(row.status) %></span><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+  <% }else if(kind==='tickets'){ %><a class="cp-row" href="<%= rowLink(kind,row) %>"><div class="cp-row-main"><strong><%= row.subject %></strong><small><bdi><%= row.ticketNo %></bdi> · <%= depts[row.department]||'عمومی' %> · <%= date(row.updatedAt) %></small></div><span class="cp-badge cp-<%= tone(row.status) %>"><%= status(row.status) %></span><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+  <% }else{ %><article class="cp-row"><div class="cp-row-main"><strong><%= row.title %></strong><small>تمدید: <%= date(row.nextRenewal) %></small><b><%= money(row.amount) %> / <%= row.period==='yearly'?'سال':'ماه' %></b></div><span class="cp-badge cp-success">فعال</span></article><% } %>
+<% } %>
+</div>

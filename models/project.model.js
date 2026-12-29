@@ -7,6 +7,9 @@ const projectSchema = new mongoose.Schema({
     trim: true
   },
   description: { type: String },
+  clientUpdate: {type:String,maxlength:2000},
+  clientUpdateAt: Date,
+  clientUpdateFor: {type:mongoose.Schema.Types.ObjectId,ref:'Client'},
   client: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Client',

@@ -39,6 +39,7 @@ const ticketSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Client'   // nullable — ممکن است تماس‌گیرنده جدید باشد
   },
+  project: {type:mongoose.Schema.Types.ObjectId,ref:'Project'},
   prospect: { type: mongoose.Schema.Types.ObjectId, ref: 'Prospect' },
   requesterName:  { type: String, required: true, trim: true },
   requesterEmail: { type: String, required: function(){ return this.source !== 'contact_form' }, default: '', lowercase: true, trim: true },
@@ -76,10 +77,12 @@ const ticketSchema = new mongoose.Schema({
 
   source: {
     type: String,
-    enum: ['contact_form', 'email', 'phone', 'direct', 'admin_created'],
+    enum: ['contact_form', 'email', 'phone', 'direct', 'admin_created', 'client_portal'],
     default: 'contact_form'
   },
 
+  portalVisible: {type:Boolean,default:false},
+  portalClient: {type:mongoose.Schema.Types.ObjectId,ref:'Client'},
   landingKey: {type:String, maxlength:40},
   isStarred: { type: Boolean, default: false },
   closedAt:  { type: Date }

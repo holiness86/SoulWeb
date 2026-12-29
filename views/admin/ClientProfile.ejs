@@ -14,6 +14,7 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div class="cell-person"><div class="cl-av cl-av-lg av-1"><%= name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('') %></div><div><strong class="cell-title"><%= name %></strong><div class="cell-sub"><%= client.category?.title || client.company || 'بدون دسته' %></div></div></div>
           <div class="d-flex flex-wrap gap-2">
+          <% if(locals.manageAccounts){ %><a class="btn-ghost-sm" href="/sw-admin/clients/<%= id %>/portal"><i class="bi bi-person-lock"></i> مدیریت پرتال مشتری</a><% } %>
           <% if(client.isActive && access('projects')==='edit'){ %><a class="btn-sol-sm" href="/sw-admin/projects?client=<%= id %>"><i class="bi bi-plus-lg"></i> پروژه جدید</a><% } %>
           <% if(client.isActive && access('invoices')==='edit'){ %><a class="btn-ghost-sm" href="/sw-admin/invoices?client=<%= id %>"><i class="bi bi-receipt"></i> صدور فاکتور</a><% } %>
           </div>

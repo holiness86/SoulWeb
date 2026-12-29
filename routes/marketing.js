@@ -11,7 +11,7 @@ async function origin(req,res) {
 }
 router.get('/robots.txt',async(req,res)=>{
  const base=await origin(req,res)
- res.type('text/plain').send('User-agent: *\nDisallow: /sw-admin\nDisallow: /api\nSitemap: '+base+'/sitemap.xml\n')
+ res.type('text/plain').send('User-agent: *\nDisallow: /sw-admin\nDisallow: /api\nDisallow: /clients/portal\nSitemap: '+base+'/sitemap.xml\n')
 })
 router.get('/sitemap.xml',async(req,res)=>{
  const base=await origin(req,res)

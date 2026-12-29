@@ -9,8 +9,8 @@ const gzip = promisify(zlib.gzip)
 const brotli = promisify(zlib.brotliCompress)
 const files = new Set([
   '/css/bootstrap.rtl.min.css', '/css/icons-1.13.1/font/bootstrap-icons.min.css',
-  ...['brand','home','style','studio','header','conversion','catalog','page-banners','accessibility'].map(name=>'/css/'+name+'.css'),
-  ...['home','theme','script','page-banners'].map(name=>'/js/'+name+'.js')
+  ...['brand','home','style','studio','header','conversion','catalog','page-banners','accessibility','client-portal'].map(name=>'/css/'+name+'.css'),
+  ...['home','theme','script','page-banners','client-portal'].map(name=>'/js/'+name+'.js')
 ])
 function assetEncoding(root) {
   const cache = new Map()

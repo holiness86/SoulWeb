@@ -9,7 +9,7 @@
   const STATUS = { open: 'باز', pending: 'در حال بررسی', closed: 'بسته شده' };
   const PRIO   = { urgent: 'فوری', medium: 'متوسط', low: 'کم' };
   const DEPT   = { general: 'عمومی', technical: 'فنی', tech: 'فنی', financial: 'مالی', finance: 'مالی', sales: 'فروش', sale: 'فروش', support: 'پشتیبانی' };
-  const SOURCE = { contact_form: 'فرم تماس سایت', admin: 'ثبت توسط مدیریت' };
+  const SOURCE = { contact_form: 'فرم تماس سایت', admin: 'ثبت توسط مدیریت', admin_created:'ثبت توسط مدیریت', client_portal:'پرتال مشتری' };
 
   const ago = (v) => {
     const s = Math.round((Date.now() - new Date(v).getTime()) / 1000);
@@ -29,14 +29,14 @@
     }));
     const last  = msgs.length ? msgs[msgs.length - 1] : null;
     return {
-      id, name, clientId: String(t.client?._id || t.client || ''), prospectId: String(t.prospect || ''), assignedTo: String(t.assignedTo || ''),
+      id, name, clientId: String(t.client?._id || t.client || ''), prospectId: String(t.prospect || ''), projectId:String(t.project||''), assignedTo: String(t.assignedTo || ''),
       no      : t.ticketNo || t.ticketNumber || ('TCK-' + id.slice(-5).toUpperCase()),
       email   : t.requesterEmail || '', phone: t.requesterPhone || '',
       subject : t.subject || 'بدون موضوع',
       dept    : DEPT[t.department] || t.department || 'عمومی',
       priority: PRIO[t.priority] ? t.priority : 'medium',
       status  : STATUS[t.status] ? t.status : 'open',
-      source  : SOURCE[t.source] || '',
+      source  : SOURCE[t.source] || '', portalVisible: t.portalVisible===true&&Boolean(t.client)&&String(t.portalClient||'')===String(t.client?._id||t.client||''),
       createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : '',
       last    : (last && last.at) || (t.createdAt ? new Date(t.createdAt).toISOString() : ''),
       preview : last ? String(last.body).replace(/\s+/g, ' ').slice(0, 90) : '',
@@ -160,6 +160,7 @@
 
             <div class="d-flex flex-wrap gap-2 px-3 pb-2" aria-label="ارتباط با CRM">
               <% if (locals.access?.('clients')) { %><a id="tkClientProfile" class="btn-ghost-sm" hidden><i class="bi bi-person-lines-fill"></i> پرونده مشتری</a><% } %>
+              <% if(locals.access?.('projects')){ %><a id="tkProjectProfile" class="btn-ghost-sm" hidden><i class="bi bi-kanban"></i> پروژه مرتبط</a><% } %>
               <% if (locals.access?.('prospects')) { %><a id="tkProspectProfile" class="btn-ghost-sm" hidden><i class="bi bi-person-check"></i> <span>پرونده CRM</span></a><% } %>
             </div>
             <div class="tk-body" id="tkBody" aria-live="polite"></div>
@@ -322,8 +323,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var av = $('#tkAv'); av.className = 'tk-av tk-av-lg ' + t.av; av.textContent = t.initials;
     $('#tkName').textContent = t.name; $('#tkNo').textContent = t.no; $('#tkDept').textContent = t.dept;
     $('#tkContact').textContent = [t.email, t.phone ? fa(t.phone) : ''].filter(Boolean).join(' · ');
-    $('#tkSubject').textContent = t.subject; $('#tkSource').textContent = t.source;
+    $('#tkSubject').textContent = t.subject; $('#tkSource').textContent = [t.source,t.portalVisible?'قابل مشاهده در پرتال':''].filter(Boolean).join(' · ');
     var clientProfile = $('#tkClientProfile'), crm = $('#tkProspectProfile');
+    var projectProfile=$('#tkProjectProfile');if(projectProfile){projectProfile.hidden=!t.projectId;if(t.projectId)projectProfile.href='/sw-admin/projects/'+encodeURIComponent(t.projectId);}
     if (clientProfile) { clientProfile.hidden = !t.clientId; if(t.clientId)clientProfile.href='/sw-admin/clients/'+encodeURIComponent(t.clientId); }
     if(crm) {
       var canImport = <%= Boolean(locals.access?.('prospects') === 'edit' && locals.access?.('tickets') === 'edit') %>;

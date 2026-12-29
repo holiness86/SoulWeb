@@ -122,7 +122,7 @@ async function used(receipt) {
   }
   const links = {
     Client: ['Project.client', 'Invoice.client', 'Ticket.client', 'Review.client', 'Portfolio.client'],
-    Project: ['Portfolio.project', 'Review.project', 'Task.project', 'Invoice.project', 'Expense.project'],
+    Project: ['Portfolio.project', 'Review.project', 'Task.project', 'Invoice.project', 'Expense.project', 'Ticket.project'],
     Category: ['Project.category', 'Client.category']
   }
   for (const link of links[receipt.model] || []) {

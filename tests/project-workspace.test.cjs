@@ -51,7 +51,7 @@ test('project workspace permissions, linked expense and invoice association pres
  t.mock.method(Expense,'updateOne',async(f,u)=>{expenseChanged=u;return {matchedCount:1}})
  t.mock.method(actions,'change',async(req,Model,key,fields)=>{assert.equal(Model,Invoice);invoiceChanged=fields;return {...invoice,...fields}})
  t.mock.method(Task,'exists',async()=>({_id:task._id}))
- for(const Model of [Invoice,Expense,Portfolio,Review])t.mock.method(Model,'exists',async()=>null)
+ for(const Model of [Invoice,Expense,Portfolio,Review,Ticket])t.mock.method(Model,'exists',async()=>null)
  const remove=t.mock.method(actions,'remove',async()=>{throw Error('Linked project must not be removed')})
  const app=express();app.set('view engine','ejs');app.use(express.urlencoded({extended:true}),(req,res,next)=>{req.session=session;Object.assign(res.locals,{themeColor:'#111111',lightThemeColor:'#fff',cspNonce:'test',origin:'https://example.test'});next()})
  app.use(require('../routes/projects'),require('../routes/finance'),require('../routes/invoices'),require('../routes/tasks'),require('../routes/edit'));app.use(require('../middlewares/error'))

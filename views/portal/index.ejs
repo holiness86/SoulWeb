@@ -1,0 +1,72 @@
+<%
+ const base='/clients/portal', client=portalClient;
+ const fa=n=>Number(n||0).toLocaleString('fa-IR'), money=n=>fa(n)+' تومان';
+ const date=v=>{if(!v)return '—';const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(v))?v+'T12:00:00+03:30':v);return isNaN(d.getTime())?'—':d.toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'})};
+ const states={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده',open:'در انتظار پاسخ',pending:'پاسخ داده شده',closed:'بسته شده',sent:'در انتظار پرداخت',paid:'پرداخت شده',overdue:'معوق'};
+ const depts={technical:'فنی',financial:'مالی',sales:'فروش',general:'عمومی'};
+ const status=s=>states[s]||'نامشخص', tone=s=>['done','paid','pending'].includes(s)?'success':['overdue','cancelled'].includes(s)?'danger':['hold','closed'].includes(s)?'neutral':'accent';
+ const progress=p=>Math.max(0,Math.min(100,Number(p)||0));
+ const captions={dashboard:'نمای کلی',projects:'پروژه های من',project:'جزئیات پروژه',invoices:'فاکتورها',invoice:'جزئیات فاکتور',tickets:'پشتیبانی',ticket:'گفتگوی پشتیبانی',newTicket:'درخواست جدید',subscriptions:'خدمات دوره ای',account:'حساب کاربری'};
+ const active=({project:'projects',invoice:'invoices',ticket:'tickets',newTicket:'tickets',subscriptions:'invoices'})[view]||view;
+ const nav=[['dashboard','grid-1x2','نمای کلی',base],['projects','kanban','پروژه ها',base+'/projects'],['invoices','receipt','فاکتورها',base+'/invoices'],['tickets','chat-dots','پشتیبانی',base+'/tickets'],['account','person-circle','حساب',base+'/account']];
+ const rowLink=(kind,row)=>base+'/'+kind+'/'+row._id;
+ const projectUpdate=p=>p.clientUpdate&&String(p.clientUpdateFor)===String(client._id);
+%>
+<%- include('../layouts/head',{pageTitle:captions[view]+' | پرتال سُل وب',privatePage:true}) %>
+<link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css"><link rel="stylesheet" href="/assets/css/icons-1.13.1/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/assets/css/brand.css"><link rel="stylesheet" href="/assets/css/client-portal.css?v=1">
+<script src="/assets/js/client-portal.js?v=1" defer></script>
+</head><body class="cp-page">
+<a class="cp-skip" href="#main">پرش به محتوا</a>
+<header class="cp-header"><div class="cp-header-inner"><a href="<%= base %>" class="cp-brand" aria-label="داشبورد پرتال"><%- include('../partials/brand') %><span>پرتال مشتریان</span></a><div class="cp-header-actions"><a class="cp-text cp-site-link" href="/">مشاهده سایت <i class="bi bi-box-arrow-up-right"></i></a><button type="button" class="cp-icon" id="themeToggle" aria-label="تغییر تم"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button><form method="post" action="<%= base %>/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="cp-icon" type="submit" aria-label="خروج از حساب"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></form></div></div></header>
+<div class="cp-shell">
+ <aside class="cp-sidebar"><div class="cp-identity"><div class="cp-avatar"><%= String(client.name||'م').trim().slice(0,1) %></div><div><strong><%= client.name %></strong><small><%= client.company||'مشتری سُل وب' %></small></div></div>
+ <nav class="cp-nav" aria-label="منوی پرتال"><% for(const [key,icon,label,url] of nav){ %><a href="<%= url %>" <% if(active===key){ %>aria-current="page"<% } %>><i class="bi bi-<%= icon %>" aria-hidden="true"></i><span><%= label %></span></a><% } %></nav>
+ <div class="cp-side-note"><i class="bi bi-shield-check" aria-hidden="true"></i><small>فضای اختصاصی همکاری شما با سُل وب</small></div></aside>
+ <main class="cp-main" id="main">
+   <div class="cp-page-heading"><div><span class="cp-kicker">پرتال اختصاصی مشتریان</span><h1><%= captions[view] %></h1><p><%= view==='dashboard'?'سلام '+client.name+'، به فضای همکاری خود خوش آمدید.':'اطلاعات و وضعیت ثبت شده همکاری شما با تیم سُل وب' %></p></div>
+   <% if(view==='tickets'||view==='dashboard'){ %><a class="cp-button cp-primary" href="<%= base %>/tickets/new"><i class="bi bi-plus-lg" aria-hidden="true"></i> درخواست پشتیبانی</a><% } else if(['project','invoice','ticket','newTicket','subscriptions'].includes(view)){ %><a class="cp-button cp-outline" href="<%= base+'/'+active %>"><i class="bi bi-arrow-right" aria-hidden="true"></i> بازگشت</a><% } %></div>
+   <% if(locals.notice){ %><p class="cp-alert" role="status"><%= notice %></p><% } %><% if(locals.error){ %><p class="cp-alert cp-alert-error" role="alert"><%= error %></p><% } %>
+   <% if(view==='dashboard'){ %>
+      <div class="cp-stats">
+       <% for(const [label,value,icon,sub] of [['پروژه ها',fa(projects.total),'kanban','پروژه های ثبت شده'],['فاکتورهای صادر شده',fa(invoices.total),'receipt','بدون پیش نویس'],['پرداخت شده',money(paid),'check2-circle','بر اساس فاکتورها'],['مانده قابل پرداخت',money(due),'wallet2','ارسال شده و معوق']]){ %><article class="cp-stat"><span class="cp-section-icon"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><small><%= label %></small><strong><%= value %></strong><span class="cp-muted"><%= sub %></span></article><% } %>
+      </div>
+      <div class="cp-dash-grid">
+       <% for(const [kind,title,data,icon] of [['projects','آخرین پروژه ها',projects,'kanban'],['tickets','گفتگوهای پشتیبانی',tickets,'chat-dots'],['invoices','فاکتورهای اخیر',invoices,'receipt'],['subscriptions','خدمات دوره ای',subscriptions,'arrow-repeat']]){ %>
+        <section class="cp-panel"><header class="cp-panel-head"><h2><i class="bi bi-<%= icon %>" aria-hidden="true"></i> <%= title %></h2><a href="<%= base+'/'+kind %>" class="cp-text">همه موارد <i class="bi bi-arrow-left" aria-hidden="true"></i></a></header>
+        <%- include('rows',{kind,data,base,fa,money,date,status,tone,progress,rowLink,depts,projectUpdate}) %></section>
+       <% } %>
+      </div>
+   <% } else if(['projects','invoices','tickets','subscriptions'].includes(view)){ %>
+     <% if(view==='invoices'){ %><div class="cp-callout"><div><strong>خدمات دوره ای فعال</strong><small>زمان تمدید و هزینه خدمات دوره ای خود را بررسی کنید.</small></div><a class="cp-button cp-outline" href="<%= base %>/subscriptions">مشاهده خدمات دوره ای</a></div><% } %>
+     <section class="cp-panel"><header class="cp-panel-head"><h2><%= captions[view] %></h2><span class="cp-muted"><%= fa(section.total) %> مورد</span></header>
+       <%- include('rows',{kind:view,data:section,base,fa,money,date,status,tone,progress,rowLink,depts,projectUpdate}) %>
+       <% if(section.pages>1){ %><nav class="cp-pagination" aria-label="صفحه بندی"><% if(section.page>1){ %><a class="cp-button cp-outline" href="?page=<%= section.page-1 %>">صفحه قبل</a><% } %><span>صفحه <%= fa(section.page) %> از <%= fa(section.pages) %></span><% if(section.page<section.pages){ %><a class="cp-button cp-outline" href="?page=<%= section.page+1 %>">صفحه بعد</a><% } %></nav><% } %>
+     </section>
+   <% } else if(view==='project'){ %>
+     <section class="cp-panel cp-project"><header class="cp-panel-head"><h2><%= project.title %></h2><span class="cp-badge cp-<%= tone(project.status) %>"><%= status(project.status) %></span></header>
+       <div class="cp-progress-label"><strong>پیشرفت ثبت شده پروژه</strong><b><%= fa(progress(project.progress)) %>٪</b></div><progress max="100" value="<%= progress(project.progress) %>" aria-label="پیشرفت پروژه"><%= fa(progress(project.progress)) %>٪</progress>
+       <div class="cp-info-grid"><div><small>شروع</small><strong><%= date(project.startDate) %></strong></div><div><small>مهلت تحویل</small><strong><%= date(project.deadline) %></strong></div><div><small>تاریخ پایان</small><strong><%= date(project.endDate) %></strong></div></div>
+     </section>
+     <% if(projectUpdate(project)){ %><section class="cp-panel"><header class="cp-panel-head"><h2>آخرین گزارش تیم</h2><span class="cp-muted"><%= date(project.clientUpdateAt) %></span></header><p class="cp-prewrap"><%= project.clientUpdate %></p></section><% } %>
+     <section class="cp-panel"><header class="cp-panel-head"><h2>فاکتورهای صادر شده پروژه</h2><a href="<%= base %>/invoices" class="cp-text">همه فاکتورها</a></header><%- include('rows',{kind:'invoices',data:invoices,base,fa,money,date,status,tone,progress,rowLink,depts,projectUpdate}) %></section>
+        <% if(locals.tickets){ %><section class="cp-panel"><header class="cp-panel-head"><h2>پشتیبانی پروژه</h2><a class="cp-button cp-outline" href="<%= base %>/tickets/new?project=<%= project._id %>">درخواست جدید برای همین پروژه</a></header><%- include('rows',{kind:'tickets',data:tickets,base,fa,money,date,status,tone,progress,rowLink,depts,projectUpdate}) %></section><% } %>
+   <% } else if(view==='invoice'){ %>
+     <section class="cp-panel cp-invoice"><header class="cp-panel-head"><div><small class="cp-muted">شماره فاکتور</small><h2><bdi><%= invoice.invoiceNumber %></bdi></h2></div><span class="cp-badge cp-<%= tone(invoice.status) %>"><%= status(invoice.status) %></span></header>
+     <div class="cp-info-grid"><div><small>تاریخ صدور</small><strong><%= date(invoice.issueDate) %></strong></div><div><small>سررسید</small><strong><%= date(invoice.dueDate) %></strong></div><div><small>مشتری</small><strong><%= client.name %></strong></div></div>
+     <% if(locals.project){ %><a class="cp-text" href="<%= base %>/projects/<%= project._id %>">پروژه مرتبط: <%= project.title %> <i class="bi bi-arrow-left" aria-hidden="true"></i></a><% } %><h3 class="cp-subtitle">شرح خدمات</h3><div class="cp-invoice-items"><% for(const line of invoice.items||[]){ %><article><strong><%= line.description %></strong><small><%= fa(line.quantity) %> × <%= money(line.unitPrice) %></small><b><%= money(line.total??(line.quantity*line.unitPrice)) %></b></article><% } %></div>
+     <dl class="cp-totals"><div><dt>جمع جزء</dt><dd><%= money(invoice.subtotal) %></dd></div><div><dt>مالیات</dt><dd><%= fa(invoice.tax) %>٪</dd></div><div><dt>تخفیف</dt><dd><%= money(invoice.discount) %></dd></div><div class="cp-grand-total"><dt>مبلغ نهایی ثبت شده</dt><dd><%= money(invoice.total) %></dd></div></dl>
+     <div class="cp-actions"><button type="button" class="cp-button cp-primary" data-cp-print><i class="bi bi-printer" aria-hidden="true"></i> چاپ / ذخیره PDF</button><a class="cp-button cp-outline" href="<%= base %>/tickets/new">ارتباط با واحد مالی</a></div></section>
+   <% } else if(view==='newTicket'){ %>
+     <section class="cp-panel cp-form-panel"><h2>ثبت درخواست پشتیبانی</h2><p class="cp-muted">درخواست شما مستقیما در پنل مدیریت تیم سُل وب ثبت می شود.</p><form class="cp-form" action="<%= base %>/tickets" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>موضوع<input name="subject" required maxlength="160" value="<%= locals.draft?.subject||'' %>"></label><label>بخش<select name="department" required><% for(const [k,label] of Object.entries(depts)){ %><option value="<%= k %>" <%= locals.draft?.department===k?'selected':'' %>><%= label %></option><% } %></select></label><label>پروژه مرتبط (اختیاری)<select name="project"><option value="">بدون پروژه مشخص</option><% for(const p of locals.projectChoices||[]){ %><option value="<%= p._id %>" <%= String(p._id)===locals.draft?.project?'selected':'' %>><%= p.title %></option><% } %></select></label><label>متن درخواست<textarea name="body" required rows="7" maxlength="5000"><%= locals.draft?.body||'' %></textarea></label><button class="cp-button cp-primary">ارسال درخواست <i class="bi bi-send" aria-hidden="true"></i></button></form></section>
+   <% } else if(view==='ticket'){ %>
+     <section class="cp-panel cp-thread"><header class="cp-panel-head"><div><span class="cp-muted"><bdi><%= ticket.ticketNo %></bdi> · <%= depts[ticket.department]||'عمومی' %></span><h2><%= ticket.subject %></h2></div><span class="cp-badge cp-<%= tone(ticket.status) %>"><%= status(ticket.status) %></span></header>
+       <% if(locals.project){ %><a class="cp-text" href="<%= base %>/projects/<%= project._id %>">پروژه مرتبط: <%= project.title %> <i class="bi bi-arrow-left" aria-hidden="true"></i></a><% } %><div class="cp-thread-body" aria-label="گفتگوی تیکت"><% for(const msg of ticket.messages||[]){ %><article class="cp-message <%= msg.sender==='client'?'cp-own':'cp-team' %>"><div><strong><%= msg.sender==='client'?'شما':'پشتیبانی سُل وب' %></strong><time><%= date(msg.createdAt) %></time></div><p><%= msg.body %></p></article><% } %></div>
+       <% if(ticket.status!=='closed'){ %><form class="cp-form cp-reply" method="post" action="<%= base %>/tickets/<%= ticket._id %>/reply"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>پاسخ شما<textarea name="body" rows="3" maxlength="5000" required placeholder="پیام خود را بنویسید"></textarea></label><button class="cp-button cp-primary">ارسال پاسخ <i class="bi bi-send" aria-hidden="true"></i></button></form><% } else { %><p class="cp-muted">این گفتگو بسته شده است. برای موضوع جدید <a href="<%= base %>/tickets/new">درخواست جدید</a> ثبت کنید.</p><% } %>
+     </section>
+   <% } else if(view==='account'){ %>
+     <section class="cp-panel"><header class="cp-panel-head"><h2>اطلاعات پرونده مشتری</h2><span class="cp-badge cp-success">فعال</span></header><div class="cp-info-grid"><div><small>نام</small><strong><%= client.name %></strong></div><div><small>ایمیل</small><strong><bdi><%= client.email %></bdi></strong></div><div><small>شماره تماس</small><strong><bdi><%= client.phone||'—' %></bdi></strong></div><div><small>شرکت</small><strong><%= client.company||'—' %></strong></div></div><p class="cp-muted mt-3">برای اصلاح مشخصات ثبت شده، با تیم پشتیبانی در ارتباط باشید.</p></section>
+     <section class="cp-panel cp-form-panel"><h2>تغییر رمز عبور</h2><p class="cp-muted">با تغییر رمز، نشست های دیگر حساب پایان می یابند.</p><form method="post" action="<%= base %>/account/password" class="cp-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>رمز فعلی<input name="currentPassword" type="password" autocomplete="current-password" dir="ltr" required maxlength="72"></label><label>رمز جدید<input name="password" type="password" autocomplete="new-password" dir="ltr" required minlength="12" maxlength="72"></label><label>تکرار رمز جدید<input name="confirmPassword" type="password" autocomplete="new-password" dir="ltr" required minlength="12" maxlength="72"></label><button class="cp-button cp-primary">ذخیره رمز جدید</button></form></section>
+   <% } %>
+ </main>
+</div>
+</body></html>

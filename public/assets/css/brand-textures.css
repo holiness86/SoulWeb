@@ -1,0 +1,141 @@
+/* SoulWeb's signature: transparent, supplied wave artwork with theme-aware tint.
+   Decorative only; isolated behind text and never intercepts input. */
+.home-page {
+  --signature-ink:#165dce;
+  --signature-opacity:.18;
+  --signature-hero:url('/assets/images/brand-textures/signature-3.png');
+  --signature-inner:url('/assets/images/brand-textures/thread-wave.png');
+  --signature-cta:url('/assets/images/brand-textures/signature-6.png');
+  --signature-detail:url('/assets/images/brand-textures/thread-vertical.png');
+}
+html[data-bs-theme="dark"] .home-page {
+  --signature-ink:#8dbdff;
+  --signature-opacity:.25;
+}
+.home-page[data-sw-route="/about"] {
+  --signature-inner:url('/assets/images/brand-textures/thread-ribbon.png');
+  --signature-cta:url('/assets/images/brand-textures/signature-1.png');
+}
+.home-page[data-sw-route="/services"] {
+  --signature-inner:url('/assets/images/brand-textures/lattice.png');
+  --signature-cta:url('/assets/images/brand-textures/signature-2.png');
+  --signature-detail:url('/assets/images/brand-textures/thread-ribbon.png');
+}
+.home-page[data-sw-route="/portfolio"] {
+  --signature-inner:url('/assets/images/brand-textures/mesh-wave.png');
+  --signature-cta:url('/assets/images/brand-textures/signature-4.png');
+  --signature-detail:url('/assets/images/brand-textures/thread-vertical.png');
+}
+.home-page[data-sw-route="/blog"] {
+  --signature-inner:url('/assets/images/brand-textures/thread-wave.png');
+}
+.home-page[data-sw-route="/contact"] {
+  --signature-inner:url('/assets/images/brand-textures/ribbon.png');
+  --signature-cta:url('/assets/images/brand-textures/signature-5.png');
+}
+/* The opening composition retains its brand mark and two value callouts,
+   but replaces generic orbits/window decoration with the genuine signature. */
+.home-page #main .hero::before {content:none}
+.home-page #main .hero-art {
+  isolation:isolate;
+  background:#101216;
+  border:1px solid #38434f;
+  border-radius:clamp(1.6rem,3vw,2.8rem);
+  box-shadow:0 1.5rem 3rem -2rem rgba(16,18,22,.48);
+  overflow:hidden;
+  min-height:clamp(340px,39vw,520px);
+  overflow-clip-margin:0;
+}
+.home-page #main .hero-art .orbit,
+.home-page #main .hero-art .art-canvas {display:none}
+.home-page #main .hero-art::before {
+  content:"";position:absolute;z-index:-1;inset:0;
+  background-image:var(--signature-hero);
+  background-repeat:no-repeat;background-position:50% 76%;background-size:145% auto;
+  opacity:.8;pointer-events:none;
+}
+.home-page #main .hero-art::after {
+  content:"";position:absolute;z-index:-1;inset:.65rem;border:1px solid rgba(141,189,255,.16);
+  border-radius:calc(clamp(1.6rem,3vw,2.8rem) - .65rem);pointer-events:none;
+}
+.home-page #main .hero-art .soul-mark {
+  --logo-tone:brightness(1.55);
+  width:clamp(10.8rem,18vw,17rem);
+  border-radius:31%;
+  background:#1b1e23;
+  border:1px solid rgba(141,189,255,.24);
+  box-shadow:0 1.2rem 2.7rem rgba(0,0,0,.24);
+  --logo-width:87%;
+}
+.home-page #main .hero-art .art-label {
+  max-width:calc(100% - 2.2rem);
+  border-radius:1.1rem;background:var(--home-surface);
+}
+.home-page #main .hero-art .art-label--top {top:1.3rem;right:1.3rem}
+.home-page #main .hero-art .art-label--bottom {bottom:3rem;left:1.3rem}
+.home-page #main .hero-art .art-caption {color:#b4cbe7;bottom:1.05rem}
+.home-page #main .hero-art .art-icon--star {color:var(--home-brand);background:var(--home-soft)}
+/* Inner pages: single transparent accent at the edge, leaving the central copy clear. */
+.home-page #main .inner-hero {
+  border-radius:clamp(1.4rem,3vw,2.5rem);
+  width:min(calc(100% - 2rem),1200px);
+  margin-inline:auto;position:relative;isolation:isolate;
+}
+.home-page #main .inner-hero::before {content:none}
+.home-page #main .inner-hero::after,
+.home-page #main .consult-cta-panel::before,
+.home-page #main .catalog-detail-action::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;box-shadow:none;border:none;border-radius:0;
+  inset:0;width:auto;height:auto;aspect-ratio:auto;opacity:var(--signature-opacity);
+  background-image:var(--signature-inner);background-repeat:no-repeat;
+  background-size:clamp(17rem,42%,34rem) auto;background-position:left center;
+  mask-image:none;
+}
+.home-page #main .consult-cta-panel,
+.home-page #main .catalog-detail-action {
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.home-page #main .consult-cta-panel::before {
+  background-image:var(--signature-cta);
+  background-size:min(70%,42rem) auto;background-position:left 75%;opacity:.22;
+}
+.home-page #main .catalog-detail-action::before {
+  background-image:var(--signature-detail);background-size:clamp(9rem,26%,16rem) auto;
+  background-position:left center;opacity:.16;
+}
+@supports ((mask-image:url("")) or (-webkit-mask-image:url(""))) {
+  .home-page #main .inner-hero::after,
+  .home-page #main .consult-cta-panel::before,
+  .home-page #main .catalog-detail-action::before {
+    background-image:none;background-color:var(--signature-ink);
+    -webkit-mask:var(--signature-inner) left center / clamp(17rem,42%,34rem) auto no-repeat;
+    mask:var(--signature-inner) left center / clamp(17rem,42%,34rem) auto no-repeat;
+  }
+  .home-page #main .consult-cta-panel::before {
+    -webkit-mask:var(--signature-cta) left 75% / min(70%,42rem) auto no-repeat;
+    mask:var(--signature-cta) left 75% / min(70%,42rem) auto no-repeat;
+  }
+  .home-page #main .catalog-detail-action::before {
+    -webkit-mask:var(--signature-detail) left center / clamp(9rem,26%,16rem) auto no-repeat;
+    mask:var(--signature-detail) left center / clamp(9rem,26%,16rem) auto no-repeat;
+  }
+}
+/* Signature on the homepage social card, composed with its own inset shape. */
+.home-page #main .instagram-visual {
+  --sw-instagram-texture:url('/assets/images/brand-textures/signature-5.png');
+}
+@media(max-width:767px) {
+  .home-page #main .hero-art {min-height:330px;width:min(100%,400px)}
+  .home-page #main .hero-art .soul-mark {width:clamp(9rem,42vw,12rem)}
+  .home-page #main .hero-art .art-label--top {top:1rem;right:1rem}
+  .home-page #main .hero-art .art-label--bottom {bottom:2.6rem;left:1rem}
+  .home-page #main .hero-art .art-caption {bottom:.65rem}
+  .home-page #main .hero-art::before {background-size:160% auto}
+  .home-page #main .inner-hero {width:calc(100% - 1.5rem)}
+  .home-page #main .inner-hero::after {opacity:.10}
+  .home-page #main .consult-cta-panel::before,.home-page #main .catalog-detail-action::before {opacity:.11}
+}
+@media(forced-colors:active), print {
+  .home-page #main :is(.hero-art,.inner-hero,.consult-cta-panel,.catalog-detail-action)::before,
+  .home-page #main .inner-hero::after {content:none}
+}

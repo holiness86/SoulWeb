@@ -1,3 +1,4 @@
+<% const crmSource = locals.source || null, crmProjects = locals.projects || [], crmTickets = locals.tickets || [], crmMatches = locals.matchingProspects || [], crmClient = locals.linkedClient || null; const projectStates={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده'}; %>
 <%- include('partials/_head', { title: 'مشتریان بالقوه' }) %>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
@@ -10,15 +11,32 @@
         <a class="btn-ghost-sm" href="<%= base %>">بازگشت به فهرست</a>
       </div>
       <% if (error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
+      <% if (crmSource) { %>
+        <section class="dash-panel p-3 mb-3">
+          <div class="d-flex align-items-center flex-wrap gap-2 justify-content-between">
+            <div><span class="badge-status badge-inprog">درخواست ورودی</span><h2 class="panel-title mt-2"><%= crmSource.subject %></h2><small><%= crmSource.ticketNo %> · اطلاعات اولیه از تیکت دریافت شده است.</small></div>
+            <a class="btn-ghost-sm" href="/sw-admin/tickets#<%= crmSource._id %>"><i class="bi bi-chat-square-text"></i> مشاهده تیکت</a>
+          </div>
+          <% if (crmMatches.length) { %>
+            <form class="mt-3 d-flex flex-wrap align-items-end gap-2" action="<%= base %>/link-ticket" method="post" data-sw-confirm="درخواست به پرونده مشتری انتخاب شده متصل شود؟">
+              <input type="hidden" name="token" value="<%= token %>"><input type="hidden" name="sourceTicket" value="<%= crmSource._id %>">
+              <label class="sol-label flex-grow-1">پرونده های مشابه بر اساس شماره یا ایمیل
+                <select class="sol-select" name="prospectId" required><option value="">انتخاب پرونده موجود</option><% crmMatches.forEach(p=>{ %><option value="<%= p._id %>"><%= p.firstName %> <%= p.lastName %> - <%= p.company || p.phone %><%= p.client ? ' (مشتری)' : '' %></option><% }) %></select>
+              </label><button class="btn-sol-sm">اتصال به پرونده موجود</button>
+            </form><small class="d-block mt-2">اگر درخواست مربوط به همان مشتری است، از ایجاد پرونده تکراری خودداری کنید.</small>
+          <% } %>
+        </section>
+      <% } %>
       <div class="row g-3">
         <div class="<%= person._id ? 'col-lg-6' : 'col-lg-8 mx-auto' %>">
           <form class="dash-panel p-4" method="post" action="<%= person._id ? base + '/' + person._id : base %>">
             <input type="hidden" name="token" value="<%= token %>">
+            <% if (crmSource) { %><input type="hidden" name="sourceTicket" value="<%= crmSource._id %>"><% } %>
             <h2 class="panel-title mb-3">اطلاعات مشتری</h2>
             <div class="row g-3">
-              <% [['firstName','نام',100],['lastName','نام خانوادگی',100],['phone','شماره تلفن',24],['company','نام کسب‌وکار',150],['need','خدمت درخواستی',300]].forEach(([key,label,max],i) => { %>
+              <% [['firstName','نام',100],['lastName','نام خانوادگی',100],['phone','شماره تلفن',24],['email','ایمیل',254],['company','نام کسب‌وکار',150],['need','خدمت درخواستی',300]].forEach(([key,label,max],i) => { %>
                 <label class="col-sm-6 sol-label"><%= label %><%= i < 3 ? ' *' : '' %>
-                  <input class="sol-input" name="<%= key %>" value="<%= person[key] %>" maxlength="<%= max %>" <%= i < 3 ? 'required' : '' %> <% if (key === 'phone') { %>type="tel" dir="ltr"<% } %>>
+                  <input class="sol-input" name="<%= key %>" value="<%= person[key] %>" maxlength="<%= max %>" <%= i < 3 ? 'required' : '' %> <% if (key === 'phone') { %>type="tel" dir="ltr"<% } else if (key === 'email') { %>type="email" dir="ltr"<% } %>>
                 </label>
               <% }) %>
               <label class="col-sm-6 sol-label">مرحله مذاکره
@@ -39,21 +57,24 @@
           </form>
           <% if (person._id && person.client) { %>
             <section class="dash-panel p-3 mt-3">
-              <strong>تبدیل شده به مشتری</strong>
+              <strong class="d-flex align-items-center gap-2"><i class="bi bi-person-check text-success"></i> تبدیل شده به مشتری <%= crmClient ? " · "+crmClient.name : "" %></strong>
               <div class="d-flex flex-wrap gap-2 mt-2">
-                <% if (access('clients')) { %><a class="btn-ghost-sm" href="/sw-admin/clients?q=<%= encodeURIComponent(person.phone) %>">مشاهده مشتری</a><% } %>
-                <% if (access('projects') === 'edit') { %><a class="btn-ghost-sm" href="/sw-admin/projects?client=<%= person.client %>">ثبت پروژه</a><% } %>
-                <% if (access('invoices') === 'edit') { %><a class="btn-ghost-sm" href="/sw-admin/invoices?client=<%= person.client %>">صدور فاکتور</a><% } %>
+                <% if (access('clients')) { %><a class="btn-ghost-sm" href="/sw-admin/clients/<%= person.client %>">مشاهده مشتری</a><% } %>
+                <% if (access('projects') === 'edit' && (!crmClient || crmClient.isActive)) { %><a class="btn-sol-sm" href="/sw-admin/projects?client=<%= person.client %>&amp;prospect=<%= person._id %>"><i class="bi bi-plus-lg"></i> ثبت پروژه از CRM</a><% } %>
+                <% if (access('invoices') === 'edit' && (!crmClient || crmClient.isActive)) { %><a class="btn-ghost-sm" href="/sw-admin/invoices?client=<%= person.client %>">صدور فاکتور</a><% } %>
               </div>
+              <% if (!readOnly && access('clients')==='edit' && access('tickets') && crmTickets.some(t=>!t.client)) { %>
+                <form class="mt-2" method="post" action="<%= base %>/<%= person._id %>/convert"><input type="hidden" name="token" value="<%= token %>"><button class="btn-ghost-sm"><i class="bi bi-arrow-repeat"></i> تکمیل اتصال تیکت ها</button></form>
+              <% } %>
             </section>
           <% } else if (person._id && person.stage === 'توافق شد' && !readOnly && access('clients') === 'edit') { %>
-            <form class="dash-panel p-3 mt-3" method="post" action="<%= base %>/<%= person._id %>/convert">
+            <form class="dash-panel p-3 mt-3" method="post" action="<%= base %>/<%= person._id %>/convert" data-sw-confirm="این پرونده به مشتری تبدیل شود؟">
               <input type="hidden" name="token" value="<%= token %>">
               <% if (matchingClients.length) { %>
-                <label class="sol-label">اتصال به مشتری موجود (شماره یکسان)
+                <label class="sol-label">اتصال به مشتری موجود (شماره یا ایمیل یکسان)
                   <select class="sol-select" name="clientId" required>
                     <option value="">انتخاب مشتری</option>
-                    <% matchingClients.forEach(c => { %><option value="<%= c._id %>"><%= c.name %> - <%= c.company || '' %></option><% }) %>
+                    <% matchingClients.forEach(c => { %><option value="<%= c._id %>"><%= c.name %> - <%= c.company || c.phone || c.email || '' %></option><% }) %>
                   </select>
                 </label>
               <% } %>
@@ -63,10 +84,18 @@
         </div>
         <% if (person._id) { %>
           <div class="col-lg-6">
+            <% if (person.client && access('projects')) { %>
+              <section class="dash-panel p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h2 class="panel-title"><i class="bi bi-kanban"></i> پروژه های مشتری</h2><a class="btn-ghost-sm" href="/sw-admin/projects?customer=<%= person.client %>">همه پروژه ها</a></div>
+                <% if(!crmProjects.length){ %><div class="sw-empty">هنوز پروژه ای برای این مشتری ثبت نشده است.</div><% } %>
+                <% crmProjects.forEach(p=>{ %><a class="d-block border-top py-3 text-decoration-none" href="/sw-admin/projects?customer=<%= person.client %>#<%= p._id %>"><div class="d-flex justify-content-between flex-wrap gap-2"><strong><%= p.title %></strong><span class="badge-status <%= p.status==='done'?'badge-done':'badge-inprog' %>"><%= projectStates[p.status] || p.status %></span></div><small><%= Number(p.progress||0).toLocaleString('fa-IR') %>٪ پیشرفت<%= String(p.sourceProspect||'')===String(person._id)?' · ثبت شده از این پرونده':'' %></small></a><% }) %>
+              </section>
+            <% } %>
+            <% if (access('tickets') && crmTickets.length) { %><section class="dash-panel p-3 mb-3"><h2 class="panel-title"><i class="bi bi-chat-dots"></i> درخواست های مرتبط</h2><% crmTickets.forEach(t=>{ %><a class="d-block border-top py-2" href="/sw-admin/tickets#<%= t._id %>"><%= t.subject %> <small dir="ltr"><%= t.ticketNo %></small></a><% }) %></section><% } %>
             <section class="dash-panel p-4">
-              <h2 class="panel-title">سوابق گفت‌وگو (<%= person.reports.length.toLocaleString('fa-IR') %>)</h2>
-              <% if (!person.reports.length) { %><div class="sw-empty">هنوز گزارشی ثبت نشده است.</div><% } %>
-              <% person.reports.slice().reverse().forEach(r => { %>
+              <h2 class="panel-title">سوابق گفت‌وگو (<%= (person.reports || []).length.toLocaleString('fa-IR') %>)</h2>
+              <% if (!(person.reports || []).length) { %><div class="sw-empty">هنوز گزارشی ثبت نشده است.</div><% } %>
+              <% (person.reports || []).slice().reverse().forEach(r => { %>
                 <article class="border-top mt-3 pt-3">
                   <div class="d-flex justify-content-between flex-wrap gap-2"><strong><%= r.stage %></strong>
                     <small><%= r.author %> · <%= r.createdAt.toLocaleString('fa-IR', { timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'short' }) %></small>

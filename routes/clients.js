@@ -1,6 +1,7 @@
 const mongoose   = require('mongoose')
 const Client    = require('../models/client.model')
 const Project   = require('../models/project.model')
+const Prospect  = require('../models/prospect.model')
 const Invoice   = require('../models/invoice.model')
 const Ticket    = require('../models/Ticket.model')
 const Portfolio = require('../models/portfolio.model')
@@ -193,6 +194,28 @@ app.get('/sw-admin/clients/export' , requireAdminAuth , async (req, res) => {
     console.error(err)
     res.status(500).render('500')
   }
+})
+
+app.get('/sw-admin/clients/:id', requireAdminAuth, async (req,res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.sendStatus(404)
+  const client = await Client.findById(req.params.id).populate('category','title').lean()
+  if (!client) return res.status(404).render('404')
+  const access=res.locals.access
+  const filter={client:client._id}
+  async function section(model,permission,fields,scope=filter) {
+    if(!access(permission))return null
+    const [rows,count]=await Promise.all([model.find(scope).select(fields).sort({createdAt:-1}).limit(25).lean(),model.countDocuments(scope)])
+    return {rows,count}
+  }
+  const leadIds = access('tickets') ? await Prospect.distinct('_id',filter) : []
+  const ticketScope = leadIds.length ? {$or:[filter,{client:null,prospect:{$in:leadIds}}]} : filter
+  const [prospects,projects,tickets,invoices]=await Promise.all([
+    section(Prospect,'prospects','firstName lastName need stage convertedAt updatedAt'),
+    section(Project,'projects','title status progress deadline sourceProspect'),
+    section(Ticket,'tickets','ticketNo subject status',ticketScope),
+    section(Invoice,'invoices','invoiceNumber status total project')
+  ])
+  res.render('admin/ClientProfile',{client,prospects,projects,tickets,invoices})
 })
 
 app.post('/sw-admin/clients/:id/update', requireAdminAuth, async (req, res) => {

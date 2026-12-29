@@ -89,7 +89,7 @@
                       <div class="cell-person">
                         <div class="cl-av <%= avClass(c) %>"><%= initials(c) %></div>
                         <div>
-                          <div class="cell-title"><%= c.name || '—' %></div>
+                          <a class="cell-title" href="/sw-admin/clients/<%= c._id %>"><%= c.name || '—' %></a>
                           <div class="cell-sub"><%= c.company || '—' %></div>
                         </div>
                       </div>
@@ -106,6 +106,7 @@
                     <td><span class="badge-status <%= c.isActive ? 'badge-done' : 'badge-hold' %>"><%= c.isActive ? 'فعال' : 'غیرفعال' %></span></td>
                     <td>
                       <div class="row-actions">
+                        <a href="/sw-admin/clients/<%= c._id %>" class="btn-icon" aria-label="پرونده یکپارچه مشتری" title="پرونده یکپارچه مشتری"><i class="bi bi-person-lines-fill"></i></a>
                         <button type="button" class="btn-icon" title="مشاهده نمایه" aria-label="مشاهده نمایه" data-modal-open="clientDetail" data-client-view><i class="bi bi-eye"></i></button>
                         <button type="button" class="btn-icon" title="ویرایش" aria-label="ویرایش" data-modal-open="clientModal" data-client-edit><i class="bi bi-pencil"></i></button>
                         <form action="/sw-admin/clients/<%= c._id %>/delete" method="POST" data-sw-confirm="آیا از حذف «<%= c.name || 'این مشتری' %>» مطمئن هستید؟ امکان بازگردانی وجود ندارد.">
@@ -242,7 +243,7 @@
       <div><b id="detailCooperationTime">—</b><span>همکاری</span></div>
     </div>
 
-    <div class="detail-sub">پروژه‌ها</div>
+    <div class="d-flex justify-content-between align-items-center gap-2"><div class="detail-sub">پروژه‌ها</div><a class="btn-ghost-sm" id="detailFullProfile"><i class="bi bi-person-lines-fill"></i> پرونده کامل</a></div>
     <div class="cl-projects" id="detailProjects" aria-live="polite"></div>
 
     <div class="detail-sub">اطلاعات تکمیلی</div>
@@ -383,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var badge = document.createElement('span'); badge.className = 'badge-status ' + st[0]; badge.textContent = st[1];
       row.appendChild(main); row.appendChild(badge); projBox.appendChild(row);
     });
-    if (list.length > 6) { var more = document.createElement('a'); more.className = 'cl-proj-more'; more.href = '/sw-admin/projects'; more.textContent = 'و ' + fa(list.length - 6) + ' پروژه دیگر…'; projBox.appendChild(more); }
+    if (list.length > 6) { var more = document.createElement('a'); more.className = 'cl-proj-more'; more.href = current ? '/sw-admin/projects?customer='+encodeURIComponent(current.id) : '/sw-admin/projects'; more.textContent = 'و ' + fa(list.length - 6) + ' پروژه دیگر…'; projBox.appendChild(more); }
   }
   function loadProjects(id) {
     var token = ++viewToken;
@@ -401,6 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function fillView(d) {
     current = d;
+    $('#detailFullProfile').href='/sw-admin/clients/'+encodeURIComponent(d.id);
     var av = $('#detailAvatar'); av.textContent = (d.name || '؟').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('‌');
     $('#detailName').textContent = d.name || '—';
     $('#detailMeta').textContent = [d.company, d.email, d.phone ? fa(d.phone) : ''].filter(Boolean).join(' · ') || '—';

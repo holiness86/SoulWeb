@@ -8,4 +8,22 @@ function validDateKey(value) {
   const date = new Date(value+'T12:00:00Z')
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value
 }
-module.exports = { dateKey, validDateKey }
+function phoneKey(value) {
+  return String(value || '').replace(/[۰-۹]/g, c => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))
+    .replace(/[٠-٩]/g, c => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[\s()-]/g, '')
+}
+function phoneVariants(value) {
+  const phone = phoneKey(value)
+  if (!/^\+?\d{7,15}$/.test(phone)) return []
+  const mobile = /^(?:0|\+98|0098|98)(9\d{9})$/.exec(phone)
+  return mobile ? ['0'+mobile[1], '+98'+mobile[1], '0098'+mobile[1], '98'+mobile[1]] : [phone]
+}
+function contactMatch(person) {
+  const variants = phoneVariants(person.phone)
+  const email = typeof person.email === 'string' ? person.email.trim().toLowerCase() : ''
+  const choices = []
+  if (variants.length) choices.push({ phone: { $in: variants } })
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) choices.push({ email })
+  return choices.length ? { $or: choices } : null
+}
+module.exports = { dateKey, validDateKey, phoneKey, phoneVariants, contactMatch }

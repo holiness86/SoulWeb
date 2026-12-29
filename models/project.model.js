@@ -12,6 +12,7 @@ const projectSchema = new mongoose.Schema({
     ref: 'Client',
     required: true
   },
+  sourceProspect: { type: mongoose.Schema.Types.ObjectId, ref: 'Prospect' },
   category: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Category',

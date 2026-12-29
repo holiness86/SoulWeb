@@ -2,6 +2,7 @@ const mongoose   = require('mongoose')
 const ExcelJS    = require('exceljs')
 const Client    = require('../models/client.model')
 const Project   = require('../models/project.model')
+const Prospect  = require('../models/prospect.model')
 const Category  = require('../models/category')
 const actions = require('../admin-actions')
 const { requireAdminAuth } = require('../middlewares/auth')
@@ -14,8 +15,15 @@ const app = require('express').Router()
 app.get('/sw-admin/projects', requireAdminAuth, async (req, res) => {
   try {
 
-    const { status, search } = req.query
+    const { status, search, customer, client: prefillClient, prospect: prefillProspect } = req.query
     const filter = {}
+    if (customer !== undefined && !mongoose.isObjectIdOrHexString(customer)) return res.sendStatus(400)
+    if (customer) filter.client = customer
+    const crmEntry = prefillProspect && mongoose.isObjectIdOrHexString(prefillProspect) &&
+      mongoose.isObjectIdOrHexString(prefillClient) && res.locals.access('prospects') &&
+      res.locals.access('projects') === 'edit'
+      ? await Prospect.findOne({_id:prefillProspect,client:prefillClient}).select('firstName lastName need client').lean() : null
+    if (prefillProspect !== undefined && !crmEntry) return res.status(400).send('پرونده CRM با مشتری انتخاب شده همخوانی ندارد.')
 
     if (typeof status==='string' && Project.schema.path('status').enumValues.includes(status)) filter.status=status
     if (typeof search==='string' && search.trim()) filter.title={ $regex:search.trim().slice(0,100).replace(/[.*+?^{}()|[\]\\$]/g, '\\$&'), $options:'i' }
@@ -46,7 +54,7 @@ res.render('admin/Projects', {
   serviceCategories,
   kanbanColumns,
   defaultTechOptions,
-  query: req.query
+  query: req.query, crmEntry, customer: customer || ''
 });
 
   } catch (err) {
@@ -80,7 +88,7 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       return res.status(400).send('شناسه پروژه، مشتری یا نوع پروژه معتبر نیست')
     }
 
-    const current = await Project.findById(req.params.id).select('client category').lean()
+    const current = await Project.findById(req.params.id).select('client category sourceProspect').lean()
     if (!current) return res.status(404).send('پروژه پیدا نشد')
 
     const [validClient, validCategory] = await Promise.all([
@@ -110,7 +118,8 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       startDate: parsedStartDate,
       deadline: parsedDeadline,
       techStack: normalizeTechStack(techStack),
-      description: description ? description.trim() : ''
+      description: description ? description.trim() : '',
+      ...(current.sourceProspect && String(current.client)!==client ? {$unset:{sourceProspect:1}} : {})
     }, { returnDocument: 'after', runValidators: true })
 
     if (!updatedProject) return res.status(404).send('پروژه پیدا نشد')
@@ -168,7 +177,7 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
       deadline,
       techStack,
       description,
-      progress          // ← اضافه شد
+      progress, sourceProspect
     } = req.body || {}
 
     if (typeof title !== 'string' || !title.trim() || typeof client !== 'string' || !client || typeof category !== 'string' || !category ||
@@ -195,7 +204,11 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
       return res.status(400).send('مهلت تحویل را بررسی کنید')
     }
 
-    await actions.create(req, Project, {
+    if (sourceProspect && (!mongoose.isObjectIdOrHexString(sourceProspect) || !res.locals.access('prospects') ||
+        !await Prospect.exists({_id:sourceProspect,client}))) {
+      return res.status(400).send('پرونده CRM با مشتری انتخاب شده همخوانی ندارد.')
+    }
+    const project = await actions.create(req, Project, {
       title: title.trim(),
       client,
       category,
@@ -205,10 +218,11 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
       description: description ? description.trim() : '',
       status: 'active',
       progress: normalizeProgress(progress),
+      ...(sourceProspect ? {sourceProspect} : {}),
       createdBy: req.session.user.id || req.session.user._id
     })
 
-    res.redirect('/sw-admin/projects')
+    res.redirect(sourceProspect ? '/sw-admin/projects?customer='+encodeURIComponent(client)+'#'+project._id : '/sw-admin/projects')
   } catch (err) {
     console.error('Project create error:', err)
     res.status(500).render('500')

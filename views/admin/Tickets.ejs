@@ -29,7 +29,7 @@
     }));
     const last  = msgs.length ? msgs[msgs.length - 1] : null;
     return {
-      id, name, assignedTo: String(t.assignedTo || ''),
+      id, name, clientId: String(t.client?._id || t.client || ''), prospectId: String(t.prospect || ''), assignedTo: String(t.assignedTo || ''),
       no      : t.ticketNo || t.ticketNumber || ('TCK-' + id.slice(-5).toUpperCase()),
       email   : t.requesterEmail || '', phone: t.requesterPhone || '',
       subject : t.subject || 'بدون موضوع',
@@ -158,6 +158,10 @@
             </label>
             <div class="tk-subject"><i class="bi bi-chat-left-text"></i><span id="tkSubject"></span><span class="tk-source" id="tkSource"></span></div>
 
+            <div class="d-flex flex-wrap gap-2 px-3 pb-2" aria-label="ارتباط با CRM">
+              <% if (locals.access?.('clients')) { %><a id="tkClientProfile" class="btn-ghost-sm" hidden><i class="bi bi-person-lines-fill"></i> پرونده مشتری</a><% } %>
+              <% if (locals.access?.('prospects')) { %><a id="tkProspectProfile" class="btn-ghost-sm" hidden><i class="bi bi-person-check"></i> <span>پرونده CRM</span></a><% } %>
+            </div>
             <div class="tk-body" id="tkBody" aria-live="polite"></div>
 
             <footer class="tk-compose">
@@ -319,6 +323,14 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#tkName').textContent = t.name; $('#tkNo').textContent = t.no; $('#tkDept').textContent = t.dept;
     $('#tkContact').textContent = [t.email, t.phone ? fa(t.phone) : ''].filter(Boolean).join(' · ');
     $('#tkSubject').textContent = t.subject; $('#tkSource').textContent = t.source;
+    var clientProfile = $('#tkClientProfile'), crm = $('#tkProspectProfile');
+    if (clientProfile) { clientProfile.hidden = !t.clientId; if(t.clientId)clientProfile.href='/sw-admin/clients/'+encodeURIComponent(t.clientId); }
+    if(crm) {
+      var canImport = <%= Boolean(locals.access?.('prospects') === 'edit' && locals.access?.('tickets') === 'edit') %>;
+      crm.hidden = !t.prospectId && (!canImport || !!t.clientId);
+      if(t.prospectId) { crm.href='/sw-admin/prospects/'+encodeURIComponent(t.prospectId); crm.querySelector('span').textContent='پرونده CRM'; }
+      else { crm.href='/sw-admin/prospects/new?ticket='+encodeURIComponent(t.id); crm.querySelector('span').textContent='ثبت درخواست در CRM'; }
+    }
     $('#ticketOwner').value = t.assignedTo;
     if (!$('#ticketOwner').value) $('#ticketOwner').value = '';
     statusSel.value = t.status; prioSel.value = t.priority;

@@ -20,7 +20,7 @@
             <option value="">همه مراحل</option>
             <% stages.forEach(s => { %><option <%= stage === s ? 'selected' : '' %>><%= s %></option><% }) %>
           </select></div>
-          <div class="col-md-2"><select class="sol-select" name="follow" aria-label="پیگیری"><option value="">همه زمان ها</option><option value="due" <%= follow === "due" ? "selected" : "" %>>سررسید</option></select></div>
+          <div class="col-md-2"><select class="sol-select" name="follow" aria-label="پیگیری"><option value="">همه زمان ها</option><option value="due" <%= follow === "due" ? "selected" : "" %>>سررسید</option><option value="converted" <%= follow === "converted" ? "selected" : "" %>>تبدیل شده</option><option value="unconverted" <%= follow === "unconverted" ? "selected" : "" %>>تبدیل نشده</option></select></div>
           <div class="col-md-3"><button class="btn-sol-sm">جست‌وجو</button> <a class="btn-ghost-sm" href="<%= base %>">پاک کردن</a></div>
         </form>
         <% if (!rows.length) { %>
@@ -34,7 +34,7 @@
                   <tr>
                     <td><%= p.firstName %> <%= p.lastName %></td><td><%= p.company || '—' %></td>
                     <td><a dir="ltr" href="tel:<%= p.phone %>"><%= p.phone %></a></td>
-                    <td><span class="badge-status <%= p.stage === 'توافق شد' ? 'badge-done' : p.stage === 'عدم همکاری' ? 'badge-hold' : 'badge-review' %>"><%= p.stage %></span></td><td><%= p.nextFollowUp ? new Date(p.nextFollowUp+"T12:00:00Z").toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran"}) : "—" %></td><td><%= p.updatedAt.toLocaleDateString('fa-IR', { timeZone:'Asia/Tehran' }) %></td>
+                    <td><span class="badge-status <%= p.stage === 'توافق شد' ? 'badge-done' : p.stage === 'عدم همکاری' ? 'badge-hold' : 'badge-review' %>"><%= p.stage %></span><% if(p.client) { %><small class="d-block mt-1 text-success"><i class="bi bi-person-check"></i> مشتری ثبت شده</small><% } %></td><td><%= p.nextFollowUp ? new Date(p.nextFollowUp+"T12:00:00Z").toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran"}) : "—" %></td><td><%= p.updatedAt.toLocaleDateString('fa-IR', { timeZone:'Asia/Tehran' }) %></td>
                     <td><a class="btn-ghost-sm" href="<%= base %>/<%= p._id %>">پرونده و گفت‌وگوها</a></td>
                   </tr>
                 <% }) %>

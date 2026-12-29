@@ -1,0 +1,52 @@
+<% const fa=n=>Number(n||0).toLocaleString('fa-IR'), id=String(client._id), name=client.name||'مشتری', states={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده',open:'باز',pending:'در حال بررسی',closed:'بسته',draft:'پیش نویس',unpaid:'پرداخت نشده',paid:'پرداخت شده',partial:'پرداخت ناقص',sent:'ارسال شده',overdue:'معوق'}; const date=d=>d?new Date(d).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—'; %>
+<%- include('partials/_head',{title:'پرونده مشتری',extraHead:'<link rel="stylesheet" href="/assets/css/admin-crm.css?v=1">'}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell">
+  <%- include('partials/_sidebar',{activePage:'clients'}) %>
+  <div class="main-content" id="mainContent">
+    <%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'مشتریان',href:'/sw-admin/clients'},{label:'پرونده مشتری'}]}) %>
+    <main class="page-content sw-workflow crm-customer-page">
+      <div class="page-header">
+        <div><span class="cell-sub">پرونده یکپارچه مشتری</span><h1 class="page-title"><%= name %></h1><p class="page-subtitle"><%= client.company || 'مشتری سل وب' %> · <%= client.isActive?'فعال':'غیرفعال' %></p></div>
+        <a class="btn-ghost-sm" href="/sw-admin/clients"><i class="bi bi-arrow-right"></i> فهرست مشتریان</a>
+      </div>
+      <section class="dash-panel p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="cell-person"><div class="cl-av cl-av-lg av-1"><%= name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('') %></div><div><strong class="cell-title"><%= name %></strong><div class="cell-sub"><%= client.category?.title || client.company || 'بدون دسته' %></div></div></div>
+          <div class="d-flex flex-wrap gap-2">
+          <% if(client.isActive && access('projects')==='edit'){ %><a class="btn-sol-sm" href="/sw-admin/projects?client=<%= id %>"><i class="bi bi-plus-lg"></i> پروژه جدید</a><% } %>
+          <% if(client.isActive && access('invoices')==='edit'){ %><a class="btn-ghost-sm" href="/sw-admin/invoices?client=<%= id %>"><i class="bi bi-receipt"></i> صدور فاکتور</a><% } %>
+          </div>
+        </div>
+        <div class="view-info-grid crm-profile-info mt-3">
+          <div class="view-info-box"><span class="view-info-lbl">شماره تماس</span><% if(client.phone){ %><a class="view-info-val" dir="ltr" href="tel:<%= client.phone %>"><%= client.phone %></a><% }else{ %>—<% } %></div>
+          <div class="view-info-box"><span class="view-info-lbl">ایمیل</span><% if(client.email){ %><a class="view-info-val" dir="ltr" href="mailto:<%= client.email %>" style="overflow-wrap:anywhere"><%= client.email %></a><% }else{ %>—<% } %></div>
+          <div class="view-info-box"><span class="view-info-lbl">شروع همکاری</span><strong><%= date(client.createdAt) %></strong></div>
+          <div class="view-info-box"><span class="view-info-lbl">نشانی</span><span style="overflow-wrap:anywhere"><%= client.address||'—' %></span></div>
+        </div>
+        <% if(client.notes){ %><div class="mt-3"><strong>یادداشت مشتری</strong><p class="mt-2 mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere"><%= client.notes %></p></div><% } %>
+      </section>
+      <div class="sw-g c4 workflow-metrics mb-3">
+        <% for(const [section,caption,icon] of [[prospects,'پرونده مذاکره','bi-person-lines-fill'],[projects,'پروژه','bi-kanban'],[tickets,'درخواست و تیکت','bi-chat-dots'],[invoices,'فاکتور','bi-receipt']]) { if(!section)continue; %>
+          <article class="pstat workflow-stat"><div class="pstat-icon"><i class="bi <%= icon %>"></i></div><div><div class="pstat-val text-grad"><%= fa(section.count) %></div><div class="pstat-lbl"><%= caption %></div></div></article>
+        <% } %>
+      </div>
+      <div class="row g-3">
+        <% const blocks=[
+          [prospects,'مذاکرات و CRM','bi-person-lines-fill',p=>'/sw-admin/prospects/'+p._id,p=>p.firstName+' '+p.lastName,p=>p.need||'پرونده مذاکره',p=>p.stage,null],
+          [projects,'پروژه ها','bi-kanban',p=>'/sw-admin/projects?customer='+id+'#'+p._id,p=>p.title,p=>fa(p.progress)+'٪ پیشرفت · مهلت '+date(p.deadline),p=>states[p.status]||p.status,'/sw-admin/projects?customer='+id],
+          [tickets,'درخواست ها و پشتیبانی','bi-chat-dots',p=>'/sw-admin/tickets#'+p._id,p=>p.subject,p=>p.ticketNo,p=>states[p.status]||p.status,null],
+          [invoices,'فاکتورها','bi-receipt',p=>'/sw-admin/invoices#'+p._id,p=>'فاکتور '+(p.invoiceNumber||''),p=>fa(p.total)+' تومان',p=>states[p.status]||p.status,null]
+        ]; for(const [section,title,icon,href,label,sub,status,all] of blocks){ if(!section)continue; %>
+          <div class="col-12 col-xl-6"><section class="dash-panel p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h2 class="panel-title"><i class="bi <%= icon %>"></i> <%= title %> <small class="cell-sub">(<%= fa(section.count) %>)</small></h2><% if(all){ %><a class="btn-ghost-sm" href="<%= all %>">همه پروژه ها</a><% } %></div>
+            <% if(!section.rows.length){ %><div class="sw-empty">هنوز موردی ثبت نشده است.</div><% } %>
+            <% section.rows.forEach(row=>{ %><a class="crm-record d-flex align-items-center justify-content-between gap-2 py-3 border-top text-decoration-none" href="<%= href(row) %>"><div style="min-width:0;overflow-wrap:anywhere"><strong class="cell-title"><%= label(row) %></strong><div class="cell-sub"><%= sub(row) %></div></div><span class="badge-status <%= ['done','paid','توافق شد'].includes(row.status || row.stage)?'badge-done':['hold','cancelled','closed','عدم همکاری'].includes(row.status || row.stage)?'badge-hold':'badge-inprog' %>"><%= status(row) %></span><i class="bi bi-chevron-left" aria-hidden="true"></i></a><% }) %>
+            <% if(section.count>section.rows.length){ %><small class="cell-sub">۲۵ مورد آخر نمایش داده شده است.</small><% } %>
+          </section></div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('partials/_scripts') %>

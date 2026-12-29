@@ -2,6 +2,7 @@
     ورودی‌ها از server.js: projects, clients, serviceCategories
     روت‌ها: POST /sw-admin/projects/add · /:id/update · /:id/delete · /:id/status (JSON، برای درگ‌اند‌دراپ) · GET /export %>
 <%
+  const crm=locals.crmEntry || null, customerFilter=locals.customer || '';
   const safeProjects   = Array.isArray(projects) ? projects : [];
   const safeClients    = typeof clients !== 'undefined' && Array.isArray(clients) ? clients : [];
   const safeCategories = typeof serviceCategories !== 'undefined' && Array.isArray(serviceCategories) ? serviceCategories : [];
@@ -56,6 +57,8 @@
   const payload = (p) => JSON.stringify({
     id: p._id || '', title: p.title || '', client: clientId(p), clientName: clientName(p),
     category: categoryId(p), categoryTitle: categoryName(p), status: p.status || 'active',
+    sourceProspect: locals.access?.('prospects') ? String(p.sourceProspect || '') : '',
+    linkedCRM: Boolean(p.sourceProspect),
     progress: progressOf(p), startDate: jalaliInput(p.startDate), deadline: jalaliInput(p.deadline),
     tech: techArray(p), description: p.description || ''
   });
@@ -99,6 +102,7 @@
         </div>
       </div>
 
+      <% if(customerFilter){ %><div class="dash-panel p-2 mb-3 d-flex justify-content-between align-items-center gap-2"><span><i class="bi bi-person-check"></i> نمایش پروژه های مشتری انتخاب شده</span><a class="btn-ghost-sm" href="/sw-admin/projects">همه پروژه ها</a></div><% } %>
       <!-- Stats -->
       <div class="sw-g c4 fade-up fade-up-2">
         <div class="pstat"><div class="pstat-icon"><i class="bi bi-kanban-fill"></i></div><div><div class="pstat-val text-grad" data-stat="active"><%= fa(counts.active) %></div><div class="pstat-lbl">پروژه فعال</div></div></div>
@@ -238,6 +242,8 @@
     </div>
 
     <form action="/sw-admin/projects/add" method="POST" id="projectForm" data-validate novalidate>
+      <input type="hidden" id="projectOriginId" name="sourceProspect" value="">
+      <div class="dash-panel p-2 mb-3" id="projectOrigin" hidden><i class="bi bi-person-lines-fill"></i> <span></span></div>
 
       <div class="sw-field">
         <label class="sol-label" for="projectTitleInput">نام پروژه</label>
@@ -333,7 +339,8 @@
     </div>
 
     <div class="view-info-grid">
-      <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-person"></i> مشتری</span><span class="view-info-val" id="projectViewClient">—</span></div>
+      <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-person"></i> مشتری</span><% if (locals.access?.("clients")) { %><a class="view-info-val" id="projectViewClient">—</a><% } else { %><span class="view-info-val" id="projectViewClient">—</span><% } %></div>
+      <% if(locals.access?.("prospects")){ %><div class="view-info-box" id="projectViewCRMBox" hidden><span class="view-info-lbl"><i class="bi bi-person-lines-fill"></i> CRM</span><a id="projectViewCRM" class="view-info-val">پرونده مذاکره</a></div><% } %>
       <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-folder"></i> نوع پروژه</span><span class="view-info-val" id="projectViewCategory">—</span></div>
       <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-calendar-event"></i> تاریخ شروع</span><span class="view-info-val" id="projectViewStart">—</span></div>
       <div class="view-info-box"><span class="view-info-lbl"><i class="bi bi-calendar-x"></i> مهلت تحویل</span><span class="view-info-val" id="projectViewDeadline">—</span></div>
@@ -634,8 +641,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  var crmEntry = <%- JSON.stringify(crm ? {id:String(crm._id), client:String(crm.client), name:crm.firstName+' '+crm.lastName, need:crm.need||''} : null).replace(/</g,'\\u003c') %>;
+  var originId = $('#projectOriginId'), originBox = $('#projectOrigin');
+  var originClient = '';
+  function originFeedback(text) { originBox.hidden = !text; originBox.querySelector('span').textContent = text || ''; }
   function setMode(mode, data) {
-    data = data || {}; clearErrors();
+    data = data || {}; clearErrors(); originId.value = ''; originClient = ''; originFeedback('');
     form.querySelectorAll('option[data-current-only]').forEach(function (option) { option.remove(); });
     if (mode === 'edit') {
       modalTitle.textContent = 'ویرایش پروژه';
@@ -647,6 +658,7 @@ document.addEventListener('DOMContentLoaded', function () {
       fProg.value = data.progress != null ? data.progress : 0;
       fStatus.value = data.status || 'active';
       selectCurrent(fClient, data.client, data.clientName);
+      if(data.linkedCRM){ originClient=data.client; originFeedback('این پروژه به CRM متصل است. با تغییر مشتری، اتصال مذاکره فعلی حذف می شود.'); }
       selectCurrent(fCategory, data.category, data.categoryTitle);
       resetTech();
       (data.tech || []).forEach(function (t) { ensureTech(t, true); });
@@ -660,8 +672,19 @@ document.addEventListener('DOMContentLoaded', function () {
     syncProgress();
   }
 
-  $('#newProjectBtn').addEventListener('click', function () { setMode('create'); var id = new URLSearchParams(location.search).get('client'); if (id) fClient.value = id; });
-  if (new URLSearchParams(location.search).has('client') && $('#newProjectBtn')) setTimeout(function(){ $('#newProjectBtn').click(); }, 0);
+  $('#newProjectBtn').addEventListener('click', function () {
+    setMode('create'); var id = new URLSearchParams(location.search).get('client') || <%- JSON.stringify(customerFilter) %>;
+    if (id) fClient.value = id;
+    if (crmEntry && fClient.value === crmEntry.client) {
+      originId.value=crmEntry.id; originClient=crmEntry.client;
+      fTitle.value=crmEntry.need; originFeedback('ثبت از پرونده مذاکره '+crmEntry.name);
+    }
+  });
+  fClient.addEventListener('change',function(){
+    if (originId.value && fClient.value !== originClient){originId.value='';originFeedback('مشتری تغییر کرد؛ این پروژه دیگر به پرونده مذاکره قبلی متصل نیست.');}
+    else if (crmEntry && form.action.endsWith('/add') && fClient.value === crmEntry.client){originId.value=crmEntry.id;originClient=crmEntry.client;originFeedback('ثبت از پرونده مذاکره '+crmEntry.name);}
+  });
+  if (!<%= Boolean(locals.readOnly) %> && new URLSearchParams(location.search).has('client') && $('#newProjectBtn')) setTimeout(function(){ $('#newProjectBtn').click(); }, 0);
 
   function dataOf(btn) {
     var holder = btn.closest('[data-project]');
@@ -721,7 +744,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function fillView(data) {
     current = data;
     $('#projectViewTitle').textContent = data.title || 'جزئیات پروژه';
-    $('#projectViewClient').textContent = data.clientName || 'بدون مشتری';
+    var clientLink=$('#projectViewClient');clientLink.textContent=data.clientName||'بدون مشتری';
+    if(clientLink.tagName==='A'){ if(data.client)clientLink.href='/sw-admin/clients/'+encodeURIComponent(data.client);else clientLink.removeAttribute('href'); }
+    var crmBox=$('#projectViewCRMBox');if(crmBox){crmBox.hidden=!data.sourceProspect;if(data.sourceProspect)$('#projectViewCRM').href='/sw-admin/prospects/'+encodeURIComponent(data.sourceProspect); }
     $('#projectViewCategory').textContent = data.categoryTitle || 'بدون نوع';
     $('#projectViewStart').textContent = data.startDate ? fa(data.startDate) : 'ثبت‌نشده';
     $('#projectViewDeadline').textContent = data.deadline ? fa(data.deadline) : 'ثبت‌نشده';

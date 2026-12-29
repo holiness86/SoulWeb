@@ -1,0 +1,15 @@
+/* CRM dossier: use the existing admin tokens and compact phone layout. */
+body.sw-ios .crm-customer-page .crm-profile-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+body.sw-ios .crm-customer-page .crm-profile-info .view-info-box{min-width:0;overflow-wrap:anywhere}
+.crm-customer-page .crm-record{color:var(--color-text);transition:background-color .18s ease;min-height:56px}
+.crm-customer-page .crm-record:hover,.crm-customer-page .crm-record:focus-visible{background:var(--soft-surface,rgba(100,130,170,.08))}
+.crm-customer-page .crm-record>i{flex-shrink:0;color:var(--accent)}
+.crm-customer-page .crm-record .badge-status{margin-inline-start:auto;flex-shrink:0}
+@media(max-width:1199.98px){body.sw-ios .crm-customer-page .crm-profile-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){
+ body.sw-ios .crm-customer-page .crm-profile-info .view-info-box{padding:.65rem;min-height:66px}
+ body.sw-ios .crm-customer-page .crm-profile-info .view-info-val{font-size:.85rem}
+ .crm-customer-page .page-header{gap:.65rem}
+ body.sw-ios .crm-customer-page .workflow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.crm-customer-page .crm-record{transition:none}}

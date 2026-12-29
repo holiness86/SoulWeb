@@ -13,6 +13,8 @@ const prospect = new mongoose.Schema({
   lastName: { type: String, required: true, maxlength: 100 },
   phone: { type: String, required: true, match: /^\+?\d{7,15}$/ },
   company: { type: String, maxlength: 150 },
+  email: { type: String, maxlength: 254, lowercase: true, trim: true, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
+  sourceTicket: { type: mongoose.Schema.Types.ObjectId, ref: 'Ticket' },
   need: { type: String, maxlength: 300 },
   stage: { type: String, enum: stages, required: true },
   nextFollowUp: { type: String, match: /^\d{4}-\d{2}-\d{2}$/ },

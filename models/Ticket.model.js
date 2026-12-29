@@ -39,6 +39,7 @@ const ticketSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Client'   // nullable — ممکن است تماس‌گیرنده جدید باشد
   },
+  prospect: { type: mongoose.Schema.Types.ObjectId, ref: 'Prospect' },
   requesterName:  { type: String, required: true, trim: true },
   requesterEmail: { type: String, required: true, lowercase: true, trim: true },
   requesterPhone: { type: String, trim: true },

@@ -149,5 +149,6 @@ test('team migration, access control, member forms and public rendering', { skip
   editorCookie = await login(editor.email)
   assert.equal((await request(file, editorCookie)).status, 200)
   assert.equal((await request(file, editorCookie, data)).status, 403)
-  assert.equal((await request('/sw-admin/settings', editorCookie)).status, 403)
+  assert.equal((await request('/sw-admin/settings', editorCookie)).status, 200)
+  assert.equal((await request('/sw-admin/settings?tab=general', editorCookie)).status, 403)
 })

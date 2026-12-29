@@ -103,7 +103,14 @@ test('team migration, access control, member forms and public rendering', { skip
   assert.equal((await request('/sw-admin/', limited)).headers.get('location'), '/sw-admin/tasks')
   assert.equal((await request('/sw-admin/tasks', limited)).status, 200)
   assert.equal((await request('/sw-admin/tasks', limited, {})).status, 403)
-  assert.equal((await request('/sw-admin/settings', limited)).status, 403)
+  assert.equal((await request('/sw-admin/settings', limited)).status, 200)
+  assert.equal((await request('/sw-admin/settings?tab=general', limited)).status, 403)
+  assert.equal((await request('/sw-admin/settings', limited, {siteName:'Not allowed'})).status, 403)
+  const newPassword=randomUUID()
+  const passwordChange=await request('/sw-admin/settings/password',limited,{currentPassword:password,newPassword})
+  assert.equal(passwordChange.status,200)
+  const passwordCheck=await request('/sw-admin/login','',{email:'limited@example.test',password:newPassword})
+  assert.equal(passwordCheck.status,302)
   assert.equal((await request(base + '/new', limited)).status, 200)
 
   const leads = '/sw-admin/prospects'

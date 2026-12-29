@@ -68,8 +68,8 @@ test('production entry point, public pages, admin navigation and writes', { time
   await request('/contact', {}, 400)
   const contact = { name:'Someone', email, phone:'09123456789', message:'Consultation' }
   await request('/contact', contact, 303, { accept: 'text/html' })
-  assert.match(await checkPage('/contact'), /با موفقیت/)
-  assert.doesNotMatch(await checkPage('/contact'), /با موفقیت/)
+  assert.match(await checkPage('/contact'), /پیام دریافت شد/)
+  assert.doesNotMatch(await checkPage('/contact'), /پیام دریافت شد/)
   assert.equal(await Ticket.countDocuments(), 1)
   assert.equal((await request('/sw-admin/', null, 302)).headers.get('location'), '/sw-admin/login')
   await request('/sw-admin/login', { email, password:'wrong' }, 401)

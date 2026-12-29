@@ -120,12 +120,12 @@ test('public pages replace only their hero and retain fallback and legacy about 
 test('settings renders old records, multiple banners and escaped names', async () => {
   const template = path.join(root, 'views/admin/Settings.ejs');
   const themeColor = require('../public/sw-admin/manifest.json').theme_color;
-  const empty = await ejs.renderFile(template, { setting: {}, themeColor, lightThemeColor: '#fff' });
+  const empty = await ejs.renderFile(template, { setting: {}, settingsTab: 'site', themeColor, lightThemeColor: '#fff' });
   assert.match(empty, /هنوز بنری اضافه نشده/);
-  assert.match(empty, /data-tab="site"/);
+  assert.match(empty, /id="tab-site"/);
   assert.match(empty, /enctype="multipart\/form-data"/);
   const setting = new Setting({ banners: [{ url: '/uploads/banners/a.png', name: '<script>alert(1)</script>' }, { url: '/uploads/banners/b.png' }] });
-  const html = await ejs.renderFile(template, { setting, themeColor, lightThemeColor: '#fff' });
+  const html = await ejs.renderFile(template, { setting, settingsTab: 'site', themeColor, lightThemeColor: '#fff' });
   assert.match(html, /&lt;script&gt;alert/);
   assert.equal((html.match(/aria-label="حذف بنر /g) || []).length, 2);
   for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);

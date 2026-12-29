@@ -62,7 +62,7 @@
 
   <nav class="sidebar-nav">
     <% nav.forEach(function(group){
-      const items = group.items.filter(item => !locals.access || (item.page === 'accounts' ? locals.manageAccounts : item.page === 'teamnew' ? access('team') === 'edit' : access(item.accessPage || item.page)))
+      const items = group.items.filter(item => !locals.access || (item.page === 'accounts' ? locals.manageAccounts : item.page === 'settings' ? true : item.page === 'teamnew' ? access('team') === 'edit' : access(item.accessPage || item.page)))
       if (!items.length) return; %>
       <span class="nav-label"><%= group.label %></span>
       <% items.forEach(function(item){ %>
@@ -88,7 +88,6 @@
       </button>
 
       <div class="user-dropdown-menu" id="userDropdownMenu" role="menu">
-        <% if (locals.access?.("settings")) { %>
         <a href="/sw-admin/settings?tab=profile" class="user-dropdown-item" role="menuitem">
           <span class="user-dropdown-item-icon"><i class="bi bi-person-circle"></i></span>
           <span class="user-dropdown-item-text">مشاهده نمایه</span>
@@ -101,8 +100,8 @@
 
         <div class="user-dropdown-divider" role="separator"></div>
 
-        <% } %>
-        <% if (!locals.access?.("settings")) { %>
+
+        <% if (active !== "settings" && !locals.access?.("settings")) { %>
         <button type="button" class="user-dropdown-item" role="menuitem" id="panelPush" hidden>روشن کردن اعلان‌ها</button>
         <% } %>
         <button type="button" class="user-dropdown-item sw-sidebar-install" data-install hidden aria-label="نصب پنل سل وب"><span class="user-dropdown-item-icon"><i class="bi bi-download" aria-hidden="true"></i></span><span class="user-dropdown-item-text">نصب برنامه پنل</span></button>

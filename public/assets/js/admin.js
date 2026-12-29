@@ -771,7 +771,7 @@
   function responseNotice(header) { if (header) showResult(JSON.parse(decodeURIComponent(header))); }
   async function mutation(url, options) {
     var response = await fetch(url, options);
-    if (response.redirected) throw Error('برای ادامه دوباره وارد شوید.');
+    if (response.redirected || response.status === 401) throw Error('نشست شما پایان یافته است. دوباره وارد شوید.');
     if (response.ok) responseNotice(response.headers.get('X-SW-Notice'));
     return response;
   }

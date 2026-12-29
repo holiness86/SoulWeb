@@ -67,9 +67,10 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       deadline,
       techStack,
       description
-    } = req.body
+    } = req.body || {}
 
-    if (!title || !String(title).trim() || !client || !category) {
+    if (typeof title !== 'string' || !title.trim() || typeof client !== 'string' || !client || typeof category !== 'string' || !category ||
+        [description, startDate, deadline].some(value => value != null && typeof value !== 'string')) {
       return res.status(400).send('نام پروژه را بنویسید و مشتری و نوع پروژه را انتخاب کنید')
     }
 
@@ -134,7 +135,7 @@ app.post('/sw-admin/projects/:id/delete' , requireAdminAuth , async (req, res) =
 
 app.post('/sw-admin/projects/:id/status', requireAdminAuth, async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status } = req.body || {};
     const allowed = ['active', 'review', 'done', 'hold', 'cancelled'];
 
     if (!allowed.includes(status)) {
@@ -168,9 +169,10 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
       techStack,
       description,
       progress          // ← اضافه شد
-    } = req.body
+    } = req.body || {}
 
-    if (!title || !String(title).trim() || !client || !category) {
+    if (typeof title !== 'string' || !title.trim() || typeof client !== 'string' || !client || typeof category !== 'string' || !category ||
+        [description, startDate, deadline].some(value => value != null && typeof value !== 'string')) {
       return res.status(400).send('نام پروژه را بنویسید و مشتری و نوع پروژه را انتخاب کنید')
     }
 

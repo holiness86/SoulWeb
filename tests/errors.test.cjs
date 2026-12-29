@@ -16,6 +16,6 @@ test('central error page hides internal details', async t => {
   const html = await response.text()
   assert.equal(log.mock.callCount(), 1)
   assert.equal(response.status, 500)
-  assert.match(html, /خطایی در سرور رخ داد/)
+  assert.match(html, /خطایی رخ داد/)
   assert.doesNotMatch(html, /private-detail/)
 })

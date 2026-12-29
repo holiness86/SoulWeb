@@ -8,14 +8,24 @@ const accessPages = {
   reviews: 'نظرات', team: 'اعضای تیم', settings: 'تنظیمات'
 }
 
+const personalTabs = new Set(['account', 'profile', 'appearance', 'notifications', 'security'])
+
+function wantsJson(req) {
+  return req.originalUrl.split('?')[0].toLowerCase().startsWith('/sw-admin/api/') ||
+    /application\/json/i.test(req.get('Accept') || '') || req.is('json') || req.xhr
+}
+function loginRequired(req, res) {
+  return wantsJson(req)
+    ? res.status(401).json({ success: false, message: 'نشست شما پایان یافته است. دوباره وارد شوید.' })
+    : res.redirect('/sw-admin/login')
+}
+
 async function requireAdminAuth(req, res, next) {
-  if (!req.session || !req.session.user) {
-    return res.redirect('/sw-admin/login');
-  }
+  if (!req.session || !req.session.user) return loginRequired(req, res)
   const user = await User.findOne({ _id: req.session.user.id, isActive: true }).select('role permissions accessVersion').lean()
   if (!user || (user.accessVersion || 0) !== (req.session.user.accessVersion || 0)) {
     delete req.session.user
-    return res.redirect('/sw-admin/login')
+    return loginRequired(req, res)
   }
   const owner = user.role === 'admin'
   req.session.user.role = user.role
@@ -33,6 +43,14 @@ async function requireAdminAuth(req, res, next) {
   const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' || path.endsWith('/edit') ||
     /^\/(team\/(new|[^/]+\/edit)|services\/new|portfolio\/form)$/.test(path)
   req.permissionPage = page
+  // Personal account settings do not grant permission to edit website settings.
+  const personal = (path === '/settings' && !write &&
+    (req.query.tab === undefined || personalTabs.has(req.query.tab))) ||
+    (req.method === 'POST' && ['/settings/profile', '/settings/password'].includes(path))
+  if (personal) {
+    res.locals.readOnly = false
+    return adminLocals(req, res, next)
+  }
   if (path === '/api/search' && !write) return next() // Search checks each resource permission.
   if (page === 'notifications' && !write) return next()
   if (section === 'actions') return next() // The receipt identifies the page for undo.
@@ -42,7 +60,7 @@ async function requireAdminAuth(req, res, next) {
       const first = Object.keys(accessPages).find(key => access(key))
       if (first) return res.redirect('/sw-admin/' + first)
     }
-    return res.status(403).send('به این بخش دسترسی ندارید.')
+    return wantsJson(req) ? res.status(403).json({ success: false, message: 'به این بخش دسترسی ندارید.' }) : res.status(403).send('به این بخش دسترسی ندارید.')
   }
   res.locals.readOnly = access(page) === 'view'
   return adminLocals(req, res, next)

@@ -127,7 +127,7 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       title: `تیکت جدید برای ${requester.requesterName}`,
       icon: 'bi-ticket-detailed-fill',
       colorVariant: 'warning'
-    })
+    }).catch(error => console.warn('Ticket activity failed', error.name))
 
     res.redirect('/sw-admin/tickets?success=تیکت ثبت شد#' + ticket._id)
   } catch (err) {

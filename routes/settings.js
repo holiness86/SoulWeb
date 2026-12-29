@@ -16,13 +16,14 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
     const allowed = ['account', 'appearance', 'notifications', 'security', 'general', 'about', 'seo', 'site']
     if (res.locals.manageAccounts) allowed.push('accounts')
     const settingsTab = allowed.includes(tab) ? tab : 'account'
-    const setting = (await Setting.findOne()) || (await Setting.create({}))
+    const cms = ['general', 'about', 'seo', 'site'].includes(settingsTab)
+    const setting = cms ? ((await Setting.findOne()) || new Setting()).toObject() : null
     const me = await User.findById(req.session.user.id).select('name email role').lean()
     if (res.locals.manageAccounts) req.session.accountToken ||= randomUUID()
     const accounts = res.locals.manageAccounts
       ? await User.find().select('name email role permissions isActive').sort({ name: 1, _id: 1 }).lean()
       : []
-    res.render('admin/Settings', { setting: presentSettings(setting.toObject()), me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken, settingsTab })
+    res.render('admin/Settings', { setting: presentSettings(setting || {}), me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken, settingsTab })
   } catch (err) {
     res.status(500).render('500')
   }
@@ -94,9 +95,9 @@ require('./banners')(app, { Setting, uploadStorage, requireAdminAuth })
 
 app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
   try {
-    const { name, email } = req.body
+    const { name, email } = req.body || {}
 
-    if (!name || !name.trim() || !email || !email.trim()) {
+    if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return res.redirect('/sw-admin/settings?tab=account&error=نام و ایمیل را وارد کنید')
     }
 
@@ -106,6 +107,7 @@ app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
     user.name = name.trim()
     user.email = email.trim().toLowerCase()
     await actions.save(req, user)
+    if (res.locals.access('settings') !== 'edit' && req.actionNotice) delete req.actionNotice.undo
 
     // نام و ایمیل داخل session هم به‌روز شود
     req.session.user.name = user.name
@@ -125,7 +127,7 @@ app.post('/sw-admin/settings/profile', requireAdminAuth, async (req, res) => {
 
 app.post('/sw-admin/settings/password', requireAdminAuth, async (req, res) => {
   try {
-    const { currentPassword, newPassword } = req.body
+    const { currentPassword, newPassword } = req.body || {}
 
     if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
       return res.status(400).json({ success: false, message: 'اطلاعات فرم را بررسی کنید' })

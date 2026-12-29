@@ -15,7 +15,7 @@ test('empty collections render useful content and navigation without JavaScript'
   assert.match(html, /<main id="main" tabindex="-1">/);
   assert.match(html, /class="nav-switch"[^>]*aria-controls="siteNav"/);
   assert.match(html, /<nav class="site-nav" id="siteNav"/);
-  assert.match(html, /هنوز نمونه‌کاری منتشر نکرده‌ایم/);
+  assert.match(html, /هنوز پروژه ای منتشر نشده است/);
   assert.match(html, /برای برآورد هزینه/);
   assert.doesNotMatch(html, /id="preloader"|href="#"|\.html["']/);
   for (const match of html.matchAll(/href="#([^"]+)"/g)) {

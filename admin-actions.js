@@ -17,6 +17,18 @@ const labels = { Service: 'خدمت', Project: 'پروژه', Client: 'مشتری
   Package: 'بسته', Review: 'نظر', BlogPost: 'مقاله', Task: 'وظیفه', TeamMember: 'عضو تیم',
   User: 'نمایه', Setting: 'تنظیمات', Media: 'تصویر', Category: 'دسته‌بندی' }
 
+const noticeFields = { Project: 'status', BlogPost: 'status', Portfolio: 'isPublished', Invoice: 'status' }
+async function notifyEntity(Model, doc, before) {
+  const field = noticeFields[Model.modelName]
+  if (!field || !doc) return
+  const previous = before ? (before[field] ?? Model.schema.path(field)?.defaultValue ?? null) : undefined
+  if (before && previous === doc[field]) return
+  try {
+    await require('./push').entity(Model.modelName, doc, previous)
+  } catch (error) {
+    console.warn('Optional entity notification failed', error.name)
+  }
+}
 function guard(doc) {
   return { _id: doc._id, __v: doc.__v ?? null, updatedAt: doc.updatedAt ?? null }
 }
@@ -50,6 +62,7 @@ async function recordChange(req, Model, before, doc) {
     else unset.push(key)
   }
   await remember(req, Model, 'update', doc, previous, unset)
+  await notifyEntity(Model, doc, before)
   if (previous.coverImage) await images.retire(previous.coverImage)
   return doc
 }
@@ -67,6 +80,7 @@ async function save(req, doc) {
   if (doc.isNew) {
     await doc.save()
     await remember(req, Model, 'create', doc)
+    await notifyEntity(Model, doc)
   } else {
     const expected = guard(doc)
     const before = await Model.findOne(expected).lean()
@@ -151,6 +165,14 @@ async function undo(req, res) {
       const update = { $set: { ...previous, updatedAt: new Date() }, $inc: { __v: 1 } }
       if (receipt.unset?.length) update.$unset = Object.fromEntries(receipt.unset.map(key => [key, '']))
       if (!(await collection.updateOne(expected, update)).matchedCount) return conflict()
+      if (noticeFields[receipt.model] && Object.hasOwn(previous, noticeFields[receipt.model])) {
+        try {
+          const Model = mongoose.model(receipt.model)
+          // Version is incremented by the existing undo operation.
+          const doc = await Model.findById(receipt.key).lean()
+          if (doc) await require('./push').entity(receipt.model, doc, null)
+        } catch (error) { console.warn('Optional undo notification failed', error.name) }
+      }
       if (receipt.model === 'User') Object.assign(req.session.user, { ...('name' in previous && { name: previous.name }), ...('email' in previous && { email: previous.email }) })
     }
   } catch (err) {

@@ -549,25 +549,103 @@
     }
   }
 
-  /* ═══════════ اعلان‌های زنده: زنگ هدر + Island + بج سایدبار ═══════════
-     نیاز به GET /sw-admin/api/notifications → { tickets:n, items:[{id,title,body,href,at}] }
-     اگر مسیر 404/401 بدهد، polling خودکار برای همین صفحه متوقف می‌شود. */
+  /* ═══════════ اعلان های زنده و تنظیمات حساب ═══════════ */
   var NF = { url: '/sw-admin/api/notifications', items: [], seen: null, off: false, timer: 0, last: 0, every: 45000 };
+  var noticePages = {
+    projects: ['پروژه ها','bi-kanban'], blog: ['مقالات','bi-journal-text'],
+    portfolio: ['نمونه کارها','bi-collection'], invoices: ['فاکتورها','bi-receipt'],
+    tasks: ['وظایف','bi-list-check'], tickets: ['تیکت ها','bi-ticket-detailed-fill']
+  };
   function relTime(v) {
-    var s = Math.round((Date.now() - new Date(v).getTime()) / 1000); if (!isFinite(s)) return '';
+    var s = Math.max(0, Math.round((Date.now() - new Date(v).getTime()) / 1000)); if (!isFinite(s)) return '';
     if (s < 45) return 'همین حالا'; var m = Math.round(s / 60); if (m < 60) return fa(m) + ' دقیقه پیش';
     var h = Math.round(m / 60); if (h < 24) return fa(h) + ' ساعت پیش'; return fa(Math.round(h / 24)) + ' روز پیش';
   }
+  function noticeButton(label, classes, icon) {
+    var button = el('button', classes); button.type = 'button';
+    if (icon) { var i = el('i', 'bi ' + icon); i.setAttribute('aria-hidden','true'); button.appendChild(i); }
+    button.appendChild(d.createTextNode(label)); return button;
+  }
+  function notificationPreferences(box, onSaved) {
+    var endpoint = '/sw-admin/api/notifications/preferences';
+    var pending = false, status = el('p', 'set-desc', 'در حال دریافت تنظیمات اعلان...');
+    status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
+    box.replaceChildren(status);
+    function request(options) {
+      return fetch(endpoint, { credentials:'same-origin', headers:{ Accept:'application/json' }, ...options })
+        .then(async function(r) { var data = await r.json().catch(function(){return {};}); if (!r.ok) throw Error(data.message || 'تنظیمات اعلان در دسترس نیست.'); return data; });
+    }
+    function render(items) {
+      var rows = [], controls = [], changes = {};
+      var actions = el('div','sw-notif-pref-actions'), save = noticeButton('ذخیره تنظیمات','btn-sol-sm','bi-check-lg');
+      save.disabled = true;
+      var grouped = new Map();
+      items.forEach(function(item) {
+        if (!noticePages[item.page]) return;
+        if (!grouped.has(item.page)) grouped.set(item.page, []);
+        grouped.get(item.page).push(item);
+      });
+      grouped.forEach(function(group, page) {
+        var section = el('section','sw-notif-pref-group'), heading = el('h3','set-title');
+        var icon = el('i','bi ' + noticePages[page][1]); icon.setAttribute('aria-hidden','true');
+        heading.append(icon, d.createTextNode(' ' + noticePages[page][0])); section.appendChild(heading);
+        group.forEach(function(item) {
+          var row = el('label','sw-notif-pref-row'), text = el('span','',item.title), sw = el('span','sw-toggle');
+          var input = el('input'); input.type='checkbox'; input.checked = item.enabled !== false;
+          sw.append(input, el('span','sw-slider')); row.append(text, sw); section.appendChild(row);
+          controls.push(input);
+          input.addEventListener('change', function() {
+            if(input.checked === item.enabled) delete changes[item.key]; else changes[item.key] = input.checked;
+            save.disabled = !Object.keys(changes).length || pending;
+            status.textContent = save.disabled ? '' : 'تغییرات ذخیره نشده اند.';
+          });
+        });
+        rows.push(section);
+      });
+      if (!rows.length) { status.textContent = 'اعلانی متناسب با سطح دسترسی شما وجود ندارد.'; box.replaceChildren(status); return; }
+      actions.append(save,status); status.textContent = '';
+      box.replaceChildren(...rows,actions);
+      save.addEventListener('click',async function() {
+        if (pending || !Object.keys(changes).length) return;
+        pending=true; save.disabled=true; controls.forEach(function(input){input.disabled=true;});
+        box.setAttribute('aria-busy','true'); status.textContent='در حال ذخیره...';
+        try {
+          var data = await request({method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json','X-SW-Notifications':'1'},body:JSON.stringify({preferences:changes})});
+          pending=false; box.removeAttribute('aria-busy'); render(data.preferences || []); status.textContent='تنظیمات اعلان ذخیره شد.';
+          if(onSaved)onSaved();
+        } catch(error) {
+          status.textContent=error.message; pending=false; box.removeAttribute('aria-busy'); controls.forEach(function(input){input.disabled=false;}); save.disabled=false;
+        }
+      });
+    }
+    request().then(function(data){render(data.preferences || []);}).catch(function(error) {
+      status.textContent=error.message;
+      var retry=noticeButton('تلاش دوباره','btn-ghost-sm','bi-arrow-clockwise'); retry.addEventListener('click',function(){notificationPreferences(box,onSaved);}); box.appendChild(retry);
+    });
+  }
+
   function initNotif() {
-    var ico = $('.hdr-btn .bi-bell-fill'), bell = ico && ico.closest('.hdr-btn'); if (!bell || !$('.sidebar')) return;
-    var panel = el('div', 'sw-pop sw-notif'); panel.id = 'swNotif'; bell.parentNode.appendChild(panel);
-    bell.setAttribute('aria-haspopup', 'true'); bell.setAttribute('aria-expanded', 'false');
-    function lastOpen() { return Number(store('sw-notif-open:' + bell.dataset.account)) || 0; }
-    function unseen() { var lo = lastOpen(); return NF.items.filter(function (i) { return new Date(i.at).getTime() > lo; }).length; }
+    var ico = $('.hdr-btn .bi-bell-fill'), bell = ico && ico.closest('.hdr-btn');
+    var settingsBoxes = $$('[data-notification-preferences]');
+    if (!bell || !$('.sidebar')) { settingsBoxes.forEach(function(box){notificationPreferences(box);}); return; }
+    var panel = el('div','sw-pop sw-notif'); panel.id='swNotif'; bell.parentNode.appendChild(panel);
+    bell.setAttribute('aria-haspopup','true'); bell.setAttribute('aria-expanded','false'); bell.setAttribute('aria-controls',panel.id);
+    panel.setAttribute('role','region'); panel.setAttribute('aria-label','مرکز اعلان ها');
+    var account=bell.dataset.account || 'local';
+    var readKey='sw-notif-read:' + account, openKey='sw-notif-open:' + account;
+    var readIds=new Set();
+    try { var stored=JSON.parse(store(readKey) || '[]'); if(Array.isArray(stored))readIds=new Set(stored.map(String)); } catch(_){}
+    var cutoff=Number(store(openKey)) || 0;
+    function unread(item) { return new Date(item.at).getTime() > cutoff && !readIds.has(String(item.id)); }
+    function persistRead() { store(readKey,JSON.stringify(Array.from(readIds).slice(-180))); }
+    function markRead(item) { readIds.add(String(item.id)); persistRead(); dot(); }
+    function unseen() { return NF.items.filter(unread).length; }
     function dot() {
-      var dotEl = $('.hdr-notif-dot', bell), u = NF.seen ? unseen() : 0;
+      var badgeEl=$('.hdr-notif-dot',bell), u=NF.seen ? unseen() : 0;
       if (!NF.seen) return;
-      if (u > 0 && !dotEl) bell.appendChild(el('span', 'hdr-notif-dot')); else if (!u && dotEl) dotEl.remove();
+      if(u && !badgeEl){badgeEl=el('span','hdr-notif-dot');bell.appendChild(badgeEl);}
+      if(badgeEl){badgeEl.hidden=!u;if(u)badgeEl.textContent=fa(u>99?99:u);}
+      bell.setAttribute('aria-label',u ? 'اعلان ها، ' + fa(u) + ' خوانده نشده' : 'اعلان ها');
     }
     function badge(n) {
       var a = $('.nav-item-sol[href$="/tickets"]'); if (!a) return;
@@ -575,54 +653,91 @@
       if (n > 0) { if (!b) { b = el('span', 'nav-badge'); a.appendChild(b); } if (b.textContent !== fa(n)) { b.textContent = fa(n); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } }
       else if (b) b.remove();
     }
+    var head=el('div','hd'), heading=el('span','','اعلان های من'), headActions=el('div','sw-notif-head-actions');
+    var readAll=noticeButton('','btn-icon','bi-check2-all'); readAll.title='علامت گذاری همه به عنوان خوانده شده'; readAll.setAttribute('aria-label',readAll.title);
+    var prefs=noticeButton('','btn-icon','bi-gear'); prefs.title='تنظیم اعلان ها'; prefs.setAttribute('aria-label',prefs.title); prefs.setAttribute('aria-expanded','false');
+    headActions.append(readAll,prefs); head.append(heading,headActions);
+    var controls=el('div','sw-notif-controls'), tabs=el('div','sw-notif-filter'), all=noticeButton('همه','btn-ghost-sm'), unreadBtn=noticeButton('خوانده نشده','btn-ghost-sm');
+    var category=el('select','sol-select'); category.setAttribute('aria-label','فیلتر نوع اعلان');
+    tabs.append(all,unreadBtn); controls.append(tabs,category);
+    var list=el('div','sw-notif-list'); list.setAttribute('aria-live','polite');
+    var boxes=el('div','sw-notif-pop-prefs'); boxes.hidden=true;
+    panel.append(head,controls,list,boxes);
+    var onlyUnread=false, categoryPage='', showPrefs=false, prefsLoaded=false, polling=false;
     function render() {
-      var lo = lastOpen(), head = el('div', 'hd'); head.appendChild(el('span', '', 'اعلان‌های من'));
-      var kids = [head];
-      if (!NF.items.length) { var em = el('div', 'sw-empty'); em.appendChild(el('i', 'bi bi-bell-slash')); em.appendChild(el('div', '', 'اعلان جدیدی ندارید')); kids.push(em); }
-      NF.items.slice(0, 6).forEach(function (i) {
-        var a = el('a', 'sw-ni' + (new Date(i.at).getTime() > lo ? ' new' : '')), ic = el('span', 'ico'), tx = el('span', 'tx'), b = el('b', '', i.title || 'اعلان'), s = el('small', '', relTime(i.at));
-        ic.appendChild(el('i', 'bi ' + ({tasks:'bi-list-check', invoices:'bi-receipt', tickets:'bi-ticket-detailed-fill'}[i.page] || 'bi-bell'))); tx.appendChild(b); tx.appendChild(el('small', '', i.body)); tx.appendChild(s); a.href = i.href || '/sw-admin/tickets'; a.appendChild(ic); a.appendChild(tx); kids.push(a);
+      var total=unseen(); heading.textContent='اعلان های من' + (total ? ' · ' + fa(total) : '');
+      readAll.disabled=!total;
+      all.setAttribute('aria-pressed',String(!onlyUnread)); unreadBtn.setAttribute('aria-pressed',String(onlyUnread));
+      unreadBtn.textContent='خوانده نشده' + (total ? ' (' + fa(total) + ')' : '');
+      var pages=Array.from(new Set(NF.items.map(function(item){return item.page;})));
+      var selected=categoryPage, options=[new Option('همه بخش ها','')];
+      pages.forEach(function(page){if(noticePages[page])options.push(new Option(noticePages[page][0],page));});
+      category.replaceChildren(...options); category.value=pages.includes(selected)?selected:''; categoryPage=category.value;
+      var items=NF.items.filter(function(i){return (!onlyUnread || unread(i)) && (!categoryPage || categoryPage===i.page);});
+      var kids=[];
+      if(!items.length) {var em=el('div','sw-empty');em.append(el('i','bi bi-bell-slash'),el('div','',NF.seen ? 'اعلانی در این بخش ندارید' : 'در حال دریافت اعلان ها...'));kids.push(em);}
+      items.forEach(function(i){
+        var a=el('a','sw-ni'+(unread(i)?' new':'')), ic=el('span','ico'), tx=el('span','tx'), itemPage=noticePages[i.page]||['اعلان','bi-bell'];
+        ic.appendChild(el('i','bi '+itemPage[1]));
+        tx.append(el('b','',i.title||'اعلان'),el('small','sw-notif-desc',i.body),el('small','sw-notif-meta',itemPage[0]+' · '+relTime(i.at)));
+        a.href=typeof i.href==='string' && i.href.startsWith('/sw-admin/') && !i.href.startsWith('//') ? i.href : '/sw-admin/';
+        a.append(ic,tx);a.addEventListener('click',function(){markRead(i);});kids.push(a);
       });
-      panel.replaceChildren.apply(panel, kids);
+      list.replaceChildren(...kids);
     }
+    all.addEventListener('click',function(){onlyUnread=false;render();});
+    unreadBtn.addEventListener('click',function(){onlyUnread=true;render();});
+    category.addEventListener('change',function(){categoryPage=category.value;render();});
+    readAll.addEventListener('click',function(){
+      NF.items.forEach(function(item){readIds.add(String(item.id));});persistRead();
+      cutoff=Date.now();store(openKey,String(cutoff));dot();render();
+    });
+    prefs.addEventListener('click',function(){
+      showPrefs=!showPrefs; prefs.setAttribute('aria-expanded',String(showPrefs)); boxes.hidden=!showPrefs;controls.hidden=showPrefs;list.hidden=showPrefs;
+      if(showPrefs && !prefsLoaded){prefsLoaded=true;notificationPreferences(boxes,poll);}
+    });
     function setOpen(o) {
-      if (o) { render(); panel.setAttribute('data-open', ''); store('sw-notif-open:' + bell.dataset.account, String(Date.now())); setTimeout(dot, 400); }
+      if(o){render();panel.setAttribute('data-open','');if(!NF.seen || Date.now()-NF.last>15000)poll();}
       else panel.removeAttribute('data-open');
-      bell.setAttribute('aria-expanded', String(o));
+      bell.setAttribute('aria-expanded',String(o));
     }
-    bell.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!panel.hasAttribute('data-open')); });
-    d.addEventListener('click', function (e) { if (!panel.contains(e.target)) setOpen(false); });
-    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.hasAttribute('data-open')) { setOpen(false); bell.focus(); } });
-
+    bell.addEventListener('click',function(e){ e.stopPropagation(); setOpen(!panel.hasAttribute('data-open'));});
+    d.addEventListener('click',function(e){ if(!panel.contains(e.target) && !bell.contains(e.target))setOpen(false); });
+    d.addEventListener('keydown',function(e){if(e.key==='Escape' && panel.hasAttribute('data-open')){setOpen(false);bell.focus();}});
+    settingsBoxes.forEach(function(box){notificationPreferences(box,poll);});
     function apply(j) {
-      if (!j) return;
-      var items = (j.items || []).slice(), ids = items.map(function (i) { return String(i.id); });
-      if (NF.seen) {
-        var fresh = items.filter(function (i) { return NF.seen.indexOf(String(i.id)) < 0; });
-        if (fresh.length && store('sw-notify') !== 'off') {
-          var f = fresh[0];
-          island(fresh.length === 1 ? (f.title || 'اعلان جدید') : fa(fresh.length) + ' اعلان جدید', {
-            type: 'info', icon: 'bell-fill', detail: fresh.length === 1 ? (f.body || '') : (f.title || ''), ms: 7000,
-            actions: [{ label: 'مشاهده', href: f.href || '/sw-admin/tickets', primary: true }, { label: 'بعداً', ghost: true }]
+      if(!j)return;
+      var items=(j.items||[]).slice(), ids=items.map(function(i){return String(i.id);});
+      if(NF.seen) {
+        var fresh=items.filter(function(i){return NF.seen.indexOf(String(i.id))<0 && unread(i);});
+        if(fresh.length && store('sw-notify')!=='off') {
+          var f=fresh[0];
+          island(fresh.length===1 ? (f.title||'اعلان جدید') : fa(fresh.length)+' اعلان جدید',{
+            type:'info',icon:'bell-fill',detail:fresh.length===1 ? (f.body||'') : (f.title||''),ms:7000,
+            actions:[{label:'مشاهده',href:f.href||'/sw-admin/',primary:true},{label:'بعدا',ghost:true}]
           });
-          if (!reduce) { bell.classList.remove('ring'); void bell.offsetWidth; bell.classList.add('ring'); }
+          if(!reduce){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');}
         }
       }
-      NF.seen = ids; NF.items = items;
-      badge(Number(j.tickets != null ? j.tickets : items.length) || 0); dot();
-      if (panel.hasAttribute('data-open')) render();
+      NF.seen=ids;NF.items=items;badge(Number(j.tickets)||0);dot();
+      if(panel.hasAttribute('data-open'))render();
     }
-    function schedule() { clearTimeout(NF.timer); if (!NF.off) NF.timer = setTimeout(poll, NF.every); }
-    function poll() {
-      if (NF.off) return;
-      if (d.hidden) return schedule();
-      NF.last = Date.now();
-      fetch(NF.url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-        .then(function (r) { if (r.status === 401 || r.status === 404) { NF.off = true; return null; } return r.ok ? r.json() : null; })
-        .then(apply).catch(function () {}).then(schedule);
+    function schedule(){clearTimeout(NF.timer);if(!NF.off)NF.timer=setTimeout(poll,NF.every);}
+    function poll(){
+      if(NF.off || polling)return;
+      if(d.hidden)return schedule();
+      polling=true;NF.last=Date.now();
+      fetch(NF.url,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){
+        if([401,403,404].includes(r.status) || r.redirected){NF.off=true;return null;}
+        if(!r.ok)throw Error('اعلان ها دریافت نشد.');
+        return r.json();
+      }).then(apply).catch(function(){
+        if(!NF.seen && panel.hasAttribute('data-open'))list.replaceChildren(el('div','sw-empty','اعلان ها در دسترس نیستند. دوباره تلاش کنید.'));
+      }).finally(function(){polling=false;schedule();});
     }
-    d.addEventListener('visibilitychange', function () { if (!d.hidden && !NF.off && Date.now() - NF.last > 30000) poll(); });
-    setTimeout(poll, 1500);
+    d.addEventListener('visibilitychange',function(){if(!d.hidden && !NF.off && Date.now()-NF.last>30000)poll();});
+    // Do not overwrite an open preference form while notifications are refreshed.
+    setTimeout(poll,1500);
   }
 
   /* ═══════════ اتصال اینترنت ═══════════ */

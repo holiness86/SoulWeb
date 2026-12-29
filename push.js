@@ -48,6 +48,35 @@ function parseSubscription(input) {
 }
 
 function install(app) {
+  // Account preferences are personal, not site-wide settings. Revalidate the
+  // session on every read/write even for members without Settings page access.
+  app.get('/sw-admin/api/notifications/preferences', async (req, res) => {
+    try {
+      const user = await preferenceUser(req)
+      if (!user) return res.sendStatus(403)
+      res.set('Cache-Control', 'no-store').json(preferenceView(user))
+    } catch (error) { warn(error); res.status(503).json({ message: 'تنظیمات اعلان در دسترس نیست.' }) }
+  })
+  app.post('/sw-admin/api/notifications/preferences', async (req, res) => {
+    if (!req.is('application/json') || req.get('X-SW-Notifications') !== '1' ||
+        (req.get('Sec-Fetch-Site') && req.get('Sec-Fetch-Site') !== 'same-origin')) return res.sendStatus(403)
+    try {
+      const user = await preferenceUser(req)
+      if (!user) return res.sendStatus(403)
+      const input = req.body?.preferences
+      const fields = preferenceUpdate(user, input)
+      if (!fields) return res.status(400).json({ message: 'تنظیمات اعلان معتبر نیست.' })
+      if (Object.keys(fields).length) {
+        const result = await User.updateOne({ _id: user._id, isActive: true,
+          accessVersion: user.accessVersion == null ? { $in: [null, 0] } : user.accessVersion },
+          { $set: fields })
+        if (!result.matchedCount) return res.sendStatus(403)
+      }
+      const updated = await preferenceUser(req)
+      if (!updated) return res.sendStatus(403)
+      res.set('Cache-Control', 'no-store').json(preferenceView(updated))
+    } catch (error) { warn(error); res.status(503).json({ message: 'تنظیمات اعلان ذخیره نشد.' }) }
+  })
   app.get('/sw-admin/api/push/key', async (req, res) => {
     if (!await hasAccess(req.session.user?.id, req.session.user?.accessVersion)) return res.sendStatus(403)
     res.set('Cache-Control', 'no-store').json({ publicKey: (await keys()).publicKey })
@@ -84,7 +113,7 @@ function install(app) {
 // prevents duplicate reminders after a restart or on multiple app instances.
 const schema = new mongoose.Schema({
   _id: String, user: mongoose.Schema.Types.ObjectId, page: String,
-  entity: mongoose.Schema.Types.ObjectId, title: String, body: String,
+  entity: mongoose.Schema.Types.ObjectId, title: String, body: String, kind: String,
   deadline: Date, pending: Boolean, retryAt: Date, attempts: Number,
   expires: { type: Date, expires: 0 }
 }, { timestamps: true })
@@ -94,7 +123,61 @@ const Notice = mongoose.model('AdminNotice', schema)
 const Task = require('./models/task.model')
 const Ticket = require('./models/Ticket.model')
 const Invoice = require('./models/invoice.model')
-const models = { tasks: Task, invoices: Invoice, tickets: Ticket }
+const models = { tasks: Task, invoices: Invoice, tickets: Ticket,
+  projects: require('./models/project.model'), blog: require('./models/blogPost.model'),
+  portfolio: require('./models/portfolio.model') }
+const kinds = Object.freeze({
+  projectsCreated: { page: 'projects', title: 'پروژه جدید' },
+  projectsStatus: { page: 'projects', title: 'تغییر وضعیت پروژه' },
+  blogCreated: { page: 'blog', title: 'مقاله جدید' },
+  blogStatus: { page: 'blog', title: 'تغییر وضعیت مقاله' },
+  portfolioCreated: { page: 'portfolio', title: 'نمونه کار جدید' },
+  portfolioStatus: { page: 'portfolio', title: 'تغییر وضعیت نمونه کار' },
+  invoicesCreated: { page: 'invoices', title: 'فاکتور جدید' },
+  invoicesStatus: { page: 'invoices', title: 'تغییر وضعیت فاکتور' },
+  tasksCreated: { page: 'tasks', title: 'وظیفه جدید' },
+  tasksDue: { page: 'tasks', title: 'یادآوری مهلت وظیفه' },
+  ticketsCreated: { page: 'tickets', title: 'تیکت جدید' },
+  ticketsAssigned: { page: 'tickets', title: 'واگذاری تیکت' },
+  ticketsReply: { page: 'tickets', title: 'پاسخ تیکت' }
+})
+const entityKinds = {
+  Project: { page: 'projects', field: 'status', labels: { active: 'در حال انجام', review: 'در حال بررسی', done: 'انجام شده', hold: 'متوقف', cancelled: 'لغو شده' } },
+  BlogPost: { page: 'blog', field: 'status', labels: { draft: 'پیش نویس', published: 'منتشر شده', archived: 'بایگانی شده' } },
+  Portfolio: { page: 'portfolio', field: 'isPublished', labels: { true: 'منتشر شده', false: 'پیش نویس' } },
+  Invoice: { page: 'invoices', field: 'status', labels: { draft: 'پیش نویس', sent: 'ارسال شده', paid: 'پرداخت شده', overdue: 'معوق', cancelled: 'لغو شده' } }
+}
+function noticeKind(item) {
+  if (Object.hasOwn(kinds, item.kind)) return item.kind
+  if (item.page === 'tasks') return item.deadline ? 'tasksDue' : 'tasksCreated'
+  if (item.page === 'tickets') return /واگذار/.test(item.title) ? 'ticketsAssigned' : /پاسخ/.test(item.title) ? 'ticketsReply' : 'ticketsCreated'
+  return item.page + 'Created'
+}
+function isEnabled(user, kind) {
+  const value = user?.notificationPreferences
+  return (value instanceof Map ? value.get(kind) : value?.[kind]) !== false
+}
+function preferenceView(user) {
+  return { preferences: Object.entries(kinds).filter(([, item]) => permissionFor(user, item.page))
+    .map(([key, item]) => ({ key, ...item, enabled: isEnabled(user, key) })) }
+}
+function preferenceUpdate(user, input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null
+  const fields = {}
+  for (const [key, value] of Object.entries(input)) {
+    if (!Object.hasOwn(kinds, key) || typeof value !== 'boolean' || !permissionFor(user, kinds[key].page)) return null
+    fields['notificationPreferences.' + key] = value
+  }
+  return fields
+}
+async function preferenceUser(req) {
+  const session = req.session?.user
+  if (!session?.id) return null
+  const user = await User.findOne({ _id: session.id, isActive: true })
+    .select('_id role permissions accessVersion notificationPreferences').lean()
+  return user && (user.accessVersion || 0) === (session.accessVersion || 0) ? user : null
+}
+const assignedPage = page => page === 'tasks' || page === 'tickets'
 const warn = error => console.warn('Panel notifications:', error.name, error.code || '')
 
 function href(item) {
@@ -103,7 +186,8 @@ function href(item) {
 
 async function current(item) {
   const match = { _id: item.entity }
-  if (item.page !== 'invoices') match.assignedTo = item.user
+  if (!models[item.page]) return false
+  if (assignedPage(item.page)) match.assignedTo = item.user
   if (item.deadline) {
     match.isDone = false
     match.dueDate = item.deadline
@@ -114,11 +198,11 @@ async function current(item) {
 
 async function send(item) {
   const [recipient, valid] = await Promise.all([
-    User.findOne({ _id: item.user, isActive: true }).select('role permissions accessVersion').lean(),
+    User.findOne({ _id: item.user, isActive: true }).select('role permissions accessVersion notificationPreferences').lean(),
     current(item)
   ])
   if (!valid || !recipient || !permissionFor(recipient, item.page) ||
-      (item.page === 'invoices' && recipient.role !== 'accountant')) return
+      !isEnabled(recipient, noticeKind(item))) return
   const now = new Date()
   const devices = await Device.find({ user: item.user, ticketUntil: { $gt: now }, expires: { $gt: now } }).lean()
   if (!devices.length) return
@@ -149,21 +233,35 @@ async function dispatch(id) {
   await Notice.updateOne({ _id: id }, { pending: false })
 }
 
-async function enqueue(page, record, user, title, body, event, deadline) {
+async function enqueue(page, record, user, title, body, event, deadline, kind, recipient) {
   if (!user) return
+  kind ||= noticeKind({ page, title, deadline })
+  recipient ||= await User.findOne({ _id: user, isActive: true }).select('role permissions notificationPreferences').lean()
+  if (!recipient || !permissionFor(recipient, page) || !isEnabled(recipient, kind)) return
   const id = hash([page, record._id, user, event].join(':'))
   const result = await Notice.updateOne({ _id: id }, { $setOnInsert: {
-    user, page, entity: record._id, title, body: String(body).slice(0, 100), deadline,
+    user, page, entity: record._id, title, body: String(body).slice(0, 160), deadline, kind,
     pending: true, attempts: 0, retryAt: new Date(), createdAt: new Date(),
     expires: new Date(Date.now() + 30 * 86400000)
   } }, { upsert: true, timestamps: false })
   if (result.upsertedCount) dispatch(id).catch(warn)
 }
 
-async function invoice(record) {
-  const people = await User.find({ role: 'accountant', isActive: true }).select('_id').lean()
-  await Promise.all(people.map(person => enqueue('invoices', record, person._id,
-    'فاکتور جدید', 'شماره ' + record.invoiceNumber, 'created')))
+// Enqueue only after the business write succeeds. No network push is awaited.
+async function entityEvent(modelName, record, previous) {
+  const spec = entityKinds[modelName]
+  if (!spec || !record || !record._id) return
+  const changed = previous !== undefined
+  if (changed && previous === record[spec.field]) return
+  const kind = spec.page + (changed ? 'Status' : 'Created')
+  const type = kinds[kind]
+  const label = spec.page === 'invoices' ? 'شماره ' + record.invoiceNumber : record.title
+  const body = changed ? label + ' · ' + (spec.labels[record[spec.field]] || String(record[spec.field])) : label
+  const version = record.__v ?? new Date(record.updatedAt || Date.now()).getTime()
+  const event = changed ? 'status:' + String(record[spec.field]) + ':' + version : 'created'
+  const people = await User.find({ isActive: true }).select('_id role permissions notificationPreferences').lean()
+  await Promise.all(people.filter(person => permissionFor(person, spec.page) && isEnabled(person, kind)).map(person =>
+    enqueue(spec.page, record, person._id, type.title, body, event, undefined, kind, person)))
 }
 
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tehran', dateStyle: 'short' })
@@ -206,11 +304,12 @@ function start() {
 
 async function inbox(req, res) {
   const user = req.session.user.id
-  const pages = Object.keys(models).filter(page => res.locals.access(page) &&
-    (page !== 'invoices' || res.locals.accountRole === 'accountant'))
+  const recipient = await preferenceUser(req)
+  if (!recipient) return res.sendStatus(403)
+  const pages = Object.keys(models).filter(page => res.locals.access(page))
   const [tickets, records] = await Promise.all([
     pages.includes('tickets') ? Ticket.countDocuments({ status: 'open', ...(res.locals.manageAccounts ? {} : { assignedTo: user }) }) : 0,
-    Notice.find({ user, page: { $in: pages } }).sort({ createdAt: -1 }).limit(12).lean()
+    Notice.find({ user, page: { $in: pages } }).sort({ createdAt: -1 }).limit(60).lean()
   ])
   // Recheck the latest assignment and completion state in one query per type.
   const allowed = new Set()
@@ -218,7 +317,7 @@ async function inbox(req, res) {
     const ids = records.filter(record => record.page === page).map(record => record.entity)
     if (!ids.length) return
     const query = { _id: { $in: ids } }
-    if (page !== 'invoices') query.assignedTo = user
+    if (assignedPage(page)) query.assignedTo = user
     const docs = await models[page].find(query).select('_id isDone dueDate').lean()
     for (const doc of docs) {
       for (const item of records) {
@@ -228,8 +327,8 @@ async function inbox(req, res) {
       }
     }
   }))
-  const items = records.filter(item => allowed.has(item._id)).slice(0, 6).map(item => ({
-    id: item._id, title: item.title, body: item.body, href: href(item), page: item.page, at: item.createdAt
+  const items = records.filter(item => allowed.has(item._id) && isEnabled(recipient, noticeKind(item))).slice(0, 30).map(item => ({
+    id: item._id, title: item.title, body: item.body, href: href(item), page: item.page, kind: noticeKind(item), at: item.createdAt
   }))
   res.json({ tickets, items })
 }
@@ -237,7 +336,9 @@ async function inbox(req, res) {
 module.exports = {
   install, start, inbox,
   logout: req => Device.deleteMany({ session: hash(req.sessionID) }),
-  invoice: record => invoice(record).catch(warn),
+  entity: (modelName, record, previous) => entityEvent(modelName, record, previous).catch(warn),
+  invoice: record => entityEvent('Invoice', record).catch(warn),
+  preferenceView, preferenceUpdate, noticeKind, isEnabled,
   task: task => enqueue('tasks', task, task.assignedTo, 'وظیفهٔ جدید', task.title, 'created').catch(warn),
   ticket: (ticket, title = 'تیکت جدید', event = 'created') =>
     enqueue('tickets', ticket, ticket.assignedTo, title, ticket.subject, event).catch(warn)

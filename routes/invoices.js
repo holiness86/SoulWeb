@@ -683,7 +683,7 @@ if (due_date && !parsedDueDate) {
   return res.status(400).send('تاریخ سررسید را بررسی کنید')
 }
 
-const createdInvoice = await actions.create(req, Invoice, {
+await actions.create(req, Invoice, {
   invoiceNumber,
   client,
   project: project || null,
@@ -695,7 +695,6 @@ const createdInvoice = await actions.create(req, Invoice, {
   currency: 'IRR',
   createdBy: req.session.user.id
 })
-await require('../push').invoice(createdInvoice)
 
     res.redirect('/sw-admin/invoices')
 

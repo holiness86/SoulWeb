@@ -45,7 +45,7 @@ router.post(path+'/:id/invoice',requireAdminAuth,canInvoice,token,async(req,res)
  const number='SUB-'+sub._id+'-'+sub.nextRenewal
  let invoice=await Invoice.findOne({invoiceNumber:number})
  if(!invoice) {
-   try { invoice=await Invoice.create({invoiceNumber:number,client:sub.client,subscription:sub._id,renewalDate:sub.nextRenewal,status:'draft',dueDate:new Date(sub.nextRenewal+'T12:00:00+03:30'),items:[{description:sub.title,quantity:1,unitPrice:sub.amount}],createdBy:req.session.user.id}) }
+   try { invoice=await Invoice.create({invoiceNumber:number,client:sub.client,subscription:sub._id,renewalDate:sub.nextRenewal,status:'draft',dueDate:new Date(sub.nextRenewal+'T12:00:00+03:30'),items:[{description:sub.title,quantity:1,unitPrice:sub.amount}],createdBy:req.session.user.id}); await require('../push').invoice(invoice) }
    catch(error) {if(error.code!==11000)throw error;invoice=await Invoice.findOne({invoiceNumber:number})}
  }
  if(!invoice)return res.sendStatus(409)

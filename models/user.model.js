@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema({
     default: 'admin'
   },
   permissions: { type: Map, of: { type: String, enum: ['view', 'edit'] }, default: undefined },
+  notificationPreferences: { type: Map, of: Boolean, default: undefined },
   avatar: { type: String },  // URL or base64
   accessVersion: { type: Number, default: 0 },
   isActive: { type: Boolean, default: true }

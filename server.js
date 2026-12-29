@@ -70,6 +70,7 @@ app.use(sessions)
 app.use(require('./middlewares/flash'))
 app.use(require('./routes/marketing'))
 app.use(require('./routes/public'))
+app.use(require('./routes/content-comments'))
 push.install(app)
 app.locals.richText = require('./controllers/rich-text')
 app.locals.mediaProfiles = mediaLibrary.profiles

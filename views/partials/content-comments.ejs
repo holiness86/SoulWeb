@@ -1,0 +1,56 @@
+<% if (locals.commentView) { const cv=commentView, fa=n=>n.toLocaleString('fa-IR'); %>
+<section class="content-comments" id="comments" aria-labelledby="commentsHeading">
+  <header class="section-heading">
+    <span class="eyebrow"><i class="bi bi-chat-dots" aria-hidden="true"></i> گفتگو</span>
+    <h2 id="commentsHeading">دیدگاه ها <% if(!cv.unavailable){ %><span class="comments-count"><%= fa(cv.total) %></span><% } %></h2>
+    <p>نظر یا سوال خود را با ما و دیگر خوانندگان به اشتراک بگذارید.</p>
+  </header>
+  <% if(cv.unavailable){ %>
+    <p class="comments-empty" role="status">بخش دیدگاه ها موقتا در دسترس نیست.</p>
+  <% }else{ %>
+    <% if(cv.feedback){ %><p class="comments-feedback <%= cv.feedback.success?'is-success':'is-error' %>" role="<%= cv.feedback.success?'status':'alert' %>"><%= cv.feedback.message %></p><% } %>
+    <form class="contact-form comments-form" action="<%= cv.base %>/comments" method="post">
+      <input type="hidden" name="_csrf" value="<%= cv.csrfToken %>">
+      <h3 class="h5">ثبت دیدگاه</h3>
+      <p class="comments-help">دیدگاه شما پس از بررسی منتشر می شود. لطفا اطلاعات شخصی یا محرمانه را در متن وارد نکنید.</p>
+      <div>
+        <label class="form-label" for="commentName">نام نمایشی <span aria-hidden="true">*</span></label>
+        <input class="form-control" id="commentName" name="authorName" autocomplete="name" required minlength="2" maxlength="80" placeholder="نام شما" aria-describedby="commentNameHelp">
+        <small id="commentNameHelp" class="comments-help">نام شما در کنار دیدگاه نمایش داده می شود.</small>
+      </div>
+      <div>
+        <label class="form-label" for="commentText">متن دیدگاه <span aria-hidden="true">*</span></label>
+        <textarea class="form-control" id="commentText" name="text" rows="4" required minlength="5" maxlength="1500" placeholder="نکته، تجربه یا سوال خود را بنویسید…" aria-describedby="commentTextHelp"></textarea>
+        <small id="commentTextHelp" class="comments-help">حداکثر ۱۵۰۰ نویسه، بدون لینک.</small>
+      </div>
+      <div class="comments-trap" aria-hidden="true">
+        <label for="commentWebsite">وب سایت</label>
+        <input id="commentWebsite" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="home-button home-button--primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> ارسال دیدگاه</button>
+    </form>
+    <% if(cv.comments.length){ %>
+      <div class="comments-list">
+      <% for(const comment of cv.comments){ %>
+        <article class="comment-card">
+          <div class="comment-who">
+            <span class="comment-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+            <div><h3><%= comment.authorName %></h3><time datetime="<%= new Date(comment.createdAt).toISOString() %>"><%= new Date(comment.createdAt).toLocaleDateString('fa-IR') %></time></div>
+          </div>
+          <p><%= comment.text %></p>
+        </article>
+      <% } %>
+      </div>
+    <% }else{ %>
+      <p class="comments-empty"><i class="bi bi-chat" aria-hidden="true"></i> هنوز دیدگاهی منتشر نشده است. شما می توانید آغازگر گفتگو باشید.</p>
+    <% } %>
+    <% if(cv.pages>1){ %>
+      <nav class="comments-pagination" aria-label="صفحه بندی دیدگاه ها">
+        <% if(cv.page>1){ %><a class="home-button home-button--outline" href="<%= cv.base %>?commentsPage=<%= cv.page-1 %>#comments">قبلی</a><% } %>
+        <span aria-current="page"><%= fa(cv.page) %> از <%= fa(cv.pages) %></span>
+        <% if(cv.page<cv.pages){ %><a class="home-button home-button--outline" href="<%= cv.base %>?commentsPage=<%= cv.page+1 %>#comments">بعدی</a><% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</section>
+<% } %>

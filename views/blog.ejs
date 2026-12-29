@@ -9,6 +9,7 @@
     <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4 w-100" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt || post.title %>" fetchpriority="high" decoding="async"><% } %>
     <div class="article-body"><%- post.body %></div>
     <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">مشاوره درباره پروژه شما</a>
+    <%- include('partials/content-comments') %>
   </article>
 <% } else { %>
   <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'مجله',accent:'سُل وب',intro}) %>

@@ -1,0 +1,20 @@
+.content-comments{margin:clamp(2rem,5vw,4rem) 0;color:var(--home-text);scroll-margin-top:8rem}
+.content-comments .section-heading{margin-bottom:1.25rem}
+.content-comments .comments-count{display:inline-grid;place-items:center;vertical-align:middle;min-width:2rem;padding:.2rem .55rem;border-radius:999px;background:var(--home-surface);border:1px solid var(--home-border);font-size:.875rem}
+.content-comments .comments-form{display:grid;gap:1.15rem;box-shadow:none}
+.content-comments .comments-form h3,.content-comments .comments-form p{margin:0}
+.content-comments .comments-form button{justify-self:start;min-width:9rem}
+.content-comments .comments-help,.content-comments .comment-card time{color:var(--home-muted);font-size:.88rem;line-height:1.75}
+.content-comments .comments-trap{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+.content-comments .comments-list{display:grid;gap:1rem;margin-top:1.5rem}
+.content-comments .comment-card{background:var(--home-surface);border:1px solid var(--home-border);border-radius:1.25rem;padding:clamp(1rem,3vw,1.5rem)}
+.content-comments .comment-who{display:flex;align-items:center;gap:.8rem;margin-bottom:.75rem}
+.content-comments .comment-avatar{width:2.75rem;height:2.75rem;flex-shrink:0;display:grid;place-items:center;border-radius:1rem;background:var(--home-bg);border:1px solid var(--home-border);color:var(--home-brand);font-size:1.25rem}
+.content-comments .comment-card h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.content-comments .comment-card p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;margin:0}
+.content-comments .comments-empty{border:1px dashed var(--home-border);border-radius:1rem;padding:1.2rem;margin-top:1rem;color:var(--home-muted);text-align:center}
+.content-comments .comments-feedback{padding:1rem;border:1px solid currentColor;border-radius:.9rem}
+.content-comments .comments-feedback.is-success{color:var(--bs-success-text-emphasis);background:var(--bs-success-bg-subtle)}
+.content-comments .comments-feedback.is-error{color:var(--bs-danger-text-emphasis);background:var(--bs-danger-bg-subtle)}
+.content-comments .comments-pagination{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.8rem;margin-top:1rem}
+@media(max-width:575px){.content-comments .comments-form button{width:100%;justify-content:center}.content-comments .comments-pagination{font-size:.9rem}}

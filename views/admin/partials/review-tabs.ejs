@@ -1,0 +1,4 @@
+<nav class="filter-bar" aria-label="بخش های مدیریت نظرات">
+  <a class="filter-chip <%= active==='reviews'?'active':'' %>" href="/sw-admin/reviews" <%- active==='reviews'?'aria-current="page"':'' %>><i class="bi bi-star" aria-hidden="true"></i> نظرات مشتریان</a>
+  <a class="filter-chip <%= active==='comments'?'active':'' %>" href="/sw-admin/reviews/comments" <%- active==='comments'?'aria-current="page"':'' %>><i class="bi bi-chat-dots" aria-hidden="true"></i> دیدگاه های محتوا</a>
+</nav>

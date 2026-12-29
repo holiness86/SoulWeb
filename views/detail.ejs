@@ -81,6 +81,7 @@
     <div><h2><%= isCase?'پروژه مشابهی در ذهن دارید؟':'درباره دامنه و نیاز پروژه گفتگو کنیم' %></h2><p>پیشنهاد متناسب با هدف، امکانات و نیاز کسب و کار شما شکل می گیرد.</p></div>
     <div class="button-group"><a class="home-button home-button--primary" href="<%= consult %>">درخواست مشاوره <i class="bi bi-arrow-left" aria-hidden="true"></i></a><a class="home-button home-button--outline" href="/portfolio"><%= isCase?'همه نمونه کارها':'بررسی نمونه کارها' %></a></div>
   </section><% } %>
+  <% if(isCase){ %><%- include('partials/content-comments') %><% } %>
   <% if (related.length) { %>
     <section class="home-section"><h2><%= ({team:'دیگر اعضای تیم',services:'خدمات مرتبط',packages:'پکیج های مرتبط',portfolio:locals.relatedInCategory===related.length&&item.category?'پروژه های همین دسته':'دیگر پروژه ها'})[kind] || 'موارد مرتبط' %></h2>
       <div class="related-grid">

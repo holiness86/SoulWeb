@@ -104,5 +104,6 @@ exports.blog = async (req, res, next) => {
   if (!post) return next()
   if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
   post.body = richText(post.body,true)
-  res.render('blog', { post, siteSetting })
+  const commentView = await require('./content-comments').publicView(req, res, 'blog', post)
+  res.render('blog', { post, siteSetting, commentView })
 }

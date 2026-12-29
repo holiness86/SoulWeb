@@ -1,0 +1,69 @@
+<%
+ const fa = n => Number(n||0).toLocaleString('fa-IR')
+ const labels = { pending:'در انتظار بررسی', approved:'منتشر شده', rejected:'رد شده' }
+ const classes = { pending:'badge-review', approved:'badge-done', rejected:'badge-hold' }
+ const types = { blog:'مقاله', portfolio:'نمونه کار' }
+ const base = '/sw-admin/reviews/comments'
+%>
+<%- include('partials/_head',{title:'دیدگاه های محتوا',extraHead:'<link rel="stylesheet" href="/assets/css/admin-content-comments.css?v=1">'}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell">
+  <%- include('partials/_sidebar',{activePage:'reviews'}) %>
+  <div class="main-content" id="mainContent">
+    <%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'نظرات',href:'/sw-admin/reviews'},{label:'دیدگاه های محتوا'}],searchPlaceholder:'جستجو در پنل…'}) %>
+    <main class="page-content sw-comments-admin">
+      <div class="page-header">
+        <div><h1 class="page-title">مدیریت نظرات</h1><p class="page-subtitle">دیدگاه های مقالات و نمونه کارها را بررسی و مدیریت کنید.</p></div>
+      </div>
+      <%- include('partials/review-tabs',{active:'comments'}) %>
+      <div class="comment-stats">
+        <% for(const [key,icon] of [['pending','clock-history'],['approved','check-circle'],['rejected','slash-circle']]){ %>
+          <a class="rev-card comment-stat <%= status===key?'active':'' %>" href="<%= base %>?status=<%= key %>" <%- status===key?'aria-current="page"':'' %>>
+            <span class="comment-stat-icon <%= key %>"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span>
+            <span><strong><%= fa(counts[key]) %></strong><small><%= labels[key] %></small></span>
+          </a>
+        <% } %>
+      </div>
+      <% if(feedback){ %><p class="comment-notice" role="status"><i class="bi bi-info-circle" aria-hidden="true"></i> <%= feedback %></p><% } %>
+      <form class="comment-filters rev-card" method="get" action="<%= base %>">
+        <div class="sw-field"><label class="sol-label" for="commentSearch">جستجو</label><input id="commentSearch" class="sol-input" type="search" name="q" value="<%= query %>" maxlength="100" placeholder="نام، عنوان یا متن…"></div>
+        <div class="sw-field"><label class="sol-label" for="commentStatus">وضعیت</label><select class="sol-input" id="commentStatus" name="status"><option value="all">همه وضعیت ها</option><% for(const [value,label] of Object.entries(labels)){ %><option value="<%= value %>" <%= status===value?'selected':'' %>><%= label %></option><% } %></select></div>
+        <div class="sw-field"><label class="sol-label" for="commentType">نوع محتوا</label><select class="sol-input" id="commentType" name="type"><option value="all">همه محتواها</option><% for(const [value,label] of Object.entries(types)){ %><option value="<%= value %>" <%= type===value?'selected':'' %>><%= label %></option><% } %></select></div>
+        <div class="comment-filter-actions"><button class="btn-sol-sm" type="submit"><i class="bi bi-funnel"></i> اعمال فیلتر</button><a class="btn-ghost-sm" href="<%= base %>">پاک کردن</a></div>
+      </form>
+      <% if(locals.selected){ %><p><a class="btn-ghost-sm" href="<%= base %>"><i class="bi bi-arrow-right"></i> بازگشت به همه دیدگاه ها</a></p><% } %>
+      <p class="page-subtitle">نمایش <%= fa(total) %> دیدگاه</p>
+      <div class="rev-grid">
+        <% for(const row of rows){ %>
+          <article class="rev-card content-comment-card" id="comment-<%= row._id %>">
+            <div class="rev-card-top">
+              <div class="rev-who">
+                <div class="cl-av av-1"><i class="bi bi-person" aria-hidden="true"></i></div>
+                <div><div class="rev-name"><%= row.authorName %></div><div class="rev-meta"><%= new Date(row.createdAt).toLocaleDateString('fa-IR') %></div></div>
+              </div>
+              <span class="badge-status <%= classes[row.status] %>"><%= labels[row.status] %></span>
+            </div>
+            <div class="comment-target"><i class="bi <%= row.targetType==='blog'?'bi-journal-text':'bi-collection' %>" aria-hidden="true"></i><div><small><%= types[row.targetType] %></small>
+              <% if(row.targetUrl){ %><a href="<%= row.targetUrl %>#comments" target="_blank" rel="noopener"><%= row.targetTitle %> <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% }else{ %><strong><%= row.targetTitle %></strong><small>محتوا در سایت در دسترس نیست.</small><% } %>
+            </div></div>
+            <p class="rev-text content-comment-text"><%= row.text %></p>
+            <% if(!locals.readOnly){ %><div class="rev-actions">
+            <% for(const next of (row.status==='pending'?['approved','rejected']:row.status==='approved'?['pending','rejected']:['pending','approved'])){ %>
+              <form action="<%= base %>/<%= row._id %>/status" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="current" value="<%= row.status %>"><input type="hidden" name="status" value="<%= next %>">
+                <button type="submit" class="<%= next==='approved'?'btn-sol-sm':next==='rejected'?'btn-danger-sm':'btn-ghost-sm' %>"><i class="bi <%= next==='approved'?'bi-check2':next==='rejected'?'bi-x-circle':'bi-arrow-counterclockwise' %>" aria-hidden="true"></i> <%= next==='approved'?'تأیید و انتشار':next==='rejected'?'رد دیدگاه':'بازگشت به بررسی' %></button>
+              </form>
+            <% } %>
+            <% if(row.status==='rejected'){ %><form method="post" action="<%= base %>/<%= row._id %>/delete" data-sw-confirm="این دیدگاه برای همیشه حذف شود؟">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-danger-sm" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> حذف</button>
+            </form><% } %>
+            </div><% } %>
+          </article>
+        <% } %>
+        <% if(!rows.length){ %><div class="sw-empty rev-empty"><i class="bi bi-chat-dots" aria-hidden="true"></i> دیدگاهی با این مشخصات پیدا نشد.</div><% } %>
+      </div>
+      <% if(pages>1){ %><nav aria-label="صفحه بندی دیدگاه ها" class="comments-admin-pages"><% if(page>1){ %><a class="btn-ghost-sm" href="<%= directoryUrl(page-1) %>">قبلی</a><% } %><span aria-current="page"><%= fa(page) %> از <%= fa(pages) %></span><% if(page<pages){ %><a class="btn-ghost-sm" href="<%= directoryUrl(page+1) %>">بعدی</a><% } %></nav><% } %>
+    </main>
+  </div>
+</div>
+<%- include('partials/_scripts') %>

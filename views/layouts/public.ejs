@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/assets/css/conversion.css?v=1">
   <link rel="stylesheet" href="/assets/css/catalog.css?v=1">
   <link rel="stylesheet" href="/assets/css/accessibility.css?v=1">
+  <% if(locals.commentView){ %><link rel="stylesheet" href="/assets/css/content-comments.css?v=1"><% } %>
   <script src="/assets/js/home.js?v=20261229-a11y1" defer></script>
   <% if(!locals.privatePage){ %><%- include('../partials/structured-data') %><% } %>
   <% if (locals.siteSetting?.banners?.some(item => (item.page || 'about') === (route.slice(1) || 'home'))) { %>

@@ -55,8 +55,9 @@ exports.detail = async (req, res, next) => {
   if(req.method==='GET') void require('./marketing').view(landingKey).catch(()=>{})
   const query = kind === 'services' ? '?service=' + encodeURIComponent(item.legacyKey || slug)
     : kind === 'packages' ? '?package=' + encodeURIComponent(item.slug) : ''
+  const commentView = kind === 'portfolio' ? await require('./content-comments').publicView(req, res, kind, item) : null
   res.render('detail', {
-    kind, prefix, label, listUrl, title, image, item, related, siteSetting, relatedProjects, relatedServices, categoryLabel, relatedInCategory,
+    kind, prefix, label, listUrl, title, image, item, related, siteSetting, relatedProjects, relatedServices, categoryLabel, relatedInCategory, commentView,
     contactHref: Team.contactHref, safeImage: Team.safeImage,
     consult: '/contact' + query + (query?'&':'?') + 'landing=' + encodeURIComponent(landingKey) + '#consult',
     pageDescription: description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || title,

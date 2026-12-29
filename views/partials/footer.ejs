@@ -4,7 +4,7 @@
     <div class="footer-grid">
       <div class="footer-intro">
         <a class="home-brand" href="/"><%- include('brand') %></a>
-        <p><%= locals.siteSetting?.footerText || 'سُل وب؛ آژانس دیجیتال طراحی، توسعه و محتوا با تمرکز بر تجربه کاربری و اهداف کسب و کار.' %></p>
+        <p><%= locals.siteSetting?.footerText || 'سُل وب؛ آژانس دیجیتال طراحی، توسعه و محتوا. از شناخت هدف تا اجرای تجربه ای متناسب با هویت برند شما.' %></p>
         <div class="social-links">
           <% for (const [key,label] of [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['github','گیت هاب']]) {
             const url = locals.siteSetting?.socialLinks?.[key]

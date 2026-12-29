@@ -1,4 +1,6 @@
 const dashboardInsights = require('../controllers/dashboard-insights')
+const {managementAttention}=require('../controllers/management-attention')
+const {managementReport}=require('../controllers/management-report')
 const { taskScope, availableTaskAssignees } = require('../controllers/task-access')
 const moment     = require('jalali-moment');
 const Client    = require('../models/client.model')
@@ -29,8 +31,9 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
     const today = calendar.format(now)
     if (!manageAccounts) {
       const sections = Object.entries(accessPages).filter(([page]) => page !== 'dashboard' && access(page))
-      const [insights, tasks, projects, tickets] = await Promise.all([
-        dashboardInsights(req, res),
+      const [insights, attention, tasks, projects, tickets] = await Promise.all([
+        dashboardInsights(req, res).catch(error=>{console.warn('Dashboard insights unavailable',error.name);return null}),
+        managementAttention(req,res,now),
         access('tasks') ? Task.find({ ...taskScope(req, res), isDone: false, dueDate: { $type: "date" } })
           .select('title dueDate').sort({ dueDate: 1, createdAt: -1 }).limit(5).lean() : [],
         access('projects') ? Project.countDocuments({ status: 'active' }) : null,
@@ -38,16 +41,17 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
           .select('subject priority ticketNo').sort({ priority: -1, createdAt: 1 }).limit(5).lean() : []
       ])
       for (const task of tasks) task.late = calendar.format(task.dueDate) < today
-      return res.render('admin/member-dashboard', { sections, tasks, projects, tickets, insights })
+      return res.render('admin/member-dashboard', { sections, tasks, projects, tickets, insights, attention })
     }
     const weekStart = new Date(now.getTime() - 7 * 86400000)
     const start = moment(now).utcOffset(210).locale('en').startOf('jMonth').subtract(5, 'jMonth')
     const months = Array.from({ length: 7 }, (_, index) => start.clone().add(index, 'jMonth'))
     const [
-      insights, projectTotals, clients, recentActivitiesData, projectsData, ticketsData,
+      insights, attention, projectTotals, clients, recentActivitiesData, projectsData, ticketsData,
       todayTasksData, taskAssignees, invoiceTotals, reviewsForRating
     ] = await Promise.all([
-      dashboardInsights(req, res),
+      dashboardInsights(req, res).catch(error=>{console.warn('Dashboard insights unavailable',error.name);return null}),
+      managementAttention(req,res,now),
       Project.aggregate([{ $facet: {
         statuses: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
         months: [
@@ -127,7 +131,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
         : '—';
 
       return {
-        name: project.name || project.title || 'بدون عنوان',
+        id:project._id, name: project.name || project.title || 'بدون عنوان',
         type: project.type || '',
         client:
           project.client?.company ||
@@ -197,7 +201,7 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
     }).format(now);
 
     res.render('admin/Dashboard', {
-      insights,
+      insights, attention,
       stats,
       minis,
       chart,
@@ -217,137 +221,27 @@ app.get('/sw-admin', requireAdminAuth, async (req, res) => {
 // ─────────────────────────────────────────
 //  ADMIN — REPORTS
 // ─────────────────────────────────────────
-app.get('/sw-admin/reports' , requireAdminAuth , async (req, res) => {
+app.get('/sw-admin/reports',requireAdminAuth,async(req,res)=>{
   try {
-    const RANGES = {
-      '6m':     { label: '۶ ماه اخیر', months: 6 },
-      '12m':    { label: '۱۲ ماه اخیر', months: 12 },
-      year:     { label: 'امسال', months: 12 },
-      lastyear: { label: 'سال گذشته', months: 12 }
-    }
-    const range = RANGES[req.query.range] ? req.query.range : '6m'
-    const { label: rangeLabel, months: n } = RANGES[range]
-
-    // بازهٔ زمانی (ماه شمسی)
-    const now = moment().locale('en')
-    let start
-    if (range === '6m' || range === '12m') start = now.clone().startOf('jMonth').subtract(n - 1, 'jMonth')
-    else if (range === 'year') start = now.clone().startOf('jYear')
-    else start = now.clone().subtract(1, 'jYear').startOf('jYear')
-
-    const end = start.clone().add(n, 'jMonth').subtract(1, 'ms')
-    const prevStart = start.clone().subtract(n, 'jMonth')
-    const prevEnd = start.clone().subtract(1, 'ms')
-
-    const s = start.toDate(), e = end.toDate(), ps = prevStart.toDate(), pe = prevEnd.toDate()
-    const inRange = (d, a, b) => d && new Date(d) >= a && new Date(d) <= b
-
-    // ماه‌های بازه برای محور نمودار
-    const buckets = []
-    for (let i = 0; i < n; i++) {
-      const m = start.clone().add(i, 'jMonth')
-      buckets.push({ key: m.format('jYYYY-jMM'), label: m.clone().locale('fa').format('jMMMM'), revenue: 0, projects: 0, done: 0, clients: 0 })
-    }
-    const bucketOf = (d) => buckets.find(b => b.key === moment(d).locale('en').format('jYYYY-jMM'))
-
-    const [invoices, projects, clients, reviews] = await Promise.all([
-      Invoice.find().select('total status issueDate createdAt paidAt client').lean(),
-      Project.find().select('status createdAt updatedAt completedAt category client').populate('category', 'title').lean(),
-      Client.find().select('name company isActive createdAt').lean(),
-      Review.find({ isApproved: true }).select('rating').lean()
-    ])
-
-    const paidDate = (inv) => inv.paidAt || inv.issueDate || inv.createdAt
-    const doneDate = (p) => p.completedAt || p.updatedAt || p.createdAt
-
-    const paid = invoices.filter(inv => inv.status === 'paid')
-    let revenue = 0, prevRevenue = 0
-    paid.forEach(inv => {
-      const d = paidDate(inv), t = Number(inv.total) || 0
-      if (inRange(d, s, e)) { revenue += t; const b = bucketOf(d); if (b) b.revenue += t }
-      else if (inRange(d, ps, pe)) prevRevenue += t
-    })
-
-    let done = 0, prevDone = 0
-    projects.filter(p => p.status === 'done').forEach(p => {
-      const d = doneDate(p)
-      if (inRange(d, s, e)) { done++; const b = bucketOf(d); if (b) b.done++ }
-      else if (inRange(d, ps, pe)) prevDone++
-    })
-
-    projects.forEach(p => {
-      if (inRange(p.createdAt, s, e)) { const b = bucketOf(p.createdAt); if (b) b.projects++ }
-    })
-
-    let newClients = 0, prevNewClients = 0
-    clients.forEach(c => {
-      if (inRange(c.createdAt, s, e)) { newClients++; const b = bucketOf(c.createdAt); if (b) b.clients++ }
-      else if (inRange(c.createdAt, ps, pe)) prevNewClients++
-    })
-
-    // درصد تغییر نسبت به بازهٔ قبل (اگر بازهٔ قبل صفر باشد null = نمایش داده نمی‌شود)
-    const trend = (cur, prev) => prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null
-
-    // میانگین امتیاز نظرات تأییدشده (اگر فیلد rating وجود نداشته باشد null می‌شود)
-    const rated = reviews.filter(r => Number(r.rating) > 0)
-    const ratingAvg = rated.length ? Math.round((rated.reduce((a, r) => a + Number(r.rating), 0) / rated.length) * 10) / 10 : null
-
-    // پروژه‌های ثبت‌شده در بازه بر اساس نوع
-    const typeMap = {}
-    projects.filter(p => inRange(p.createdAt, s, e)).forEach(p => {
-      const title = (p.category && p.category.title) || 'بدون نوع'
-      typeMap[title] = (typeMap[title] || 0) + 1
-    })
-    const types = Object.keys(typeMap).map(title => ({ title, count: typeMap[title] })).sort((a, b) => b.count - a.count).slice(0, 6)
-
-    // برترین مشتریان بر اساس درآمد فاکتورهای پرداخت‌شده در بازه
-    const byClient = {}
-    paid.filter(inv => inRange(paidDate(inv), s, e) && inv.client).forEach(inv => {
-      const id = String(inv.client)
-      byClient[id] = (byClient[id] || 0) + (Number(inv.total) || 0)
-    })
-    const projectCount = {}
-    projects.forEach(p => { if (p.client) projectCount[String(p.client)] = (projectCount[String(p.client)] || 0) + 1 })
-    const clientById = {}
-    clients.forEach(c => { clientById[String(c._id)] = c })
-    const topClients = Object.keys(byClient)
-      .map(id => ({
-        name: clientById[id] ? (clientById[id].company || clientById[id].name) : 'مشتری حذف‌شده',
-        projects: projectCount[id] || 0,
-        revenue: byClient[id]
-      }))
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 5)
-
-    // وضعیت فاکتورهای صادرشده در بازه
-    const invoiceStatus = { paid: 0, sent: 0, overdue: 0, draft: 0, cancelled: 0 }
-    invoices.filter(inv => inRange(inv.issueDate || inv.createdAt, s, e)).forEach(inv => {
-      if (invoiceStatus[inv.status] !== undefined) invoiceStatus[inv.status]++
-    })
-
-    res.render('admin/Reports', {
-      range,
-      rangeLabel,
-      months: buckets.map(b => b.label),
-      series: {
-        revenue : buckets.map(b => b.revenue),
-        projects: buckets.map(b => b.projects),
-        done    : buckets.map(b => b.done),
-        clients : buckets.map(b => b.clients)
-      },
-      kpi: {
-        revenue   : { value: revenue, trend: trend(revenue, prevRevenue) },
-        done      : { value: done, trend: trend(done, prevDone) },
-        newClients: { value: newClients, trend: trend(newClients, prevNewClients), active: clients.filter(c => c.isActive).length },
-        rating    : { avg: ratingAvg, count: rated.length }
-      },
-      types,
-      topClients,
-      invoiceStatus
-    })
-  } catch (err) {
+    res.render('admin/Reports',await managementReport(req,res))
+  } catch(err) {
+    console.error('Reports error:',err.name)
     res.status(500).render('500')
   }
 })
 
+app.get('/sw-admin/reports/export',requireAdminAuth,async(req,res)=>{
+  const report=await managementReport(req,res),v=report.visibility
+  const metrics=[
+    ...(v.financial?[['دریافتی','revenue']]:[]),...(v.costs?[['هزینه','cost'],['خالص نقدی','net']]:[]),
+    ...(v.projects?[['پروژه جدید','projects'],['پروژه تحویل شده','done']]:[]),
+    ...(v.clients?[['مشتری جدید','clients']]:[]),...(v.crm?[['سرنخ جدید','leads'],['تبدیل CRM','converted']]:[]),
+    ...(v.tasks?[['وظیفه انجام شده','tasks']]:[])
+  ]
+  const rows=[['سال/ماه شمسی','نام ماه',...metrics.map(m=>m[0])],...report.months.map((month,i)=>[report.monthKeys[i],month,...metrics.map(m=>report.series[m[1]][i])])]
+  const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')
+  res.setHeader('Content-Type','text/csv; charset=utf-8')
+  res.setHeader('Content-Disposition','attachment; filename=management-report-'+report.range+'.csv')
+  res.send('\uFEFF'+csv)
+})
 module.exports = app

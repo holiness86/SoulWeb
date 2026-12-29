@@ -1,4 +1,4 @@
-<%- include('../layouts/admin', { section: 'dashboard', pageTitle: accountRole === 'accountant' ? 'داشبورد حسابداری' : 'میز کار من' }) %>
+<%- include('../layouts/admin', { section: 'dashboard', extraHead:'<link rel="stylesheet" href="/assets/css/admin-management.css?v=1">', pageTitle: accountRole === 'accountant' ? 'داشبورد حسابداری' : 'میز کار من' }) %>
 <section class="member-welcome">
   <div>
     <h2>سلام، <%= adminUser.name %></h2>
@@ -9,6 +9,7 @@
     <% if (access('tickets')) { %><a href="/sw-admin/tickets"><%= ticketBadge.toLocaleString('fa-IR') %> تیکت باز من</a><% } %>
   </div>
 </section>
+<%- include('partials/_attention') %>
 <%- include('partials/_quick-actions') %>
 <% if (access('tasks') || access('tickets')) { %>
 <div class="personal-work">

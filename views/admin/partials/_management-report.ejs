@@ -1,0 +1,38 @@
+<% const num=n=>Number(n||0).toLocaleString('fa-IR'), f=locals.finance, crmMetrics=locals.crm, teamMetrics=locals.team; %>
+<% if(visible.financial && f?.estimated){ %><p class="cell-sub"><i class="bi bi-info-circle"></i> تاریخ دریافت <%= num(f.estimated) %> فاکتور قدیمی بر اساس تاریخ صدور تخمین زده شده است.</p><% } %>
+<% if(visible.projects && locals.projectEstimated){ %><p class="cell-sub"><i class="bi bi-info-circle"></i> <%= num(projectEstimated) %> پروژه قدیمی تاریخ تحویل ثبت شده ندارد؛ زمان آخرین تغییر برای گزارش تقریبی استفاده شده است.</p><% } %>
+<% if(visible.costs && f){ %>
+<section class="dash-panel management-report-card p-3 mt-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 class="panel-title"><i class="bi bi-wallet2"></i> دریافتی و هزینه های ثبت شده</h2><a class="btn-ghost-sm sw-noprint" href="/sw-admin/finance">امور مالی</a></div>
+  <div class="sw-g c3 mb-3">
+    <% [['دریافتی دوره',kpi.revenue.value,'ok'],['هزینه دوره',f.cost,'warn'],['خالص نقدی ثبت شده',f.net,f.net<0?'danger':'ok']].forEach(([label,value,tone])=>{ %><div class="pstat"><div class="pstat-icon <%= tone %>"><i class="bi bi-cash-coin"></i></div><div><div class="pstat-val money"><%= num(value) %></div><small><%= label %> · تومان</small></div></div><% }) %>
+  </div>
+  <p class="cell-sub">مخارج ابطال شده و فاکتورهای پرداخت نشده در خالص نقدی محاسبه نمی شوند. این مبلغ سود قطعی نیست.</p>
+  <div class="sw-tw table-responsive"><table class="sol-table management-report-table"><thead><tr><th>ماه</th><th>دریافتی (تومان)</th><th>هزینه (تومان)</th><th>خالص نقدی (تومان)</th></tr></thead><tbody>
+    <% months.forEach((label,i)=>{const net=(series.revenue[i]||0)-(series.cost[i]||0); %><tr><td><%= label %></td><td><%= num(series.revenue[i]) %></td><td><%= num(series.cost[i]) %></td><td class="<%= net<0?'text-danger':'text-success' %>"><%= num(net) %></td></tr><% }) %>
+  </tbody></table></div>
+</section><% } %>
+<% if((visible.crm&&crmMetrics)||((visible.tasks||visible.dailyreports)&&teamMetrics)){ %>
+<div class="management-report-grid mt-3 <%= !((visible.crm&&crmMetrics)&&((visible.tasks||visible.dailyreports)&&teamMetrics))?'management-report-single':'' %>">
+<% if(visible.crm&&crmMetrics){ %><section class="dash-panel management-report-card p-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 class="panel-title"><i class="bi bi-person-lines-fill"></i> قیف CRM</h2><a class="btn-ghost-sm sw-noprint" href="/sw-admin/prospects">مشتریان بالقوه</a></div>
+  <div class="sw-g c2 mb-3">
+    <% [['سرنخ های جدید',crmMetrics.leads],['کل تبدیل های دوره',crmMetrics.converted],['تبدیل از سرنخ های همین بازه',crmMetrics.cohort]].forEach(([label,value])=>{ %><div class="pstat"><div><strong class="pstat-val"><%= num(value) %></strong><small class="d-block"><%= label %></small></div></div><% }) %>
+    <div class="pstat"><div><strong class="pstat-val"><%= crmMetrics.rate==null?'—':num(crmMetrics.rate)+'٪' %></strong><small class="d-block">نرخ تبدیل همان سرنخ ها</small></div></div>
+  </div>
+  <p class="cell-sub">نرخ تبدیل، فقط پرونده های ثبت و تبدیل شده در همین بازه را مقایسه می کند.</p>
+  <h3 class="panel-title mb-2">وضعیت فعلی سرنخ های ثبت شده در بازه</h3>
+  <% if(!crmMetrics.stages.length){ %><p class="sw-empty">سرنخی ثبت نشده است.</p><% } %>
+  <% crmMetrics.stages.forEach(row=>{ %><div class="management-funnel"><div><span><%= row.label %></span><strong><%= num(row.count) %></strong></div><progress max="<%= Math.max(1,crmMetrics.leads) %>" value="<%= row.count %>" aria-label="<%= row.label %>"></progress></div><% }) %>
+</section><% } %>
+<% if((visible.tasks||visible.dailyreports)&&teamMetrics){ %><section class="dash-panel management-report-card p-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 class="panel-title"><i class="bi bi-people"></i> <%= teamMetrics.personal?'عملکرد من':'عملکرد تیم' %></h2><% if(visible.tasks){ %><a class="btn-ghost-sm sw-noprint" href="/sw-admin/tasks">وظایف</a><% } %></div>
+  <div class="sw-g c2 mb-3">
+    <% const stats=[...(visible.tasks?[['وظایف ثبت شده',teamMetrics.created],['وظایف انجام شده',teamMetrics.completed]]:[]),...(visible.dailyreports?[['گزارش روزانه ثبت شده',teamMetrics.submitted],['گزارش دارای مانع',teamMetrics.blocked]]:[])];stats.forEach(([label,value])=>{ %><div class="pstat"><div><strong class="pstat-val"><%= num(value) %></strong><small class="d-block"><%= label %></small></div></div><% }) %>
+  </div>
+  <% if(visible.dailyreports){ %><a class="panel-action sw-noprint mb-3 d-inline-block" href="/sw-admin/dailyreports">گزارش های روزانه</a><% } %>
+  <% if(visible.tasks){ %><h3 class="panel-title">وظایف تکمیل شده به تفکیک مسئول</h3><p class="cell-sub">شمارش بر اساس تاریخ ثبت تکمیل، نه معیار کیفیت کار یا رتبه بندی.</p>
+  <% if(!teamMetrics.byMember.length){ %><div class="sw-empty">وظیفه تکمیل شده با تاریخ مشخص در بازه وجود ندارد.</div><% } %>
+  <% teamMetrics.byMember.forEach(row=>{ %><div class="management-queue-row"><strong><%= row.name %></strong><span><%= num(row.count) %> وظیفه</span></div><% }) %><% } %>
+</section><% } %>
+</div><% } %>

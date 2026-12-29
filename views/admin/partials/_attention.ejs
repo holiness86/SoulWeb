@@ -1,0 +1,12 @@
+<% const attentionItems=locals.attention || []; const attentionLabels={high:'اولویت بالا',medium:'متوسط',low:'کم',active:'در حال انجام',review:'در بررسی',hold:'متوقف'}; const count=n=>Number(n||0).toLocaleString('fa-IR'); %>
+<% if(attentionItems.length){ %><section class="dash-panel p-3 management-attention" aria-labelledby="management-attention-title">
+  <div class="d-flex justify-content-between flex-wrap align-items-center gap-2 mb-3"><div><h2 id="management-attention-title" class="panel-title"><i class="bi bi-lightning-charge-fill"></i> اولویت های امروز</h2><p class="cell-sub mb-0">اقدام های پیشنهادی از روی سررسید و وضعیت واقعی اطلاعات</p></div><% if(locals.access?.('reports')){ %><a class="btn-ghost-sm" href="/sw-admin/reports">گزارش مدیریتی</a><% } %></div>
+  <div class="management-attention-grid">
+    <% attentionItems.forEach(card=>{ %><article class="management-queue">
+      <a class="management-queue-head" href="<%= card.href %>"><span class="pstat-icon <%= card.tone %>"><i class="bi <%= card.icon %>"></i></span><span><strong><%= card.label %></strong><small><%= card.description %></small></span><b class="management-number"><%= card.unavailable?'—':count(card.count) %></b></a>
+      <% if(card.unavailable){ %><p class="cell-sub mt-2 mb-0">داده این بخش در دسترس نیست.</p><% } else if(!card.count){ %><p class="cell-sub mt-2 mb-0"><i class="bi bi-check2-circle text-success"></i> موردی برای پیگیری نیست.</p><% } %>
+      <% card.rows.forEach(row=>{ %><a class="management-queue-row" href="<%= row.href %>"><span><%= row.title||'بدون عنوان' %><small><%= row.date ? new Date(row.date).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) : '' %><%= row.meta ? ' · '+(attentionLabels[row.meta]||row.meta) : '' %><%= row.amount!=null?' · '+count(row.amount)+' تومان':'' %></small></span><i class="bi bi-chevron-left"></i></a><% }) %>
+      <% if(card.count>1 || (card.count>0 && !card.rows.length)){ %><a class="panel-action mt-1 d-inline-block" href="<%= card.href %>">مشاهده همه <i class="bi bi-arrow-left"></i></a><% } %>
+    </article><% }) %>
+  </div>
+</section><% } %>

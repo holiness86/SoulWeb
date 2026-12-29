@@ -3,6 +3,8 @@
     اگر هنوز روت قدیمی (فقط stats) فعال باشد، صفحه در حالت ساده نمایش داده می‌شود.
     خروجی‌ها: به روت‌های موجود لینک می‌شوند (فاکتورها PDF، پروژه‌ها Excel، مشتریان CSV) + چاپ/PDF صفحه %>
 <%
+  const visible=locals.visibility||{financial:true,costs:true,invoices:true,projects:true,clients:true,reviews:true,crm:false,tasks:false,dailyreports:false};
+  const stamp=d=>new Date(d).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'});
   const full = typeof kpi !== 'undefined' && kpi;
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const compact = (n) => {
@@ -48,7 +50,7 @@
   const initials = (nm) => (nm || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
   const trendChip = (t) => t === null || t === undefined ? '' : '<span class="stat-trend ' + (t >= 0 ? 'up' : 'down') + '"><i class="bi bi-arrow-' + (t >= 0 ? 'up' : 'down') + '-short"></i>' + fa(Math.abs(t)) + '٪</span>';
 %>
-<%- include('partials/_head', { title: 'گزارش‌ها و آمار' }) %>
+<%- include('partials/_head', { title: 'گزارش‌ها و آمار',extraHead:'<link rel="stylesheet" href="/assets/css/admin-management.css?v=1">' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -63,16 +65,18 @@
       searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
-    <main class="page-content" id="repPage">
+    <main class="page-content management-report-page" id="repPage">
 
       <div class="page-header fade-up fade-up-1">
         <div>
-          <h1 class="page-title">گزارش عملکرد</h1>
+          <h1 class="page-title">گزارش مدیریتی</h1>
           <p class="page-subtitle">وضعیت درآمد، پروژه‌ها و مشتریان — <%= full ? rangeLabel : 'خلاصه' %></p>
         </div>
-        <div class="d-flex gap-2 sw-noprint"><a class="btn-ghost-sm" href="/sw-admin/reports/marketing">بازاریابی و نرخ تبدیل</a>
+        <div class="d-flex gap-2 sw-noprint management-report-controls"><a class="btn-ghost-sm" href="/sw-admin/reports/marketing">بازاریابی و نرخ تبدیل</a>
           <% if (full) { %>
             <select class="sol-select" id="rangeSel" aria-label="بازهٔ زمانی">
+              <option value="month" <%= range==='month'?'selected':'' %>>ماه جاری</option>
+              <option value="3m" <%= range==='3m'?'selected':'' %>>۳ ماه اخیر</option>
               <option value="6m" <%= range === '6m' ? 'selected' : '' %>>۶ ماه اخیر</option>
               <option value="12m" <%= range === '12m' ? 'selected' : '' %>>۱۲ ماه اخیر</option>
               <option value="year" <%= range === 'year' ? 'selected' : '' %>>امسال</option>
@@ -83,6 +87,8 @@
         </div>
       </div>
 
+      <% if(locals.reportDates){ %><div class="dash-panel p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2"><div><strong>بازه گزارش: <%= stamp(reportDates.start) %> تا <%= stamp(reportDates.end) %></strong><p class="cell-sub mb-0">مقایسه با دوره هم طول قبل: <%= stamp(reportDates.prevStart) %> تا <%= stamp(reportDates.prevEnd) %> · زمان تهران<%= reportDates.partial?' · تا زمان فعلی':'' %></p></div><a class="btn-ghost-sm sw-noprint" href="/sw-admin/reports/export?range=<%= range %>"><i class="bi bi-download"></i> CSV همین بازه</a></div><% } %>
+      <% if(full && !Object.values(visible).some(Boolean)){ %><div class="sw-empty">برای مشاهده آمار این بخش، دسترسی به بخش های مربوط را از مدیر درخواست کنید.</div><% } %>
       <% if (!full) { %>
         <!-- حالت ساده: روت قدیمی فقط stats می‌فرستد -->
         <div class="sw-note">فعلاً فقط خلاصهٔ آمار در دسترس است.</div>
@@ -97,35 +103,43 @@
 
       <!-- KPI -->
       <div class="sw-g c4 fade-up fade-up-2">
+        <% if(visible.financial){ %>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon"><i class="bi bi-cash-coin"></i></div><%- trendChip(kpi.revenue.trend) %></div>
           <div class="kpi-val text-grad"><%= compact(kpi.revenue.value) %></div>
           <div class="kpi-lbl">مبلغ دریافتی (تومان)</div>
           <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.revenue) %>" pathLength="1" class="spark-line" style="stroke:var(--accent);"/></svg>
         </div>
+        <% } %>
+        <% if(visible.projects){ %>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon ok"><i class="bi bi-kanban-fill"></i></div><%- trendChip(kpi.done.trend) %></div>
           <div class="kpi-val text-grad"><%= fa(kpi.done.value) %></div>
           <div class="kpi-lbl">پروژه تحویل‌شده</div>
           <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.done) %>" pathLength="1" class="spark-line" style="stroke:var(--ok);"/></svg>
         </div>
+        <% } %>
+        <% if(visible.clients){ %>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon accent"><i class="bi bi-people-fill"></i></div><%- trendChip(kpi.newClients.trend) %></div>
           <div class="kpi-val text-grad"><%= fa(kpi.newClients.value) %></div>
           <div class="kpi-lbl">مشتری جدید (از <%= fa(kpi.newClients.active) %> مشتری فعال)</div>
           <svg class="kpi-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="<%= spark(ser.clients) %>" pathLength="1" class="spark-line" style="stroke:var(--accent);"/></svg>
         </div>
+        <% } %>
+        <% if(visible.reviews){ %>
         <div class="kpi-card">
           <div class="kpi-top"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div></div>
           <div class="kpi-val text-grad"><%= kpi.rating.avg ? fa(kpi.rating.avg) : '—' %></div>
           <div class="kpi-lbl"><%= kpi.rating.count ? 'میانگین امتیاز از ' + fa(kpi.rating.count) + ' نظر تأییدشده' : 'هنوز امتیازی ثبت نشده است' %></div>
           <div class="kpi-stars" aria-hidden="true"><% for (let i = 1; i <= 5; i++) { %><i class="bi <%= kpi.rating.avg && i <= Math.round(kpi.rating.avg) ? 'bi-star-fill' : 'bi-star' %>"></i><% } %></div>
         </div>
+        <% } %>
       </div>
 
       <!-- نمودار درآمد + وضعیت فاکتورها -->
-      <div class="rep-grid fade-up fade-up-3">
-        <div class="dash-panel">
+      <% if(visible.financial||visible.invoices){ %><div class="rep-grid fade-up fade-up-3 <%= !(visible.financial&&visible.invoices)?"management-report-single":"" %>">
+        <% if(visible.financial){ %><div class="dash-panel">
           <div class="panel-header"><h2 class="panel-title"><i class="bi bi-graph-up" style="color:var(--accent);"></i> روند درآمد ماهانه</h2><span class="cell-sub">تومان</span></div>
           <div class="rep-chart">
             <% if (!hasRevenue) { %>
@@ -154,8 +168,8 @@
           </div>
         </div>
 
-        <div class="dash-panel">
-          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--accent);"></i> وضعیت فاکتورها</h2></div>
+        <% } %><% if(visible.invoices){ %><div class="dash-panel">
+          <div class="panel-header"><h2 class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--accent);"></i> وضعیت فعلی فاکتورهای صادر شده در بازه</h2></div>
           <div class="rep-chart">
             <% if (!invTotal) { %>
               <div class="sw-empty"><i class="bi bi-receipt"></i>در این بازه فاکتوری صادر نشده است.</div>
@@ -177,11 +191,11 @@
             <% } %>
           </div>
         </div>
-      </div>
+      <% } %></div><% } %>
 
       <!-- نوع پروژه‌ها + برترین مشتریان -->
-      <div class="rep-grid even fade-up fade-up-4">
-        <div class="dash-panel">
+      <% if(visible.projects||(visible.invoices&&visible.clients)){ %><div class="rep-grid even fade-up fade-up-4 <%= !(visible.projects&&visible.invoices&&visible.clients)?"management-report-single":"" %>">
+        <% if(visible.projects){ %><div class="dash-panel">
           <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent);"></i> پروژه‌های ثبت‌شده بر اساس نوع</h2></div>
           <div class="rep-chart rep-hbars">
             <% if (!types.length) { %><div class="sw-empty"><i class="bi bi-kanban"></i>در این بازه پروژه‌ای ثبت نشده است.</div><% } %>
@@ -195,7 +209,7 @@
           </div>
         </div>
 
-        <div class="dash-panel">
+        <% } %><% if(visible.invoices&&visible.clients){ %><div class="dash-panel">
           <div class="panel-header"><h2 class="panel-title"><i class="bi bi-trophy-fill" style="color:var(--accent);"></i> مشتریان با بیشترین پرداخت</h2></div>
           <div class="rep-clients">
             <% if (!topClients.length) { %><div class="sw-empty"><i class="bi bi-people"></i>در این بازه پرداختی ثبت نشده است.</div><% } %>
@@ -203,23 +217,24 @@
               <div class="top-client-row">
                 <span class="rank-badge <%= ['gold', 'silver', 'bronze'][i] || '' %>"><%= fa(i + 1) %></span>
                 <div class="cl-av av-<%= i % 6 + 1 %>"><%= initials(c.name) %></div>
-                <div class="top-client-info"><div class="cell-title"><%= c.name %></div><div class="cell-sub"><%= fa(c.projects) %> پروژه</div></div>
+                <div class="top-client-info"><% if(c.id){ %><a class="cell-title" href="/sw-admin/clients/<%= c.id %>"><%= c.name %></a><% }else{ %><div class="cell-title"><%= c.name %></div><% } %><% if(c.projects!=null){ %><div class="cell-sub"><%= fa(c.projects) %> پروژه</div><% } %></div>
                 <span class="top-client-val text-grad"><%= compact(c.revenue) %></span>
               </div>
             <% }); %>
           </div>
         </div>
-      </div>
+      <% } %></div><% } %>
 
+      <%- include('partials/_management-report',{visible}) %>
       <% } %>
 
       <!-- خروجی‌ها -->
       <div class="dash-panel fade-up fade-up-5 sw-noprint" style="margin-top:var(--sw-s3);">
         <div class="panel-header"><h2 class="panel-title"><i class="bi bi-download" style="color:var(--accent);"></i> دریافت گزارش‌ها</h2></div>
         <div class="rep-exports">
-          <a class="export-btn" href="/sw-admin/invoices/export/pdf"><i class="bi bi-cash-coin"></i><span>گزارش مالی (PDF فاکتورها)</span></a>
-          <a class="export-btn" href="/sw-admin/projects/export"><i class="bi bi-kanban-fill"></i><span>گزارش پروژه‌ها (Excel)</span></a>
-          <a class="export-btn" href="/sw-admin/clients/export"><i class="bi bi-people-fill"></i><span>گزارش مشتریان (CSV)</span></a>
+          <% if(visible.invoices){ %><a class="export-btn" href="/sw-admin/invoices/export/pdf"><i class="bi bi-cash-coin"></i><span>همه فاکتورها (PDF)</span></a><% } %>
+          <% if(visible.projects){ %><a class="export-btn" href="/sw-admin/projects/export"><i class="bi bi-kanban-fill"></i><span>همه پروژه ها (Excel)</span></a><% } %>
+          <% if(visible.clients){ %><a class="export-btn" href="/sw-admin/clients/export"><i class="bi bi-people-fill"></i><span>همه مشتریان (CSV)</span></a><% } %>
         </div>
       </div>
 

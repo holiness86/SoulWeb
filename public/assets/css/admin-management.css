@@ -1,0 +1,43 @@
+/* Management intelligence: compact cards, consistent with existing admin components. */
+.management-attention-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.management-queue{min-width:0;border:1px solid var(--color-border);border-radius:18px;padding:.8rem;background:var(--color-surface,transparent)}
+.management-queue-head{display:flex;align-items:center;gap:.65rem;color:var(--color-text);text-decoration:none}
+.management-queue-head>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.management-queue-head small,.management-queue-row small{display:block;font-size:.72rem;color:var(--color-text-light);margin-top:.25rem}
+.management-number{font-size:1.3rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.management-queue-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.6rem 0;border-top:1px solid var(--color-border);margin-top:.45rem;color:var(--color-text);text-decoration:none}
+.management-queue-row>span{min-width:0;overflow-wrap:anywhere}.management-queue-row i{flex-shrink:0}
+.management-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.management-report-card{min-width:0}
+.management-report-table td,.management-report-table th{white-space:nowrap}
+@media(max-width:1199.98px){.management-attention-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){.management-attention-grid,.management-report-grid{grid-template-columns:minmax(0,1fr)}.management-queue{padding:.7rem}.management-queue-row{min-height:44px}}
+.management-report-single{grid-template-columns:minmax(0,1fr)!important}
+.management-funnel{margin-top:.7rem}
+.management-funnel>div{display:flex;justify-content:space-between;gap:.5rem}
+.management-funnel progress{width:100%;height:9px;accent-color:var(--accent)}
+.management-report-card .pstat{min-width:0;overflow-wrap:anywhere}
+.management-report-card .pstat small{color:var(--color-text-light)}
+
+@media(max-width:767.98px){.management-queue .management-queue-row:nth-of-type(n+3){display:none}.management-number{font-size:1.1rem}}
+@media(max-width:767.98px){
+ body.sw-ios .management-attention-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+ .management-queue{padding:.6rem;border-radius:16px}
+ .management-queue-head{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;grid-template-areas:"ico count" "label label"}
+ .management-queue-head>.pstat-icon{grid-area:ico;width:32px;height:32px}
+ .management-queue-head>span:nth-child(2){grid-area:label;font-size:.78rem}
+ .management-number{grid-area:count;text-align:left;font-size:1.2rem}
+ .management-queue-head small{font-size:.67rem;line-height:1.45}
+ .management-queue-row{font-size:.75rem;padding:.3rem 0;gap:.3rem}
+ .management-queue-row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .management-queue-row small{font-size:.65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .management-queue .panel-action{font-size:.72rem}
+ body.sw-ios .management-report-page .management-report-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:.5rem}
+ .management-report-controls select{grid-column:1/-1;grid-row:1}
+ .management-report-controls>a,.management-report-controls>button{width:100%;justify-content:center;white-space:normal;font-size:.8rem}
+ body.sw-ios .management-report-page .sw-g.c4{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+ .management-report-page .kpi-card{padding:.75rem;min-width:0;overflow:hidden}
+ .management-report-page .kpi-val{font-size:1.2rem;overflow-wrap:anywhere}
+ .management-report-page .kpi-lbl{font-size:.78rem}
+}
+@media(max-width:350px){body.sw-ios .management-attention-grid{grid-template-columns:minmax(0,1fr)}}

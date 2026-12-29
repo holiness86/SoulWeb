@@ -92,7 +92,7 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       return res.status(400).send('شناسه پروژه، مشتری یا نوع پروژه معتبر نیست')
     }
 
-    const current = await Project.findById(req.params.id).select('client category sourceProspect').lean()
+    const current = await Project.findById(req.params.id).select('client category sourceProspect status endDate').lean()
     if (!current) return res.status(404).send('پروژه پیدا نشد')
 
     if (String(current.client)!==client && await Invoice.exists({project:req.params.id})) return res.status(409).send('این پروژه فاکتور مرتبط دارد. برای حفظ ارتباط مالی، مشتری آن قابل تغییر نیست.')
@@ -115,11 +115,14 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
       return res.status(400).send('مهلت تحویل را بررسی کنید')
     }
 
+    const nextStatus=['active','review','done','hold','cancelled'].includes(status)?status:'active'
+    const milestone=nextStatus==='done'&&current.status!=='done'?{endDate:new Date()}:nextStatus!=='done'&&current.status==='done'?{endDate:null}:{}
     const updatedProject = await actions.change(req, Project, req.params.id, {
       title: title.trim(),
       client,
       category,
-      status: ['active', 'review', 'done', 'hold', 'cancelled'].includes(status) ? status : 'active',
+      status: nextStatus,
+      ...milestone,
       progress: normalizeProgress(progress),
       startDate: parsedStartDate,
       deadline: parsedDeadline,
@@ -160,9 +163,13 @@ app.post('/sw-admin/projects/:id/status', requireAdminAuth, async (req, res) => 
       return res.status(400).json({ success: false, message: 'وضعیت نامعتبر است' });
     }
 
+    if(!mongoose.isObjectIdOrHexString(req.params.id))return res.status(400).json({success:false,message:'شناسه پروژه معتبر نیست'})
+    const current=await Project.findById(req.params.id).select('status endDate').lean()
+    if(!current)return res.status(404).json({success:false,message:'پروژه پیدا نشد'})
+    const milestone=status==='done'&&current.status!=='done'?{endDate:new Date()}:status!=='done'&&current.status==='done'?{endDate:null}:{}
     const project = await actions.change(req, Project,
       req.params.id,
-      { status },
+      { status,...milestone },
       { returnDocument: 'after' }
     );
 

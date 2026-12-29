@@ -6,7 +6,7 @@
   const personal = !manageAccounts && ['tickets', 'tasks'].includes(page)
   const finance = page === 'invoices'
   const owner = finance || (manageAccounts && ['tasks','tickets'].includes(page))
-  const due = finance || ['tasks','projects'].includes(page)
+  const due = finance || ['tasks','projects','prospects'].includes(page)
   const diff = current - previous
   const columns = 3 + Number(owner) + Number(due) + Number(finance || page === 'projects')
   const lists = queue.length ? [['queue',focusLabel,queue],['recent','آخرین ثبت‌ها',recent]] : [['recent','آخرین ثبت‌ها',recent]]

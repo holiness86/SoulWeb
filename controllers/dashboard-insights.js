@@ -9,6 +9,7 @@ const areas = {
   tickets: [require('../models/Ticket.model'), 'subject'],
   invoices: [require('../models/invoice.model'), 'invoiceNumber'],
   projects: [require('../models/project.model'), 'title'],
+  prospects: [require('../models/prospect.model'), {$concat:[{$ifNull:['$firstName','']},' ',{$ifNull:['$lastName','']}]}, '$stage'],
   clients: [require('../models/client.model'), 'name', flag('isActive', 'active', 'inactive')],
   blog: [require('../models/blogPost.model'), 'title'],
   portfolio: [require('../models/portfolio.model'), 'title', flag('isPublished', 'published', 'draft')],
@@ -28,7 +29,7 @@ module.exports = async function insights(req, res) {
   const { access, manageAccounts, accountRole } = res.locals
   const pages = Object.keys(areas).filter(key => access(key))
   const page = pages.includes(req.query.focus) ? req.query.focus :
-    accountRole === 'accountant' ? 'invoices' : pages[0]
+    accountRole === 'accountant' && pages.includes('invoices') ? 'invoices' : pages[0]
   if (!page) return null
   const [Model, field, status = '$status'] = areas[page]
   const scope = page === 'team' ? { removed: { $ne: true } } : {}
@@ -40,7 +41,7 @@ module.exports = async function insights(req, res) {
   const stride = period === 7 ? 1 : period === 30 ? 3 : 10
   const dateAgo = offset => new Date(now - offset * 86400000)
   const today = dateKey.format(now)
-  const dateField = page === 'projects' ? '$deadline' : '$dueDate'
+  const dateField = page === 'projects' ? '$deadline' : page==='prospects'?'$nextFollowUp':'$dueDate'
   const due = { $dateToString: { date: dateField, format: '%Y-%m-%d', timezone } }
   const late = { $and: [{ $ne: [due, null] }, { $lt: [due, today] }] }
   const effective = ['invoices', 'tasks'].includes(page) ? {
@@ -50,6 +51,7 @@ module.exports = async function insights(req, res) {
     tasks: ['وظایف باز', { status: { $in: ['open', 'overdue'] } }],
     invoices: ['در انتظار پرداخت', { status: { $in: ['sent', 'overdue'] } }],
     tickets: ['نیازمند پاسخ', { status: 'open' }],
+    prospects: ['پیگیری مشتریان بالقوه', {status:{$nin:['توافق شد','عدم همکاری']},dueDate:{$gt:'',$lte:today},client:null}],
     projects: ['پروژه‌های جاری', { status: { $in: ['active', 'review', 'hold'] } }],
     reviews: ['نیازمند تأیید', { status: 'pending' }],
     blog: ['پیش‌نویس‌ها', { status: 'draft' }],
@@ -108,8 +110,8 @@ module.exports = async function insights(req, res) {
   function format(row) {
     return {
       ...row, label: labels[row.status] || row.status || '—',
-      late: row.status === 'overdue' || (page === 'projects' && row.dueDate && !['done', 'cancelled'].includes(row.status) && dateKey.format(row.dueDate) < today),
-      href: '/sw-admin/' + page + (['tasks', 'tickets', 'invoices'].includes(page) ? '#' + row._id : '')
+      late: row.status === 'overdue' || (page==='prospects' && !!row.dueDate && row.dueDate<today && !['توافق شد','عدم همکاری'].includes(row.status)) || (page === 'projects' && row.dueDate && !['done', 'cancelled'].includes(row.status) && dateKey.format(row.dueDate) < today),
+      href: '/sw-admin/' + page + (['projects','prospects','clients'].includes(page)?'/'+row._id:['tasks','tickets','invoices'].includes(page)?'#'+row._id:'')
     }
   }
   return {

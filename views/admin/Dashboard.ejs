@@ -13,7 +13,7 @@
   const VARIANTS = ['accent', 'success', 'warning'];
   const PRI = { high: 'بالا', medium: 'متوسط', low: 'کم' };
 %>
-<%- include('partials/_head', { title: 'پنل مدیریت' }) %>
+<%- include('partials/_head', { title: 'پنل مدیریت', extraHead:'<link rel="stylesheet" href="/assets/css/admin-management.css?v=1">' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -42,6 +42,7 @@
         </div>
       </div>
 
+      <%- include('partials/_attention') %>
       <%- include('partials/_quick-actions') %>
 
       <!-- Stat Cards -->
@@ -221,7 +222,7 @@
               <% projects.forEach(function (p) { %>
                 <tr>
                   <td>
-                    <div class="cell-title"><%= p.name %></div>
+                    <% if(p.id){ %><a class="cell-title" href="/sw-admin/projects/<%= p.id %>"><%= p.name %></a><% }else{ %><div class="cell-title"><%= p.name %></div><% } %>
                     <% if (p.type) { %><div class="cell-sub"><%= p.type %></div><% } %>
                   </td>
                   <td><%= p.client %></td>

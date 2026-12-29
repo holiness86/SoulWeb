@@ -1,7 +1,7 @@
 const Portfolio = require('../models/portfolio.model')
 const Category = require('../models/category')
 
-const defaultCategories = {web:'طراحی وب',store:'فروشگاه',ui_ux:'رابط و تجربه کاربری',webapp:'اپلیکیشن وب',branding:'برندینگ',other:'سایر'}
+const {portfolioDefaults:defaultCategories}=require('./category-options')
 const visible = {isPublished:true, slug:{$type:'string',$gt:''}}
 const cardFields = 'slug title description category coverImage coverImageAlt liveUrl'
 const order = {isFeatured:-1,order:1,_id:1}

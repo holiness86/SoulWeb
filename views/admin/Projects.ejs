@@ -273,7 +273,7 @@
             <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن نوع جدید" aria-label="افزودن نوع جدید پروژه" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
           </div>
           <div class="sw-inline" id="addCategoryBox" hidden style="margin-top:.6rem;">
-            <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان نوع جدید پروژه…" aria-label="عنوان نوع جدید پروژه"></div>
+            <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" maxlength="60" placeholder="عنوان نوع جدید پروژه…" aria-label="عنوان نوع جدید پروژه"></div>
             <button type="button" class="btn-sol-sm" id="confirmAddCategory">افزودن</button>
           </div>
         </div>
@@ -712,7 +712,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!title) return;
     if (!await SW.confirm({ title: 'ثبت دسته‌بندی', text: 'دستهٔ «' + title + '» ثبت شود؟', ok: 'ثبت', danger: false })) return;
     confirmCat.classList.add('sw-loading'); confirmCat.disabled = true;
-    SW.mutation('/sw-admin/service-categories/add', {
+    SW.mutation('/sw-admin/projects/categories/add', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ title: title })
@@ -722,8 +722,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return j;
       });
     }).then(function (j) {
-      var opt = document.createElement('option'); opt.value = j.category._id; opt.textContent = j.category.title;
-      fCategory.appendChild(opt); fCategory.value = j.category._id;
+      var opt = Array.from(fCategory.options).find(function(o){return o.value===j.category._id;}); if(!opt){opt=document.createElement('option');opt.value=j.category._id;fCategory.appendChild(opt);} opt.textContent=j.category.title; fCategory.value=j.category._id;
       newCat.value = ''; addCatBox.hidden = true; addCatBtn.setAttribute('aria-expanded', 'false');
     }).catch(function (err) {
       toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' });

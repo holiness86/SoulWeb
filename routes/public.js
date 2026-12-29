@@ -14,7 +14,13 @@ app.get('/blog/:slug', pages.blog)
 app.post('/contact', contactThrottle, pages.contact)
 app.get('/services', async (req, res) => {
     if(req.method==='GET')void marketing.view('services-index').catch(()=>{})
-    res.render('services', { siteSetting: await siteSettings() });
+    const keys=(res.locals.services||[]).map(row=>row.category).filter(Boolean)
+    const categoryRows=keys.length?await require('../models/category').find({type:'service',slug:{$in:keys}}).select('slug title').lean():[]
+    const categoryOptions=[...new Set(keys)].map(slug=>({slug,title:categoryRows.find(row=>row.slug===slug)?.title||slug}))
+    const category=typeof req.query.category==='string'&&categoryOptions.some(row=>row.slug===req.query.category)?req.query.category:''
+    const serviceRows=category?res.locals.services.filter(row=>row.category===category):res.locals.services
+    if(category){res.locals.pagePath='/services?category='+encodeURIComponent(category);res.locals.robotsDirective='noindex,follow'}
+    res.render('services', { siteSetting: await siteSettings(),categoryOptions,category,serviceRows });
 });
 
 app.get('/portfolio', async (req,res) => {

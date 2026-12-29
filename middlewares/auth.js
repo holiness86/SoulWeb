@@ -38,8 +38,12 @@ async function requireAdminAuth(req, res, next) {
   let page = section
   if (section === 'api') page = path === '/api/notifications' ? 'notifications' : path.startsWith('/api/media') ? 'media' : ''
   if (/^\/clients\/[a-f0-9]{24}\/projects$/.test(path) && access('invoices')) page = 'invoices'
-  if (section === 'blog-form' || section === 'categories') page = 'blog'
-  if (section === 'service-categories') page = access('projects') === 'edit' ? 'projects' : 'portfolio'
+  if (section === 'blog-form') page = 'blog'
+  if (section === 'service-categories' || section === 'categories') {
+    const categoryType = req.body?.type ?? 'service'
+    page = categoryType==='portfolio'?'portfolio':categoryType==='blog'?'blog':
+      categoryType==='project'?'projects':categoryType==='service'?(access('projects')==='edit'?'projects':'services'):''
+  }
   const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' || path.endsWith('/edit') ||
     /^\/(team\/(new|[^/]+\/edit)|services\/new|portfolio\/form)$/.test(path)
   req.permissionPage = page

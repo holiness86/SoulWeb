@@ -125,7 +125,7 @@
                     <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن دسته" aria-label="افزودن دسته" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
                   </div>
                   <div class="sw-inline" id="addCategoryBox" hidden style="margin-top:.6rem;">
-                    <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان دسته جدید…" aria-label="عنوان دسته جدید"></div>
+                    <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" maxlength="60" placeholder="عنوان دسته جدید…" aria-label="عنوان دسته جدید"></div>
                     <button type="button" class="btn-sol-sm" id="confirmAddCategory">افزودن</button>
                   </div>
                 </div>
@@ -249,11 +249,21 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ───────── دسته جدید (رشته) و برچسب جدید ───────── */
   var cat = $('#postCategory'), addBtn = $('#addCategoryBtn'), addBox = $('#addCategoryBox'), newCat = $('#newCategoryInput');
   addBtn.addEventListener('click', function () { var open = addBox.hidden; addBox.hidden = !open; addBtn.setAttribute('aria-expanded', String(open)); if (open) newCat.focus(); });
-  function addCategory() {
-    var v = (newCat.value || '').trim(); if (!v) return;
-    var o = $$('option', cat).filter(function (x) { return x.value === v; })[0];
-    if (!o) { o = document.createElement('option'); o.value = v; o.textContent = v; cat.appendChild(o); }
-    cat.value = v; newCat.value = ''; addBox.hidden = true; addBtn.setAttribute('aria-expanded', 'false'); markDirty();
+  async function addCategory() {
+    var title = (newCat.value || '').trim(), ok = $('#confirmAddCategory'); if (!title || ok.disabled) return;
+    if (!await SW.confirm({title:'ثبت دسته بندی',text:'دسته «'+title+'» ثبت شود؟',ok:'ثبت',danger:false})) return;
+    ok.disabled=true; ok.classList.add('sw-loading');
+    try {
+      var response=await SW.mutation('/sw-admin/blog/categories/add',{
+        method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({title:title})});
+      var result=await response.json();
+      if(!response.ok||!result.ok)throw new Error(result.message||'دسته بندی ثبت نشد');
+      var o=$$('option',cat).find(function(x){return x.value===result.category.slug;});
+      if(!o){o=document.createElement('option');o.value=result.category.slug;cat.appendChild(o);}
+      o.textContent=result.category.title;cat.value=o.value;
+      newCat.value='';addBox.hidden=true;addBtn.setAttribute('aria-expanded','false');markDirty();
+    }catch(error){toast(error.message||'ثبت دسته بندی ناموفق بود',{type:'error'});}
+    finally{ok.disabled=false;ok.classList.remove('sw-loading');}
   }
   $('#confirmAddCategory').addEventListener('click', addCategory);
   newCat.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } });

@@ -5,13 +5,12 @@ const categorySchema = new mongoose.Schema({
     type: String,
     required: [true, 'عنوان دسته‌بندی را وارد کنید'],
     trim: true,
-    maxlength: [15, 'عنوان را در حداکثر ۱۵ نویسه بنویسید']
+    maxlength: [60, 'عنوان را در حداکثر ۶۰ نویسه بنویسید']
   },
 
   slug: {
     type: String,
     required: [false, 'نامک را وارد کنید'],
-    lowercase: true,
     trim: true
   },
 

@@ -9,7 +9,7 @@ const Client    = require('../models/client.model')
 const Activity  = require('../models/activity.model')
 const Portfolio = require('../models/portfolio.model')
 const BlogPost  = require('../models/blogPost.model')
-const Category  = require('../models/category')
+const taxonomy = require('../controllers/category-options')
 const Media     = require('../models/media.model')
 const actions = require('../admin-actions')
 const { requireAdminAuth } = require('../middlewares/auth')
@@ -49,12 +49,7 @@ app.get('/sw-admin/portfolio' , requireAdminAuth , async (req, res) => {
         .lean(),
 
       // دسته‌های مخصوص پورتفولیو
-      Category.find({
-        type: 'portfolio',
-        isActive: true
-      })
-        .sort({ order: 1 })
-        .lean()
+      taxonomy.options('portfolio',{includeInactive:true})
     ])
 
     res.render('admin/Portfolio', {
@@ -91,12 +86,7 @@ async function renderPortfolioForm(req, res) {
         .lean(),
 
       // دسته‌های مخصوص پورتفولیو
-      Category.find({
-        type: 'portfolio',
-        isActive: true
-      })
-        .sort({ order: 1 })
-        .lean(),
+      taxonomy.options('portfolio',{includeInactive:true}),
 
       // اگر id ارسال شده بود، نمونه کار مربوطه را بخوان؛ وگرنه null
       id
@@ -133,7 +123,7 @@ async function renderPortfolioForm(req, res) {
       item     : foundItem || emptyItem,
       isEdit   : !!foundItem,
       clients,
-      categories,
+      categories:categories.filter(row=>row.isActive!==false||row.slug===foundItem?.category),
       flash    : req.flash('portfolio') || {}
     })
 
@@ -411,7 +401,7 @@ app.get('/sw-admin/blog' , requireAdminAuth , async (req, res) => {
     const notice = req.query.error && notices.error[req.query.error]
         ? { type: 'error', message: notices.error[req.query.error] }
         : null
-    res.render('admin/Blog', { posts, notice })
+    res.render('admin/Blog', { posts, notice, categoryOptions:await taxonomy.options('blog',{includeInactive:true}) })
   } catch (err) {
     console.error('Blog page error:', err)
     res.status(500).render('500')
@@ -452,79 +442,22 @@ app.post('/sw-admin/blog/:id/delete' , requireAdminAuth , async (req, res) => {
     res.status(500).render('500')
   }
 })
-app.post('/sw-admin/categories/add', requireAdminAuth, async (req, res) => {
-  try {
-
-    const { title } = req.body
-
-    if (!title) {
-      return res.status(400).json({ error: 'عنوان را وارد کنید' })
-    }
-
-    const slug = title
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-
-    const category = await actions.create(req, Category, {
-      title: title.trim(),
-      slug,
-      type: 'service'
-    })
-
-    res.json({
-      success: true,
-      category
-    })
-
-  } catch (err) {
-
-    console.error(err)
-
-    res.status(500).json({
-      error: 'دسته‌بندی ساخته نشد'
-    })
-
-  }
-})
-
-app.post('/sw-admin/service-categories/add', requireAdminAuth, async (req, res) => {
-  try {
-    const { title, type } = req.body   // ← type هم اضافه شد
-
-    if (typeof title !== 'string' || !title.trim() || title.trim().length > 15) {
-      return res.status(400).json({ ok: false, message: 'عنوان دسته‌بندی را وارد کنید' })
-    }
-
-    const categoryType = ['service', 'project', 'portfolio', 'blog'].includes(type) ? type : 'service'
-    const cleanTitle = title.trim()
-    const baseSlug = cleanTitle.toLowerCase().replace(/[^\u0600-\u06FFa-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'category'
-    const slug = baseSlug + '-' + Date.now().toString(36)
-    const newCategory = await actions.create(req, Category, { title: cleanTitle, slug, type: categoryType })
-
-    res.json({
-      ok: true,
-      category: {
-        _id: newCategory._id,
-        title: newCategory.title,
-          slug: newCategory.slug,
-        type: newCategory.type
-      }
-    })
-  } catch (err) {
-    console.error('Category create error:', err)
-    res.status(500).json({ ok: false, message: 'نوع پروژه ثبت نشد' })
-  }
+// Compatibility for older cached forms. Every request is checked against its
+// actual destination type by the auth middleware, including old service forms.
+app.post(['/sw-admin/categories/add','/sw-admin/service-categories/add'], requireAdminAuth, async (req,res)=>{
+  const rawType=req.body?.type
+  const type=rawType===undefined?'service':rawType
+  if(typeof type!=='string'||!Object.hasOwn(taxonomy.types,type))return res.status(422).json({ok:false,message:'نوع دسته بندی نامعتبر است.'})
+  const result=await taxonomy.create(req,actions,type,req.body?.title)
+  if(result.error)return res.status(422).json({ok:false,message:result.error})
+  return res.json({ok:true,success:true,category:result.row})
 })
 app.get('/sw-admin/blog-form', requireAdminAuth, renderNewBlogForm)
 
 async function renderNewBlogForm(req, res) {
   try {
     const authors = await User.find().select('name').sort({ name: 1 }).lean()
-    const categoriesRaw = await BlogPost.distinct('category');
-    const categories = categoriesRaw
-      .filter(Boolean)
-      .map(c => ({ slug: c, title: c })); // چون تو schema category فقط یه رشته‌ست
+    const categories = await taxonomy.options('blog')
 
     res.render('admin/blog-form', {
       isEdit: false,
@@ -555,11 +488,7 @@ async function renderEditBlogForm(req, res) {
       ? authors.find(author => String(author._id) === oldAuthorId)
       : null
     const formItem = { ...post, author: matchingAuthor?.name || oldAuthorId }
-    const categoriesRaw = await BlogPost.distinct('category');
-    const categories = categoriesRaw
-
-      .filter(Boolean)
-      .map(c => ({ slug: c, title: c }));
+    const categories = (await taxonomy.options('blog',{includeInactive:true})).filter(row=>row.isActive!==false||row.slug===post.category)
 
     res.render('admin/blog-form', {
       isEdit: true,
@@ -581,7 +510,7 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     const title = String(req.body.title || '').trim()
     const content = richText(req.body.content).trim()
     const excerpt = String(req.body.excerpt || '').trim()
-    const category = String(req.body.category || '').trim()
+    const category = req.body.category===undefined ? '' : req.body.category
     const author = await resolveBlogAuthorName(req.body.author)
     const coverImageAlt = String(req.body.coverImageAlt || '').trim()
     const tags = normalizeBlogTags(req.body['tags[]'] ?? req.body.tags)
@@ -589,6 +518,7 @@ app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderN
     const plannedDate=String(req.body.plannedDate||'').trim()
     if(plannedDate&&!require('../controllers/crm').validDateKey(plannedDate))return rejectCoverForm(req,res,400,'تاریخ برنامه محتوا معتبر نیست')
 
+    if(typeof category!=='string'||(category && !await taxonomy.allowed('blog',category)))return rejectCoverForm(req,res,422,'دسته بندی را از فهرست انتخاب کنید.')
     if (!title) return rejectCoverForm(req, res, 400, 'عنوان مقاله را وارد کنید')
     if (!hasBlogBodyContent(content)) return rejectCoverForm(req, res, 400, 'متن مقاله را وارد کنید')
     if (!author) return rejectCoverForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
@@ -628,7 +558,7 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     const title = String(req.body.title || '').trim()
     const content = richText(req.body.content).trim()
     const excerpt = String(req.body.excerpt || '').trim()
-    const category = String(req.body.category || '').trim()
+    const category = req.body.category===undefined ? '' : req.body.category
     const authorSelection = String(req.body.author || '').trim()
     const resolvedAuthor = await resolveBlogAuthorName(authorSelection)
     const coverImageAlt = String(req.body.coverImageAlt || '').trim()
@@ -640,6 +570,7 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
     const post = await BlogPost.findById(req.params.id);
     if (!post) return rejectCoverForm(req, res, 404, 'مقاله پیدا نشد')
     const author = resolvedAuthor || (authorSelection === String(post.author || '').trim() ? authorSelection : '')
+    if(typeof category!=='string'||(category && !await taxonomy.allowed('blog',category,post.category)))return rejectCoverForm(req,res,422,'دسته بندی را از فهرست انتخاب کنید.')
     if (!title) return rejectCoverForm(req, res, 400, 'عنوان مقاله را وارد کنید')
     if (!hasBlogBodyContent(content)) return rejectCoverForm(req, res, 400, 'متن مقاله را وارد کنید')
     if (!author) return rejectCoverForm(req, res, 400, 'نویسنده را از فهرست انتخاب کنید')
@@ -688,8 +619,7 @@ async function portfolioAddress(body, item) {
   if ([category, body.seoKeywords, body.description, metaDescription, coverImageAlt, client].some(v => v != null && typeof v !== 'string')) return null
   if (techStack && ![techStack].flat().every(v => typeof v === 'string')) return null
   if (client && (!mongoose.isObjectIdOrHexString(client) || !await Client.exists({ _id: client }))) return null
-  if (category && category !== item?.category && !['web', 'store', 'ui_ux', 'webapp', 'branding', 'other'].includes(category) &&
-      !await Category.exists({ type: 'portfolio', slug: category, isActive: true })) return null
+  if (!await taxonomy.allowed('portfolio',category||'web',item?.category)) return null
   if (typeof title !== 'string' || !title.trim() || metaDescription?.length > 160 || coverImageAlt?.length > 200) return null
   if (liveUrl && (typeof liveUrl !== 'string' || !URL.canParse(liveUrl) || !/^https?:\/\//i.test(liveUrl))) return null
   return require('../controllers/page-fields').address(Portfolio, item, body.pageSlug, title)

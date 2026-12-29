@@ -6,7 +6,7 @@ const portfolio = require('./portfolio-directory')
 const Portfolio = require('../models/portfolio.model')
 const Category = require('../models/category')
 const sections = {
-  services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey deliverables process portfolioCategory'],
+  services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey deliverables process category portfolioCategory'],
   packages: [require('../models/package.model'), { isActive: true }, 'پکیج ها', '/#packages', 'name description label features price billingPeriod duration category coverImage coverImageAlt'],
   portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه کارها', '/portfolio', 'title description caseProblem caseSolution caseOutcome metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
   team: [Team, { published: true, removed: { $ne: true } }, 'اعضای تیم', '/about#team', 'name position bio image skills contacts']
@@ -15,7 +15,7 @@ const sections = {
 exports.paths = Object.keys(sections).map(key => '/' + key + '/:slug')
 exports.navigation = async (req, res, next) => {
   const fields = req.path === '/' || /^\/services\/?$/i.test(req.path)
-    ? 'slug title summary icon coverImage coverImageAlt legacyKey' : 'slug title icon legacyKey'
+    ? 'slug title summary icon coverImage coverImageAlt legacyKey category' : 'slug title icon legacyKey'
   res.locals.services = (await Service.find({ published: true }).sort({ order: 1, _id: 1 })
     .select(fields).lean()).map(presentService)
   next()

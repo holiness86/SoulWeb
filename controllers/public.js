@@ -14,7 +14,7 @@ exports.home = async (req, res) => {
     Package.find({ isActive: true }).select('slug name description price billingPeriod category duration coverImage coverImageAlt features isFeatured').sort({ order: 1, createdAt: -1 }).lean(),
     Review.find({ isPublished: true, isApproved: true }).select('rating text authorName authorRole').sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
     siteSettings(),
-    require('../models/category').find({ type: 'portfolio', isActive: true }).sort({ order: 1 }).select('title slug').lean()
+    require('../models/category').find({ type: 'portfolio' }).sort({ order: 1 }).select('title slug').lean()
   ]);
 
   if (req.method === 'GET') void marketing.view('home').catch(()=>{})
@@ -85,18 +85,28 @@ exports.contact = async (req, res) => {
 }
 
 const richText = require('./rich-text')
+const taxonomy = require('./category-options')
 exports.blog = async (req, res, next) => {
   const filter = { status: 'published' }
   const siteSetting = await siteSettings()
   if (!req.params.slug) {
+    const [rows,keys]=await Promise.all([
+      require('../models/category').find({type:'blog'}).select('slug title isActive').lean(),
+      BlogPost.distinct('category',filter)
+    ])
+    const categoryOptions=taxonomy.mergeOptions(rows,keys,'blog',true).filter(row=>keys.includes(row.slug))
+    const category=typeof req.query.category==='string'&&categoryOptions.some(row=>row.slug===req.query.category)?req.query.category:''
+    if(category)filter.category=category
     const limit=12
     const total=await BlogPost.countDocuments(filter)
     const pages=Math.max(1,Math.ceil(total/limit))
     const page=Math.max(1,Math.min(pages,Number.parseInt(req.query.page,10)||1))
-    const posts=await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt').sort({publishedAt:-1,createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean()
-    res.locals.pagePath='/blog'+(page>1?'?page='+page:'')
+    const posts=await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt category publishedAt createdAt').sort({publishedAt:-1,createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean()
+    const pageUrl=n=>{const params=new URLSearchParams();if(category)params.set('category',category);if(n>1)params.set('page',String(n));return '/blog'+(params.size?'?'+params:'')}
+    res.locals.pagePath=pageUrl(page)
+    if(category)res.locals.robotsDirective='noindex,follow'
     if(req.method==='GET')void marketing.view('blog-index').catch(()=>{})
-    return res.render('blog',{posts,post:null,siteSetting,page,pages})
+    return res.render('blog',{posts,post:null,siteSetting,page,pages,category,categoryOptions,pageUrl})
   }
   const match = {...filter,slug:req.params.slug}
   // A visit is not an editorial change; preserve the real last-modified date for the sitemap.
@@ -105,5 +115,6 @@ exports.blog = async (req, res, next) => {
   if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
   post.body = richText(post.body,true)
   const commentView = await require('./content-comments').publicView(req, res, 'blog', post)
-  res.render('blog', { post, siteSetting, commentView })
+  const categoryRow=post.category?await require('../models/category').findOne({type:'blog',slug:post.category}).select('title').lean():null
+  res.render('blog', { post, siteSetting, commentView, categoryLabel:categoryRow?.title||post.category||'' })
 }

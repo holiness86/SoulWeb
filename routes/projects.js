@@ -42,7 +42,7 @@ app.get('/sw-admin/projects', requireAdminAuth, async (req, res) => {
       .sort({ name: 1 })
       .lean()
 
-    const serviceCategories = await Category.find({ type: 'service', isActive: true }).sort({ order: 1, title: 1 }).lean()
+    const serviceCategories = await Category.find({ type: { $in:['service','project'] }, isActive: true }).sort({ order: 1, title: 1 }).lean()
 const kanbanColumns = [
   { key: 'todo', title: 'در انتظار' },
   { key: 'inprogress', title: 'در حال انجام' },
@@ -99,7 +99,7 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
 
     const [validClient, validCategory] = await Promise.all([
       String(current.client) === client || Client.exists({ _id: client, isActive: true }),
-      String(current.category) === category || Category.exists({ _id: category, type: 'service', isActive: true })
+      String(current.category) === category || Category.exists({ _id: category, type: { $in:['service','project'] }, isActive: true })
     ])
     if (!validClient || !validCategory) {
       return res.status(400).send('مشتری و نوع پروژه را دوباره بررسی کنید')
@@ -206,7 +206,7 @@ app.post('/sw-admin/projects/add', requireAdminAuth, async (req, res) => {
     }
     const [foundClient, foundCategory] = await Promise.all([
       Client.exists({ _id: client, isActive: true }),
-      Category.exists({ _id: category, type: 'service', isActive: true })
+      Category.exists({ _id: category, type: { $in:['service','project'] }, isActive: true })
     ])
     if (!foundClient || !foundCategory) return res.status(400).send('مشتری و نوع پروژه را دوباره بررسی کنید')
 

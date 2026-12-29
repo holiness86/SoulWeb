@@ -1,8 +1,8 @@
-<%- include('../layouts/admin', { pageTitle:'مدیریت دسته بندی ها', section:'cms-categories', extraHead:'<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-visual2">' }) %>
+<%- include('../layouts/admin', { pageTitle:'مدیریت دسته بندی ها', section:'cms-categories', extraHead:'<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-visual2"><link rel="stylesheet" href="/assets/css/admin-categories.css?v=1">' }) %>
 <% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
 <section class="dash-panel cms-category-panel p-3 p-md-4">
   <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
-    <div><h2 class="panel-title mb-1"><i class="bi bi-tags" aria-hidden="true"></i> دسته بندی های محتوا</h2><p class="set-desc mb-0">دسته ها به تفکیک بخش وب سایت نمایش داده می شوند. دسته های مورد استفاده را فقط پس از انتقال مواردشان حذف کنید.</p></div>
+    <div><h2 class="panel-title mb-1"><i class="bi bi-tags" aria-hidden="true"></i> دسته بندی های محتوا</h2><p class="set-desc mb-0">تمام دسته ها از همین بخش مدیریت می شوند. دسته های قدیمی را بدون تغییر محتوا ثبت کنید؛ دسته های غیرفعال برای موارد جدید قابل انتخاب نیستند.</p></div>
     <span class="badge-status badge-inprog"><%= categories.length.toLocaleString('fa-IR') %> دسته</span>
   </div>
   <% if (!locals.readOnly) { %>
@@ -10,7 +10,7 @@
     <label class="sol-label">نوع دسته<select class="sol-select" name="type">
       <% for (const [value,label] of Object.entries(types)) { %><option value="<%= value %>"><%= label %></option><% } %>
     </select></label>
-    <label class="sol-label">عنوان دسته<input class="sol-input" required name="title" maxlength="15"></label>
+    <label class="sol-label">عنوان دسته<input class="sol-input" required name="title" maxlength="60"></label>
     <button class="btn-sol-sm" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> ثبت دسته</button>
   </form>
   <% } %>
@@ -21,9 +21,18 @@
         <% if (!group.length) { %><p class="set-desc mb-0">دسته ای ثبت نشده است.</p><% } %>
         <% for (const item of group) { const url = '/sw-admin/settings/categories/' + item._id; %>
           <div class="cms-category-item">
-            <% if (locals.readOnly) { %><span><%= item.title %></span><% } else { %>
+            <% if (item.legacy) { %>
+              <span><%= item.title %> <small class="text-muted">دسته قدیمی</small></span>
+              <% if (!locals.readOnly && item.title.length<=60) { %><form method="post" action="/sw-admin/settings/categories" class="ms-auto">
+                <input type="hidden" name="type" value="<%= item.type %>">
+                <input type="hidden" name="legacySlug" value="<%= item.slug %>">
+                <input type="hidden" name="title" value="<%= item.title %>">
+                <button class="btn-ghost-sm" type="submit">ثبت در دسته ها</button>
+              </form><% } %>
+            <% } else if (locals.readOnly) { %><span><%= item.title %><% if(item.isActive===false){ %> <small class="text-muted">غیرفعال</small><% } %></span><% } else { %>
               <form class="cms-category-edit" method="post" action="<%= url %>/update">
-                <label><span class="visually-hidden">عنوان دسته <%= item.title %></span><input class="sol-input" name="title" required maxlength="15" value="<%= item.title %>"></label>
+                <label class="category-title-field"><span class="visually-hidden">عنوان دسته <%= item.title %></span><input class="sol-input" name="title" required maxlength="60" value="<%= item.title %>"></label>
+                <label><span class="visually-hidden">وضعیت دسته <%= item.title %></span><select name="isActive" class="sol-select" aria-label="وضعیت دسته <%= item.title %>"><option value="1" <%= item.isActive!==false?'selected':'' %>>فعال</option><option value="0" <%= item.isActive===false?'selected':'' %>>غیرفعال</option></select></label>
                 <button class="btn-icon" type="submit" title="ذخیره دسته" aria-label="ذخیره دسته <%= item.title %>"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
               </form>
               <form method="post" action="<%= url %>/delete" data-sw-confirm="این دسته حذف شود؟"><button class="btn-icon text-danger" type="submit" title="حذف دسته" aria-label="حذف دسته <%= item.title %>"><i class="bi bi-trash" aria-hidden="true"></i></button></form>

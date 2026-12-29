@@ -151,7 +151,10 @@ async function used(receipt) {
   }
   if (receipt.model === 'Category') {
     const category = await mongoose.model('Category').findById(receipt.key).lean()
-    if (category && await mongoose.model('Portfolio').exists({ category: category.slug })) return true
+    if (category?.type === 'portfolio' && (await mongoose.model('Portfolio').exists({ category: category.slug }) ||
+        await mongoose.model('Service').exists({ portfolioCategory: category.slug }))) return true
+    if (category?.type === 'blog' && await mongoose.model('BlogPost').exists({ category: category.slug })) return true
+    if (category?.type === 'service' && await mongoose.model('Service').exists({ category: category.slug })) return true
   }
   return false
 }

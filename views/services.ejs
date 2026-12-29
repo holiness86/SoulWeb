@@ -1,6 +1,11 @@
 <%- include('layouts/public', {route:'/services',pageTitle:'خدمات طراحی سایت، گرافیک و محتوا — سُل وب',pageDescription:'خدمات سُل وب در طراحی سایت، فروشگاه اینترنتی، منوی آنلاین، توسعه اختصاصی، طراحی گرافیک و تولید محتوا را بررسی کنید.'}) %>
 <%- include('partials/hero', {pageKey:'services',label:'خدمات',title:'خدمات',accent:'سُل وب',intro:'از طراحی و توسعه تا محتوا و هویت بصری، راهکاری متناسب با اهداف کسب و کار و نیاز مخاطبان شما ارائه می دهیم.'}) %>
-<%- include('partials/home/services',{full:true}) %>
+<% if((locals.categoryOptions||[]).length){ %><div class="home-container mt-4"><form method="get" action="/services" class="catalog-filter">
+  <label>دسته بندی خدمات <select name="category"><option value="">همه خدمات</option><% for(const row of categoryOptions){ %><option value="<%= row.slug %>" <%= locals.category===row.slug?'selected':'' %>><%= row.title %></option><% } %></select></label>
+  <button class="home-button home-button--primary" type="submit">نمایش</button>
+  <% if(locals.category){ %><a href="/services" class="home-button home-button--outline">همه خدمات</a><% } %>
+</form></div><% } %>
+<%- include('partials/home/services',{full:true,serviceRows:locals.serviceRows,serviceCategoryOptions:locals.categoryOptions}) %>
 <section class="home-section catalog-service-guide">
   <div class="home-container">
     <header class="section-heading"><span class="eyebrow">انتخاب راهکار</span><h2>از نیاز کسب و کار شروع کنیم</h2><p>به جای انتخاب یک قالب ثابت، نیاز و هدف پروژه را مشخص کنید.</p></header>

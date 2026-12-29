@@ -9,6 +9,7 @@ module.exports = mongoose.model('Service', new mongoose.Schema({
   description: { type: String, maxlength: 10000 },
   deliverables: { type: String, maxlength: 2000 },
   process: { type: String, maxlength: 2000 },
+  category: { type: String, maxlength: 300 },
   portfolioCategory: { type: String, maxlength: 120 },
   icon: { type: String, match: /^[a-z0-9-]{1,60}$/ },
   coverImage: String,

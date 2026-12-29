@@ -16,7 +16,8 @@
   const publishedCount = list.filter(isPub).length;
   const draftCount = list.length - publishedCount;
   const totalViews = list.reduce((s, p) => s + (Number(p.views) || 0), 0);
-  const categories = Array.from(new Set(list.map((p) => p.category).filter(Boolean)));
+  const categories = Array.isArray(locals.categoryOptions)?locals.categoryOptions:Array.from(new Set(list.map(p=>p.category).filter(Boolean))).map(slug=>({slug,title:slug}));
+  const categoryLabel = key => categories.find(c=>c.slug===key)?.title || key || '';
 %>
 <%- include('partials/_head', { title: 'مدیریت وبلاگ' }) %>
 
@@ -68,7 +69,7 @@
           </label>
           <select class="sol-select" id="blogCategory" aria-label="فیلتر دسته‌بندی">
             <option value="all">همه دسته‌ها</option>
-            <% categories.forEach(function (c) { %><option value="<%= c %>"><%= c %></option><% }); %>
+            <% categories.forEach(function (c) { %><option value="<%= c.slug %>"><%= c.title %></option><% }); %>
           </select>
         </div>
       </div>
@@ -83,7 +84,7 @@
             <tbody id="blogBody">
               <% list.forEach(function (p) { const pub = isPub(p); const tags = Array.isArray(p.tags) ? p.tags : []; %>
                 <tr data-id="<%= p._id %>" data-status="<%= pub ? 'published' : 'draft' %>" data-cat="<%= p.category || '' %>" data-title="<%= p.title || '' %>"
-                    data-q="<%= [p.title, authorName(p), p.category, tags.join(' ')].join(' ') %>">
+                    data-q="<%= [p.title, authorName(p), categoryLabel(p.category), tags.join(' ')].join(' ') %>">
                   <td>
                     <div class="blog-cell">
                       <a class="blog-thumb" href="/sw-admin/blog-form/<%= p._id %>" tabindex="-1" aria-hidden="true">
@@ -95,7 +96,7 @@
                       </div>
                     </div>
                   </td>
-                  <td><% if (p.category) { %><span class="cat-chip"><%= p.category %></span><% } else { %><span class="cell-sub">—</span><% } %></td>
+                  <td><% if (p.category) { %><span class="cat-chip"><%= categoryLabel(p.category) %></span><% } else { %><span class="cell-sub">—</span><% } %></td>
                   <td><%= authorName(p) %></td>
                   <td class="cell-sub"><%= fa(p.views) %></td>
                   <td><span class="badge-status <%= pub ? 'badge-done' : 'badge-review' %>" data-badge><%= pub ? 'منتشرشده' : 'پیش‌نویس' %></span></td>

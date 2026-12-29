@@ -1,0 +1,23 @@
+body.sw-ios .cms-category-panel .cms-category-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
+}
+body.sw-ios .cms-category-panel .cms-category-item {
+  align-items:end;
+}
+body.sw-ios .cms-category-panel .cms-category-edit {
+  grid-template-columns:minmax(0,1fr) auto;
+}
+body.sw-ios .cms-category-panel .category-title-field {
+  grid-column:1/-1;
+}
+body.sw-ios .cms-category-panel .cms-category-edit label {
+  min-width:0;
+}
+body.sw-ios .cms-category-panel .cms-category-edit :is(input,select) {
+  width:100%;
+  min-width:0;
+}
+body.sw-ios .cms-category-panel .cms-category-item>span {
+  align-self:center;
+  overflow-wrap:anywhere;
+}

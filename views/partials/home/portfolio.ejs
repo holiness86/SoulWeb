@@ -1,6 +1,7 @@
 <%
   const categories = new Map(Object.entries({web:'طراحی وب',store:'فروشگاه',ui_ux:'رابط و تجربه کاربری',webapp:'اپلیکیشن وب',branding:'برندینگ',other:'سایر'}));
   for (const row of locals.portfolioCategories || []) categories.set(row.slug, row.title);
+  for(const item of projects)if(item.category&&!categories.has(item.category))categories.set(item.category,item.category);
   const filters = [...categories].filter(([key]) => projects.some(item => item.category === key));
 %>
 <section class="home-section home-section--tinted" id="portfolio" aria-labelledby="portfolio-title">

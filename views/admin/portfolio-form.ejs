@@ -138,7 +138,7 @@
                     <button type="button" class="btn-ghost-sm" id="addCategoryBtn" title="افزودن دسته" aria-label="افزودن دسته" aria-expanded="false"><i class="bi bi-plus-lg"></i></button>
                   </div>
                   <div class="sw-inline" id="addCategoryBox" hidden style="margin-top:.6rem;">
-                    <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" placeholder="عنوان دسته جدید…" aria-label="عنوان دسته جدید"></div>
+                    <div class="grow"><input type="text" class="sol-input" id="newCategoryInput" maxlength="60" placeholder="عنوان دسته جدید…" aria-label="عنوان دسته جدید"></div>
                     <button type="button" class="btn-sol-sm" id="confirmAddCategory">افزودن</button>
                   </div>
                 </div>
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var title = (newCat.value || '').trim(); if (!title) return;
     if (!await SW.confirm({ title: 'ثبت دسته‌بندی', text: 'دستهٔ «' + title + '» ثبت شود؟', ok: 'ثبت', danger: false })) return;
     okCat.classList.add('sw-loading'); okCat.disabled = true;
-    SW.mutation('/sw-admin/service-categories/add', {
+    SW.mutation('/sw-admin/portfolio/categories/add', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ title: title, type: 'portfolio' })
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.message || 'دسته‌بندی ثبت نشد'); return j; });
     }).then(function (j) {
       var value = j.category.slug || j.category.title;     // اگر سرور slug برنگرداند، عنوان به‌عنوان مقدار استفاده می‌شود
-      var o = document.createElement('option'); o.value = value; o.textContent = j.category.title; cat.appendChild(o); cat.value = value;
+      var o = $$('option', cat).find(function(x){return x.value===value;}); if(!o){o=document.createElement('option');o.value=value;cat.appendChild(o);} o.textContent = j.category.title; cat.value = value;
       newCat.value = ''; addBox.hidden = true; addBtn.setAttribute('aria-expanded', 'false'); markDirty();
     }).catch(function (err) { toast(err.message || 'ارتباط برقرار نشد. دوباره تلاش کنید', { type: 'error' }); })
       .then(function () { okCat.classList.remove('sw-loading'); okCat.disabled = false; });

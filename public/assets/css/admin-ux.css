@@ -140,3 +140,4 @@ body.sw-ios .panel-confirm .decision-actions { display:flex; gap:.65rem }
 @media(prefers-reduced-motion:reduce) { body.sw-ios .sw-mobile-link,body.sw-ios .panel-confirm[open] { transition:none;animation:none } }
 body.sw-ios .header-search .sw-search-clear { display:grid; place-items:center; min-width:1.75rem; height:1.75rem; flex:none; border:0; border-radius:var(--radius-sm); background:var(--color-surface-alt); color:var(--color-text-muted); font-size:1.3rem; line-height:1; }
 body.sw-ios .header-search .sw-search-clear[hidden] { display:none!important }
+body.sw-ios .sw-record-highlight { outline:2px solid var(--color-focus); outline-offset:3px }

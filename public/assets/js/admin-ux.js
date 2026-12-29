@@ -163,9 +163,28 @@
       }
     });
   }
+  function focusLinkedRecord() {
+    const id=location.hash.slice(1);
+    if(!/^[a-f0-9]{24}$/i.test(id))return;
+    const fields={'/sw-admin/projects':'projectSearch','/sw-admin/portfolio':'portSearch','/sw-admin/blog':'blogSearch'};
+    const fieldId=fields[location.pathname.replace(/\/$/,'')];
+    if(!fieldId)return;
+    const candidates=[...d.querySelectorAll('[data-id]')].filter(row=>row.dataset.id===id);
+    if(!candidates.length)return;
+    const field=d.getElementById(fieldId);
+    if(field && candidates[0].dataset.title){field.value=candidates[0].dataset.title;field.dispatchEvent(new Event('input',{bubbles:true}));}
+    setTimeout(()=>{
+      const target=candidates.find(row=>row.getClientRects().length>0 && !row.closest('[hidden]'));
+      if(!target)return;
+      target.classList.add('sw-record-highlight');
+      target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+      setTimeout(()=>target.classList.remove('sw-record-highlight'),3500);
+    },220);
+  }
   d.addEventListener('DOMContentLoaded',()=>{
     d.querySelectorAll('.page-content .filter-bar,.page-content .sw-toolbar,form[data-sw-filter-form]').forEach(filterSheet);
-    mobileNav(); sortTables(); setTimeout(directCreate,0);
+    mobileNav(); sortTables(); setTimeout(directCreate,0); setTimeout(focusLinkedRecord,0);
+    addEventListener('hashchange',focusLinkedRecord);
     d.querySelectorAll('.nav-item-sol.active').forEach(a=>a.setAttribute('aria-current','page'));
     d.querySelectorAll('.sw-empty[id]').forEach(e=>e.setAttribute('role','status'));
   });

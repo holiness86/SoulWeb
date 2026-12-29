@@ -185,7 +185,6 @@
         </div>
       </div>
 
-      <% if (cats.length) { %>
       <div class="sw-field">
         <label class="sol-label" for="clientCategory">دسته‌بندی</label>
         <select class="sol-select" name="category" id="clientCategory">
@@ -193,7 +192,6 @@
           <% cats.forEach(function (cat) { %><option value="<%= cat._id %>"><%= cat.title %></option><% }); %>
         </select>
       </div>
-      <% } %>
 
       <div class="sw-field">
         <label class="sol-label" for="clientAddress">نشانی</label>
@@ -332,6 +330,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function setMode(mode, d) {
     d = d || {}; clearErrors();
+    f.category?.querySelector('[data-current-category]')?.remove();
     if (mode === 'edit') {
       title.textContent = 'ویرایش اطلاعات مشتری';
       submitBtn.innerHTML = '<i class="bi bi-check-lg"></i> ذخیره تغییرات';
@@ -339,7 +338,13 @@ document.addEventListener('DOMContentLoaded', function () {
       activeField.hidden = false;
       f.name.value = d.name || ''; f.company.value = d.company || ''; f.email.value = d.email || ''; f.phone.value = d.phone || '';
       f.address.value = d.address || ''; f.notes.value = d.notes || ''; f.active.checked = d.active !== false;
-      if (f.category) f.category.value = d.category || '';
+      if (f.category) {
+        if (d.category && !Array.from(f.category.options).some(option => option.value === String(d.category))) {
+          const option = new Option((d.categoryTitle || 'دسته قبلی') + ' (غیرفعال)', d.category);
+          option.dataset.currentCategory = 'true'; f.category.add(option);
+        }
+        f.category.value = d.category || '';
+      }
     } else {
       title.textContent = 'مشتری جدید';
       submitBtn.innerHTML = '<i class="bi bi-check-lg"></i> ثبت مشتری';

@@ -237,7 +237,7 @@ app.post('/sw-admin/clients/:id/update', requireAdminAuth, async (req, res) => {
     if (!cleanName) return res.redirect('/sw-admin/clients?error=name_required')
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.redirect('/sw-admin/clients?error=client_missing')
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return res.redirect('/sw-admin/clients?error=email_invalid')
-    if (category && (!mongoose.Types.ObjectId.isValid(category) || !await Category.exists({ _id: category, type: 'service', isActive: true }))) {
+    if (category && (!mongoose.Types.ObjectId.isValid(category) || (!await Category.exists({ _id: category, type: 'service', isActive: true }) && !await Client.exists({ _id: req.params.id, category })))) {
       return res.redirect('/sw-admin/clients?error=category_invalid')
     }
 

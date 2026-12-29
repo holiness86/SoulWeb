@@ -18,7 +18,7 @@
         <% for (const service of locals.services || []) { %><li><a href="/services/<%= encodeURIComponent(service.slug) %>"><%= service.title %></a></li><% } %>
       </ul></nav>
       <nav aria-label="دسترسی سریع"><h2>سُل وب</h2><ul class="footer-links">
-        <li><a href="/#portfolio">نمونه کارها</a></li><li><a href="/#packages">پکیج ها</a></li>
+        <li><a href="/portfolio">نمونه کارها</a></li><li><a href="/#packages">پکیج ها</a></li>
         <li><a href="/blog">وبلاگ</a></li><li><a href="/about">درباره ما</a></li>
       </ul></nav>
       <div><h2>ارتباط با ما</h2><%- include('contact-links') %></div>

@@ -2,10 +2,13 @@ const Service = require('../models/service.model')
 const Team = require('../models/teamMember.model')
 const siteSettings = require('./site-settings')
 const { presentService } = require('./brand-copy')
+const portfolio = require('./portfolio-directory')
+const Portfolio = require('../models/portfolio.model')
+const Category = require('../models/category')
 const sections = {
-  services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey'],
+  services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey deliverables process portfolioCategory'],
   packages: [require('../models/package.model'), { isActive: true }, 'پکیج ها', '/#packages', 'name description label features price billingPeriod duration category coverImage coverImageAlt'],
-  portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه کارها', '/#portfolio', 'title description caseProblem caseSolution caseOutcome metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
+  portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه کارها', '/portfolio', 'title description caseProblem caseSolution caseOutcome metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
   team: [Team, { published: true, removed: { $ne: true } }, 'اعضای تیم', '/about#team', 'name position bio image skills contacts']
 }
 
@@ -29,7 +32,19 @@ exports.detail = async (req, res, next) => {
   if (slug !== item.slug) return res.redirect(301, prefix + encodeURIComponent(item.slug))
   const others = category => Model.find({ ...visible, ...category, _id: { $ne: item._id } })
     .select('slug ' + (item.name ? 'name' : 'title')).sort({ order: 1, _id: 1 }).limit(3).lean()
-  const [siteSetting, related] = await Promise.all([siteSettings(), others(item.category ? { category: item.category } : {})])
+  const [siteSetting, related, relatedProjects, relatedServices, categoryRows] = await Promise.all([
+    siteSettings(), others(item.category ? { category: item.category } : {}),
+    kind==='services' && item.portfolioCategory
+      ? Portfolio.find({...portfolio.visible,category:item.portfolioCategory}).select(portfolio.cardFields).sort(portfolio.order).limit(3).lean() : [],
+    kind==='portfolio' && item.category
+      ? Service.find({published:true,portfolioCategory:item.category}).select('slug title summary icon').sort({order:1,_id:1}).limit(4).lean().then(rows=>rows.map(presentService)) : [],
+    kind==='portfolio' || (kind==='services'&&item.portfolioCategory)
+      ? Category.find({type:'portfolio',slug:kind==='portfolio'?item.category:item.portfolioCategory}).select('slug title').lean() : []
+  ])
+  const categoryKey=kind==='portfolio'?item.category:item.portfolioCategory
+  const categoryLabel=categoryKey?portfolio.categories(categoryRows,[categoryKey])[0]?.title:''
+  const relatedInCategory=related.length
+
   if (item.category && related.length < 3) {
     related.push(...(await others({ category: { $ne: item.category } })).slice(0, 3 - related.length))
   }
@@ -41,7 +56,7 @@ exports.detail = async (req, res, next) => {
   const query = kind === 'services' ? '?service=' + encodeURIComponent(item.legacyKey || slug)
     : kind === 'packages' ? '?package=' + encodeURIComponent(item.slug) : ''
   res.render('detail', {
-    kind, prefix, label, listUrl, title, image, item, related, siteSetting,
+    kind, prefix, label, listUrl, title, image, item, related, siteSetting, relatedProjects, relatedServices, categoryLabel, relatedInCategory,
     contactHref: Team.contactHref, safeImage: Team.safeImage,
     consult: '/contact' + query + (query?'&':'?') + 'landing=' + encodeURIComponent(landingKey) + '#consult',
     pageDescription: description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || title,

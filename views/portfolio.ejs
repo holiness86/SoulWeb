@@ -1,0 +1,32 @@
+<%- include('layouts/public',{route:'/portfolio',pageTitle:'نمونه کارهای طراحی و توسعه | سُل وب',pageDescription:'نمونه کارهای واقعی سُل وب را بر اساس حوزه پروژه بررسی کنید و با جزئیات طراحی و توسعه آن ها آشنا شوید.'}) %>
+<section class="inner-hero catalog-archive-hero text-center" aria-labelledby="page-title">
+  <div class="home-container">
+    <span class="inner-label">نمونه کارها</span>
+    <h1 id="page-title">از ایده تا <em>اجرای واقعی</em></h1>
+    <p>پروژه های سُل وب را بررسی کنید؛ از نیاز و راهکار تا نتیجه ای که برای هر کسب و کار طراحی شده است.</p>
+  </div>
+</section>
+<section class="home-section catalog-directory" aria-labelledby="directory-title">
+  <div class="home-container">
+    <header class="section-heading"><span class="eyebrow">آرشیو پروژه ها</span><h2 id="directory-title">نمونه کارهای منتشر شده</h2></header>
+    <form class="catalog-filter" method="get" action="/portfolio">
+      <label>جستجوی پروژه<input type="search" name="q" value="<%= q %>" maxlength="80" placeholder="نام پروژه"></label>
+      <label>دسته بندی<select name="category"><option value="">همه دسته ها</option><% for(const row of options){ %><option value="<%= row.slug %>" <%= category===row.slug?'selected':'' %>><%= row.title %></option><% } %></select></label>
+      <button type="submit" class="home-button home-button--primary"><i class="bi bi-search" aria-hidden="true"></i> جستجو</button>
+      <% if(q||category){ %><a class="home-button home-button--outline" href="/portfolio">پاک کردن فیلتر</a><% } %>
+    </form>
+    <p class="catalog-count"><%= total.toLocaleString('fa-IR') %> پروژه<% if(q){ %> برای «<%= q %>»<% } %></p>
+    <% if(projects.length){ const safeWebUrl=value=>/^https?:\/\//i.test(String(value||'').trim())?String(value).trim():''; const labels=new Map(options.map(row=>[row.slug,row.title])); %>
+      <div class="portfolio-grid catalog-grid">
+        <% for(const item of projects){ %><%- include('partials/portfolio-card',{item,cat:labels.get(item.category),safeWebUrl}) %><% } %>
+      </div>
+      <% if(pages>1){ %><nav class="catalog-pagination" aria-label="صفحه بندی نمونه کارها">
+        <% if(page>1){ %><a class="home-button home-button--outline" rel="prev" href="<%= directoryUrl(category,q,page-1) %>">صفحه قبل</a><% } %>
+        <span>صفحه <%= page.toLocaleString('fa-IR') %> از <%= pages.toLocaleString('fa-IR') %></span>
+        <% if(page<pages){ %><a class="home-button home-button--outline" rel="next" href="<%= directoryUrl(category,q,page+1) %>">صفحه بعد</a><% } %>
+      </nav><% } %>
+    <% } else { %><%- include('partials/empty',{icon:'window-stack',text:q||category?'پروژه ای با این مشخصات پیدا نشد.':'هنوز پروژه ای منتشر نشده است.',url:q||category?'/portfolio':'/contact?landing=portfolio-index#consult',action:q||category?'مشاهده همه نمونه کارها':'درخواست مشاوره'}) %><% } %>
+  </div>
+</section>
+<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=portfolio-index#consult',ctaTitle:'برای پروژه خود ایده ای دارید؟'}) %>
+<%- include('partials/footer') %>

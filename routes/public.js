@@ -6,7 +6,7 @@ const pages = require('../controllers/public')
 const marketing=require('../controllers/marketing')
 const {selectedService,selectedPackage}=require('../controllers/consultation')
 const catalog = require('../controllers/catalog')
-app.get(['/', '/about', '/services', '/contact', '/blog', '/blog/:slug', ...catalog.paths], catalog.navigation)
+app.get(['/', '/about', '/services', '/portfolio', '/contact', '/blog', '/blog/:slug', ...catalog.paths], catalog.navigation)
 app.get(catalog.paths, catalog.detail)
 app.get('/', pages.home)
 app.get('/blog', pages.blog)
@@ -17,7 +17,11 @@ app.get('/services', async (req, res) => {
     res.render('services', { siteSetting: await siteSettings() });
 });
 
-app.get('/portfolio', (req, res) => res.redirect('/#portfolio'))
+app.get('/portfolio', async (req,res) => {
+    const [siteSetting,directory] = await Promise.all([siteSettings(),require('../controllers/portfolio-directory').listing(req.query)])
+    if(req.method==='GET')void marketing.view('portfolio-index').catch(()=>{})
+    res.render('portfolio',{siteSetting,...directory})
+})
 app.get('/packages', (req, res) => res.redirect('/#packages'))
 
 app.get('/about', async (req, res) => {

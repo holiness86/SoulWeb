@@ -19,7 +19,7 @@ function resolveSiteOrigin(value, fallback='https://soulweb.ir') {
 function xmlEscape(value) {
  return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
 }
-const fixedLandings = new Map([['home','صفحه اصلی'],['services-index','فهرست خدمات'],['about','درباره ما'],['blog-index','فهرست مقالات']])
+const fixedLandings = new Map([['home','صفحه اصلی'],['services-index','فهرست خدمات'],['portfolio-index','فهرست نمونه کارها'],['about','درباره ما'],['blog-index','فهرست مقالات']])
 function landingKey(value) {
  if(fixedLandings.has(value))return value
  return typeof value==='string'&&/^(services|packages|portfolio|team|blog):[a-f0-9]{24}$/.test(value)?value:null
@@ -42,7 +42,7 @@ async function view(key) {
  }
 }
 async function urls(origin) {
- const fixed=['/','/about','/services','/contact','/blog'].map(path=>({loc:origin+path}))
+ const fixed=['/','/about','/services','/portfolio','/contact','/blog'].map(path=>({loc:origin+path}))
  const groups=await Promise.all(Object.keys(definitions).map(async kind=>{
    const [Model,filter]=modelFor(kind)
    const rows=await Model.find({...filter,slug:{$type:'string',$gt:''}}).select('slug updatedAt').lean()

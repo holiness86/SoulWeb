@@ -31,6 +31,15 @@
           <%- include('partials/_page-slug', {record:item}) %>
           <label class="sw-field">معرفی کوتاه<textarea class="sol-input" name="summary" rows="3" maxlength="300"><%= item.summary || '' %></textarea></label>
           <label class="sw-field">شرح خدمت<textarea class="sol-input" name="description" rows="7" maxlength="10000"><%= item.description || '' %></textarea></label>
+          <section class="d-grid gap-3" aria-labelledby="service-content-title">
+            <div><h2 class="h5" id="service-content-title">اطلاعات تکمیلی صفحه خدمت</h2><p class="text-muted small mb-0">فقط اطلاعات واقعی این خدمت را وارد کنید. بخش های خالی در سایت نمایش داده نمی شوند.</p></div>
+            <label class="sw-field">موارد قابل ارائه (هر مورد در یک خط)<textarea class="sol-input" name="deliverables" rows="5" maxlength="2000" placeholder="خروجی ها و امکانات مشخص این خدمت"><%= item.deliverables || '' %></textarea></label>
+            <label class="sw-field">مراحل اختصاصی همکاری (هر مرحله در یک خط)<textarea class="sol-input" name="process" rows="5" maxlength="2000" placeholder="مراحل واقعی اجرای این خدمت"><%= item.process || '' %></textarea></label>
+            <label class="sw-field">دسته نمونه کارهای مرتبط<select class="sol-input" name="portfolioCategory"><option value="">بدون اتصال</option>
+              <% const choices=locals.portfolioCategories||[]; if(item.portfolioCategory&&!choices.some(row=>row.slug===item.portfolioCategory)){ %><option value="<%= item.portfolioCategory %>" selected><%= item.portfolioCategory %></option><% } %>
+              <% for(const row of choices){ %><option value="<%= row.slug %>" <%= item.portfolioCategory===row.slug?'selected':'' %>><%= row.title %></option><% } %>
+            </select><small class="text-muted">فقط پروژه های منتشر شده در این دسته به صفحه خدمت متصل می شوند.</small></label>
+          </section>
           <div class="form-row two">
             <label class="sw-field">نام آیکن Bootstrap بدون پیشوند bi-<input class="sol-input" dir="ltr" name="icon" value="<%= item.icon %>" maxlength="60"></label>
             <label class="sw-field">ترتیب نمایش<input class="sol-input" type="number" name="order" min="0" required value="<%= item.order %>"></label>

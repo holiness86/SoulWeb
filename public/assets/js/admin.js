@@ -452,84 +452,101 @@
   }
 
   function initSearch() {
-    var box = $('.header-search'), inp = box && $('input', box); if (!inp) return;
-    const trigger = $('#openPanelSearch')
-    function mobileSearch(open) {
-      if (!trigger) return
-      box.classList.toggle('is-open', open)
-      trigger.setAttribute('aria-expanded', String(open))
-      if (open) inp.focus()
-      else {
-        clearTimeout(tm)
-        inp.value = ''
-        filterRows('')
-        list = []
-        show(false)
-      }
-    }
-    trigger?.addEventListener('click', () => mobileSearch(!box.classList.contains('is-open')))
-    var pages = $$('.nav-item-sol').map(function (a) {
-      var ic = $('.nav-icon i', a), tx = $('.nav-text', a);
-      return { href: a.getAttribute('href'), label: (tx || a).textContent.trim(), icon: ic ? ic.className : 'bi bi-arrow-left-short' };
+    const box = $('.header-search'), inp = box && $('input', box); if (!inp) return;
+    const trigger = $('#openPanelSearch'), clear = el('button','sw-search-clear','×');
+    clear.type='button';clear.setAttribute('aria-label','پاک کردن جستجو');clear.hidden=true;box.append(clear);
+    const pop = el('div','sw-pop sw-spot');pop.id='panel-suggestions';pop.setAttribute('role','listbox');pop.setAttribute('aria-label','نتایج جستجو');box.append(pop);
+    box.append(el('kbd','',isMac?'⌘K':'Ctrl K'));
+    const pages = $$('.nav-item-sol').map(a=>{
+      const ic=$('.nav-icon i',a), tx=$('.nav-text',a);
+      return {href:a.getAttribute('href'),label:(tx||a).textContent.trim(),icon:ic?ic.className:'bi bi-arrow-left-short',group:'صفحه پنل'};
     });
-    var pop = el('div', 'sw-pop sw-spot'); pop.id = 'panel-suggestions'; pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-label','صفحات پنل'); box.appendChild(pop);
-    box.appendChild(el('kbd', '', isMac ? '⌘K' : 'Ctrl K'));
-    var idx = 0, list = [], tm = 0;
-    function show(o) {
-      inp.setAttribute('aria-expanded', String(o));
-      if (o) pop.setAttribute('data-open', '');
-      else { pop.removeAttribute('data-open'); inp.removeAttribute('aria-activedescendant'); }
+    const clean = text => norm(text).replace(/[‌\s]+/g,'').trim();
+    let list=[],idx=-1,timer=0,request=null,sequence=0;
+    function show(open) {
+      inp.setAttribute('aria-expanded',String(open));
+      if(open)pop.setAttribute('data-open','');else{pop.removeAttribute('data-open');inp.removeAttribute('aria-activedescendant');}
+    }
+    function cancel() { clearTimeout(timer); request?.abort(); request=null; sequence++; }
+    function filterRows(q) {
+      const key=clean(q);
+      $$('table.sol-table tbody tr').forEach(row=>{
+        if(row.querySelector('.sw-empty'))return;
+        row.classList.toggle('panel-search-hidden',!!key&&!clean(row.textContent).includes(key));
+      });
+    }
+    function resetRows() { filterRows(''); }
+    function close(reset=true) {
+      reset=reset||box.classList.contains('is-open');
+      cancel(); list=[]; idx=-1; show(false); box.classList.remove('is-open');
+      trigger?.setAttribute('aria-expanded','false');
+      if(reset){inp.value='';clear.hidden=true;resetRows();}
     }
     function mark() {
-      $$('.sw-si', pop).forEach(function (a, i) {
-        a.classList.toggle('on', i === idx);
-        a.setAttribute('aria-selected', String(i === idx));
-        if (i !== idx) return;
-        inp.setAttribute('aria-activedescendant', a.id);
-        a.scrollIntoView({ block: 'nearest' });
+      $$('.sw-si',pop).forEach((a,i)=>{
+        a.classList.toggle('on',i===idx);a.setAttribute('aria-selected',String(i===idx));
+        if(i===idx){inp.setAttribute('aria-activedescendant',a.id);a.scrollIntoView({block:'nearest'});}
       });
+      if(idx<0)inp.removeAttribute('aria-activedescendant');
     }
-    function filterRows(qn) {
-      $$('table.sol-table tbody tr').forEach(function (tr) {
-        if (tr.querySelector('.sw-empty')) return;
-        var hide = !!qn && norm(tr.textContent).indexOf(qn) < 0;
-        tr.classList.toggle('panel-search-hidden', hide);
+    function localMatches(q) {
+      const key=clean(q);
+      return (key?pages.filter(p=>clean(p.label).includes(key)):pages.slice(0,6)).slice(0,8);
+    }
+    function render(local,remote,notice) {
+      list=[...local,...remote].filter(item=>typeof item.href==='string'&&/^\/sw-admin(?:\/|\?|$)/.test(item.href));
+      idx=-1;pop.replaceChildren();
+      let previous='';
+      list.forEach((item,index)=>{
+        const group=item.group||'صفحه پنل';
+        if(group!==previous){const h=el('div','sw-search-group',group);h.setAttribute('role','presentation');pop.append(h);previous=group;}
+        const a=el('a','sw-si');a.href=item.href;a.id='panel-option-'+index;a.setAttribute('role','option');a.setAttribute('aria-selected','false');a.tabIndex=-1;
+        const ic=el('span','ico');const iconName=String(item.icon||'bi bi-search').replace(/[^a-z0-9 -]/gi,'');
+        ic.append(el('i',iconName.startsWith('bi ')?iconName:'bi '+iconName));
+        const tx=el('span','sw-search-result-text');tx.append(el('b','',item.label));a.append(ic,tx);pop.append(a);
       });
+      if(notice){const n=el('div','sw-search-notice',notice);n.setAttribute('role','status');pop.append(n);}
+      show(true);
     }
-    function render() {
-      var q = inp.value.trim(), qn = norm(q); filterRows(qn);
-      list = q ? pages.filter(function (p) { return norm(p.label).indexOf(qn) > -1; }) : []; idx = 0;
-      if (!list.length) return show(false);
-      pop.replaceChildren.apply(pop, list.map(function (p, index) {
-        var a = el('a', 'sw-si'), ic = el('span', 'ico'); ic.appendChild(el('i', p.icon)); a.href = p.href; a.setAttribute('role', 'option'); a.id = 'panel-option-' + index; a.tabIndex = -1;
-        a.appendChild(ic); a.appendChild(el('b', '', p.label)); return a;
-      }));
-      show(true); mark();
+    function search() {
+      cancel();const token=sequence,q=inp.value.trim(),local=localMatches(q);
+      clear.hidden=!q;filterRows(q);
+      if(q.length<2){render(local,[],q?'برای جستجوی اطلاعات حداقل دو حرف وارد کنید.':'صفحه یا عنوان مورد نظر را بنویسید.');return;}
+      render(local,[],'در حال جستجوی اطلاعات…');
+      timer=setTimeout(async()=>{
+        request=new AbortController();
+        try {
+          const response=await fetch('/sw-admin/api/search?q='+encodeURIComponent(q),{headers:{Accept:'application/json'},signal:request.signal,credentials:'same-origin'});
+          if(!response.ok)throw Error('search');
+          const json=await response.json();if(sequence!==token)return;
+          const hits=Array.isArray(json.items)?json.items:[];
+          render(local,hits,json.partial?'بعضی نتایج موقتا در دسترس نیستند.':(!local.length&&!hits.length?'نتیجه ای پیدا نشد.':null));
+        }catch(error){if(sequence===token&&error.name!=='AbortError')render(local,[],'جستجوی اطلاعات موقتا در دسترس نیست.');}
+      },260);
     }
-    inp.addEventListener('input', function () { list = []; clearTimeout(tm); tm = setTimeout(render, 90); });
-    inp.addEventListener('focus', function () { if (inp.value.trim()) render(); });
-    inp.addEventListener('keydown', function (e) {
-      if (e.isComposing) return;
-      if (e.key === 'Tab') { clearTimeout(tm); show(false); return; }
-      if (e.key === 'Enter' && !list.length && inp.value.trim()) { clearTimeout(tm); render(); }
-      if (e.key === 'ArrowDown' && list.length) { e.preventDefault(); idx = (idx + 1) % list.length; mark(); }
-      else if (e.key === 'ArrowUp' && list.length) { e.preventDefault(); idx = (idx - 1 + list.length) % list.length; mark(); }
-      else if (e.key === 'Enter' && list[idx]) { e.preventDefault(); location.href = list[idx].href; }
-      else if (e.key === 'Escape') {
-        e.preventDefault();
-        clearTimeout(tm); list = []; inp.value = ''; filterRows(''); show(false);
-        if (box.classList.contains('is-open')) { mobileSearch(false); trigger.focus(); }
-        else inp.blur();
-      }
+    function open(){if(!inp.getClientRects().length){box.classList.add('is-open');trigger?.setAttribute('aria-expanded','true');}inp.focus();search();}
+    trigger?.addEventListener('click',()=>{if(box.classList.contains('is-open'))close();else{box.classList.add('is-open');trigger.setAttribute('aria-expanded','true');open();}});
+    clear.addEventListener('click',()=>{inp.value='';inp.focus();search();});
+    inp.addEventListener('input',search);inp.addEventListener('focus',()=>{if(!pop.hasAttribute('data-open'))search();});
+    inp.addEventListener('keydown',e=>{
+      if(e.isComposing)return;
+      if(e.key==='ArrowDown'&&list.length){e.preventDefault();idx=(idx+1)%list.length;mark();}
+      else if(e.key==='ArrowUp'&&list.length){e.preventDefault();idx=idx<=0?list.length-1:idx-1;mark();}
+      else if(e.key==='Enter'&&list.length){e.preventDefault();location.assign(list[Math.max(0,idx)].href);}
+      else if(e.key==='Escape'){e.preventDefault();close();trigger?.getClientRects().length?trigger.focus():inp.blur();}
+      else if(e.key==='Tab'){close(false);}
     });
-    d.addEventListener('click', function (e) { if (!box.contains(e.target) && !trigger?.contains(e.target)) {
-        if (box.classList.contains('is-open')) mobileSearch(false);
-        else { clearTimeout(tm); show(false); }
-      } });
-    d.addEventListener('keydown', function (e) {
-      var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((d.activeElement || {}).tagName) || (d.activeElement && d.activeElement.isContentEditable);
-      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) { e.preventDefault(); if (!inp.getClientRects().length) mobileSearch(true); inp.focus(); inp.select(); }
+    d.addEventListener('click',e=>{if(!box.contains(e.target)&&!trigger?.contains(e.target))close(false);});
+    d.addEventListener('keydown',e=>{
+      const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(d.activeElement?.tagName)||d.activeElement?.isContentEditable;
+      if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!typing)){e.preventDefault();open();inp.select();}
     });
+    // Deep links use existing list filters; no edit or data mutation.
+    const find=new URLSearchParams(location.search).get('find');
+    if(find) {
+      const field=$('#blogSearch,#portSearch,#projectSearch,#invSearch,#taskSearch,#clientSearch');
+      if(field){field.value=find;field.dispatchEvent(new Event('input',{bubbles:true}));}
+    }
   }
 
   /* ═══════════ اعلان‌های زنده: زنگ هدر + Island + بج سایدبار ═══════════

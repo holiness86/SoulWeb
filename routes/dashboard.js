@@ -10,6 +10,10 @@ const Activity  = require('../models/activity.model')
 const Review    = require('../models/review.model')
 const { requireAdminAuth, accessPages } = require('../middlewares/auth')
 const app = require('express').Router()
+const { panelSearch } = require('../controllers/panel-search')
+const searchThrottle = require('../middlewares/security').throttle({limit:100,windowMs:60000})
+app.get('/sw-admin/api/search', requireAdminAuth, searchThrottle, panelSearch)
+
 
 // ─────────────────────────────────────────
 //  ADMIN — DASHBOARD

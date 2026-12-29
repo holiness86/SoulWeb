@@ -14,7 +14,7 @@
 <header class="admin-header">
 
   <!-- Sidebar Toggle -->
-  <button class="header-toggle" id="sidebarToggle" title="باز و بسته کردن منو">
+  <button type="button" class="header-toggle" id="sidebarToggle" title="باز و بسته کردن منو" aria-label="باز و بسته کردن منو" aria-controls="sidebar">
     <i class="bi bi-layout-sidebar-reverse"></i>
   </button>
 
@@ -37,13 +37,14 @@
   <button type="button" class="hdr-btn d-md-none" id="openPanelSearch" aria-label="جست‌وجو در پنل" aria-controls="panelSearch" aria-expanded="false"><i class="bi bi-search"></i></button>
   <div class="header-search d-none d-md-flex" id="panelSearch">
     <i class="bi bi-search"></i>
-    <input type="search" id="headerSearch" role="combobox" aria-controls="panel-suggestions" aria-expanded="false" aria-autocomplete="list" aria-label="جست‌وجو در صفحه‌ها و جدول‌ها" autocomplete="off" placeholder="<%= locals.searchPlaceholder || 'جست‌وجو در پنل…' %>">
+    <input type="search" id="headerSearch" role="combobox" aria-controls="panel-suggestions" aria-expanded="false" aria-autocomplete="list" aria-label="جست‌وجو در صفحه‌ها و جدول‌ها" autocomplete="off" maxlength="80" placeholder="<%= locals.searchPlaceholder || 'جست‌وجو در پنل…' %>">
   </div>
 
   <!-- Actions -->
   <div class="header-actions">
     <%- include('../../partials/install') %>
-    <button class="hdr-btn" title="اعلان‌ها" data-account="<%= locals.adminUser?.id %>">
+    <a class="hdr-btn sw-view-site" href="/" target="_blank" rel="noopener noreferrer" title="مشاهده سل وب" aria-label="مشاهده سل وب، زبانه جدید"><i class="bi bi-box-arrow-up-left" aria-hidden="true"></i><span>مشاهده سل وب</span></a>
+    <button type="button" class="hdr-btn" title="اعلان‌ها" aria-label="اعلان ها" data-account="<%= locals.adminUser?.id %>">
       <i class="bi bi-bell-fill"></i>
       <% if(locals.notifCount > 0){ %><span class="hdr-notif-dot"></span><% } %>
     </button>

@@ -33,6 +33,7 @@ async function requireAdminAuth(req, res, next) {
   const write = !['GET', 'HEAD'].includes(req.method) || section === 'blog-form' || path.endsWith('/edit') ||
     /^\/(team\/(new|[^/]+\/edit)|services\/new|portfolio\/form)$/.test(path)
   req.permissionPage = page
+  if (path === '/api/search' && !write) return next() // Search checks each resource permission.
   if (page === 'notifications' && !write) return next()
   if (section === 'actions') return next() // The receipt identifies the page for undo.
   if (!owner && (/^\/settings\/accounts(?:\/|$)/.test(path) || !Object.hasOwn(accessPages, page) ||

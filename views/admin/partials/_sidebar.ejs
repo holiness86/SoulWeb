@@ -29,13 +29,18 @@
       { page:'finance',href:'/sw-admin/finance',icon:'bi-wallet2',label:'امور مالی' },
       { page: 'reports',  href: '/sw-admin/reports',  icon: 'bi-bar-chart-line-fill', label: 'گزارش‌ها' },
     ]},
-    { label: 'تولید محتوا', items: [
+    { label: 'مدیریت محتوا (CMS)', items: [
       { page: 'blog',      href: '/sw-admin/blog',      icon: 'bi-journal-text',    label: 'وبلاگ' },
       { page: 'media',     href: '/sw-admin/media',     icon: 'bi-images',          label: 'کتابخانه رسانه' },
       { page: 'services', href: '/sw-admin/services', icon: 'bi-grid-1x2-fill', label: 'خدمات' },
       { page: 'portfolio', href: '/sw-admin/portfolio', icon: 'bi-collection-fill', label: 'نمونه‌کارها' },
       { page: 'packages',  href: '/sw-admin/packages',  icon: 'bi-box-seam-fill',   label: 'بسته‌ها' },
       { page: 'reviews',   href: '/sw-admin/reviews',   icon: 'bi-star-fill',       label: 'نظرات' },
+      { page: 'cms-general', accessPage:'settings', href: '/sw-admin/settings?tab=general', icon: 'bi-globe2', label: 'مشخصات سایت' },
+      { page: 'cms-about', accessPage:'settings', href: '/sw-admin/settings?tab=about', icon: 'bi-info-circle-fill', label: 'درباره ما و فوتر' },
+      { page: 'cms-seo', accessPage:'settings', href: '/sw-admin/settings?tab=seo', icon: 'bi-graph-up-arrow', label: 'سئوی سایت' },
+      { page: 'cms-banners', accessPage:'settings', href: '/sw-admin/settings?tab=site', icon: 'bi-image', label: 'بنرهای سایت' },
+      { page: 'cms-categories', accessPage:'settings', href: '/sw-admin/settings/categories', icon: 'bi-tags-fill', label: 'دسته بندی ها' },
     ]},
     ...((locals.access ? access('team') : user.role === 'admin') ? [{ label: 'اعضای تیم', items: [
       { page: 'team', href: '/sw-admin/team', icon: 'bi-people-fill', label: 'فهرست اعضا' },
@@ -57,11 +62,11 @@
 
   <nav class="sidebar-nav">
     <% nav.forEach(function(group){
-      const items = group.items.filter(item => !locals.access || (item.page === 'accounts' ? locals.manageAccounts : item.page === 'teamnew' ? access('team') === 'edit' : access(item.page)))
+      const items = group.items.filter(item => !locals.access || (item.page === 'accounts' ? locals.manageAccounts : item.page === 'teamnew' ? access('team') === 'edit' : access(item.accessPage || item.page)))
       if (!items.length) return; %>
       <span class="nav-label"><%= group.label %></span>
       <% items.forEach(function(item){ %>
-        <a href="<%= item.href %>" class="nav-item-sol <%= isActive(item.page) %>">
+        <a href="<%= item.href %>" class="nav-item-sol <%= isActive(item.page) %>" <%- isActive(item.page) ? 'aria-current="page"' : '' %>>
           <span class="nav-icon"><i class="bi <%= item.icon %>"></i></span>
           <span class="nav-text"><%= item.label %></span>
           <% if(badges[item.page] > 0){ %><span class="nav-badge"><%= Number(badges[item.page]).toLocaleString('fa-IR') %></span><% } %>
@@ -79,7 +84,7 @@
           <div class="user-name"><%= user.name %></div>
           <div class="user-role"><%= user.role %></div>
         </div>
-        <i class="bi bi-three-dots-vertical user-dropdown-dots" id="userDropdownDots"></i>
+        <i class="bi bi-chevron-up user-dropdown-dots" id="userDropdownDots" aria-hidden="true"></i>
       </button>
 
       <div class="user-dropdown-menu" id="userDropdownMenu" role="menu">

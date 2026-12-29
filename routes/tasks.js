@@ -16,12 +16,15 @@ const app = require('express').Router()
 // ─────────────────────────────────────────
 app.get('/sw-admin/tasks' , requireAdminAuth , async (req, res) => {
   try {
+    const projectFilter = req.query.project || ''
+    if(projectFilter && (!mongoose.isObjectIdOrHexString(projectFilter) || !res.locals.access('projects'))) return res.sendStatus(403)
+    if(projectFilter && !await Project.exists({_id:projectFilter}))return res.sendStatus(404)
     const [tasks, taskAssignees, projects] = await Promise.all([
-      Task.find(taskScope(req, res)).populate('assignedTo', 'name').populate('project', 'title').sort({ createdAt: -1 }),
+      Task.find({...taskScope(req, res),...(projectFilter?{project:projectFilter}:{})}).populate('assignedTo', 'name').populate('project', 'title').sort({ createdAt: -1 }),
       availableTaskAssignees(res),
       res.locals.access('projects') ? Project.find({ status: { $ne: 'cancelled' } }).select('title').sort({ createdAt: -1 }).lean() : []
     ])
-    res.render('admin/Tasks', { tasks, projects, taskAssignees, taskUserId: req.session.user.id })
+    res.render('admin/Tasks', { tasks, projects, taskAssignees, taskUserId: req.session.user.id, projectFilter })
   } catch (err) {
     res.status(500).render('500')
   }
@@ -90,6 +93,7 @@ app.post('/sw-admin/tasks', requireAdminAuth, async (req, res) => {
           title: task.title,
           priority: task.priority,
           dueDate: task.dueDate,
+          project: task.project,
           isDone: false
         }
       })

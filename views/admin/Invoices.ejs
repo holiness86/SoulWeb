@@ -3,6 +3,7 @@
     روت‌ها: POST /sw-admin/invoices/add · /:id/status (JSON) · /:id/delete · GET /:id/pdf · GET /export/pdf
             GET /sw-admin/clients/:id/projects (JSON) — تاریخ‌ها به‌صورت شمسی (jYYYY/jMM/jDD) ارسال می‌شوند %>
 <%
+  const invoiceProjectScope=locals.projectFilter||'', invoiceContext=locals.contextProject||null;
   const safeInvoices = Array.isArray(invoices) ? invoices : [];
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const faDigits = (v) => String(v ?? '').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -76,10 +77,11 @@
           <p class="page-subtitle"><span id="subTotal"><%= fa(safeInvoices.length) %></span> فاکتور · <span id="subWait"><%= fa(cnt.sent) %></span> در انتظار پرداخت</p>
         </div>
         <div class="d-flex gap-2">
-          <a href="/sw-admin/invoices/export/pdf" class="btn-ghost-sm" target="_blank" rel="noopener"><i class="bi bi-download"></i> خروجی PDF</a>
+          <a href="/sw-admin/invoices/export/pdf<%= invoiceProjectScope?"?project="+encodeURIComponent(invoiceProjectScope):"" %>" class="btn-ghost-sm" target="_blank" rel="noopener"><i class="bi bi-download"></i> خروجی PDF</a>
           <button type="button" class="btn-sol-sm" id="newInvoiceBtn" data-modal-open="invoiceModal"><i class="bi bi-plus-lg"></i> فاکتور جدید</button>
         </div>
       </div>
+      <% if(invoiceProjectScope){ %><div class="dash-panel p-2 my-3 d-flex justify-content-between align-items-center flex-wrap gap-2"><span><i class="bi bi-kanban"></i> فاکتورهای پروژه <%= invoiceContext?.title||'انتخاب شده' %></span><div class="d-flex gap-2"><% if(locals.access?.('projects')){ %><a class="btn-ghost-sm" href="/sw-admin/projects/<%= invoiceProjectScope %>">پرونده پروژه</a><% } %><a class="btn-ghost-sm" href="/sw-admin/invoices">همه فاکتورها</a></div></div><% } %>
 
       <!-- Stats (از ردیف‌های جدول محاسبه می‌شوند و با هر تغییر وضعیت زنده به‌روز می‌شوند) -->
       <div class="sw-g c4 fade-up fade-up-2">
@@ -127,7 +129,7 @@
                     data-invoice="<%= payload(inv) %>">
                   <td><span class="inv-no"><%= inv.invoiceNumber || '—' %></span></td>
                   <td class="cell-title"><%= clientName(inv.client) %></td>
-                  <td class="cell-sub"><%= projectName(inv.project) %></td>
+                  <td class="cell-sub"><% if(inv.project?._id && locals.access?.("projects")){ %><a href="/sw-admin/projects/<%= inv.project._id %>"><%= projectName(inv.project) %></a><% }else{ %><%= projectName(inv.project) %><% } %></td>
                   <td><span class="inv-money" data-money><%= fa(inv.total) %></span></td>
                   <td class="cell-sub"><%= fmtDate(inv.issueDate || inv.createdAt) %></td>
                   <td data-due-cell class="<%= e === 'overdue' ? 'urgent' : 'cell-sub' %>"><%= fmtDate(inv.dueDate) %></td>
@@ -457,26 +459,38 @@ document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () { row.remove(); total(); }, 180);
   });
 
-  var clientSel = $('#invoiceClientSelect'), projSel = $('#invoiceProjectSelect'), projCtrl = null;
+  var clientSel = $('#invoiceClientSelect'), projSel = $('#invoiceProjectSelect'), projCtrl = null, projectReady = false;
+  var projectContext = <%- JSON.stringify(invoiceContext ? {id:String(invoiceContext._id),client:String(invoiceContext.client)} : null).replace(/</g,'\\u003c') %>;
   clientSel.addEventListener('change', function () {
-    var id = clientSel.value; if (projCtrl) projCtrl.abort(); projCtrl = new AbortController();
+    projectReady=false; var id = clientSel.value; if (projCtrl) projCtrl.abort(); projCtrl = new AbortController(); var request = projCtrl;
     projSel.innerHTML = '<option value="">در حال دریافت پروژه‌ها…</option>';
     fetch('/sw-admin/clients/' + id + '/projects', { credentials: 'same-origin', signal: projCtrl.signal, headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('fail'); return r.json(); })
       .then(function (list) {
+        if(request!==projCtrl)return;
         projSel.textContent = '';
         var first = document.createElement('option'); first.value = ''; first.textContent = list.length ? 'بدون پروژه / انتخاب پروژه…' : 'این مشتری پروژه‌ای ندارد'; projSel.appendChild(first);
         list.forEach(function (p) { var o = document.createElement('option'); o.value = p._id; o.textContent = p.title; projSel.appendChild(o); });
+        if(projectContext && projectContext.client===id && list.some(p=>String(p._id)===projectContext.id)){projSel.value=projectContext.id;projectReady=true;}
       })
-      .catch(function (err) { if (err && err.name === 'AbortError') return; projSel.innerHTML = '<option value="">پروژه‌ها بارگذاری نشدند</option>'; toast('پروژه‌های مشتری بارگذاری نشدند', { type: 'error' }); });
+      .catch(function (err) { if (request!==projCtrl || (err && err.name === 'AbortError')) return; projSel.innerHTML = '<option value="">پروژه‌ها بارگذاری نشدند</option>'; toast('پروژه‌های مشتری بارگذاری نشدند', { type: 'error' }); });
   });
 
-  var preselectedClient = new URLSearchParams(location.search).get('client');
-  if (preselectedClient && Array.from(clientSel.options).some(function(o){return o.value===preselectedClient;})) {
+  $('#newInvoiceBtn').addEventListener('click',function(){
+    if(projectContext && Array.from(clientSel.options).some(o=>o.value===projectContext.client)){
+      clientSel.value=projectContext.client;clientSel.dispatchEvent(new Event('change'));
+    }
+  });
+  $('#invoiceForm').addEventListener('submit',function(e){
+    if(projectContext && clientSel.value===projectContext.client && !projectReady) {
+      e.preventDefault();e.stopImmediatePropagation();toast('پروژه هنوز بارگذاری نشده است. دوباره مشتری را انتخاب کنید.',{type:'warning'});
+    }
+  },true);
+  var preselectedClient = new URLSearchParams(location.search).get('new')==='1' && projectContext ? projectContext.client : new URLSearchParams(location.search).get('client');
+  if (!<%= Boolean(locals.readOnly) %> && preselectedClient && Array.from(clientSel.options).some(function(o){return o.value===preselectedClient;})) {
     setTimeout(function(){
       $('#newInvoiceBtn').click();
-      clientSel.value = preselectedClient;
-      clientSel.dispatchEvent(new Event('change'));
+      if(!projectContext || preselectedClient!==projectContext.client){clientSel.value = preselectedClient;clientSel.dispatchEvent(new Event('change'));}
     },0);
   }
 

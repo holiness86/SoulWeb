@@ -1,0 +1,50 @@
+<% const fa=n=>Number(n||0).toLocaleString('fa-IR'), id=String(project._id), name=project.title||'پروژه', clientId=project.client?String(project.client._id):'', states={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده',sent:'در انتظار پرداخت',paid:'پرداخت شده',draft:'پیش نویس',overdue:'معوق'}, date=d=>d?new Date(d).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—'; const pct=Math.max(0,Math.min(100,Number(project.progress)||0)); const edit=access('projects')==='edit'; %>
+<%- include('partials/_head',{title:'پرونده پروژه',extraHead:'<link rel="stylesheet" href="/assets/css/admin-project-workspace.css?v=1">'}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell"><%- include('partials/_sidebar',{activePage:'projects'}) %>
+<div class="main-content" id="mainContent">
+<%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'پروژه ها',href:'/sw-admin/projects'},{label:'پرونده پروژه'}]}) %>
+<main class="page-content sw-workflow project-workspace">
+  <div class="page-header"><div><span class="cell-sub">پرونده یکپارچه پروژه</span><h1 class="page-title"><%= name %></h1><p class="page-subtitle"><%= project.category?.title || 'بدون نوع' %> · <%= project.client?.company || project.client?.name || 'بدون مشتری' %></p></div><a class="btn-ghost-sm" href="/sw-admin/projects"><i class="bi bi-arrow-right"></i> فهرست پروژه ها</a></div>
+  <section class="dash-panel p-3 mb-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2"><div class="d-flex align-items-center gap-2"><span class="pstat-icon"><i class="bi bi-kanban"></i></span><div><strong><%= name %></strong><div class="cell-sub"><%= project.client?.name || 'مشتری نامشخص' %></div></div></div><span class="badge-status <%= project.status==='done'?'badge-done':project.status==='cancelled'||project.status==='hold'?'badge-hold':'badge-inprog' %>"><%= states[project.status]||project.status %></span></div>
+    <div class="workspace-progress mt-3"><div><strong>پیشرفت ثبت شده پروژه</strong><b><%= fa(pct) %>٪</b></div><div class="task-progress"><div class="task-progress-fill" style="width:<%= pct %>%"></div></div></div>
+    <% if(tasks){ %><div class="workspace-progress mt-3"><div><strong>درصد وظایف انجام شده<%= locals.manageAccounts?'':' (وظایف قابل دسترسی من)' %></strong><b><%= fa(tasks.percent) %>٪</b></div><div class="task-progress"><div class="task-progress-fill" style="width:<%= tasks.percent %>%"></div></div><small class="cell-sub"><%= fa(tasks.done) %> از <%= fa(tasks.total) %> وظیفه؛ مستقل از پیشرفت ثبت شده پروژه</small></div><% } %>
+    <div class="workspace-info mt-3">
+      <div class="view-info-box"><span class="view-info-lbl">تاریخ شروع</span><strong><%= date(project.startDate) %></strong></div>
+      <div class="view-info-box"><span class="view-info-lbl">مهلت تحویل</span><strong><%= date(project.deadline) %></strong></div>
+      <div class="view-info-box"><span class="view-info-lbl">مشتری</span><% if(clientId&&access('clients')){ %><a href="/sw-admin/clients/<%= clientId %>"><%= project.client.name %></a><% }else{ %><strong><%= project.client?.name||'—' %></strong><% } %></div>
+      <% if(project.sourceProspect&&access('prospects')){ %><div class="view-info-box"><span class="view-info-lbl">CRM</span><a href="/sw-admin/prospects/<%= project.sourceProspect %>">پرونده مذاکره</a></div><% } %>
+    </div>
+    <% if(project.description){ %><p class="mt-3 mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere"><%= project.description %></p><% } %>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+      <% if(access('tasks')==='edit'&&project.status!=='cancelled'){ %><a class="btn-sol-sm" href="/sw-admin/tasks?project=<%= id %>&amp;new=1"><i class="bi bi-plus-lg"></i> ثبت وظیفه</a><% } %>
+      <% if(access('invoices')==='edit'&&clientId&&project.client.isActive!==false){ %><a class="btn-ghost-sm" href="/sw-admin/invoices?project=<%= id %>&amp;new=1"><i class="bi bi-receipt"></i> صدور فاکتور</a><% } %>
+      <% if(access('finance')==='edit'){ %><a class="btn-ghost-sm" href="/sw-admin/finance?project=<%= id %>#expenseForm"><i class="bi bi-cash-coin"></i> ثبت هزینه</a><% } %>
+      <a class="btn-ghost-sm" href="/sw-admin/projects#<%= id %>"><i class="bi bi-kanban"></i> مشاهده در کانبان</a>
+    </div>
+  </section>
+  <% if(tasks){ %><section class="dash-panel p-3 mb-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-3"><h2 class="panel-title">وظایف پروژه</h2><a class="btn-ghost-sm" href="/sw-admin/tasks?project=<%= id %>">همه وظایف</a></div>
+    <div class="workspace-metrics mb-3"><% for(const [label,value,tone] of [['کل وظایف',tasks.total,''],['انجام شده',tasks.done,'ok'],['در حال انجام',tasks.doing,'accent'],['عقب افتاده',tasks.overdue,'danger']]){ %><div class="pstat workspace-stat <%= tone %>"><strong><%= fa(value) %></strong><small><%= label %></small></div><% } %></div>
+    <% if(!tasks.rows.length){ %><div class="sw-empty">هنوز وظیفه ای در دسترسی شما ثبت نشده است.</div><% } %>
+    <% tasks.rows.forEach(t=>{ %><a class="workspace-record" href="/sw-admin/tasks?project=<%= id %>#<%= t._id %>"><span><strong><%= t.title %></strong><small><%= t.assignedTo?.name||'—' %> · مهلت <%= date(t.dueDate) %></small></span><span class="badge-status <%= t.isDone?'badge-done':'badge-inprog' %>"><%= t.isDone?'انجام شده':t.workState==='doing'?'در حال انجام':'در انتظار' %></span><i class="bi bi-chevron-left"></i></a><% }) %>
+    <% if(tasks.total>tasks.rows.length){ %><small class="cell-sub">۳۰ وظیفه اول نمایش داده شده است.</small><% } %>
+  </section><% } %>
+  <% if(invoices||expenses){ %><section class="dash-panel p-3 mb-3">
+    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3"><h2 class="panel-title">وضعیت مالی پروژه</h2><span class="badge-status badge-inprog">کل دوره پروژه</span></div>
+    <div class="workspace-metrics mb-2">
+      <% const moneyCards=[...(invoices?[['فاکتورهای صادر شده',invoices.billed,''],['دریافتی',invoices.paid,'ok'],['مطالبات',invoices.receivables,'warn'],['پیش نویس',invoices.draft,'']]:[]),...(expenses?[['هزینه مستقیم',expenses.cost,'danger'],['خالص نقدی ثبت شده',net,net<0?'danger':'ok']]:[])];for(const [label,value,tone] of moneyCards){ %><div class="pstat workspace-stat <%= tone %>"><small><%= label %></small><strong><%= fa(value) %></strong><small>تومان</small></div><% } %>
+    </div>
+    <p class="cell-sub mt-2">فاکتورهای لغو شده و هزینه های ابطال شده در جمع لحاظ نمی شوند. خالص نقدی فقط بر اساس مبالغ دریافتی و هزینه های مستقیم ثبت شده است، نه سود قطعی.</p>
+    <% if(invoices?.rows){ %><h3 class="panel-title mt-3">فاکتورها</h3><a class="btn-ghost-sm my-2" href="/sw-admin/invoices?project=<%= id %>">همه فاکتورهای پروژه</a>
+      <% if(!invoices.rows.length){ %><div class="sw-empty">هنوز فاکتوری برای این پروژه ثبت نشده است.</div><% } %>
+      <% invoices.rows.forEach(inv=>{ %><a class="workspace-record" href="/sw-admin/invoices?project=<%= id %>#<%= inv._id %>"><span><strong><%= inv.invoiceNumber %></strong><small><%= fa(inv.total) %> تومان · <%= date(inv.issueDate) %></small></span><span class="badge-status <%= inv.status==='paid'?'badge-done':inv.status==='overdue'?'badge-danger':inv.status==='cancelled'?'badge-hold':'badge-inprog' %>"><%= states[inv.status]||inv.status %></span><i class="bi bi-chevron-left"></i></a><% }) %>
+    <% } %>
+    <% if(expenses){ %><h3 class="panel-title mt-3">هزینه های مستقیم</h3><a class="btn-ghost-sm my-2" href="/sw-admin/finance?project=<%= id %>">مدیریت هزینه ها</a>
+      <% if(!expenses.rows.length){ %><div class="sw-empty">هنوز هزینه مستقیمی برای این پروژه ثبت نشده است.</div><% } %>
+      <% expenses.rows.forEach(e=>{ %><div class="workspace-record"><span><strong><%= e.title %></strong><small><%= date(e.occurredAt) %><%= e.voidedAt?' · ابطال شده':'' %></small></span><b><%= fa(e.amount) %> تومان</b></div><% }) %>
+      <% if(expenses.total>expenses.rows.length){ %><small class="cell-sub">۳۰ هزینه آخر نمایش داده شده است.</small><% } %>
+    <% } %>
+  </section><% } %>
+</main></div></div><%- include('partials/_scripts') %>

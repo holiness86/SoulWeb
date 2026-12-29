@@ -1,0 +1,77 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {once}=require('node:events')
+const express=require('express')
+const mongoose=require('mongoose')
+const User=require('../models/user.model')
+const Ticket=require('../models/Ticket.model')
+const Task=require('../models/task.model')
+const Project=require('../models/project.model')
+const Invoice=require('../models/invoice.model')
+const Expense=require('../models/expense.model')
+const Portfolio=require('../models/portfolio.model')
+const Review=require('../models/review.model')
+const actions=require('../admin-actions')
+const push=require('../push')
+const {invoiceSummary}=require('../controllers/project-workspace')
+const {period,dateKey}=(()=>({...require('../controllers/finance'),...require('../controllers/crm')}))()
+const id=n=>String(n).padStart(24,'0')
+const query=value=>({select(){return this},sort(){return this},limit(){return this},populate(){return this},lean:async()=>value,then(resolve,reject){return Promise.resolve(value).then(resolve,reject)}})
+test('financial workspace distinguishes issued, paid, outstanding, draft and cancelled amounts',()=>{
+ assert.deepEqual(invoiceSummary([{_id:'paid',total:100},{_id:'sent',total:30},{_id:'overdue',total:20},{_id:'draft',total:50},{_id:'cancelled',total:500}]),{paid:100,sent:30,overdue:20,draft:50,cancelled:500,receivables:50,billed:150})
+})
+test('project workspace permissions, linked expense and invoice association preserve original amounts',async t=>{
+ const now=new Date(),projectId=id(1),clientId=id(2),invoiceId=id(3),expenseId=id(4),userId=id(8),otherId=id(9)
+ const member={_id:userId,role:'editor',permissions:{projects:'edit',tasks:'edit',finance:'edit',invoices:'edit'},accessVersion:0}
+ const project={_id:projectId,title:'پروژه نمونه',client:{_id:clientId,name:'مشتری نمونه',isActive:true},category:{title:'طراحی'},status:'active',progress:30,createdAt:now}
+ const invoice={_id:invoiceId,client:clientId,invoiceNumber:'INV-1',total:5000000,status:'paid',project:projectId}
+ const expense={_id:expenseId,title:'هزینه ویژه پروژه',amount:1500000,category:'hosting',occurredAt:now,project:projectId}
+ const task={_id:id(5),title:'وظیفه من',project:projectId,priority:'high',isDone:false,workState:'doing',assignedTo:{_id:userId,name:'عضو'}}
+ const session={user:{id:userId,name:'عضو',accessVersion:0},financeToken:'token'}
+ let taskRead=0,financeRead=0,invoiceRead=0,expenseCreated=null,invoiceChanged=null,expenseChanged=null,taskCreated=null,taskSaved=null
+ t.mock.method(User,'findOne',()=>query(member))
+ t.mock.method(User,'exists',async()=>({_id:userId}))
+ t.mock.method(Ticket,'countDocuments',async()=>0)
+ t.mock.method(Project,'findById',v=>query(String(v)===projectId?project:null))
+ t.mock.method(Project,'find',()=>query([project]))
+ t.mock.method(Project,'exists',async f=>String(f._id)===projectId&&(!f.client||String(f.client)===clientId)?{_id:projectId}:null)
+ t.mock.method(Task,'findOne',f=>query({...task,id:task._id}))
+ t.mock.method(actions,'create',async(req,Model,fields)=>{assert.equal(Model,Task);taskCreated=fields;return {_id:id(10),...fields}})
+ t.mock.method(actions,'save',async(req,record)=>{taskSaved=record;return record})
+ t.mock.method(push,'task',async()=>{})
+ t.mock.method(Task,'find',f=>{taskRead++;assert.equal(String(f.project),projectId);assert.equal(String(f.assignedTo),userId);return query([task])})
+ t.mock.method(Task,'countDocuments',async f=>{assert.equal(String(f.assignedTo),userId);return f.isDone===true?0:1})
+ t.mock.method(Invoice,'aggregate',async pipeline=>{invoiceRead++;assert.equal(String(pipeline[0].$match.project),projectId);return [{_id:'paid',total:5000000,count:1},{_id:'draft',total:900000,count:1}]})
+ t.mock.method(Invoice,'find',f=>{assert.equal(String(f.project),projectId);return query([invoice])})
+ t.mock.method(Invoice,'findById',()=>query(invoice))
+ t.mock.method(Expense,'find',f=>{financeRead++;assert.equal(String(f.project),projectId);return query([expense])})
+ t.mock.method(Expense,'aggregate',async pipeline=>{assert.equal(String(pipeline[0].$match.project),projectId);assert.equal(pipeline[0].$match.voidedAt,null);return [{total:1500000}]})
+ t.mock.method(Expense,'countDocuments',async()=>1)
+ t.mock.method(Expense,'create',async fields=>{expenseCreated=fields;return {_id:expenseId,...fields}})
+ t.mock.method(Expense,'updateOne',async(f,u)=>{expenseChanged=u;return {matchedCount:1}})
+ t.mock.method(actions,'change',async(req,Model,key,fields)=>{assert.equal(Model,Invoice);invoiceChanged=fields;return {...invoice,...fields}})
+ t.mock.method(Task,'exists',async()=>({_id:task._id}))
+ for(const Model of [Invoice,Expense,Portfolio,Review])t.mock.method(Model,'exists',async()=>null)
+ const remove=t.mock.method(actions,'remove',async()=>{throw Error('Linked project must not be removed')})
+ const app=express();app.set('view engine','ejs');app.use(express.urlencoded({extended:true}),(req,res,next)=>{req.session=session;Object.assign(res.locals,{themeColor:'#111111',lightThemeColor:'#fff',cspNonce:'test',origin:'https://example.test'});next()})
+ app.use(require('../routes/projects'),require('../routes/finance'),require('../routes/invoices'),require('../routes/tasks'),require('../routes/edit'));app.use(require('../middlewares/error'))
+ const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)))
+ const base='http://127.0.0.1:'+server.address().port
+ const get=p=>fetch(base+p,{redirect:'manual'})
+ const post=(p,b)=>fetch(base+p,{method:'POST',redirect:'manual',body:new URLSearchParams(b)})
+ const full=await get('/sw-admin/projects/'+projectId);assert.equal(full.status,200);const html=await full.text();assert.match(html,/وظیفه من/);assert.match(html,/هزینه ویژه پروژه/);assert.match(html,/INV-1/);assert.match(html,/۳٬۵۰۰٬۰۰۰/)
+ const counts=[taskRead,financeRead,invoiceRead]
+ member.permissions={projects:'view'}
+ const restricted=await get('/sw-admin/projects/'+projectId);assert.equal(restricted.status,200);const restrictedHtml=await restricted.text();assert.doesNotMatch(restrictedHtml,/وظیفه من|هزینه ویژه پروژه|INV-1|۳٬۵۰۰٬۰۰۰/);assert.deepEqual([taskRead,financeRead,invoiceRead],counts)
+ member.permissions={projects:'edit',tasks:'edit',finance:'edit',invoices:'edit'}
+ const taskResponse=await post('/sw-admin/tasks',{title:'وظیفه مرتبط',priority:'high',project:projectId});assert.equal(taskResponse.status,302);assert.equal(taskCreated.project,projectId)
+ assert.equal((await post('/sw-admin/tasks',{title:'وظیفه نامعتبر',project:otherId})).status,400)
+ const taskUpdate=await post('/sw-admin/tasks/'+task._id+'/update',{title:task.title,priority:'medium',project:''});assert.equal(taskUpdate.status,303);assert.equal(taskSaved.project,null)
+ const month=period().key, fields={token:'token',month,title:'هزینه آزمایشی',category:'hosting',amount:'1500000',date:dateKey(),project:projectId,scopeProject:projectId}
+ const saved=await post('/sw-admin/finance',fields);assert.equal(saved.status,303);assert.equal(expenseCreated.project,projectId);assert.equal(expenseCreated.amount,1500000)
+ assert.equal((await post('/sw-admin/finance',{...fields,project:otherId})).status,400)
+ assert.equal((await post('/sw-admin/finance/'+expenseId+'/project',{token:'token',month,project:''})).status,303);assert.deepEqual(expenseChanged,{$unset:{project:1}})
+ assert.equal((await post('/sw-admin/invoices/'+invoiceId+'/project',{project:otherId})).status,400);assert.equal(invoiceChanged,null)
+ assert.equal((await post('/sw-admin/invoices/'+invoiceId+'/project',{project:projectId})).status,303);assert.deepEqual(invoiceChanged,{project:projectId});assert.equal(invoice.total,5000000);assert.equal(invoice.status,'paid')
+ const del=await post('/sw-admin/projects/'+projectId+'/delete',{});assert.equal(del.status,302);assert.match(decodeURIComponent(del.headers.get('location')),/پروژه دارای/);assert.equal(remove.mock.callCount(),0)
+})

@@ -159,6 +159,7 @@
                     <div class="kcard-top">
                       <span class="kcard-cat"><i class="bi bi-folder"></i> <%= categoryName(p) %></span>
                       <div class="kcard-actions">
+                        <a class="kcard-action-btn" href="/sw-admin/projects/<%= p._id %>" title="پرونده پروژه" aria-label="پرونده پروژه"><i class="bi bi-folder2-open"></i></a>
                         <button type="button" class="kcard-action-btn" title="مشاهده" aria-label="مشاهده" data-modal-open="projectViewModal" data-project-view><i class="bi bi-eye"></i></button>
                         <button type="button" class="kcard-action-btn" title="ویرایش" aria-label="ویرایش" data-modal-open="projectModal" data-project-edit><i class="bi bi-pencil"></i></button>
                       </div>
@@ -211,6 +212,7 @@
                     <td class="<%= near ? 'urgent' : 'cell-sub' %>"><%= near ? '⚠️ ' : '' %><%= dueText(p) %></td>
                     <td>
                       <div class="row-actions">
+                        <a class="btn-icon" href="/sw-admin/projects/<%= p._id %>" title="پرونده پروژه" aria-label="پرونده پروژه"><i class="bi bi-folder2-open"></i></a>
                         <button type="button" class="btn-icon" title="مشاهده" aria-label="مشاهده" data-modal-open="projectViewModal" data-project-view><i class="bi bi-eye"></i></button>
                         <button type="button" class="btn-icon" title="ویرایش" aria-label="ویرایش" data-modal-open="projectModal" data-project-edit><i class="bi bi-pencil"></i></button>
                         <form action="/sw-admin/projects/<%= p._id %>/delete" method="POST" data-sw-confirm="آیا از حذف پروژه «<%= p.title || 'بدون عنوان' %>» مطمئن هستید؟ امکان بازگردانی وجود ندارد.">
@@ -334,7 +336,7 @@
 <div class="modal-overlay" id="projectViewModal" data-modal-kind="detail">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 class="modal-title" id="projectViewTitle">جزئیات پروژه</h3>
+      <h3 class="modal-title" id="projectViewTitle">جزئیات پروژه</h3><a id="projectWorkspaceLink" class="btn-ghost-sm"><i class="bi bi-folder2-open"></i> پرونده کامل</a>
       <button type="button" class="btn-icon" data-modal-close aria-label="بستن"><i class="bi bi-x-lg"></i></button>
     </div>
 
@@ -744,6 +746,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function fillView(data) {
     current = data;
     $('#projectViewTitle').textContent = data.title || 'جزئیات پروژه';
+    $('#projectWorkspaceLink').href='/sw-admin/projects/'+encodeURIComponent(data.id);
     var clientLink=$('#projectViewClient');clientLink.textContent=data.clientName||'بدون مشتری';
     if(clientLink.tagName==='A'){ if(data.client)clientLink.href='/sw-admin/clients/'+encodeURIComponent(data.client);else clientLink.removeAttribute('href'); }
     var crmBox=$('#projectViewCRMBox');if(crmBox){crmBox.hidden=!data.sourceProspect;if(data.sourceProspect)$('#projectViewCRM').href='/sw-admin/prospects/'+encodeURIComponent(data.sourceProspect); }

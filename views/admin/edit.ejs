@@ -11,6 +11,9 @@
       <% } %>
     </select></label>
   <% } %>
+  <% if (section==='tasks' && Array.isArray(locals.linkProjects)) { %>
+    <label>پروژه مرتبط<select class="sol-select" name="project"><option value="">بدون پروژه</option><% linkProjects.forEach(p=>{ %><option value="<%= p._id %>" <%= String(record.project||'')===String(p._id)?'selected':'' %>><%= p.title %></option><% }) %></select></label>
+  <% } %>
   <% if (section === 'invoices' && record.status === 'draft') record.items.forEach((item,i) => { %>
     <div class="row g-2">
       <label class="col-md-6">شرح<input class="sol-input" required name="items[<%= i %>][description]" value="<%= item.description %>"></label>
@@ -20,4 +23,10 @@
   <% }) %>
   <div><button class="btn-sol-sm">ذخیره تغییرات</button> <a class="btn-ghost-sm" href="/sw-admin/<%= section %>">انصراف</a></div>
 </form>
+<% if(section==='invoices' && Array.isArray(locals.linkProjects)){ %>
+<form method="post" class="dash-panel p-4 mt-3 d-grid gap-3" action="/sw-admin/invoices/<%= record.id %>/project" data-sw-confirm="ارتباط پروژه فاکتور تغییر کند؟ مبلغ و وضعیت پرداخت تغییر نمی کند.">
+  <h2 class="panel-title">پروژه مرتبط با فاکتور</h2><p class="cell-sub">فقط پروژه های همین مشتری قابل انتخاب هستند. مبلغ و وضعیت پرداخت دست نخورده باقی می مانند.</p>
+  <label>پروژه<select class="sol-select" name="project"><option value="">بدون پروژه</option><% linkProjects.forEach(p=>{ %><option value="<%= p._id %>" <%= String(record.project||'')===String(p._id)?'selected':'' %>><%= p.title %></option><% }) %></select></label>
+  <div class="d-flex flex-wrap gap-2"><button class="btn-sol-sm">ذخیره ارتباط پروژه</button><% if(record.project && access('projects')){ %><a class="btn-ghost-sm" href="/sw-admin/projects/<%= record.project %>">پرونده پروژه</a><% } %></div>
+</form><% } %>
 <%- include('partials/_footer') %>

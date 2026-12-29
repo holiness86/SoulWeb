@@ -1,0 +1,15 @@
+/* Project workspace: existing admin colors and a compact responsive detail layout. */
+.project-workspace .workspace-info,.project-workspace .workspace-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.project-workspace .workspace-info .view-info-box{min-width:0;overflow-wrap:anywhere}
+.project-workspace .workspace-progress>div:first-child{display:flex;justify-content:space-between;gap:.5rem;align-items:center;margin-bottom:.35rem}
+.project-workspace .workspace-progress b{color:var(--accent)}
+.project-workspace .workspace-stat{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.2rem;min-height:82px;padding:.75rem;text-align:right;overflow-wrap:anywhere}
+.project-workspace .workspace-stat strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.project-workspace .workspace-stat small{color:var(--color-text-light)}
+.project-workspace .workspace-record{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.75rem .2rem;border-top:1px solid var(--color-border,rgba(100,130,170,.18));color:var(--color-text);text-decoration:none}
+.project-workspace a.workspace-record:hover{background:rgba(100,130,170,.08)}
+.project-workspace .workspace-record>span:first-child{min-width:0;overflow-wrap:anywhere}
+.project-workspace .workspace-record small{display:block;color:var(--color-text-light);margin-top:.25rem}
+.project-workspace .workspace-record .badge-status,.project-workspace .workspace-record>i{flex-shrink:0}
+@media(max-width:1199.98px){.project-workspace .workspace-info,.project-workspace .workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767.98px){.project-workspace .workspace-stat{min-height:72px;padding:.65rem}.project-workspace .workspace-info .view-info-box{padding:.65rem}.project-workspace .workspace-record{flex-wrap:wrap}}

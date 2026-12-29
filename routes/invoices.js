@@ -92,7 +92,9 @@ app.get('/sw-admin/invoices/export/pdf', requireAdminAuth, async (req, res) => {
   let browser
 
   try {
-    const invoices = await Invoice.find()
+    const projectFilter=req.query.project||''
+    if(projectFilter&&!mongoose.isObjectIdOrHexString(projectFilter))return res.sendStatus(400)
+    const invoices = await Invoice.find(projectFilter?{project:projectFilter}:{})
       .populate('client', 'name company email phone')
       .populate('project', 'title')
       .sort({ createdAt: -1 })
@@ -523,7 +525,11 @@ app.get('/sw-admin/invoices/:id/pdf', requireAdminAuth, async (req, res) => {
 
 app.get('/sw-admin/invoices', requireAdminAuth, async (req, res) => {
   try {
-    const invoices = await Invoice.find()
+    const projectFilter = req.query.project || ''
+    if(projectFilter && !mongoose.isObjectIdOrHexString(projectFilter))return res.sendStatus(400)
+    const contextProject = projectFilter ? await Project.findById(projectFilter).select('title client').lean() : null
+    if(projectFilter && !contextProject)return res.sendStatus(404)
+    const invoices = await Invoice.find(projectFilter?{project:projectFilter}:{})
       .populate('client', 'name company email phone')
       .populate('project', 'title')
       .sort({ createdAt: -1 })
@@ -559,7 +565,7 @@ app.get('/sw-admin/invoices', requireAdminAuth, async (req, res) => {
       title: 'مدیریت فاکتورها',
       invoices,
       clients,
-      invoiceStats
+      invoiceStats, projectFilter, contextProject
     })
   } catch (err) {
     console.error('Invoices page error:', err)
@@ -704,4 +710,15 @@ await actions.create(req, Invoice, {
   }
 })
 
+// Linking an existing invoice only changes the relationship, never its monetary fields or payment status.
+app.post('/sw-admin/invoices/:id/project',requireAdminAuth,async(req,res)=>{
+  if(!mongoose.isObjectIdOrHexString(req.params.id))return res.sendStatus(404)
+  const invoice=await Invoice.findById(req.params.id).select('client project').lean()
+  if(!invoice)return res.sendStatus(404)
+  const project=req.body?.project
+  if(typeof project!=='string'||(project&&(!mongoose.isObjectIdOrHexString(project)||!await Project.exists({_id:project,client:invoice.client}))))return res.status(400).send('پروژه ای از همین مشتری انتخاب کنید.')
+  const updated=await actions.change(req,Invoice,invoice._id,{project:project||null})
+  if(!updated)return res.sendStatus(404)
+  res.redirect(303,'/sw-admin/invoices/'+invoice._id+'/edit')
+})
 module.exports = app

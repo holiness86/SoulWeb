@@ -2,6 +2,8 @@ const router = require('express').Router()
 const { requireAdminAuth } = require('../middlewares/auth')
 const { taskScope } = require('../controllers/task-access')
 const actions = require('../admin-actions')
+const mongoose = require('mongoose')
+const Project = require('../models/project.model')
 const Task = require('../models/task.model')
 const Ticket = require('../models/Ticket.model')
 const Invoice = require('../models/invoice.model')
@@ -21,6 +23,11 @@ for (const [section, form] of Object.entries(forms)) {
     res.locals.record = record
     res.locals.form = form
     res.locals.section = section
+    if (section==='tasks' && res.locals.access('projects')) {
+      res.locals.linkProjects=await Project.find({$or:[{status:{$ne:'cancelled'}},...(record.project?[{_id:record.project}]:[])]}).select('title').sort({title:1}).lean()
+    } else if (section==='invoices') {
+      res.locals.linkProjects=await Project.find({client:record.client}).select('title').sort({title:1}).lean()
+    }
     next()
   }
   router.get(base + '/:id/edit', requireAdminAuth, load, (req, res) => res.render('admin/edit'))
@@ -33,6 +40,13 @@ for (const [section, form] of Object.entries(forms)) {
     if (section === 'tasks') {
       if (!['low','medium','high'].includes(req.body.priority)) return reject()
       record.priority = req.body.priority
+      if(Object.hasOwn(req.body,'project')) {
+        if(!res.locals.access('projects'))return res.sendStatus(403)
+        const project=req.body.project
+        if(typeof project!=='string'||(project && (!mongoose.isObjectIdOrHexString(project) ||
+          (String(record.project||'')!==project && !await Project.exists({_id:project,status:{$ne:'cancelled'}})))))return reject()
+        record.project=project || null
+      }
     }
     if (section === 'invoices' && record.status === 'draft') {
       const rows = req.body.items

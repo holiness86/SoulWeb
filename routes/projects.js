@@ -3,6 +3,10 @@ const ExcelJS    = require('exceljs')
 const Client    = require('../models/client.model')
 const Project   = require('../models/project.model')
 const Prospect  = require('../models/prospect.model')
+const Invoice = require('../models/invoice.model')
+const Task = require('../models/task.model')
+const Expense = require('../models/expense.model')
+const {projectWorkspace}=require('../controllers/project-workspace')
 const Category  = require('../models/category')
 const actions = require('../admin-actions')
 const { requireAdminAuth } = require('../middlewares/auth')
@@ -91,6 +95,8 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
     const current = await Project.findById(req.params.id).select('client category sourceProspect').lean()
     if (!current) return res.status(404).send('پروژه پیدا نشد')
 
+    if (String(current.client)!==client && await Invoice.exists({project:req.params.id})) return res.status(409).send('این پروژه فاکتور مرتبط دارد. برای حفظ ارتباط مالی، مشتری آن قابل تغییر نیست.')
+
     const [validClient, validCategory] = await Promise.all([
       String(current.client) === client || Client.exists({ _id: client, isActive: true }),
       String(current.category) === category || Category.exists({ _id: category, type: 'service', isActive: true })
@@ -134,6 +140,9 @@ app.post('/sw-admin/projects/:id/update', requireAdminAuth, async (req, res) => 
 app.post('/sw-admin/projects/:id/delete' , requireAdminAuth , async (req, res) => {
   try {
 
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.sendStatus(404)
+    const linked=await Promise.all([Task,Invoice,Expense,require('../models/portfolio.model'),require('../models/review.model')].map(Model=>Model.exists({project:req.params.id})))
+    if(linked.some(Boolean)) return res.redirect('/sw-admin/projects?error='+encodeURIComponent('پروژه دارای وظیفه، فاکتور، هزینه یا محتوای مرتبط است. به جای حذف، وضعیت آن را تغییر دهید.'))
     if (!await actions.remove(req, Project, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
     res.redirect('/sw-admin/projects')
   } catch (err) {
@@ -310,6 +319,13 @@ app.get('/sw-admin/projects/export' , requireAdminAuth , async (req, res) => {
     console.error(err)
     res.status(500).render('500')
   }
+})
+
+app.get('/sw-admin/projects/:id',requireAdminAuth,async(req,res)=>{
+  if(!mongoose.isObjectIdOrHexString(req.params.id))return res.sendStatus(404)
+  const project=await Project.findById(req.params.id).populate('client','name company isActive').populate('category','title').lean()
+  if(!project)return res.status(404).render('404')
+  res.render('admin/ProjectProfile',{project,...await projectWorkspace(req,res,project)})
 })
 
 module.exports = app

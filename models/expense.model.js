@@ -4,6 +4,7 @@ const schema=new mongoose.Schema({
   category:{type:String,enum:['hosting','payroll','marketing','tools','office','other'],required:true},
   amount:{type:Number,required:true,min:1,max:1e14,validate:Number.isSafeInteger},
   occurredAt:{type:Date,required:true},
+  project:{type:mongoose.Schema.Types.ObjectId,ref:'Project'},
   notes:{type:String,maxlength:1000},
   createdBy:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true},
   voidedAt:Date,

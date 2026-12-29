@@ -34,7 +34,7 @@
       <div class="row g-3">
         <% const blocks=[
           [prospects,'مذاکرات و CRM','bi-person-lines-fill',p=>'/sw-admin/prospects/'+p._id,p=>p.firstName+' '+p.lastName,p=>p.need||'پرونده مذاکره',p=>p.stage,null],
-          [projects,'پروژه ها','bi-kanban',p=>'/sw-admin/projects?customer='+id+'#'+p._id,p=>p.title,p=>fa(p.progress)+'٪ پیشرفت · مهلت '+date(p.deadline),p=>states[p.status]||p.status,'/sw-admin/projects?customer='+id],
+          [projects,'پروژه ها','bi-kanban',p=>'/sw-admin/projects/'+p._id,p=>p.title,p=>fa(p.progress)+'٪ پیشرفت · مهلت '+date(p.deadline),p=>states[p.status]||p.status,'/sw-admin/projects?customer='+id],
           [tickets,'درخواست ها و پشتیبانی','bi-chat-dots',p=>'/sw-admin/tickets#'+p._id,p=>p.subject,p=>p.ticketNo,p=>states[p.status]||p.status,null],
           [invoices,'فاکتورها','bi-receipt',p=>'/sw-admin/invoices#'+p._id,p=>'فاکتور '+(p.invoiceNumber||''),p=>fa(p.total)+' تومان',p=>states[p.status]||p.status,null]
         ]; for(const [section,title,icon,href,label,sub,status,all] of blocks){ if(!section)continue; %>

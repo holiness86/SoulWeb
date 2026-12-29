@@ -4,6 +4,7 @@
             POST /sw-admin/tasks/:id/toggle (JSON) · POST /sw-admin/tasks/:id/delete
     نکته: dueDate به‌صورت میلادی (YYYY-MM-DD) ارسال می‌شود (مدل Date است)؛ کاربر تاریخ شمسی انتخاب می‌کند. %>
 <%
+  const projectScope=locals.projectFilter||'';
   const list = Array.isArray(tasks) ? tasks : [];
   const projs = (typeof projects !== 'undefined' && Array.isArray(projects)) ? projects : [];
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
@@ -55,6 +56,8 @@
         <% if (locals.manageAccounts) { %><a href="/sw-admin/tasks/recurring" class="btn-sol-sm">وظایف تکرارشونده و گزارش روزانه</a><% } %>
       </div>
 
+      <% if(projectScope){ %><div class="dash-panel p-2 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2"><span><i class="bi bi-kanban"></i> وظایف پروژه <%= projs.find(p=>String(p._id)===projectScope)?.title || 'انتخاب شده' %></span><div class="d-flex gap-2"><a class="btn-ghost-sm" href="/sw-admin/projects/<%= projectScope %>">پرونده پروژه</a><a class="btn-ghost-sm" href="/sw-admin/tasks">همه وظایف</a></div></div><% } %>
+      <% if(projs.length && !projectScope){ %><form class="dash-panel p-2 mb-3 d-flex flex-wrap gap-2 align-items-center" method="get"><select class="sol-select" name="project" aria-label="فیلتر پروژه"><option value="">همه پروژه ها و وظایف عمومی</option><% projs.forEach(p=>{ %><option value="<%= p._id %>"><%= p.title %></option><% }) %></select><button class="btn-ghost-sm">نمایش وظایف پروژه</button></form><% } %>
       <!-- خلاصه -->
       <div class="sw-g c4 fade-up fade-up-2">
         <div class="pstat"><div class="pstat-icon"><i class="bi bi-list-check"></i></div><div><div class="pstat-val text-grad" id="statOpen"><%= fa(openCount) %></div><div class="pstat-lbl">وظیفهٔ باز</div></div></div>
@@ -75,7 +78,7 @@
             <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
             <input type="text" name="title" id="taskTitle" placeholder="چه کاری باید انجام شود؟" autocomplete="off" aria-label="عنوان وظیفه" maxlength="140">
           </label>
-          <button type="submit" class="btn-sol-sm" id="taskAddBtn"><i class="bi bi-plus-lg"></i> افزودن</button>
+          <button type="submit" class="btn-sol-sm" id="taskAddBtn" <%= projectScope && !projs.some(p=>String(p._id)===projectScope) ? "disabled" : "" %>><i class="bi bi-plus-lg"></i> افزودن</button>
         </div>
         <div class="task-add-opts">
           <%- include('partials/_taskAssignee') %>
@@ -84,8 +87,8 @@
           </select>
           <% if (projs.length) { %>
             <select class="sol-select" name="project" id="taskProject" aria-label="پروژه">
-              <option value="">بدون پروژه</option>
-              <% projs.forEach(function (p) { %><option value="<%= p._id %>"><%= p.title %></option><% }); %>
+              <% if(!projectScope){ %><option value="">بدون پروژه</option><% } %>
+              <% projs.filter(p=>!projectScope||String(p._id)===projectScope).forEach(function (p) { %><option value="<%= p._id %>" <%= projectScope?'selected':'' %>><%= p.title %></option><% }); %>
             </select>
           <% } %>
           <input class="sol-input" type="text" id="taskDueText" placeholder="موعد (اختیاری)" autocomplete="off" aria-label="موعد انجام" data-jdp data-jdp-only-date>
@@ -127,7 +130,7 @@
                 <span class="task-text <%= t.isDone ? 'done' : '' %>"><%= t.title %></span>
                 <div class="task-meta">
                   <% if (t.assignedTo) { %><span><%= t.assignedTo.name %></span><% } %>
-                  <% if (proj) { %><span class="task-proj"><i class="bi bi-kanban"></i> <%= proj %></span><% } %>
+                  <% if (proj) { if(locals.access?.('projects')) { %><a class="task-proj" href="/sw-admin/projects/<%= t.project._id %>"><i class="bi bi-kanban"></i> <%= proj %></a><% }else{ %><span class="task-proj"><i class="bi bi-kanban"></i> <%= proj %></span><% } } %>
                   <span class="task-due <%= over ? 'over' : '' %>" data-due-label <%= t.dueDate ? '' : 'hidden' %>><i class="bi bi-calendar3"></i> <span><%= dueLabel(t) %></span></span>
                 </div>
               </div>
@@ -269,7 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var tx = document.createElement('span'); tx.className = 'task-text'; tx.textContent = task.title;
     var meta = document.createElement('div'); meta.className = 'task-meta';
     if (task.person) { var name = document.createElement('span'); name.textContent = task.person; meta.appendChild(name); }
-    if (projTitle) { var pr = document.createElement('span'); pr.className = 'task-proj'; var pi = document.createElement('i'); pi.className = 'bi bi-kanban'; pr.appendChild(pi); pr.appendChild(document.createTextNode(' ' + projTitle)); meta.appendChild(pr); }
+    if (projTitle) { var pr = document.createElement(task.project && <%= Boolean(locals.access?.('projects')) %> ? 'a' : 'span'); if(pr.tagName==='A')pr.href='/sw-admin/projects/'+encodeURIComponent(task.project); pr.className = 'task-proj'; var pi = document.createElement('i'); pi.className = 'bi bi-kanban'; pr.appendChild(pi); pr.appendChild(document.createTextNode(' ' + projTitle)); meta.appendChild(pr); }
     var dueEl = document.createElement('span'); dueEl.className = 'task-due'; dueEl.setAttribute('data-due-label', ''); dueEl.hidden = !task.due;
     var di = document.createElement('i'); di.className = 'bi bi-calendar3'; var ds = document.createElement('span'); ds.textContent = dueLabel(task.due); dueEl.appendChild(di); dueEl.appendChild(document.createTextNode(' ')); dueEl.appendChild(ds); meta.appendChild(dueEl);
     main.appendChild(tx); main.appendChild(meta);
@@ -286,6 +289,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if(<%= Boolean(projectScope) %> && !$('#taskProject')?.value)return toast('این پروژه برای ثبت وظیفه در دسترس نیست.',{type:'warning'});
     var text = title.value.trim();
     if (!text) { title.focus(); return toast('عنوان وظیفه را وارد کنید', { type: 'warning' }); }
     var due = parseDue(); if (!due.ok) { dueText.focus(); return toast('تاریخ را بررسی کنید', { type: 'warning', detail: 'مثال: ۱۴۰۵/۰۸/۲۰' }); }
@@ -306,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       })
       .then(function (j) {
-        var row = buildRow({ person: person, _id: j.task._id, title: j.task.title, priority: j.task.priority, due: j.task.dueDate ? new Date(j.task.dueDate).getTime() : 0 }, projTitle);
+        var row = buildRow({ person: person, _id: j.task._id, title: j.task.title, priority: j.task.priority, project:j.task.project, due: j.task.dueDate ? new Date(j.task.dueDate).getTime() : 0 }, projTitle);
         list.appendChild(row); var empty = $('#taskEmpty'); if (empty) empty.hidden = true;
         sortList(); recount(); apply(); row.classList.add('landed');
         title.value = ''; dueText.value = ''; title.focus();
@@ -316,6 +320,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   sortList(); recount(); apply();
+  if(<%= Boolean(projectScope && !locals.readOnly) %> && new URLSearchParams(location.search).get('new')==='1') { setTimeout(function(){title.focus();form.scrollIntoView({block:'center'});},0); }
 });
 </script>
 

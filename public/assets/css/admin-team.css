@@ -118,3 +118,7 @@ body.sw-ios #setPage .sw-grant-options label {display:block;position:relative;mi
   .sw-account-actions {display:grid;grid-template-columns:minmax(0,1fr)}
   .sw-account-actions button {width:100%;justify-content:center}
 }
+/* Keep controls clear of the fixed header and floating mobile navigation. */
+@media(max-width:767.98px) {
+  .sw-team-form :is(input,textarea,select,button,summary),.sw-team-accounts :is(input,select,button,summary,.sw-grant-options label) {scroll-margin-block:5rem 6rem}
+}

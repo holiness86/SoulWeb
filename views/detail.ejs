@@ -13,14 +13,14 @@
       <% if (kind === 'portfolio' && item.description) { %>
         <div class="detail-rich article-body"><%- richText(item.description) %></div>
       <% } else if (item.description || item.bio) { %><p class="detail-text"><%= item.description || item.bio %></p><% } %>
-      <% if(kind==='portfolio'){ for(const [key,heading] of [['caseProblem','مسئله مشتری'],['caseSolution','راه حل'],['caseOutcome','نتیجه']]){ if(item[key]){ %><section class="mt-3"><h2 class="h5"><%= heading %></h2><p class="detail-text"><%= item[key] %></p></section><% } } } %>
+      <% if(kind==='portfolio'){ for(const [key,heading] of [['caseProblem','چالش پروژه'],['caseSolution','راهکار'],['caseOutcome','نتیجه']]){ if(item[key]){ %><section class="mt-3"><h2 class="h5"><%= heading %></h2><p class="detail-text"><%= item[key] %></p></section><% } } } %>
       <% if (item.features?.length) { %><ul class="package-features">
         <% for (const feature of item.features) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% } %>
       </ul><% } %>
       <% if (item.duration && !/^bi-/.test(item.duration)) { %><p>زمان اجرا <bdi><%= item.duration %></bdi></p><% } %>
       <% if (Number.isFinite(item.price)) { %><p class="detail-price"><%= item.price.toLocaleString('fa-IR') %> میلیون تومان<%= item.billingPeriod === 'monthly' ? ' / ماه' : item.billingPeriod === 'yearly' ? ' / سال' : '' %></p><% } %>
       <% if (item.skills?.length || item.techStack?.length) { %>
-        <ul class="d-flex flex-wrap gap-2 list-unstyled" aria-label="<%= item.skills ? 'مهارت‌ها' : 'فناوری‌ها' %>">
+        <ul class="d-flex flex-wrap gap-2 list-unstyled" aria-label="<%= item.skills ? 'مهارت ها' : 'فناوری ها' %>">
           <% for (const tag of item.skills || item.techStack) { %><li class="skill"><bdi><%= tag %></bdi></li><% } %>
         </ul>
       <% } %>
@@ -38,7 +38,7 @@
     <img class="detail-gallery" src="<%= safeImage(src) %>" alt="<%= title %>" loading="lazy" decoding="async">
   <% } } %>
   <% if (related.length) { %>
-    <section class="home-section"><h2><%= kind === 'team' ? 'دیگر اعضای تیم' : label + 'ی مرتبط' %></h2>
+    <section class="home-section"><h2><%= ({team:'دیگر اعضای تیم',services:'خدمات مرتبط',packages:'پکیج های مرتبط',portfolio:'پروژه های مرتبط'})[kind] || 'موارد مرتبط' %></h2>
       <div class="related-grid">
       <% for (const other of related) { %>
         <a data-reveal href="<%= prefix + encodeURIComponent(other.slug) %>"><%= other.title || other.name %><i class="bi bi-arrow-left" aria-hidden="true"></i></a>

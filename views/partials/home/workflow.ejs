@@ -1,12 +1,12 @@
 <section class="home-section" id="how" aria-labelledby="how-title">
   <div class="home-container">
-    <header class="section-heading" data-reveal><span class="eyebrow">مراحل همکاری</span><h2 id="how-title">از گفت‌وگو تا راه‌اندازی سایت</h2></header>
+    <header class="section-heading" data-reveal><span class="eyebrow">مراحل همکاری</span><h2 id="how-title">مسیر همکاری، از استراتژی تا اجرا</h2></header>
     <ol class="workflow">
       <% for (const [icon,title,copy] of [
-        ['chat-square-text','شناخت مخاطب و هدف','مشخص می‌کنیم چه کسانی از سایت استفاده می‌کنند و چه کاری باید برایشان آسان‌تر شود.'],
-        ['bezier2','طراحی صفحه‌ها','چیدمان و متن صفحه‌ها را با شما مرور می‌کنیم تا مسیر کاربر روشن باشد.'],
-        ['code-square','پیاده‌سازی','صفحه‌ها را به پنل مدیریت وصل می‌کنیم و فرم‌ها را بررسی می‌کنیم.'],
-        ['rocket-takeoff','راه‌اندازی','پس از بازبینی نهایی، سایت را منتشر می‌کنیم و مدیریت محتوا را به شما آموزش می‌دهیم.']
+        ['chat-square-text','شناخت و برنامه ریزی','اهداف کسب و کار، نیاز مخاطبان و اولویت های پروژه را با شما مشخص می کنیم.'],
+        ['bezier2','طراحی تجربه کاربری','ساختار، هویت بصری و مسیر کاربر را طراحی می کنیم و با نظر شما بهبود می دهیم.'],
+        ['code-square','توسعه و پیاده سازی','طرح را به محصولی کاربردی تبدیل می کنیم و عملکرد، فرم ها و مدیریت محتوا را بررسی می کنیم.'],
+        ['rocket-takeoff','بازبینی و انتشار','پس از بازبینی نهایی، سایت را منتشر می کنیم و نحوه مدیریت محتوا را به تیم شما آموزش می دهیم.']
       ]) { %>
         <li data-reveal><span class="workflow-icon"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><h3><%= title %></h3><p><%= copy %></p></li>
       <% } %>

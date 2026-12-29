@@ -1,15 +1,15 @@
-<%- include('layouts/public', {route:'/about',pageTitle:'درباره تیم سُل وب',pageDescription:'با تیم سُل وب و مراحل طراحی و ساخت سایت آشنا شوید.'}) %>
-<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'تیم',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'در سُل وب، طراحی، محتوا و توسعه را کنار هم پیش می‌بریم. برای هر پروژه هم مسیر مشتری را می‌بینیم و هم کار تیمی را که سایت را اداره می‌کند.'}) %>
+<%- include('layouts/public', {route:'/about',pageTitle:'درباره سُل وب | آژانس دیجیتال',pageDescription:'با تیم سُل وب، رویکرد طراحی هدفمند و شیوه همکاری ما در پروژه های دیجیتال آشنا شوید.'}) %>
+<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'درباره',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'در سُل وب، طراحی، توسعه و محتوا را با شناخت کسب و کار و مخاطبان آن پیش می بریم.'}) %>
 <section class="home-section home-container">
   <div class="row align-items-center gx-4 gx-lg-5 gy-5">
     <div class="col-lg-6">
       <span class="eyebrow">شیوه همکاری</span>
-      <h2 class="mb-3">طراحی از کارهای روزمرهٔ شما شروع می‌شود</h2>
-      <p class="prose"><%= locals.siteSetting?.aboutText || 'مثلاً برای طراحی فروشگاه، مراحل خرید مشتری و کارهای تیم شما پس از ثبت سفارش را بررسی می‌کنیم. بر همین اساس، صفحه‌های فروشگاه و اطلاعات پنل مدیریت را مشخص می‌کنیم.' %></p>
+      <h2 class="mb-3">هر پروژه با شناخت کسب و کار آغاز می شود</h2>
+      <p class="prose"><%= locals.siteSetting?.aboutText || 'هدف ما ساخت تجربه های دیجیتال متناسب با هویت هر برند است؛ تجربه ای که هم برای مخاطب روشن و کاربردی باشد و هم به تیم شما در مدیریت کسب و کار کمک کند.' %></p>
       <a class="text-link mt-3" href="/#how">مراحل همکاری <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
     </div>
     <div class="col-lg-6">
-      <% for (const [icon,title,copy] of [['phone','طراحی برای هر نمایشگر','چیدمان هر صفحه را برای موبایل، تبلت و رایانه تنظیم می‌کنیم.'],['layout-sidebar','مدیریت محتوا','با هم انتخاب می‌کنیم کدام بخش‌ها را از پنل ویرایش کنید.'],['chat-square-text','بازبینی با شما','پیش از انتشار، مسیرهای اصلی سایت را با هم مرور می‌کنیم.']]) { %>
+      <% for (const [icon,title,copy] of [['phone','تجربه یکپارچه','خوانایی و کاربردپذیری را در موبایل، تبلت و دسکتاپ در نظر می گیریم.'],['layout-sidebar','مدیریت محتوا','امکانات مدیریت محتوا را متناسب با نیاز و فرایند کاری تیم شما مشخص می کنیم.'],['chat-square-text','همکاری شفاف','در مراحل طراحی و پیش از انتشار، بازخورد شما را در تصمیم های پروژه لحاظ می کنیم.']]) { %>
         <div data-reveal class="d-flex gap-3 align-items-start value-row"><span class="service-icon flex-shrink-0"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h3><%= title %></h3><p><%= copy %></p></div></div>
       <% } %>
     </div>
@@ -28,7 +28,7 @@
             </div>
             <h3><a class="text-link" href="/team/<%= encodeURIComponent(member.slug) %>"><%= member.name %> <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a></h3><% if (member.position) { %><span class="eyebrow"><%= member.position %></span><% } %>
             <% if (member.bio) { %><p><%= member.bio %></p><% } %>
-            <% if (member.skills?.length) { %><ul class="list-unstyled d-flex flex-wrap justify-content-center gap-2" aria-label="مهارت‌ها">
+            <% if (member.skills?.length) { %><ul class="list-unstyled d-flex flex-wrap justify-content-center gap-2" aria-label="مهارت ها">
               <% for (const skill of member.skills) { %><li class="skill"><%= skill %></li><% } %>
             </ul><% } %>
             <div class="d-flex flex-wrap justify-content-center gap-2 mt-auto">
@@ -41,7 +41,7 @@
         </div>
       <% } %>
     </div>
-    <% if (!locals.members?.length) { %><%- include('partials/empty',{icon:'people',text:'هنوز اعضای تیم را معرفی نکرده‌ایم.',url:'/contact',action:'ارتباط با تیم'}) %><% } %>
+    <% if (!locals.members?.length) { %><%- include('partials/empty',{icon:'people',text:'معرفی اعضای تیم هنوز منتشر نشده است.',url:'/contact',action:'ارتباط با تیم'}) %><% } %>
   </div>
 </section>
 <%- include('partials/footer') %>

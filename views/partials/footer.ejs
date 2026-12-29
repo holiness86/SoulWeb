@@ -4,9 +4,9 @@
     <div class="footer-grid">
       <div class="footer-intro">
         <a class="home-brand" href="/"><%- include('brand') %></a>
-        <p><%= locals.siteSetting?.footerText || 'سُل وب، تیم طراحی سایت، گرافیک و تولید محتوا.' %></p>
+        <p><%= locals.siteSetting?.footerText || 'سُل وب؛ آژانس دیجیتال طراحی، توسعه و محتوا با تمرکز بر تجربه کاربری و اهداف کسب و کار.' %></p>
         <div class="social-links">
-          <% for (const [key,label] of [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['github','گیت‌هاب']]) {
+          <% for (const [key,label] of [['instagram','اینستاگرام'],['telegram','تلگرام'],['linkedin','لینکدین'],['github','گیت هاب']]) {
             const url = locals.siteSetting?.socialLinks?.[key]
             if (/^https?:\/\//i.test(url)) { %>
             <a href="<%= url %>" class="icon-button" aria-label="<%= label %>"><i class="bi bi-<%= key %>" aria-hidden="true"></i></a>
@@ -18,7 +18,7 @@
         <% for (const service of locals.services || []) { %><li><a href="/services/<%= encodeURIComponent(service.slug) %>"><%= service.title %></a></li><% } %>
       </ul></nav>
       <nav aria-label="دسترسی سریع"><h2>سُل وب</h2><ul class="footer-links">
-        <li><a href="/#portfolio">نمونه‌کارها</a></li><li><a href="/#packages">بسته‌ها</a></li>
+        <li><a href="/#portfolio">نمونه کارها</a></li><li><a href="/#packages">پکیج ها</a></li>
         <li><a href="/blog">وبلاگ</a></li><li><a href="/about">درباره ما</a></li>
       </ul></nav>
       <div><h2>ارتباط با ما</h2><%- include('contact-links') %></div>

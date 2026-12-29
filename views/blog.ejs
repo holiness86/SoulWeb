@@ -1,9 +1,9 @@
 <% const dateOf = item => item.publishedAt || item.createdAt
-   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'از انتخاب امکانات تا طراحی و توسعه، اینجا درباره تصمیم‌هایی می‌نویسیم که هنگام ساخت سایت با آن‌ها روبه‌رو می‌شوید.' %>
+   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'دیدگاه ها و تجربه های تیم سُل وب درباره طراحی، توسعه، محتوا و تصمیم های موثر در رشد دیجیتال کسب و کار.' %>
 <%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
 <% if (post) { %>
   <article data-reveal class="home-container reading home-section story">
-    <a class="text-link" href="/blog"><i class="bi bi-arrow-right" aria-hidden="true"></i>همه نوشته‌ها</a>
+    <a class="text-link" href="/blog"><i class="bi bi-arrow-right" aria-hidden="true"></i>همه مقالات</a>
     <h1 class="my-4"><%= post.title %></h1>
     <p class="byline mb-4"><%= post.author %> · <time datetime="<%= dateOf(post).toISOString() %>"><%= dateOf(post).toLocaleDateString('fa-IR') %></time></p>
     <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4 w-100" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt || '' %>" fetchpriority="high"><% } %>
@@ -11,9 +11,9 @@
     <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">مشاوره درباره پروژه شما</a>
   </article>
 <% } else { %>
-  <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'یادداشت‌های',accent:'سُل وب',intro}) %>
-  <section class="home-container home-section" aria-label="نوشته‌ها">
-    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز نوشته‌ای منتشر نکرده‌ایم.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
+  <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'مجله',accent:'سُل وب',intro}) %>
+  <section class="home-container home-section" aria-label="مقالات">
+    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز مقاله ای منتشر نشده است.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
     <div class="portfolio-grid">
       <% for (const item of posts) { %>
         <article class="project-card position-relative" data-reveal>

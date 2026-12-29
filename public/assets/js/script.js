@@ -9,7 +9,7 @@
   const service = params.get('service')
   const plan = params.get('plan')?.trim().slice(0,100)
   if (plan && !form.elements.message.value) {
-    form.elements.message.value = 'درباره بستهٔ «' + plan + '» پرسشی دارم.\n'
+    form.elements.message.value = 'درباره پکیج «' + plan + '» پرسشی دارم.\n'
   }
   if (service) {
     const option = Array.from(form.elements.projectType.options).find(row => row.dataset.service === service)
@@ -45,11 +45,11 @@
     if (button.disabled) return
     const invalid = fields.filter(field => !validate(field))
     if (invalid.length) {
-      show('بخش‌های مشخص‌شده را بررسی کنید.', 'error')
+      show('لطفا اطلاعات مشخص شده را بررسی کنید.', 'error')
       invalid[0].focus()
       return
     }
-    if (!navigator.onLine) return show('اینترنت قطع است. پس از اتصال، پیام را دوباره بفرستید.', 'error')
+    if (!navigator.onLine) return show('اتصال اینترنت برقرار نیست. پس از اتصال، دوباره پیام را ارسال کنید.', 'error')
     const body = new URLSearchParams(new FormData(form))
     pending(true)
     show('در حال ارسال پیام…', 'loading')
@@ -61,7 +61,7 @@
       fields.forEach(field => field.removeAttribute('aria-invalid'))
       show(result.message, 'success')
     } catch {
-      show('نتوانستیم ثبت پیام را تأیید کنیم. متن پیام در فرم مانده است. اتصال را بررسی کنید.', 'error')
+      show('ثبت پیام تایید نشد. متن شما در فرم باقی مانده است؛ اتصال اینترنت را بررسی کنید.', 'error')
     } finally { pending(false) }
   })
   form.noValidate = true

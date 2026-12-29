@@ -1,12 +1,13 @@
 const mongoose = require('mongoose');
+const { brandDefaults } = require('../controllers/brand-copy');
 
 // Singleton pattern — only one document exists in this collection
 const settingSchema = new mongoose.Schema({
   siteName:    { type: String, default: 'سُل وب' },
   siteUrl:     { type: String },
-  footerText: { type: String, default: 'سُل وب، تیم طراحی رابط کاربری و توسعه وب‌سایت و فروشگاه اینترنتی.' },
-  aboutIntro: { type: String, default: 'ما طراح و توسعه‌دهنده وب هستیم. روی سایت‌های معرفی خدمات، فروشگاه‌های اینترنتی و ابزارهای مدیریت کسب‌وکار کار می‌کنیم.' },
-  aboutText: { type: String, default: 'برای طراحی یک فروشگاه، هم مسیر خرید مشتری را بررسی می‌کنیم، هم کاری را که تیم شما بعد از ثبت سفارش انجام می‌دهد. این دو مسیر مشخص می‌کنند چه صفحه‌هایی بسازیم و چه اطلاعاتی در پنل مدیریت نمایش دهیم.' },
+  footerText: { type: String, default: brandDefaults.footerText },
+  aboutIntro: { type: String, default: brandDefaults.aboutIntro },
+  aboutText: { type: String, default: brandDefaults.aboutText },
   logo:        { type: String },
   favicon:     { type: String },
   banners: [{

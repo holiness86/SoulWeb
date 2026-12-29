@@ -72,9 +72,9 @@ exports.contact = async (req, res) => {
       colorVariant: 'warning'
     }).catch(error => console.warn('Ticket activity failed', error.name))
 
-    respond(200, 'پیام شما با موفقیت ثبت شد.')
+    respond(200, 'از ارتباط شما متشکریم. پیام دریافت شد.')
   } catch (err) {
-    respond(500, 'پیام ثبت نشد. دوباره تلاش کنید.')
+    respond(500, 'پیام ثبت نشد. لطفا دوباره تلاش کنید.')
   }
 }
 

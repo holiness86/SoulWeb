@@ -1,5 +1,6 @@
 const app = require('express').Router()
 const Service = require('../models/service.model')
+const { presentService } = require('../controllers/brand-copy')
 const actions = require('../admin-actions')
 const { requireAdminAuth } = require('../middlewares/auth')
 const { address, cover } = require('../controllers/page-fields')
@@ -17,7 +18,7 @@ app.get(base, async (req, res) => {
   res.render('admin/services', { items, item: null })
 })
 app.get([base + '/new', base + '/:serviceId/edit'], (req, res) => {
-  res.render('admin/services', { item: req.service || { order: 0, icon: 'grid' } })
+  res.render('admin/services', { item: req.service ? presentService(req.service.toObject()) : { order: 0, icon: 'grid' } })
 })
 app.post([base, base + '/:serviceId/update'], async (req, res) => {
   const item = req.service || new Service()

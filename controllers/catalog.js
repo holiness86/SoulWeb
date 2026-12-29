@@ -1,10 +1,11 @@
 const Service = require('../models/service.model')
 const Team = require('../models/teamMember.model')
 const siteSettings = require('./site-settings')
+const { presentService } = require('./brand-copy')
 const sections = {
   services: [Service, { published: true }, 'خدمات', '/services', 'title summary description icon coverImage coverImageAlt legacyKey'],
-  packages: [require('../models/package.model'), { isActive: true }, 'بسته‌ها', '/#packages', 'name description label features price billingPeriod duration category coverImage coverImageAlt'],
-  portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه‌کارها', '/#portfolio', 'title description caseProblem caseSolution caseOutcome metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
+  packages: [require('../models/package.model'), { isActive: true }, 'پکیج ها', '/#packages', 'name description label features price billingPeriod duration category coverImage coverImageAlt'],
+  portfolio: [require('../models/portfolio.model'), { isPublished: true }, 'نمونه کارها', '/#portfolio', 'title description caseProblem caseSolution caseOutcome metaDescription seoKeywords category techStack coverImage coverImageAlt images liveUrl'],
   team: [Team, { published: true, removed: { $ne: true } }, 'اعضای تیم', '/about#team', 'name position bio image skills contacts']
 }
 
@@ -12,8 +13,8 @@ exports.paths = Object.keys(sections).map(key => '/' + key + '/:slug')
 exports.navigation = async (req, res, next) => {
   const fields = req.path === '/' || /^\/services\/?$/i.test(req.path)
     ? 'slug title summary icon coverImage coverImageAlt legacyKey' : 'slug title icon legacyKey'
-  res.locals.services = await Service.find({ published: true }).sort({ order: 1, _id: 1 })
-    .select(fields).lean()
+  res.locals.services = (await Service.find({ published: true }).sort({ order: 1, _id: 1 })
+    .select(fields).lean()).map(presentService)
   next()
 }
 
@@ -21,8 +22,9 @@ exports.detail = async (req, res, next) => {
   const kind = req.path.split('/')[1].toLowerCase()
   const [Model, visible, label, listUrl, fields] = sections[kind]
   const slug = req.params.slug
-  const item = await Model.findOne({ ...visible, $or: [{ slug }, { aliases: slug }] }).select('slug ' + fields).lean()
-  if (!item) return next()
+  const storedItem = await Model.findOne({ ...visible, $or: [{ slug }, { aliases: slug }] }).select('slug ' + fields).lean()
+  if (!storedItem) return next()
+  const item = kind === 'services' ? presentService(storedItem) : storedItem
   const prefix = '/' + kind + '/'
   if (slug !== item.slug) return res.redirect(301, prefix + encodeURIComponent(item.slug))
   const others = category => Model.find({ ...visible, ...category, _id: { $ne: item._id } })

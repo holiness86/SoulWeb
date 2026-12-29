@@ -2,6 +2,7 @@ const mongoose   = require('mongoose')
 const uploadStorage = require('../upload-storage')
 const User      = require('../models/user.model')
 const Setting   = require('../models/setting.model')
+const { presentSettings } = require('../controllers/brand-copy')
 const { randomUUID } = require('node:crypto')
 const actions = require('../admin-actions')
 const { requireAdminAuth, accessPages, permissionFor } = require('../middlewares/auth')
@@ -21,7 +22,7 @@ app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
     const accounts = res.locals.manageAccounts
       ? await User.find().select('name email role permissions isActive').sort({ name: 1, _id: 1 }).lean()
       : []
-    res.render('admin/Settings', { setting, me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken, settingsTab })
+    res.render('admin/Settings', { setting: presentSettings(setting.toObject()), me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken, settingsTab })
   } catch (err) {
     res.status(500).render('500')
   }

@@ -1,20 +1,20 @@
-<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای مشاوره درباره طراحی سایت، منوی آنلاین، گرافیک یا محتوا، از پروژه‌تان بنویسید و راه تماس را مشخص کنید.'}) %>
-<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه‌تان',accent:'صحبت کنیم',intro:'از ایده یا مسئله‌ای بنویسید که می‌خواهید حل کنید. برای شروع لازم نیست همه جزئیات را بدانید.'}) %>
+<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای مشاوره طراحی سایت، توسعه، گرافیک یا تولید محتوا، نیازهای پروژه و اطلاعات تماس خود را با سُل وب در میان بگذارید.'}) %>
+<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه شما',accent:'گفتگو کنیم',intro:'از هدف یا چالش کسب و کارتان بگویید تا مسیر مناسب همکاری را بررسی کنیم. برای شروع نیازی به مشخص بودن تمام جزئیات نیست.'}) %>
 <section class="home-container home-section">
   <div class="row gx-4 gx-lg-5 gy-5">
     <div class="col-lg-5">
       <span class="eyebrow">شروع همکاری</span>
-      <h2 class="mb-3">چه اطلاعاتی به ما کمک می‌کند؟</h2>
-      <p class="prose">کسب‌وکارتان را کوتاه معرفی کنید. اگر سایت دارید، نشانی و تغییرات موردنظرتان را بنویسید. اگر برای راه‌اندازی موعدی دارید، آن را هم بگویید.</p>
+      <h2 class="mb-3">از کجا شروع کنیم؟</h2>
+      <p class="prose">کسب و کار، هدف پروژه و نیازهای اصلی خود را معرفی کنید. اگر سایت فعلی یا زمان مشخصی برای اجرا دارید، آن را نیز با ما در میان بگذارید.</p>
       <% if (locals.siteSetting?.phone || locals.siteSetting?.email || locals.siteSetting?.address) { %>
-        <h3 class="mt-4 mb-2">راه‌های ارتباطی</h3><%- include('partials/contact-links',{hideForm:true}) %>
+        <h3 class="mt-4 mb-2">راه های ارتباطی</h3><%- include('partials/contact-links',{hideForm:true}) %>
       <% } %>
     </div>
     <div class="col-lg-7">
       <form id="consult" class="service-card contact-form" action="/contact" method="post" aria-labelledby="form-title">
         <% if (locals.landingKey) { %><input type="hidden" name="landingKey" value="<%= landingKey %>"><% } %>
         <h2 id="form-title" class="h4">ارسال پیام</h2>
-        <p>فقط انتخاب نوع پروژه اختیاری است.</p>
+        <p>اطلاعات تماس و شرح پروژه را وارد کنید. انتخاب نوع پروژه اختیاری است.</p>
         <div class="row g-3">
           <% for (const [name,label,type,max,auto] of [['name','نام و نام خانوادگی','text',100,'name'],['phone','شماره تماس','tel',20,'tel'],['email','ایمیل','email',254,'email']]) { %>
             <div class="<%= name === 'email' ? 'col-12' : 'col-sm-6' %>">
@@ -22,20 +22,20 @@
               <input class="form-control" type="<%= type %>" id="client-<%= name %>" name="<%= name %>" required maxlength="<%= max %>" autocomplete="<%= auto %>" aria-describedby="hint-<%= name %>"
                 <% if (name==='phone') { %>dir="ltr" pattern="[+0-9۰-۹٠-٩ ()\-]{7,20}" placeholder="09123456789"<% } %>
                 <% if (name==='email') { %>dir="ltr" pattern=".+@.+[.].+" placeholder="name@example.com"<% } %>>
-              <div id="hint-<%= name %>" class="invalid-feedback"><%= {name:'نام خود را وارد کنید.',phone:'شماره تماس باید بین ۷ تا ۲۰ نویسه باشد.',email:'نشانی ایمیل را بررسی کنید.'}[name] %></div>
+              <div id="hint-<%= name %>" class="invalid-feedback"><%= {name:'نام خود را وارد کنید.',phone:'شماره تماس معتبر وارد کنید (۷ تا ۲۰ نویسه).',email:'نشانی ایمیل را بررسی کنید.'}[name] %></div>
             </div>
           <% } %>
           <div class="col-12">
             <label class="form-label" for="projectType">نوع پروژه (اختیاری)</label>
             <select class="form-select" name="projectType" id="projectType">
-              <option value="">هنوز تصمیم نگرفته‌ام</option>
+              <option value="">هنوز مشخص نیست</option>
               <% for(const service of services) { %><option data-service="<%= service.legacyKey || service.slug %>" value="service:<%= service._id %>"><%= service.title %></option><% } %>
             </select>
           </div>
           <div class="col-12">
             <label class="form-label" for="client-message">شرح پروژه</label>
-            <textarea class="form-control" id="client-message" name="message" rows="5" required maxlength="5000" aria-describedby="hint-message" placeholder="مثلاً می‌خواهم مشتریان فروشگاهم بتوانند آنلاین سفارش بدهند."></textarea>
-            <div class="invalid-feedback" id="hint-message">نیازتان را کوتاه توضیح دهید.</div>
+            <textarea class="form-control" id="client-message" name="message" rows="5" required maxlength="5000" aria-describedby="hint-message" placeholder="مثلا قصد دارم فروش اینترنتی محصولاتم را راه اندازی کنم."></textarea>
+            <div class="invalid-feedback" id="hint-message">شرح کوتاهی از نیاز پروژه وارد کنید.</div>
           </div>
         </div>
         <div role="status" aria-live="polite" aria-atomic="true" class="form-notice"><%= locals.feedback %></div>

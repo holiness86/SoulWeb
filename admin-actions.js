@@ -17,18 +17,38 @@ const labels = { Service: 'خدمت', Project: 'پروژه', Client: 'مشتری
   Package: 'بسته', Review: 'نظر', BlogPost: 'مقاله', Task: 'وظیفه', TeamMember: 'عضو تیم',
   User: 'نمایه', Setting: 'تنظیمات', Media: 'تصویر', Category: 'دسته‌بندی' }
 
-const noticeFields = { Project: 'status', BlogPost: 'status', Portfolio: 'isPublished', Invoice: 'status' }
+const noticeFields = { Project: 'status', BlogPost: 'status', Portfolio: 'isPublished', Invoice: 'status', Client: 'isActive' }
 async function notifyEntity(Model, doc, before) {
-  const field = noticeFields[Model.modelName]
-  if (!field || !doc) return
-  const previous = before ? (before[field] ?? Model.schema.path(field)?.defaultValue ?? null) : undefined
-  if (before && previous === doc[field]) return
+  if (!doc) return
+  const push = require('./push')
+  // New task/ticket creation is handled by the existing callers (including
+  // public forms and recurring tasks). Changes are handled here exactly once.
   try {
-    await require('./push').entity(Model.modelName, doc, previous)
+    if (Model.modelName === 'Task' && before) {
+      const previous = push.taskState(before)
+      if (previous !== push.taskState(doc)) await push.taskStatus(doc, previous)
+      return
+    }
+    if (Model.modelName === 'Ticket' && before) {
+      if (String(before.assignedTo || '') !== String(doc.assignedTo || '') && doc.assignedTo) {
+        await push.ticket(doc, 'تیکت به شما واگذار شد', 'assigned:' + doc.__v)
+      }
+      // Replies have their own notice; avoid a second toast if a reply also changes status.
+      if ((before.messages?.length || 0) === (doc.messages?.length || 0) && before.status !== doc.status) {
+        await push.ticketStatus(doc, before.status)
+      }
+      return
+    }
+    const field = noticeFields[Model.modelName]
+    if (!field) return
+    const previous = before ? (before[field] ?? Model.schema.path(field)?.defaultValue ?? null) : undefined
+    if (before && previous === doc[field]) return
+    await push.entity(Model.modelName, doc, previous)
   } catch (error) {
     console.warn('Optional entity notification failed', error.name)
   }
 }
+
 function guard(doc) {
   return { _id: doc._id, __v: doc.__v ?? null, updatedAt: doc.updatedAt ?? null }
 }

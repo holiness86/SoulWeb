@@ -30,7 +30,6 @@ app.post('/sw-admin/tickets/:id/assignedTo', requireAdminAuth, async (req, res) 
   if (!assignedTo) return res.status(400).json({ success: false, message: 'مسئول انتخابی به این تیکت دسترسی ندارد.' })
   const ticket = await actions.change(req, Ticket, req.params.id, { assignedTo })
   if (!ticket) return res.sendStatus(404)
-  await push.ticket(ticket, 'تیکت به شما واگذار شد', 'assigned:' + ticket.__v)
   res.json({ success: true, assignedTo })
 })
 
@@ -72,7 +71,7 @@ app.post('/sw-admin/tickets/:id/reply', requireAdminAuth, async (req, res) => {
     if (ticket.status === 'open') ticket.status = 'pending'   // پاسخ داده شد = در حال بررسی
     await actions.save(req, ticket)
 
-    if (String(ticket.assignedTo) !== req.session.user.id) await push.ticket(ticket, 'پاسخ جدید تیکت', 'reply:' + ticket.messages.length)
+    await push.ticket(ticket, 'پاسخ جدید تیکت', 'reply:' + ticket.messages.length, req.session.user.id)
     const msg = ticket.messages[ticket.messages.length - 1]
     res.json({
       success: true,

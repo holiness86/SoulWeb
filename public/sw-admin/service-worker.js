@@ -1,4 +1,4 @@
-const cacheName = 'soulweb-admin-v7'
+const cacheName = 'soulweb-admin-v8'
 const offline = '/sw-admin/offline'
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -28,14 +28,28 @@ self.addEventListener('fetch', event => {
 })
 
 function target(value) {
-  return /^\/sw-admin\/(tickets|tasks|invoices|projects|blog|portfolio)#[a-f0-9]{24}$/.test(value) ? value : '/sw-admin/'
+  if(typeof value !== 'string') return '/sw-admin/'
+  if(/^\/sw-admin\/(tickets|tasks|invoices|projects|blog|portfolio)(#[a-f0-9]{24})?$/.test(value) ||
+     /^\/sw-admin\/(clients|prospects)(\/[a-f0-9]{24})?$/.test(value) ||
+     /^\/sw-admin\/prospects\?follow=due$/.test(value) ||
+     value === '/sw-admin/dailyreports' ||
+     /^\/sw-admin\/reviews\/comments\?comment=([a-f0-9]{24})#comment-\1$/.test(value)) return value
+  return '/sw-admin/'
+}
+function iconUrl(value) {
+  return typeof value === 'string' && /^\/sw-admin\/notice-icons\/(projects|blog|portfolio|invoices|tasks|tickets|clients|prospects|reviews|dailyreports|default)\.png$/.test(value)
+    ? value : '/sw-admin/icon-192.png?v=4'
+}
+function imageUrl(value) {
+  return typeof value === 'string' && /^\/(?:uploads|assets)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(value) && !value.includes('..') ? value : undefined
 }
 self.addEventListener('push', event => {
   let data
-  try { data = event.data.json() } catch { data = {} }
-  event.waitUntil(self.registration.showNotification(data.title || 'مدیریت سُل وب', {
-    body: data.body || 'اعلان جدید', lang: 'fa', dir: 'rtl', tag: data.tag,
-    icon: '/sw-admin/icon-192.png?v=4', data: { url: target(data.url) }
+  try { data = event.data.json() || {} } catch { data = {} }
+  const image = imageUrl(data.image)
+  event.waitUntil(self.registration.showNotification(data.title || 'مدیریت سل وب', {
+    body: data.body || 'اعلان جدید', lang: 'fa', dir: 'rtl', tag: data.tag, renotify:false,
+    icon: iconUrl(data.icon), ...(image ? {image} : {}), data: { url: target(data.url) }
   }))
 })
 

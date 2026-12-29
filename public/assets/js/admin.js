@@ -551,12 +551,17 @@
   }
 
   /* ═══════════ اعلان های زنده و تنظیمات حساب ═══════════ */
-  var NF = { url: '/sw-admin/api/notifications', items: [], seen: null, off: false, timer: 0, last: 0, every: 45000 };
+  var NF = { url: '/sw-admin/api/notifications', items: [], seen: null, off: false, timer: 0, last: 0, every: 30000 };
   var noticePages = {
     projects: ['پروژه ها','bi-kanban'], blog: ['مقالات','bi-journal-text'],
     portfolio: ['نمونه کارها','bi-collection'], invoices: ['فاکتورها','bi-receipt'],
-    tasks: ['وظایف','bi-list-check'], tickets: ['تیکت ها','bi-ticket-detailed-fill']
+    tasks: ['وظایف','bi-list-check'], tickets: ['تیکت ها','bi-ticket-detailed-fill'],
+    clients: ['مشتریان','bi-people'], prospects: ['مشتریان بالقوه','bi-funnel'],
+    reviews: ['نظرات','bi-chat-dots'], dailyreports: ['گزارش روزانه','bi-clipboard-data']
   };
+  function noticeIcon(item) { return /^[a-z0-9-]+$/.test(item.icon || '') ? 'bi-' + item.icon : (noticePages[item.page] || ['', 'bi-bell'])[1]; }
+  function noticeTone(item) {return ['info','success','error','warning'].includes(item.tone) ? item.tone : 'info';}
+  function noticeImage(value) { return typeof value === 'string' && /^\/(?:uploads|assets)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|gif|avif)$/i.test(value) && !value.includes('..'); }
   function relTime(v) {
     var s = Math.max(0, Math.round((Date.now() - new Date(v).getTime()) / 1000)); if (!isFinite(s)) return '';
     if (s < 45) return 'همین حالا'; var m = Math.round(s / 60); if (m < 60) return fa(m) + ' دقیقه پیش';
@@ -591,7 +596,8 @@
         var icon = el('i','bi ' + noticePages[page][1]); icon.setAttribute('aria-hidden','true');
         heading.append(icon, d.createTextNode(' ' + noticePages[page][0])); section.appendChild(heading);
         group.forEach(function(item) {
-          var row = el('label','sw-notif-pref-row'), text = el('span','',item.title), sw = el('span','sw-toggle');
+          var row = el('label','sw-notif-pref-row'), text = el('span','sw-notif-pref-label'), sw = el('span','sw-toggle');
+          var itemIcon = el('i','bi '+noticeIcon(item)); itemIcon.setAttribute('aria-hidden','true'); text.append(itemIcon,d.createTextNode(item.title));
           var input = el('input'); input.type='checkbox'; input.checked = item.enabled !== false;
           sw.append(input, el('span','sw-slider')); row.append(text, sw); section.appendChild(row);
           controls.push(input);
@@ -663,8 +669,11 @@
     var category=el('select','sol-select'); category.setAttribute('aria-label','فیلتر نوع اعلان');
     tabs.append(all,unreadBtn); controls.append(tabs,category);
     var list=el('div','sw-notif-list'); list.setAttribute('aria-live','polite');
+    var connection=el('div','sw-notif-connection'); connection.hidden=true; connection.setAttribute('role','status');
+    var retry=noticeButton('تلاش دوباره','btn-ghost-sm','bi-arrow-clockwise'); retry.addEventListener('click',poll);
+    connection.append(el('span','','اتصال به مرکز اعلان ها برقرار نشد.'),retry);
     var boxes=el('div','sw-notif-pop-prefs'); boxes.hidden=true;
-    panel.append(head,controls,list,boxes);
+    panel.append(head,connection,controls,list,boxes);
     var onlyUnread=false, categoryPage='', showPrefs=false, prefsLoaded=false, polling=false;
     function render() {
       var total=unseen(); heading.textContent='اعلان های من' + (total ? ' · ' + fa(total) : '');
@@ -680,12 +689,20 @@
       if(!items.length) {var em=el('div','sw-empty');em.append(el('i','bi bi-bell-slash'),el('div','',NF.seen ? 'اعلانی در این بخش ندارید' : 'در حال دریافت اعلان ها...'));kids.push(em);}
       items.forEach(function(i){
         var a=el('a','sw-ni'+(unread(i)?' new':'')), ic=el('span','ico'), tx=el('span','tx'), itemPage=noticePages[i.page]||['اعلان','bi-bell'];
-        ic.appendChild(el('i','bi '+itemPage[1]));
+        var symbol=el('i','bi '+noticeIcon(i)); symbol.setAttribute('aria-hidden','true'); ic.dataset.tone=noticeTone(i); ic.appendChild(symbol);
+        if(noticeImage(i.image)){
+          var image=el('img');image.alt='';image.loading='lazy';image.width=56;image.height=56;image.src=i.image;
+          image.addEventListener('load',function(){ic.classList.add('has-image');symbol.classList.add('sw-notif-mini-icon');});
+          image.addEventListener('error',function(){image.remove();});
+          ic.appendChild(image);
+        }
         tx.append(el('b','',i.title||'اعلان'),el('small','sw-notif-desc',i.body),el('small','sw-notif-meta',itemPage[0]+' · '+relTime(i.at)));
         a.href=typeof i.href==='string' && i.href.startsWith('/sw-admin/') && !i.href.startsWith('//') ? i.href : '/sw-admin/';
-        a.append(ic,tx);a.addEventListener('click',function(){markRead(i);});kids.push(a);
+        a.dataset.noticeId=String(i.id);a.append(ic,tx);a.addEventListener('click',function(){markRead(i);});kids.push(a);
       });
-      list.replaceChildren(...kids);
+      var scrollTop=list.scrollTop, focusId=d.activeElement?.dataset.noticeId;
+      list.replaceChildren(...kids);list.scrollTop=scrollTop;
+      if(focusId){var matching=Array.from(list.querySelectorAll('[data-notice-id]')).find(function(a){return a.dataset.noticeId===focusId;});matching?.focus({preventScroll:true});}
     }
     all.addEventListener('click',function(){onlyUnread=false;render();});
     unreadBtn.addEventListener('click',function(){onlyUnread=true;render();});
@@ -715,29 +732,32 @@
         if(fresh.length && store('sw-notify')!=='off') {
           var f=fresh[0];
           island(fresh.length===1 ? (f.title||'اعلان جدید') : fa(fresh.length)+' اعلان جدید',{
-            type:'info',icon:'bell-fill',detail:fresh.length===1 ? (f.body||'') : (f.title||''),ms:7000,
+            type:fresh.length===1 ? noticeTone(f) : 'info',icon:fresh.length===1 ? noticeIcon(f).replace(/^bi-/,'') : 'bell-fill',detail:fresh.length===1 ? (f.body||'') : (f.title||''),ms:7000,
             actions:[{label:'مشاهده',href:f.href||'/sw-admin/',primary:true},{label:'بعدا',ghost:true}]
           });
           if(!reduce){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');}
         }
       }
-      NF.seen=ids;NF.items=items;badge(Number(j.tickets)||0);dot();
-      if(panel.hasAttribute('data-open'))render();
+      var changed=JSON.stringify(items)!==JSON.stringify(NF.items);
+      var first=!NF.seen;NF.seen=ids;NF.items=items;badge(Number(j.tickets)||0);dot();connection.hidden=true;
+      if(panel.hasAttribute('data-open') && (changed || first))render();
     }
     function schedule(){clearTimeout(NF.timer);if(!NF.off)NF.timer=setTimeout(poll,NF.every);}
     function poll(){
       if(NF.off || polling)return;
       if(d.hidden)return schedule();
       polling=true;NF.last=Date.now();
-      fetch(NF.url,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){
+      fetch(NF.url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}}).then(function(r){
         if([401,403,404].includes(r.status) || r.redirected){NF.off=true;return null;}
         if(!r.ok)throw Error('اعلان ها دریافت نشد.');
         return r.json();
       }).then(apply).catch(function(){
+        connection.hidden=false;
         if(!NF.seen && panel.hasAttribute('data-open'))list.replaceChildren(el('div','sw-empty','اعلان ها در دسترس نیستند. دوباره تلاش کنید.'));
       }).finally(function(){polling=false;schedule();});
     }
-    d.addEventListener('visibilitychange',function(){if(!d.hidden && !NF.off && Date.now()-NF.last>30000)poll();});
+    d.addEventListener('visibilitychange',function(){if(!d.hidden && !NF.off && Date.now()-NF.last>15000)poll();});
+    addEventListener('online',poll);
     // Do not overwrite an open preference form while notifications are refreshed.
     setTimeout(poll,1500);
   }

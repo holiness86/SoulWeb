@@ -1,79 +1,116 @@
-<section class="tab-pane-sol" id="tab-accounts" role="tabpanel" aria-labelledby="settings-tab-accounts" <%= locals.settingsSelectedTab !== 'accounts' ? 'hidden' : '' %>>
+<%
+  const permissionSections = [
+    { title:'مدیریت و عملیات', icon:'grid', pages:['dashboard','projects','tasks','dailyreports','reports'] },
+    { title:'ارتباط با مشتریان', icon:'people', pages:['clients','prospects','tickets'] },
+    { title:'امور مالی', icon:'wallet2', pages:['finance','invoices'] },
+    { title:'محتوا و وب سایت', icon:'window-stack', pages:['blog','services','media','portfolio','packages','reviews'] },
+    { title:'تیم و تنظیمات', icon:'gear', pages:['team','settings'] }
+  ];
+  const otherPages = Object.keys(accessPages).filter(page => !permissionSections.some(section => section.pages.includes(page)));
+  if (otherPages.length) permissionSections.push({title:'سایر بخش ها',icon:'three-dots',pages:otherPages});
+  const levels = [['none','بدون دسترسی','lock'],['view','مشاهده','eye'],['edit','ویرایش','pencil']];
+%>
+<section class="tab-pane-sol sw-team-accounts" id="tab-accounts" role="tabpanel" aria-labelledby="settings-tab-accounts" <%= locals.settingsSelectedTab !== 'accounts' ? 'hidden' : '' %>>
   <div class="dash-panel">
     <div class="panel-header">
-      <h2 class="panel-title"><i class="bi bi-person-lock"></i> دسترسی به پنل</h2>
-      <span class="set-desc"><%= accounts.filter(a => a.isActive).length.toLocaleString('fa-IR') %> حساب فعال</span>
+      <span class="settings-panel-icon"><i class="bi bi-person-lock" aria-hidden="true"></i></span>
+      <div class="settings-panel-copy"><h2 class="panel-title">حساب ها و دسترسی اعضای تیم</h2><p>نقش، وضعیت و سطح دسترسی هر عضو را مشخص کنید.</p></div>
+      <span class="sw-team-count"><%= accounts.filter(a => a.isActive).length.toLocaleString('fa-IR') %> حساب فعال</span>
     </div>
     <div class="set-body">
-      <p class="set-desc">حساب و دسترسی اعضا را اینجا تنظیم کنید. برای ویرایش معرفی اعضا در سایت، «فهرست اعضا» را باز کنید.</p>
-      <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="نام یا ایمیل عضو" aria-label="جست‌وجوی حساب" id="account-search"></span>
+      <div class="sw-account-intro">
+        <span class="sw-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="نام یا ایمیل عضو" aria-label="جستجوی حساب" id="account-search"></span>
+        <a class="btn-ghost-sm" href="/sw-admin/team"><i class="bi bi-people" aria-hidden="true"></i> فهرست اعضا</a>
+      </div>
       <p hidden role="status" id="account-empty">حسابی با این مشخصات پیدا نشد.</p>
       <% for (const account of [null, ...accounts]) {
         const self = account && String(account._id) === String(me._id)
         const owner = account?.role === 'admin'
         const base = '/sw-admin/settings/accounts' + (account ? '/' + account._id : '')
       %>
-      <details class="account-row" name="account" <%= account ? 'data-member' : '' %>>
+      <details class="account-row" name="account" <%= account ? 'data-member' : 'data-new-account' %>>
         <summary>
-          <i class="bi <%= account ? 'bi-person-circle' : 'bi-person-plus-fill' %>"></i>
-          <span><strong><%= account?.name || 'افزودن حساب' %></strong>
-            <% if (account) { %><bdi class="set-desc d-block"><%= account.email %></bdi><% } %>
+          <i class="bi <%= account ? 'bi-person-circle' : 'bi-person-plus-fill' %>" aria-hidden="true"></i>
+          <span><strong><%= account?.name || 'افزودن حساب جدید' %></strong>
+            <% if (account) { %><bdi class="set-desc d-block"><%= account.email %></bdi><% } else { %><small class="set-desc d-block">ساخت حساب ورود برای عضو تیم</small><% } %>
           </span>
           <% if (account) { %>
             <small class="account-state <%= account.isActive ? '' : 'inactive' %>"><%= account.isActive ? (owner ? 'مدیر' : account.role === 'accountant' ? 'حسابدار' : 'عضو تیم') : 'غیرفعال' %></small>
           <% } %>
-          <i class="bi bi-chevron-down"></i>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
         </summary>
         <% if (self) { %>
-          <p>برای تغییر نام یا ایمیل خود، بخش «حساب کاربری» را باز کنید.</p>
+          <p class="sw-account-self">شما با این حساب وارد شده اید. برای تغییر نام یا ایمیل، بخش «حساب کاربری» را باز کنید.</p>
         <% } else { %>
         <form action="<%= base + (account ? '/update' : '') %>" method="post" class="account-form">
           <input type="hidden" name="token" value="<%= accountToken %>">
-          <div class="account-fields">
-            <label>نام عضو<input class="sol-input" name="name" value="<%= account?.name || '' %>" required></label>
-            <label>ایمیل ورود<input type="email" class="sol-input" name="email" dir="ltr" value="<%= account?.email || '' %>" required></label>
-            <label>نقش<select name="role" class="sol-select">
-              <option value="editor">عضو تیم</option>
-              <option value="accountant" <%= account?.role === "accountant" ? "selected" : "" %>>حسابدار</option>
-              <option value="admin" <%= owner ? 'selected' : '' %>>مدیر کل</option>
-            </select></label>
-            <label>وضعیت<select name="state" class="sol-select">
-              <option value="active">فعال</option>
-              <option value="disabled" <%= account && !account.isActive ? 'selected' : '' %>>غیرفعال</option>
-            </select></label>
-          </div>
-          <label><%= account ? 'رمز جدید (برای حفظ رمز فعلی، خالی بگذارید)' : 'رمز ورود (حداقل ۸ نویسه)' %>
-            <input class="sol-input" type="password" dir="ltr" name="password" autocomplete="new-password" minlength="8" <%= account ? '' : 'required' %>>
-          </label>
-          <p data-owner class="set-desc">مدیر به همهٔ بخش‌ها، از جمله مدیریت حساب‌ها و نقش‌ها، دسترسی کامل دارد.</p>
-          <p data-finance class="set-desc">حسابدار به داشبورد و فاکتورها دسترسی دارد و اعلان فاکتورهای جدید را دریافت می‌کند.</p>
-          <fieldset>
-            <legend class="panel-title">مجوزهای عضو تیم</legend>
-            <p class="set-desc">دست‌کم یک بخش را انتخاب کنید. اعضا فقط وظایف واگذارشده به خودشان را می‌بینند. گزارش‌ها شامل آمار مالی هستند.</p>
-            <div class="d-flex gap-2 flex-wrap mb-3">
-              <% for (const [level, text] of [['view','مشاهدهٔ همه'],['edit','ویرایش همه'],['none','پاک کردن انتخاب‌ها']]) { %>
-                <button type="button" class="btn-ghost-sm" data-level="<%= level %>"><%= text %></button>
-              <% } %>
-            </div>
+          <div class="sw-account-section">
+            <h3 class="panel-title">اطلاعات ورود</h3>
             <div class="account-fields">
-              <% for (const [page, label] of Object.entries(accessPages)) {
-                const level = account && !owner && permissionFor(account, page)
-              %>
-                <label><%= label %><select class="sol-select" name="permissions[<%= page %>]">
-                  <option value="none">بدون دسترسی</option>
-                  <option value="view" <%= level === 'view' ? 'selected' : '' %>>فقط مشاهده</option>
-                  <option value="edit" <%= level === 'edit' ? 'selected' : '' %>>مشاهده و ویرایش</option>
-                </select></label>
+              <label>نام عضو<input class="sol-input" name="name" value="<%= account?.name || '' %>" required></label>
+              <label>ایمیل ورود<input type="email" class="sol-input" name="email" dir="ltr" value="<%= account?.email || '' %>" required></label>
+              <label>نقش<select name="role" class="sol-select">
+                <option value="editor">عضو تیم</option>
+                <option value="accountant" <%= account?.role === "accountant" ? "selected" : "" %>>حسابدار</option>
+                <option value="admin" <%= owner ? 'selected' : '' %>>مدیر کل</option>
+              </select></label>
+              <label>وضعیت<select name="state" class="sol-select">
+                <option value="active">فعال</option>
+                <option value="disabled" <%= account && !account.isActive ? 'selected' : '' %>>غیرفعال</option>
+              </select></label>
+            </div>
+            <label><%= account ? 'رمز جدید' : 'رمز ورود' %>
+              <input class="sol-input" type="password" dir="ltr" name="password" autocomplete="new-password" minlength="8" <%= account ? '' : 'required' %>>
+              <small class="set-desc"><%= account ? 'برای حفظ رمز فعلی، این فیلد را خالی بگذارید.' : 'حداقل ۸ نویسه وارد کنید.' %></small>
+            </label>
+          </div>
+          <p data-owner class="sw-account-role-note" <%= owner ? '' : 'hidden' %>><i class="bi bi-shield-check" aria-hidden="true"></i><span>مدیر کل به همه بخش ها، از جمله مدیریت حساب ها و نقش ها، دسترسی کامل دارد.</span></p>
+          <p data-finance class="sw-account-role-note" <%= account?.role === 'accountant' ? '' : 'hidden' %>><i class="bi bi-info-circle" aria-hidden="true"></i><span>حسابدار به داشبورد، فاکتورها و امور مالی دسترسی دارد و اعلان فاکتورهای جدید را دریافت می کند.</span></p>
+          <fieldset class="sw-account-grants" data-grants>
+            <legend class="panel-title">مجوزهای عضو تیم</legend>
+            <p class="set-desc">مشاهده یعنی دسترسی فقط خواندنی؛ ویرایش یعنی امکان ثبت و تغییر اطلاعات در همان بخش. اعضا فقط وظایف واگذارشده به خودشان را می بینند. گزارش ها شامل آمار مالی هستند.</p>
+            <div class="sw-grant-toolbar">
+              <strong data-grant-count role="status" aria-live="polite"></strong>
+              <div class="sw-grant-actions" aria-label="تغییر گروهی مجوزها">
+                <% for (const [level, text, icon] of [['view','مشاهده همه','eye'],['edit','ویرایش همه','pencil'],['none','پاک کردن انتخاب ها','x-circle']]) { %>
+                  <button type="button" class="btn-ghost-sm" data-level="<%= level %>"><i class="bi bi-<%= icon %>" aria-hidden="true"></i> <%= text %></button>
+                <% } %>
+              </div>
+            </div>
+            <div class="sw-grant-sections">
+              <% for (const section of permissionSections) { %>
+                <section class="sw-grant-section">
+                  <h4><i class="bi bi-<%= section.icon %>" aria-hidden="true"></i> <%= section.title %></h4>
+                  <% for (const page of section.pages.filter(page=>Object.hasOwn(accessPages,page))) {
+                    const implicit = account?.permissions && !Object.hasOwn(account.permissions,page) && (
+                      (page === 'dailyreports' && permissionFor(account,'tasks')) ||
+                      (account.role === 'accountant' && ['dashboard','invoices','finance'].includes(page))
+                    )
+                    const level = account && !owner && !implicit && permissionFor(account, page) || 'none'
+                  %>
+                    <fieldset class="sw-grant-row" data-grant="<%= page %>">
+                      <legend><%= accessPages[page] %></legend>
+                      <div class="sw-grant-options">
+                        <% for (const [value,label,icon] of levels) { %>
+                          <label><input type="radio" name="permissions[<%= page %>]" value="<%= value %>" <%= level === value ? 'checked' : '' %> aria-label="<%= accessPages[page] %>؛ <%= label %>"><span><i class="bi bi-<%= icon %>" aria-hidden="true"></i><%= label %></span></label>
+                        <% } %>
+                      </div>
+                      <small class="set-desc sw-grant-rule" data-grant-rule hidden></small>
+                    </fieldset>
+                  <% } %>
+                </section>
               <% } %>
             </div>
           </fieldset>
-          <% if (account) { %><p class="set-desc">بعد از ذخیره، عضو باید دوباره وارد پنل شود.</p><% } %>
-          <button type="submit" class="btn-sol-sm"><%= account ? 'ذخیره تغییرات' : 'ساخت حساب' %></button>
+          <div class="sw-account-actions">
+            <% if (account) { %><p class="set-desc">پس از ذخیره، عضو باید دوباره وارد پنل شود.</p><% } %>
+            <button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg" aria-hidden="true"></i> <%= account ? 'ذخیره تغییرات' : 'ساخت حساب' %></button>
+          </div>
         </form>
         <% if (account) { %>
-          <form action="<%= base %>/delete" method="post" data-sw-confirm="حساب <%= account.name %> برای همیشه حذف شود؟">
+          <form class="sw-account-delete" action="<%= base %>/delete" method="post" data-sw-confirm="حساب <%= account.name %> برای همیشه حذف شود؟">
             <input type="hidden" name="token" value="<%= accountToken %>">
-            <button type="submit" class="btn-danger-sm">حذف حساب</button>
+            <button type="submit" class="btn-danger-sm"><i class="bi bi-trash3" aria-hidden="true"></i> حذف حساب</button>
           </form>
         <% } } %>
       </details>
@@ -81,38 +118,4 @@
     </div>
   </div>
 </section>
-<script nonce="<%= locals.cspNonce %>">
-{
-  const area = document.getElementById('tab-accounts')
-  const rows = [...area.querySelectorAll('[data-member]')]
-  area.querySelector('#account-search').oninput = event => {
-    const term = event.target.value.trim().toLowerCase()
-    for (const row of rows) row.hidden = !row.querySelector('summary').textContent.toLowerCase().includes(term)
-    area.querySelector('#account-empty').hidden = rows.some(row => !row.hidden)
-  }
-  for (const form of area.querySelectorAll('.account-form')) {
-    const role = form.elements.namedItem('role')
-    const grants = form.querySelector('fieldset')
-    const fields = [...grants.querySelectorAll('select')]
-    function update() {
-      const owner = role.value === 'admin'
-      const finance = role.value === 'accountant'
-      form.querySelector('[data-finance]').hidden = !finance
-      for (const field of fields) {
-        const required = finance && ['permissions[invoices]', 'permissions[dashboard]'].includes(field.name)
-        field.options[0].disabled = required
-        if (required && field.value === 'none') field.value = field.name === 'permissions[invoices]' ? 'edit' : 'view'
-      }
-      grants.hidden = grants.disabled = owner
-      form.querySelector('[data-owner]').hidden = !owner
-      fields[0].setCustomValidity(owner || fields.some(f => f.value !== 'none') ? '' : 'دست‌کم یک بخش را انتخاب کنید.')
-    }
-    form.addEventListener('change', update)
-    for (const button of grants.querySelectorAll('[data-level]')) button.onclick = () => {
-      for (const field of fields) field.value = button.dataset.level
-      update()
-    }
-    update()
-  }
-}
-</script>
+<script src="/assets/js/team-permissions.js?v=20261229-team"></script>

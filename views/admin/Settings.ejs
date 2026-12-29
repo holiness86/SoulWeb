@@ -32,7 +32,7 @@
   const subheading = isCms ? cmsTabs[selectedTab].description : 'حساب کاربری، ظاهر، اعلان ها و امنیت پنل را مدیریت کنید.';
   const activePage = isCms ? cmsTabs[selectedTab].activePage : selectedTab === 'accounts' ? 'accounts' : 'settings';
 %>
-<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-banner4">' }) %>
+<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-banner4"><link rel="stylesheet" href="/assets/css/admin-team.css?v=20261229-team">' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 

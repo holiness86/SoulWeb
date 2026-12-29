@@ -1,18 +1,38 @@
-<div class="d-flex flex-wrap gap-2 align-items-end mb-2" data-row>
+<div class="sw-team-row sw-team-<%= kind %>-row" data-row>
   <% if (kind === 'skills') { %>
-    <label class="flex-grow-1"><span class="sol-label">مهارت</span>
+    <label class="sw-field"><span class="sol-label">مهارت</span>
       <input class="sol-input" name="skills[]" maxlength="100" value="<%= row || '' %>" required>
     </label>
-  <% } else { %>
-    <label class="flex-grow-1"><span class="sol-label">عنوان</span>
-      <input class="sol-input" name="contactTitle[]" maxlength="100" value="<%= row.title || '' %>" required>
-    </label>
-    <label class="flex-grow-1"><span class="sol-label">آیکن</span>
-      <input class="sol-input" dir="ltr" name="contactIcon[]" list="team-icons" placeholder="instagram" maxlength="80" value="<%= row.icon || '' %>" required>
-    </label>
-    <label class="flex-grow-1"><span class="sol-label">نشانی یا شمارهٔ تماس</span>
-      <input class="sol-input" dir="auto" name="contactValue[]" maxlength="2048" value="<%= row.value || '' %>" required>
-    </label>
+  <% } else {
+    const knownIcon = contactIcons.some(([icon]) => icon === row.icon);
+    const safeIcon = /^[a-z0-9-]+$/.test(row.icon || '') ? row.icon : '';
+    const choices = !knownIcon && safeIcon ? [[safeIcon,'آیکن فعلی'],...contactIcons] : contactIcons;
+  %>
+    <div class="sw-team-contact-main">
+      <label class="sw-field"><span class="sol-label">عنوان</span>
+        <input class="sol-input" name="contactTitle[]" maxlength="100" value="<%= row.title || '' %>" placeholder="مثلاً ایمیل کاری" required>
+      </label>
+      <label class="sw-field sw-team-contact-value"><span class="sol-label">نشانی یا شماره تماس</span>
+        <input class="sol-input" dir="auto" name="contactValue[]" maxlength="2048" placeholder="نشانی، ایمیل یا شماره تماس" value="<%= row.value || '' %>" required>
+      </label>
+      <div class="sw-team-icon-field" data-icon-field>
+        <label class="sw-field"><span class="sol-label">آیکن</span>
+          <span class="sw-team-icon-control">
+            <span class="sw-team-icon-preview" aria-hidden="true"><i class="bi bi-<%= safeIcon || 'link-45deg' %>" data-icon-preview></i></span>
+            <select class="sol-select" name="contactIcon[]" data-icon-select required>
+              <option value="" <%= !safeIcon ? 'selected' : '' %>>انتخاب آیکن</option>
+              <% choices.forEach(([icon,label]) => { %><option value="<%= icon %>" <%= safeIcon === icon ? 'selected' : '' %>><%= label %></option><% }) %>
+            </select>
+          </span>
+        </label>
+        <details class="sw-team-icon-picker" data-icon-picker hidden>
+          <summary>انتخاب تصویری <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+          <div class="sw-team-icon-grid" role="group" aria-label="آیکن های راه ارتباطی">
+            <% choices.forEach(([icon,label]) => { %><button type="button" data-icon-choice="<%= icon %>" aria-label="<%= label %>" aria-pressed="<%= safeIcon === icon %>" title="<%= label %>"><i class="bi bi-<%= icon %>" aria-hidden="true"></i><span><%= label %></span></button><% }) %>
+          </div>
+        </details>
+      </div>
+    </div>
   <% } %>
-  <button type="button" class="btn-ghost-sm" data-remove>حذف <%= kind === 'skills' ? 'مهارت' : 'راه ارتباطی' %></button>
+  <button type="button" class="btn-ghost-sm sw-team-remove" data-remove aria-label="حذف <%= kind === 'skills' ? 'مهارت' : 'راه ارتباطی' %>"><i class="bi bi-trash3" aria-hidden="true"></i><span>حذف</span></button>
 </div>

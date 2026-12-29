@@ -1,48 +1,101 @@
-<% const editing = Boolean(member._id), title = editing ? 'ویرایش عضو' : 'افزودن عضو'; %>
-<%- include('partials/_head', { title }) %>
+<% const editing = Boolean(member._id), title = editing ? 'ویرایش عضو' : 'افزودن عضو';
+   const accountRoles = {admin:'مدیر کل سیستم',editor:'عضو تیم',accountant:'حسابدار'};
+   const contactIcons = [
+    ['envelope','ایمیل'],['telephone','تلفن'],['phone','موبایل'],['globe','وب سایت'],['link-45deg','پیوند'],
+    ['instagram','اینستاگرام'],['telegram','تلگرام'],['whatsapp','واتساپ'],['linkedin','لینکدین'],['github','گیت هاب'],
+    ['chat-dots','پیام رسان'],['person-lines-fill','پروفایل'],['geo-alt','موقعیت مکانی'],['discord','دیسکورد'],
+    ['youtube','یوتیوب'],['twitter-x','ایکس'],['facebook','فیسبوک'],['behance','بیهنس'],['dribbble','دریبل']
+   ];
+%>
+<%- include('partials/_head', { title, extraHead: '<link rel="stylesheet" href="/assets/css/admin-team.css?v=20261229-team">' }) %>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
   <%- include('partials/_sidebar', { activePage: editing ? 'team' : 'teamnew' }) %>
   <div class="main-content" id="mainContent">
     <%- include('partials/_header', { breadcrumbs: [{label:'اعضای تیم', href:'/sw-admin/team'}, {label:title}] }) %>
-    <main class="page-content">
-      <div class="page-header"><h1 class="page-title"><%= title %></h1></div>
-      <form class="dash-panel p-4" method="post" action="<%= editing ? '/sw-admin/team/' + member._id + '/update' : '/sw-admin/team' %>">
+    <main class="page-content sw-team-editor">
+      <div class="page-header sw-team-heading">
+        <div><h1 class="page-title"><%= title %></h1>
+          <p class="page-subtitle"><%= editing ? 'اطلاعات و نمایه عمومی ' + (member.name || 'عضو تیم') + ' را مدیریت کنید.' : 'نمایه عضو جدید تیم را برای صفحه درباره ما آماده کنید.' %></p>
+        </div>
+        <a class="btn-ghost-sm" href="/sw-admin/team"><i class="bi bi-arrow-right" aria-hidden="true"></i> فهرست اعضا</a>
+      </div>
+      <form class="sw-team-form" method="post" action="<%= editing ? '/sw-admin/team/' + member._id + '/update' : '/sw-admin/team' %>">
         <input type="hidden" name="token" value="<%= teamToken %>">
         <% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
-        <%- include('partials/_page-slug', {record:member}) %>
-        <div class="form-row two mb-3">
-          <label class="sw-field"><span class="sol-label">نام</span><input class="sol-input" name="name" value="<%= member.name || '' %>" maxlength="200" required></label>
-          <label class="sw-field"><span class="sol-label">سمت</span><input class="sol-input" name="position" value="<%= member.position || '' %>" maxlength="200" required></label>
-        </div>
-        <label class="sw-field mb-3"><span class="sol-label">معرفی کوتاه</span>
-          <textarea class="sol-input" name="bio" rows="3" maxlength="2000"><%= member.bio || '' %></textarea>
-        </label>
-        <%- include('partials/_media-field', { label: 'تصویر عضو', fieldName: 'image', profile: 'team', required: false,
-          original: safeImage(member.image), current: safeImage(imageInput) || (removeImage ? '' : safeImage(member.image)),
-          submitted: imageInput, removeName: 'removeImage', removeValue: 'on', removed: removeImage }) %>
-        <datalist id="team-icons"><% ['envelope','telephone','globe','linkedin','github','instagram','telegram','whatsapp','link-45deg'].forEach(icon => { %><option value="<%= icon %>"></option><% }) %></datalist>
-        <% for (const [kind, label, add] of [['skills','مهارت‌ها','افزودن مهارت'], ['contacts','راه‌های ارتباطی','افزودن راه ارتباطی']]) { %>
-          <fieldset class="mb-4" data-repeater>
-            <legend class="panel-title mb-2"><%= label %></legend>
-            <div data-rows><% member[kind].forEach(row => { %><%- include('partials/_team-row', { kind, row }) %><% }) %></div>
-            <template><%- include('partials/_team-row', { kind, row: kind === 'skills' ? '' : {} }) %></template>
-            <button type="button" class="btn-ghost-sm" data-add><i class="bi bi-plus"></i> <%= add %></button>
-          </fieldset>
-        <% } %>
-        <% if (member.account && member.account.email) { %>
-          <div class="mb-3"><h2 class="panel-title">اطلاعات خصوصی حساب کاربری</h2>
-            <span dir="ltr"><%= member.account.email %></span> · <%= member.account.role %> · <%= member.account.isActive === false ? 'غیرفعال' : 'فعال' %>
-            <% if (member.account.joinedAt) { %> · عضو از <%= new Date(member.account.joinedAt).toLocaleDateString('fa-IR') %><% } %>
+        <div class="sw-team-layout">
+          <div class="sw-team-column">
+            <section class="dash-panel sw-team-card" aria-labelledby="team-basic">
+              <header class="sw-team-card-head"><span class="sw-team-card-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span><div><h2 class="panel-title" id="team-basic">اطلاعات معرفی</h2><p>مشخصات عمومی عضو که در سایت نمایش داده می شود.</p></div></header>
+              <div class="sw-team-card-body">
+                <div class="sw-team-pair">
+                  <label class="sw-field"><span class="sol-label">نام و نام خانوادگی</span><input class="sol-input" name="name" value="<%= member.name || '' %>" maxlength="200" required></label>
+                  <label class="sw-field"><span class="sol-label">سمت در تیم</span><input class="sol-input" name="position" value="<%= member.position || '' %>" maxlength="200" required></label>
+                </div>
+                <label class="sw-field"><span class="sol-label">معرفی کوتاه</span>
+                  <textarea class="sol-input" name="bio" rows="4" maxlength="2000" placeholder="معرفی کوتاه، تخصص و زمینه فعالیت عضو"><%= member.bio || '' %></textarea>
+                </label>
+              </div>
+            </section>
+            <% for (const [kind,label,add,description,icon] of [
+              ['skills','مهارت ها','افزودن مهارت','تخصص ها و توانایی های مرتبط با فعالیت عضو.','stars'],
+              ['contacts','راه های ارتباطی','افزودن راه ارتباطی','شبکه های اجتماعی، شماره تماس و پیوندهایی که در نمایه عمومی نمایش داده می شوند.','chat-dots']
+            ]) { %>
+              <section class="dash-panel sw-team-card" data-repeater aria-labelledby="team-<%= kind %>">
+                <header class="sw-team-card-head"><span class="sw-team-card-icon"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h2 class="panel-title" id="team-<%= kind %>"><%= label %></h2><p><%= description %></p></div><span class="sw-team-count" data-row-count aria-live="polite"><%= member[kind].length.toLocaleString('fa-IR') %> از ۲۰</span></header>
+                <div class="sw-team-card-body">
+                  <div class="sw-team-rows" data-rows><% member[kind].forEach(row => { %><%- include('partials/_team-row', { kind, row, contactIcons }) %><% }) %></div>
+                  <p class="sw-team-empty" data-empty <%= member[kind].length ? 'hidden' : '' %>><%= kind === 'skills' ? 'مهارتی ثبت نشده است.' : 'هنوز راه ارتباطی ثبت نشده است.' %></p>
+                  <template><%- include('partials/_team-row', { kind, row: kind === 'skills' ? '' : {}, contactIcons }) %></template>
+                  <button type="button" class="btn-ghost-sm sw-team-add" data-add><i class="bi bi-plus-lg" aria-hidden="true"></i> <%= add %></button>
+                </div>
+              </section>
+            <% } %>
           </div>
-        <% } %>
-        <label class="sw-field mb-3"><span class="sol-label">ترتیب نمایش</span><input class="sol-input" name="order" type="number" min="0" step="1" value="<%= member.order %>" required></label>
-        <label class="mb-3"><input type="checkbox" name="published" <%= member.published ? 'checked' : '' %>> نمایش در صفحه درباره ما</label>
-        <div class="d-flex gap-2"><button type="submit" class="btn-sol-sm">ذخیره اطلاعات عضو</button><a class="btn-ghost-sm" href="/sw-admin/team">بازگشت به فهرست</a></div>
+          <div class="sw-team-column">
+            <section class="dash-panel sw-team-card" aria-labelledby="team-picture">
+              <header class="sw-team-card-head"><span class="sw-team-card-icon"><i class="bi bi-image" aria-hidden="true"></i></span><div><h2 class="panel-title" id="team-picture">تصویر نمایه</h2><p>انتخاب تصویر از کتابخانه رسانه.</p></div></header>
+              <div class="sw-team-card-body">
+                <%- include('partials/_media-field', { label: 'تصویر عضو', fieldName: 'image', profile: 'team', required: false,
+                  original: safeImage(member.image), current: safeImage(imageInput) || (removeImage ? '' : safeImage(member.image)),
+                  submitted: imageInput, removeName: 'removeImage', removeValue: 'on', removed: removeImage }) %>
+              </div>
+            </section>
+            <section class="dash-panel sw-team-card" aria-labelledby="team-display">
+              <header class="sw-team-card-head"><span class="sw-team-card-icon"><i class="bi bi-eye" aria-hidden="true"></i></span><div><h2 class="panel-title" id="team-display">نمایش در سایت</h2><p>نشانی، ترتیب و وضعیت انتشار نمایه.</p></div></header>
+              <div class="sw-team-card-body">
+                <%- include('partials/_page-slug', {record:member}) %>
+                <label class="sw-field"><span class="sol-label">ترتیب نمایش</span><input class="sol-input" name="order" type="number" min="0" step="1" value="<%= member.order %>" required></label>
+                <label class="sw-team-publish">
+                  <span><strong>نمایش در صفحه درباره ما</strong><small>اگر خاموش باشد، نمایه فقط در پنل در دسترس است.</small></span>
+                  <span class="sw-toggle"><input type="checkbox" role="switch" name="published" <%= member.published ? 'checked' : '' %>><span class="sw-slider"></span></span>
+                </label>
+              </div>
+            </section>
+            <% if (member.account && member.account.email) { %>
+              <section class="dash-panel sw-team-card" aria-labelledby="team-account">
+                <header class="sw-team-card-head"><span class="sw-team-card-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><div><h2 class="panel-title" id="team-account">حساب کاربری خصوصی</h2><p>این اطلاعات در نمایه عمومی منتشر نمی شود.</p></div></header>
+                <div class="sw-team-card-body">
+                  <dl class="sw-team-account-list">
+                    <div><dt>ایمیل ورود</dt><dd><bdi><%= member.account.email %></bdi></dd></div>
+                    <div><dt>نقش</dt><dd><%= accountRoles[member.account.role] || member.account.role || '—' %></dd></div>
+                    <div><dt>وضعیت</dt><dd><span class="badge-status <%= member.account.isActive === false ? 'badge-hold' : 'badge-done' %>"><%= member.account.isActive === false ? 'غیرفعال' : 'فعال' %></span></dd></div>
+                    <% if (member.account.joinedAt) { %><div><dt>تاریخ عضویت</dt><dd><%= new Date(member.account.joinedAt).toLocaleDateString('fa-IR') %></dd></div><% } %>
+                  </dl>
+                  <% if (locals.manageAccounts) { %><a class="btn-ghost-sm sw-team-add" href="/sw-admin/settings?tab=accounts"><i class="bi bi-shield-check" aria-hidden="true"></i> مدیریت حساب ها و نقش ها</a><% } %>
+                </div>
+              </section>
+            <% } %>
+          </div>
+        </div>
+        <footer class="dash-panel sw-team-actions">
+          <p>تغییرات بعد از ذخیره اعمال می شوند.</p>
+          <div><a class="btn-ghost-sm" href="/sw-admin/team">انصراف</a><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg" aria-hidden="true"></i> ذخیره اطلاعات عضو</button></div>
+        </footer>
       </form>
     </main>
   </div>
 </div>
 <%- include('partials/_media-dialog') %>
-<script src="/assets/js/team-form.js"></script>
+<script src="/assets/js/team-form.js?v=20261229-team"></script>
 <%- include('partials/_scripts') %>

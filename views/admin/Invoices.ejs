@@ -115,9 +115,9 @@
       <!-- Invoices Table -->
       <div class="dash-panel fade-up fade-up-3">
         <div class="sw-tw">
-          <table class="sol-table" id="invTable">
+          <table class="sol-table" id="invTable" data-sw-sortable>
             <thead>
-              <tr><th>شماره فاکتور</th><th>مشتری</th><th>پروژه</th><th>مبلغ (تومان)</th><th>تاریخ صدور</th><th>سررسید</th><th>وضعیت</th><th>عملیات</th></tr>
+              <tr><th data-sort-type="text">شماره فاکتور</th><th data-sort-type="text">مشتری</th><th>پروژه</th><th data-sort-type="number">مبلغ (تومان)</th><th>تاریخ صدور</th><th>سررسید</th><th>وضعیت</th><th>عملیات</th></tr>
             </thead>
             <tbody id="invBody">
               <% safeInvoices.forEach(function (inv) { const e = effStatus(inv); %>

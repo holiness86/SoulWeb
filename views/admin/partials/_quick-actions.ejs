@@ -1,0 +1,20 @@
+<%
+  const grants = typeof locals.access === 'function' ? locals.access : () => locals.manageAccounts ? 'edit' : null;
+  const quick = [
+    ['tasks','وظیفه جدید','bi-list-check','/sw-admin/tasks#taskForm'],
+    ['clients','مشتری جدید','bi-person-plus','/sw-admin/clients?create=1'],
+    ['projects','پروژه جدید','bi-kanban','/sw-admin/projects?create=1'],
+    ['invoices','فاکتور جدید','bi-receipt','/sw-admin/invoices?create=1'],
+    ['dailyreports','گزارش روزانه','bi-journal-check','/sw-admin/dailyreports']
+  ].filter(([page])=>grants(page)==='edit');
+%>
+<% if (quick.length) { %>
+<section aria-label="دسترسی سریع به اقدامات">
+  <h2 class="panel-title mb-2">اقدامات سریع</h2>
+  <div class="sw-quick-actions">
+  <% quick.forEach(([,label,ic,url])=>{ %>
+    <a class="sw-quick-link" href="<%= url %>"><span class="sw-quick-icon"><i class="bi <%= ic %>" aria-hidden="true"></i></span><span><%= label %></span><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+  <% }) %>
+  </div>
+</section>
+<% } %>

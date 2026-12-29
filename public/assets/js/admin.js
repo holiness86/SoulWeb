@@ -152,12 +152,21 @@
   })();
 
   /* دسترس‌پذیری modalها: role/aria، فوکوس اولیه، Esc، focus trap، بازگشت فوکوس */
+  function modalFocusable(m) {
+    return $$('a[href],button,input:not([type=hidden]),select,textarea,[tabindex]', m).filter(function (f) {
+      return !f.disabled && f.tabIndex >= 0 && !f.closest('[hidden],[inert],[aria-hidden="true"]') && f.getClientRects().length > 0;
+    });
+  }
   function watchModals() {
     $$('.modal-overlay').forEach(function (m) {
       var box = $('.modal-box', m) || m; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
       var ttl = $('.modal-title', m); if (ttl) { if (!ttl.id) ttl.id = (m.id || 'm') + '-t'; box.setAttribute('aria-labelledby', ttl.id); }
       new MutationObserver(function () {
-        if (isOpen(m) && !m.__swOpen) { m.__swOpen = true; var f = $('input:not([type=hidden]),select,textarea,button', m); if (f) setTimeout(function () { f.focus(); }, 90); }
+        if (isOpen(m) && !m.__swOpen) { m.__swOpen = true; setTimeout(function () {
+          if (!isOpen(m)) return;
+          var fields = modalFocusable(m), f = mobile() ? fields[0] : fields.find(function (el) { return el.matches('input,select,textarea') && !el.readOnly; }) || fields[0];
+          if (f) f.focus({preventScroll:true});
+        }, 90); }
         else if (!isOpen(m) && m.__swOpen) { m.__swOpen = false; var t = m.__swTrigger; if (t && t.focus) t.focus(); }
       }).observe(m, { attributes: true, attributeFilter: ['class'] });
     });
@@ -167,7 +176,7 @@
     var m = $$('.modal-overlay').filter(isOpen).pop(); if (!m) return;
     if (e.key === 'Escape') { closeModal(m); return; }
     if (e.key === 'Tab') {
-      var f = $$('a[href],button:not(:disabled),input:not([type=hidden]):not(:disabled),select,textarea,[tabindex]:not([tabindex="-1"])', m); if (!f.length) return;
+      var f = modalFocusable(m); if (!f.length) return;
       var a = f[0], z = f[f.length - 1];
       if (e.shiftKey && d.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && d.activeElement === z) { e.preventDefault(); a.focus(); }
     }
@@ -348,10 +357,11 @@
   // loading دکمه‌ی submit (فقط وقتی ارسال واقعی انجام می‌شود)
   d.addEventListener('submit', function (e) {
     if (e.defaultPrevented) return;
-    var b = e.submitter && e.submitter.matches && e.submitter.matches('button[type=submit]') ? e.submitter : (e.target.querySelector && e.target.querySelector('button[type=submit]'));
-    if (b) setTimeout(function () { b.classList.add('sw-loading'); }, 0);
+    var b = e.submitter && e.submitter.matches && e.submitter.matches('button,input[type=submit]') ? e.submitter : (e.target.querySelector && e.target.querySelector('button[type=submit],button:not([type]),input[type=submit]'));
+    // Wait for page-specific validation/AJAX handlers before showing navigation feedback.
+    if (b) setTimeout(function () { if (!e.defaultPrevented && b.isConnected) { b.classList.add('sw-loading'); b.setAttribute('aria-busy','true'); } }, 0);
   });
-  addEventListener('pageshow', function (e) { if (e.persisted) $$('.sw-loading').forEach(function (b) { b.classList.remove('sw-loading'); }); });
+  addEventListener('pageshow', function (e) { if (e.persisted) $$('.sw-loading').forEach(function (b) { b.classList.remove('sw-loading'); b.removeAttribute('aria-busy'); }); });
 
   /* ═══════════ جستجوی سریع هدر: صفحات پنل + فیلتر زنده‌ی ردیف‌های جدول ═══════════ */
   function initDashboard() {

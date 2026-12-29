@@ -14,7 +14,7 @@
         <% metrics.forEach(([label,value])=>{ %><article class="pstat workflow-stat"><div class="pstat-icon"><i class="bi bi-people" aria-hidden="true"></i></div><div><div class="pstat-val text-grad"><%= value.toLocaleString('fa-IR') %></div><div class="pstat-lbl"><%= label %></div></div></article><% }) %>
       </div>
       <section class="dash-panel">
-        <form class="row g-2 align-items-center p-3" method="get">
+        <form class="row g-2 align-items-center p-3" method="get" data-sw-filter-form>
           <div class="col-md-4"><input class="sol-input" type="search" name="q" maxlength="100" value="<%= q %>" aria-label="جست‌وجو" placeholder="نام، شماره تلفن یا نام کسب‌وکار"></div>
           <div class="col-md-3"><select class="sol-select" name="stage" aria-label="مرحله مذاکره">
             <option value="">همه مراحل</option>

@@ -9,7 +9,7 @@
     <% if (access('tickets')) { %><a href="/sw-admin/tickets"><%= ticketBadge.toLocaleString('fa-IR') %> تیکت باز من</a><% } %>
   </div>
 </section>
-<%- include('partials/_insights') %>
+<%- include('partials/_quick-actions') %>
 <% if (access('tasks') || access('tickets')) { %>
 <div class="personal-work">
   <% if (access('tasks')) { %>
@@ -44,6 +44,7 @@
   <% } %>
 </div>
 <% } %>
+<%- include('partials/_insights') %>
 <h2 class="panel-title mb-3">بخش‌های در دسترس</h2>
 <% if (!sections.length) { %><p>برای دسترسی بیشتر با مدیر تیم تماس بگیرید.</p><% } %>
 <div class="member-links">

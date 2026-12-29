@@ -42,6 +42,8 @@
         </div>
       </div>
 
+      <%- include('partials/_quick-actions') %>
+
       <!-- Stat Cards -->
       <div class="sw-g c4">
 
@@ -115,6 +117,47 @@
             <div class="stat-note"><%= minis.ratingCount ? 'میانگین از ' + fa(minis.ratingCount) + ' نظر تأییدشده' : 'هنوز نظری ثبت نشده' %></div>
           </div>
         </a>
+      </div>
+
+      <!-- Daily work: Tickets + Tasks -->
+      <div class="sw-g c2 fade-up fade-up-3">
+
+        <!-- Tickets -->
+        <div class="dash-panel">
+          <div class="panel-header">
+            <h2 class="panel-title"><i class="bi bi-chat-dots-fill" style="color:var(--accent);"></i> آخرین تیکت‌ها</h2>
+            <a href="/sw-admin/tickets" class="panel-action">همه <i class="bi bi-arrow-left"></i></a>
+          </div>
+          <% if (!tickets.length) { %>
+            <div class="sw-empty"><i class="bi bi-chat-square-text"></i>تیکتی ثبت نشده است</div>
+          <% } %>
+          <% tickets.forEach(function (t) { %>
+            <a href="/sw-admin/tickets#<%= t.id %>" class="msg-item <%= t.unread ? 'unread' : '' %>">
+              <div class="msg-av v<%= t.v %>"><%= t.initials %></div>
+              <div class="msg-main">
+                <div class="msg-top"><b><%= t.name %></b><span class="msg-time"><%= ago(t.time) %></span></div>
+                <div class="msg-prev"><%= t.preview %></div>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+
+        <!-- Tasks -->
+        <div class="dash-panel">
+          <div class="panel-header">
+            <h2 class="panel-title"><i class="bi bi-list-check" style="color:var(--accent);"></i> وظایف</h2>
+            <button type="button" class="btn-sol-sm" data-modal-open="taskModal"><i class="bi bi-plus-lg"></i> جدید</button>
+          </div>
+          <div class="sw-empty" id="dashboardTaskEmpty" <%= todayTasks.length ? 'hidden' : '' %>><i class="bi bi-check2-all"></i>وظیفه‌ای ثبت نشده است</div>
+          <% todayTasks.forEach(function (task) { %>
+            <div class="task-item" data-id="<%= task._id %>">
+              <div class="task-check <%= task.isDone ? 'done' : '' %>" role="checkbox" tabindex="0" aria-checked="<%= !!task.isDone %>"><%- task.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
+              <span class="task-text <%= task.isDone ? 'done' : '' %>"><%= task.title %><small class="d-block text-body-secondary"><%= task.owner %></small></span>
+              <span class="pri <%= task.priority %>"><%= PRI[task.priority] || PRI.medium %></span>
+            </div>
+          <% }); %>
+        </div>
+
       </div>
 
       <%- include('partials/_insights') %>
@@ -196,47 +239,6 @@
             </tbody>
           </table>
         </div>
-      </div>
-
-      <!-- Bottom: Tickets + Tasks -->
-      <div class="sw-g c2 fade-up fade-up-6">
-
-        <!-- Tickets -->
-        <div class="dash-panel">
-          <div class="panel-header">
-            <h2 class="panel-title"><i class="bi bi-chat-dots-fill" style="color:var(--accent);"></i> آخرین تیکت‌ها</h2>
-            <a href="/sw-admin/tickets" class="panel-action">همه <i class="bi bi-arrow-left"></i></a>
-          </div>
-          <% if (!tickets.length) { %>
-            <div class="sw-empty"><i class="bi bi-chat-square-text"></i>تیکتی ثبت نشده است</div>
-          <% } %>
-          <% tickets.forEach(function (t) { %>
-            <a href="/sw-admin/tickets#<%= t.id %>" class="msg-item <%= t.unread ? 'unread' : '' %>">
-              <div class="msg-av v<%= t.v %>"><%= t.initials %></div>
-              <div class="msg-main">
-                <div class="msg-top"><b><%= t.name %></b><span class="msg-time"><%= ago(t.time) %></span></div>
-                <div class="msg-prev"><%= t.preview %></div>
-              </div>
-            </a>
-          <% }); %>
-        </div>
-
-        <!-- Tasks -->
-        <div class="dash-panel">
-          <div class="panel-header">
-            <h2 class="panel-title"><i class="bi bi-list-check" style="color:var(--accent);"></i> وظایف</h2>
-            <button type="button" class="btn-sol-sm" data-modal-open="taskModal"><i class="bi bi-plus-lg"></i> جدید</button>
-          </div>
-          <div class="sw-empty" id="dashboardTaskEmpty" <%= todayTasks.length ? 'hidden' : '' %>><i class="bi bi-check2-all"></i>وظیفه‌ای ثبت نشده است</div>
-          <% todayTasks.forEach(function (task) { %>
-            <div class="task-item" data-id="<%= task._id %>">
-              <div class="task-check <%= task.isDone ? 'done' : '' %>" role="checkbox" tabindex="0" aria-checked="<%= !!task.isDone %>"><%- task.isDone ? '<i class="bi bi-check-lg"></i>' : '' %></div>
-              <span class="task-text <%= task.isDone ? 'done' : '' %>"><%= task.title %><small class="d-block text-body-secondary"><%= task.owner %></small></span>
-              <span class="pri <%= task.priority %>"><%= PRI[task.priority] || PRI.medium %></span>
-            </div>
-          <% }); %>
-        </div>
-
       </div>
 
     </main><!-- /page-content -->

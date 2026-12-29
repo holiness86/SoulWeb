@@ -1,7 +1,7 @@
 <%# views/admin/Settings.ejs — تنظیمات
     ورودی‌ها از server.js: setting و me
     روت‌ها: POST /sw-admin/settings (اطلاعات سایت) · POST /sw-admin/settings/profile (پروفایل) · POST /sw-admin/settings/password (JSON) · POST /sw-admin/logout
-    تب از آدرس انتخاب می‌شود: /sw-admin/settings?tab=general|site|account|appearance|notifications|security  (profile همان account است) %>
+    مسیرهای CMS و تنظیمات حساب از تب‌های مجزای سرور استفاده می‌کنند (profile همان account است) %>
 <%
   const S = (typeof setting !== 'undefined' && setting) ? setting : {};
   const social = S.socialLinks || {};
@@ -11,58 +11,81 @@
   const meUser = (typeof me !== 'undefined' && me) ? me : { name: (locals.adminUser && locals.adminUser.name) || '', email: '', role: '' };
   const ROLE = { admin: 'مدیر کل سیستم', editor: 'عضو تیم', accountant: 'حسابدار' };
   const initials = (n) => (n || '؟').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('‌');
+  const personalTabs = [
+    { key: 'account', title: 'حساب کاربری', description: 'اطلاعات ورود و نمایه', icon: 'bi-person-circle' },
+    { key: 'appearance', title: 'ظاهر و تم', description: 'تم و چیدمان', icon: 'bi-palette' },
+    { key: 'notifications', title: 'اعلان ها', description: 'مدیریت اعلان های دستگاه', icon: 'bi-bell' },
+    { key: 'security', title: 'امنیت و ورود', description: 'رمز عبور و نشست فعلی', icon: 'bi-shield-lock' },
+    ...(locals.manageAccounts ? [{ key: 'accounts', title: 'حساب ها و نقش ها', description: 'دسترسی اعضای تیم', icon: 'bi-person-lock' }] : [])
+  ];
+  const cmsTabs = {
+    general: { title: 'مشخصات وب سایت', description: 'هویت سایت، راه های ارتباطی و شبکه های اجتماعی', activePage: 'cms-general' },
+    about: { title: 'درباره ما و پاورقی', description: 'ویرایش محتوای معرفی تیم و متن پایین سایت', activePage: 'cms-about' },
+    seo: { title: 'سئو و نمایش در جستجو', description: 'عنوان، توضیحات و کلیدواژه های سایت', activePage: 'cms-seo' },
+    site: { title: 'بنرهای وب سایت', description: 'مدیریت تصاویر معرفی صفحات سایت', activePage: 'cms-banners' }
+  };
+  const requested = locals.settingsTab || 'account';
+  const isCms = Object.hasOwn(cmsTabs, requested);
+  const selectedTab = isCms || personalTabs.some(t => t.key === requested) ? requested : 'account';
+  const heading = isCms ? cmsTabs[selectedTab].title : 'تنظیمات پنل';
+  const subheading = isCms ? cmsTabs[selectedTab].description : 'حساب کاربری، ظاهر، اعلان ها و امنیت پنل را مدیریت کنید.';
+  const activePage = isCms ? cmsTabs[selectedTab].activePage : selectedTab === 'accounts' ? 'accounts' : 'settings';
 %>
-<%- include('partials/_head', { title: 'تنظیمات' }) %>
+<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css">' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="admin-shell">
 
-  <%- include('partials/_sidebar', { activePage: 'settings' }) %>
+  <%- include('partials/_sidebar', { activePage }) %>
 
   <div class="main-content" id="mainContent">
 
     <%- include('partials/_header', {
-      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: 'تنظیمات' }],
+      breadcrumbs: [{ label: 'داشبورد', href: '/sw-admin/' }, { label: isCms ? 'مدیریت محتوای سایت' : 'تنظیمات' }, ...(isCms ? [{ label: heading }] : [])],
       searchPlaceholder: 'جست‌وجو در پنل…'
     }) %>
 
-    <main class="page-content" id="setPage">
+    <main class="page-content settings-page <%= isCms ? 'cms-page' : 'personal-settings' %>" id="setPage">
 
-      <div class="page-header fade-up fade-up-1">
-        <div>
-          <h1 class="page-title">تنظیمات پنل</h1>
-          <a class="btn-ghost-sm" href="/sw-admin/settings/categories">مدیریت دسته‌بندی‌ها</a>
-          <p class="page-subtitle">تنظیمات سایت، حساب و ظاهر پنل — تغییرات هر بخش را جداگانه ذخیره کنید</p>
+      <div class="settings-hero">
+        <div class="settings-hero-copy">
+          <span class="settings-eyebrow"><i class="bi <%= isCms ? 'bi-window-stack' : 'bi-sliders' %>" aria-hidden="true"></i><%= isCms ? 'مدیریت محتوای سایت' : 'فضای کار من' %></span>
+          <h1 class="page-title"><%= heading %></h1>
+          <p class="page-subtitle"><%= subheading %></p>
         </div>
+        <% if (isCms) { %><a class="btn-ghost-sm settings-site-link" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-left"></i> مشاهده سایت</a><% } else { %>
+          <div class="settings-account-chip"><span class="settings-avatar"><%= initials(meUser.name) %></span><div><strong><%= meUser.name || 'حساب کاربری' %></strong><small><%= ROLE[meUser.role] || meUser.role || 'مدیر' %></small></div></div>
+        <% } %>
       </div>
 
-      <div class="settings-layout fade-up fade-up-2">
-
-        <!-- تب‌ها -->
-        <div class="settings-tabs" role="tablist" aria-label="بخش‌های تنظیمات">
-          <% if (locals.manageAccounts) { %><button type="button" class="stab" data-tab="accounts" role="tab" aria-controls="tab-accounts">حساب‌ها و نقش‌ها</button><% } %>
-          <button type="button" class="stab active" data-tab="general" role="tab" aria-selected="true" aria-controls="tab-general"><i class="bi bi-building"></i> مشخصات سایت</button>
-          <button type="button" class="stab" data-tab="site" role="tab" aria-selected="false" aria-controls="tab-site"><i class="bi bi-images"></i> بنرهای سایت</button>
-          <button type="button" class="stab" data-tab="account" role="tab" aria-selected="false" aria-controls="tab-account"><i class="bi bi-person-circle"></i> حساب کاربری</button>
-          <button type="button" class="stab" data-tab="appearance" role="tab" aria-selected="false" aria-controls="tab-appearance"><i class="bi bi-palette-fill"></i> ظاهر و تم</button>
-          <button type="button" class="stab" data-tab="notifications" role="tab" aria-selected="false" aria-controls="tab-notifications"><i class="bi bi-bell-fill"></i> اعلان‌ها</button>
-          <button type="button" class="stab" data-tab="security" role="tab" aria-selected="false" aria-controls="tab-security"><i class="bi bi-shield-lock-fill"></i> امنیت</button>
-        </div>
+      <div class="settings-layout <%= isCms ? 'settings-layout-cms' : '' %>">
+        <% if (!isCms) { %>
+        <nav class="settings-tabs" role="tablist" aria-label="بخش های تنظیمات">
+          <span class="settings-nav-title" aria-hidden="true">تنظیمات حساب</span>
+          <% personalTabs.forEach(t => { const active = t.key === selectedTab; %>
+          <button type="button" id="settings-tab-<%= t.key %>" class="stab <%= active ? 'active' : '' %>" data-tab="<%= t.key %>" role="tab" aria-selected="<%= active %>" aria-controls="tab-<%= t.key %>" tabindex="<%= active ? 0 : -1 %>">
+            <span class="settings-tab-icon"><i class="bi <%= t.icon %>" aria-hidden="true"></i></span>
+            <span class="settings-tab-copy"><strong><%= t.title %></strong><small><%= t.description %></small></span>
+          </button>
+          <% }); %>
+        </nav>
+        <% } %>
 
         <div class="settings-content">
-          <% if (locals.manageAccounts) { %>
-          <%- include('partials/_accounts') %>
+          <% if (!isCms && locals.manageAccounts) { %>
+          <%- include('partials/_accounts', { settingsSelectedTab: selectedTab }) %>
           <% } %>
 
-          <!-- ═════ اطلاعات سایت (ذخیره در دیتابیس) ═════ -->
-          <section class="tab-pane-sol" id="tab-general" role="tabpanel">
+          <% if (isCms && selectedTab === 'general') { %>
+          <section class="tab-pane-sol" id="tab-general">
             <form class="dash-panel" action="/sw-admin/settings" method="POST" data-validate novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-building" style="color:var(--accent);"></i> مشخصات سایت</h2></div>
+              <input type="hidden" name="settingsSection" value="general">
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-building" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">هویت و راه های ارتباطی</h2><p>اطلاعاتی که در وب سایت به بازدیدکنندگان نمایش داده می شوند.</p></div></div>
               <div class="set-body">
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteName">نام وب‌سایت</label><input class="sol-input" type="text" name="siteName" id="siteName" value="<%= S.siteName || '' %>" data-rule="required" autocomplete="off"></div>
-                  <div class="sw-field"><label class="sol-label" for="siteUrl">نشانی سایت</label><input class="sol-input" type="text" name="siteUrl" id="siteUrl" value="<%= S.siteUrl || '' %>" dir="ltr" placeholder="https://solweb.ir" autocomplete="off"></div>
+                  <div class="sw-field"><label class="sol-label" for="siteUrl">نشانی سایت</label><input class="sol-input" type="text" name="siteUrl" id="siteUrl" value="<%= S.siteUrl || '' %>" dir="ltr" placeholder="https://soulweb.ir" autocomplete="off"></div>
                 </div>
                 <div class="form-row two">
                   <div class="sw-field"><label class="sol-label" for="siteEmail">ایمیل تماس</label><input class="sol-input" type="email" name="email" id="siteEmail" value="<%= S.email || '' %>" dir="ltr" data-rule="email" autocomplete="off"></div>
@@ -70,13 +93,6 @@
                 </div>
                 <div class="sw-field"><label class="sol-label" for="siteAddress">نشانی</label><input class="sol-input" type="text" name="address" id="siteAddress" value="<%= S.address || '' %>" autocomplete="off"></div>
               </div>
-
-              <div class="set-body">
-                <div class="sw-field"><label class="sol-label" for="footerText">متن زیر نشان سایت در پایین صفحه</label><textarea class="sol-input" name="footerText" id="footerText" rows="3"><%= S.footerText ?? '' %></textarea></div>
-                <div class="sw-field"><label class="sol-label" for="aboutIntro">معرفی کوتاه در «درباره ما»</label><textarea class="sol-input" name="aboutIntro" id="aboutIntro" rows="3"><%= S.aboutIntro ?? '' %></textarea></div>
-                <div class="sw-field"><label class="sol-label" for="aboutText">توضیحات بخش «درباره ما»</label><textarea class="sol-input" name="aboutText" id="aboutText" rows="3"><%= S.aboutText ?? '' %></textarea></div>
-              </div>
-
               <div class="set-sub"><i class="bi bi-share"></i> شبکه‌های اجتماعی</div>
               <div class="set-body">
                 <div class="form-row two">
@@ -88,7 +104,31 @@
                   <div class="sw-field"><label class="sol-label" for="socGh">گیت‌هاب</label><input class="sol-input" type="text" name="social.github" id="socGh" value="<%= social.github || '' %>" dir="ltr" placeholder="https://github.com/…" autocomplete="off"></div>
                 </div>
               </div>
+              <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره مشخصات سایت</button></div>
+            </form>
+          </section>
+          <% } %>
 
+          <% if (isCms && selectedTab === 'about') { %>
+          <section class="tab-pane-sol" id="tab-about">
+            <form class="dash-panel" action="/sw-admin/settings" method="POST" data-validate novalidate>
+              <input type="hidden" name="settingsSection" value="about">
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-file-text" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">محتوای معرفی و پاورقی</h2><p>متن های معرفی برند را بدون تغییر در قالب سایت ویرایش کنید.</p></div></div>
+              <div class="set-body">
+                <div class="sw-field"><label class="sol-label" for="footerText">متن زیر نشان سایت در پایین صفحه</label><textarea class="sol-input" name="footerText" id="footerText" rows="3"><%= S.footerText ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="aboutIntro">معرفی کوتاه در «درباره ما»</label><textarea class="sol-input" name="aboutIntro" id="aboutIntro" rows="3"><%= S.aboutIntro ?? '' %></textarea></div>
+                <div class="sw-field"><label class="sol-label" for="aboutText">توضیحات بخش «درباره ما»</label><textarea class="sol-input" name="aboutText" id="aboutText" rows="3"><%= S.aboutText ?? '' %></textarea></div>
+              </div>
+              <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره محتوا</button></div>
+            </form>
+          </section>
+          <% } %>
+
+          <% if (isCms && selectedTab === 'seo') { %>
+          <section class="tab-pane-sol" id="tab-seo">
+            <form class="dash-panel" action="/sw-admin/settings" method="POST" data-validate novalidate>
+              <input type="hidden" name="settingsSection" value="seo">
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">اطلاعات سئو</h2><p>تنظیم عنوان و توضیحات کلی سایت برای موتورهای جستجو.</p></div></div>
               <div class="set-sub"><i class="bi bi-graph-up-arrow"></i> نمایش سایت در نتایج جست‌وجو</div>
               <div class="set-body">
                 <div class="sw-field">
@@ -101,14 +141,15 @@
                 </div>
                 <div class="sw-field"><label class="sol-label" for="seoKeywords">کلیدواژه‌ها را با ویرگول جدا کنید</label><input class="sol-input" type="text" name="seo.keywords" id="seoKeywords" value="<%= Array.isArray(seo.keywords) ? seo.keywords.join('، ') : '' %>" placeholder="طراحی وب، توسعه وب‌سایت"></div>
               </div>
-
-              <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره اطلاعات سایت</button></div>
+              <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check-lg"></i> ذخیره اطلاعات سئو</button></div>
             </form>
           </section>
+          <% } %>
 
-          <section class="tab-pane-sol" id="tab-site" role="tabpanel" hidden>
+          <% if (isCms && selectedTab === 'site') { %>
+          <section class="tab-pane-sol" id="tab-site">
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-images" style="color:var(--accent);"></i> بنرهای سایت</h2><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-images" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">بنرهای سایت</h2><p>مدیریت تصاویر معرفی و ترتیب نمایش در سایت.</p></div><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
               <form action="/sw-admin/settings/banners" method="POST" enctype="multipart/form-data" id="bannerForm">
                 <div class="set-body">
                   <label class="sol-label" for="bannerPage">صفحهٔ نمایش بنر</label>
@@ -148,12 +189,14 @@
             </div>
           </section>
 
+          <% } %>
+          <% if (!isCms) { %>
           <!-- ═════ حساب کاربری ═════ -->
-          <section class="tab-pane-sol" id="tab-account" role="tabpanel" hidden>
+          <section class="tab-pane-sol" id="tab-account" role="tabpanel" aria-labelledby="settings-tab-account" <%= selectedTab !== 'account' ? 'hidden' : '' %>>
             <form class="dash-panel" action="/sw-admin/settings/profile" method="POST" data-validate novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-person-circle" style="color:var(--accent);"></i> اطلاعات حساب کاربری</h2></div>
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">اطلاعات حساب کاربری</h2><p>نام و ایمیلی که برای ورود و همکاری با تیم استفاده می کنید.</p></div></div>
               <div class="set-body">
-                <div class="set-me">
+                <div class="set-me settings-profile-card">
                   <div class="cl-av cl-av-lg"><%= initials(meUser.name) %></div>
                   <div>
                     <div class="detail-name"><%= meUser.name || '—' %></div>
@@ -171,9 +214,9 @@
           </section>
 
           <!-- ═════ ظاهر و تم (فقط روی همین مرورگر ذخیره می‌شود) ═════ -->
-          <section class="tab-pane-sol" id="tab-appearance" role="tabpanel" hidden>
+          <section class="tab-pane-sol" id="tab-appearance" role="tabpanel" aria-labelledby="settings-tab-appearance" <%= selectedTab !== 'appearance' ? 'hidden' : '' %>>
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-palette-fill" style="color:var(--accent);"></i> ظاهر و تم</h2></div>
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-palette-fill" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">ظاهر و تم</h2><p>ترجیحات نمایش این مرورگر را شخصی سازی کنید.</p></div></div>
               <div class="set-body">
                 <p class="set-hint" style="margin-top:0;">تغییرات را همان لحظه می‌بینید. این تنظیمات فقط در همین مرورگر ذخیره می‌شوند.</p>
 
@@ -195,10 +238,10 @@
           </section>
 
           <!-- ═════ اعلان‌ها (فقط روی همین مرورگر) ═════ -->
-          <section class="tab-pane-sol" id="tab-notifications" role="tabpanel" hidden>
+          <section class="tab-pane-sol" id="tab-notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" <%= selectedTab !== 'notifications' ? 'hidden' : '' %>>
             <div class="dash-panel p-3"><div class="set-row"><div><div class="set-title">اعلان این دستگاه</div><div id="panelPushNote" class="set-desc" role="status">برای دریافت اعلان، پنل را نصب و از صفحهٔ اصلی باز کنید.</div></div><button hidden id="panelPush" type="button" class="btn-ghost-sm">روشن کردن اعلان‌ها</button></div></div>
             <div class="dash-panel">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-bell-fill" style="color:var(--accent);"></i> اعلان‌ها</h2></div>
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-bell-fill" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">اعلان‌ها</h2><p>تعامل و پیش نمایش اعلان های داخل پنل.</p></div></div>
               <div class="set-body">
                 <p class="set-hint" style="margin-top:0;">این بخش برای اعلان‌های داخل پنل است. تا وقتی وارد حساب هستید، حتی اگر پنل بسته باشد، می‌توانید اعلان دستگاه را دریافت کنید.</p>
 
@@ -216,13 +259,14 @@
                 </div>
               </div>
             </div>
+            <%- include('partials/_notification-preferences') %>
           </section>
 
 
           <!-- ═════ امنیت ═════ -->
-          <section class="tab-pane-sol" id="tab-security" role="tabpanel" hidden>
+          <section class="tab-pane-sol" id="tab-security" role="tabpanel" aria-labelledby="settings-tab-security" <%= selectedTab !== 'security' ? 'hidden' : '' %>>
             <form class="dash-panel" id="pwForm" novalidate>
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-shield-lock-fill" style="color:var(--accent);"></i> تغییر رمز عبور</h2></div>
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">تغییر رمز عبور</h2><p>رمز فعلی و یک رمز جدید مطمئن وارد کنید.</p></div></div>
               <div class="set-body">
                 <input type="text" name="username" value="<%= meUser.email || '' %>" autocomplete="username" hidden aria-hidden="true">
 
@@ -257,7 +301,7 @@
             </form>
 
             <div class="dash-panel" style="margin-top:var(--sw-s3);">
-              <div class="panel-header"><h2 class="panel-title"><i class="bi bi-box-arrow-right" style="color:var(--accent);"></i> ورود فعلی</h2></div>
+              <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">ورود فعلی</h2><p>مدیریت نشست حساب در این دستگاه.</p></div></div>
               <div class="set-body">
                 <div class="set-row" style="border:0;padding:0;">
                   <div><div class="set-title">خروج از حساب در این دستگاه</div><div class="set-desc">فقط از حساب این مرورگر خارج می‌شوید</div></div>
@@ -266,6 +310,7 @@
               </div>
             </div>
           </section>
+          <% } %>
 
         </div>
       </div>
@@ -287,9 +332,15 @@ document.addEventListener('DOMContentLoaded', function () {
   var ALIAS = { profile: 'account' };
   function show(key, push) {
     key = ALIAS[key] || key;
-    if (!tabs.some(function (t) { return t.dataset.tab === key; })) key = 'general';
+    if (!tabs.length) return;
+    if (!tabs.some(function (t) { return t.dataset.tab === key; })) key = 'account';
     tabs.forEach(function (t) { var on = t.dataset.tab === key; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     panes.forEach(function (p) { p.hidden = p.id !== 'tab-' + key; });
+    [['/sw-admin/settings', key !== 'accounts'], ['/sw-admin/settings?tab=accounts', key === 'accounts']].forEach(function (entry) {
+      var link = $('.nav-item-sol[href="' + entry[0] + '"]'); if (!link) return;
+      link.classList.toggle('active', entry[1]);
+      if (entry[1]) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    });
     if (push) { try { var u = new URL(location.href); u.searchParams.set('tab', key); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} }
   }
   tabs.forEach(function (t, i) {
@@ -299,11 +350,11 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault(); var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.tab, true);
     });
   });
-  var initial = new URLSearchParams(location.search).get('tab') || (location.hash || '').slice(1) || 'general';
+  var initial = new URLSearchParams(location.search).get('tab') || (location.hash || '').slice(1) || 'account';
   show(initial, false);
 
   var bannerFiles = $('#bannerFiles'), bannerPreview = $('#bannerPreview'), previewUrls = [];
-  bannerFiles.addEventListener('change', function () {
+  if (bannerFiles && bannerPreview) bannerFiles.addEventListener('change', function () {
     previewUrls.forEach(function (url) { URL.revokeObjectURL(url); });
     previewUrls = []; bannerPreview.replaceChildren(); bannerFiles.setCustomValidity('');
     var files = Array.from(bannerFiles.files);
@@ -318,7 +369,7 @@ document.addEventListener('DOMContentLoaded', function () {
       card.append(img, name); bannerPreview.appendChild(card);
     });
   });
-  $('#bannerForm').addEventListener('submit', function () {
+  $('#bannerForm')?.addEventListener('submit', function () {
     var button = this.querySelector('button[type="submit"]');
     button.disabled = true; button.classList.add('sw-loading');
   });
@@ -332,29 +383,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ارقام فارسی شمارهٔ تماس هنگام تایپ به انگلیسی تبدیل می‌شود
   var ph = $('#sitePhone');
-  ph.addEventListener('input', function () { var p = ph.selectionStart; ph.value = en(ph.value); try { ph.setSelectionRange(p, p); } catch (e) {} });
+  ph?.addEventListener('input', function () { var p = ph.selectionStart; ph.value = en(ph.value); try { ph.setSelectionRange(p, p); } catch (e) {} });
 
   /* ───────── ظاهر: تم و منوی کناری (localStorage) ───────── */
   var seg = $('#themeSeg');
-  seg.addEventListener('click', function (e) {
+  seg?.addEventListener('click', function (e) {
     var b = e.target.closest('[data-theme-mode]');
     if (b) SW.setTheme(b.dataset.themeMode);
   });
 
-  var prefSidebar = $('#prefSidebar'); prefSidebar.checked = store('sw-sidebar') === 'collapsed';
-  prefSidebar.addEventListener('change', function () {
+  var prefSidebar = $('#prefSidebar'); if (prefSidebar) prefSidebar.checked = store('sw-sidebar') === 'collapsed';
+  prefSidebar?.addEventListener('change', function () {
     store('sw-sidebar', prefSidebar.checked ? 'collapsed' : 'open');
     if (matchMedia('(min-width:992px)').matches) document.body.classList.toggle('sidebar-collapsed', prefSidebar.checked);
     document.dispatchEvent(new CustomEvent('sw-sidebar-pref-change', { detail: prefSidebar.checked }));
   });
-  document.addEventListener('sw-sidebar-pref-change', function(e){prefSidebar.checked=!!e.detail;});
+  document.addEventListener('sw-sidebar-pref-change', function(e){if(prefSidebar)prefSidebar.checked=!!e.detail;});
 
   /* ───────── اعلان‌ها ───────── */
   var prefNotify = $('#prefNotify'), prefHaptic = $('#prefHaptic');
-  prefNotify.checked = store('sw-notify') !== 'off'; prefHaptic.checked = store('sw-haptic') !== 'off';
-  prefNotify.addEventListener('change', function () { store('sw-notify', prefNotify.checked ? null : 'off'); });
-  prefHaptic.addEventListener('change', function () { store('sw-haptic', prefHaptic.checked ? null : 'off'); });
-  $('#testIsland').addEventListener('click', function () {
+  if (prefNotify) prefNotify.checked = store('sw-notify') !== 'off'; if (prefHaptic) prefHaptic.checked = store('sw-haptic') !== 'off';
+  prefNotify?.addEventListener('change', function () { store('sw-notify', prefNotify.checked ? null : 'off'); });
+  prefHaptic?.addEventListener('change', function () { store('sw-haptic', prefHaptic.checked ? null : 'off'); });
+  $('#testIsland')?.addEventListener('click', function () {
     toast('نمونهٔ تیکت جدید', { type: 'info', icon: 'ticket-detailed-fill', detail: 'مشکل در درگاه پرداخت — این فقط یک نمونه است.', ms: 6000, actions: [{ label: 'مشاهده', primary: true }, { label: 'بعداً', ghost: true }] });
   });
 
@@ -372,7 +423,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (v.length < 8) return 0;
     var s = 1; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v) || v.length >= 14) s++; return s;
   }
-  pwNew.addEventListener('input', function () {
+  pwNew?.addEventListener('input', function () {
     var s = strength(pwNew.value); meter.dataset.level = String(s); pwLabel.textContent = pwNew.value ? LABELS[s] : LABELS[0];
   });
 
@@ -382,7 +433,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!err) { err = document.createElement('div'); err.className = 'sw-err'; err.setAttribute('role', 'alert'); wrap.appendChild(err); }
     err.textContent = msg; input.classList.toggle('is-invalid', !!msg);
   }
-  pwForm.addEventListener('submit', async function (e) {
+  pwForm?.addEventListener('submit', async function (e) {
     e.preventDefault(); e.stopImmediatePropagation();
     var cur = $('#pwCurrent'), nw = $('#pwNew'), cf = $('#pwConfirm'), bad = false;
     [cur, nw, cf].forEach(function (i) { fieldError(i, ''); });

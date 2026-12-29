@@ -1,0 +1,103 @@
+/* Settings + CMS, scoped to avoid changing public pages or other panel modules. */
+body.sw-ios #setPage .settings-hero {
+  display:flex; align-items:center; justify-content:space-between; gap:1.15rem;
+  padding:clamp(1rem,2vw,1.65rem); margin-block-end:1rem;
+  border:1px solid var(--color-border); border-radius:var(--radius-lg);
+  background:linear-gradient(145deg,var(--tint),var(--color-surface) 70%); box-shadow:var(--shadow-sm)
+}
+body.sw-ios #setPage .settings-hero-copy {min-width:0}
+body.sw-ios #setPage .settings-eyebrow {display:inline-flex;align-items:center;gap:.5rem;font-size:var(--sw-t-xs);font-weight:700;color:var(--color-link);margin-bottom:.55rem}
+body.sw-ios #setPage .settings-hero .page-title {margin:0 0 .5rem;font-size:clamp(1.45rem,2.4vw,1.9rem);line-height:1.6}
+body.sw-ios #setPage .settings-hero .page-subtitle {margin:0;color:var(--color-text-muted);line-height:1.8}
+body.sw-ios #setPage .settings-account-chip {display:flex;align-items:center;gap:.7rem;padding:.65rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);min-width:0;max-width:17rem}
+body.sw-ios #setPage .settings-account-chip div {display:grid;gap:.15rem;min-width:0}
+body.sw-ios #setPage .settings-account-chip strong {font-size:var(--sw-t-sm);overflow-wrap:anywhere}
+body.sw-ios #setPage .settings-account-chip small {color:var(--color-text-muted);font-size:var(--sw-t-xs)}
+body.sw-ios #setPage .settings-avatar {flex:0 0 2.65rem;height:2.65rem;display:grid;place-items:center;border-radius:var(--radius-md);background:var(--grad-main);color:var(--on-primary);font-size:var(--sw-t-md);font-weight:700}
+body.sw-ios #setPage.settings-page .settings-layout {display:grid;grid-template-columns:minmax(11rem,15rem) minmax(0,1fr);gap:1rem;align-items:start;min-width:0}
+body.sw-ios #setPage.settings-page .settings-layout-cms {grid-template-columns:minmax(0,1fr)}
+body.sw-ios #setPage .settings-content {min-width:0;max-width:100%;display:grid;gap:1rem}
+body.sw-ios #setPage .settings-tabs {display:grid;grid-template-columns:minmax(0,1fr);gap:.42rem;padding:.7rem;overflow:visible}
+body.sw-ios #setPage .settings-nav-title {margin:.25rem .5rem .45rem;color:var(--color-text-muted);font-size:var(--sw-t-xs);font-weight:700}
+body.sw-ios #setPage .settings-tabs .stab {display:flex;align-items:center;gap:.65rem;width:100%;min-width:0;min-height:3.65rem;padding:.55rem .65rem;border:1px solid transparent;border-radius:var(--radius-md);white-space:normal;text-align:start;justify-content:flex-start}
+body.sw-ios #setPage .settings-tab-icon {display:grid;place-items:center;flex:0 0 2.45rem;height:2.45rem;border-radius:var(--radius-sm);background:var(--color-bg-muted);color:var(--color-text-primary)}
+body.sw-ios #setPage .settings-tab-icon i {width:auto;line-height:1.2}
+body.sw-ios #setPage .settings-tab-copy {display:grid;gap:.12rem;min-width:0;flex:1}
+body.sw-ios #setPage .settings-tab-copy strong {font-size:var(--sw-t-sm);line-height:1.5;overflow-wrap:anywhere}
+body.sw-ios #setPage .settings-tab-copy small {font-size:var(--sw-t-xs);line-height:1.4;color:var(--color-text-muted);font-weight:400}
+body.sw-ios #setPage .settings-tabs .stab.active {background:var(--tint);color:var(--tint-fg);border-color:var(--control-border);box-shadow:none}
+body.sw-ios #setPage .settings-tabs .stab.active .settings-tab-icon {background:var(--grad-main);color:var(--on-primary)}
+body.sw-ios #setPage .settings-tabs .stab.active .settings-tab-copy small {color:var(--color-text-primary)}
+body.sw-ios #setPage .settings-content .tab-pane-sol > .dash-panel + .dash-panel {margin-block-start:1rem}
+body.sw-ios #setPage .dash-panel {min-width:0;overflow:hidden;border-radius:var(--radius-lg)}
+body.sw-ios #setPage .dash-panel .panel-header {display:flex;justify-content:flex-start;align-items:center;gap:.75rem;padding:1rem 1.2rem}
+body.sw-ios #setPage .settings-panel-icon {display:grid;place-items:center;flex:0 0 2.8rem;height:2.8rem;border-radius:var(--radius-md);background:var(--tint);color:var(--color-link);font-size:1.2rem}
+body.sw-ios #setPage .settings-panel-copy {flex:1;min-width:0}
+body.sw-ios #setPage .settings-panel-copy .panel-title {margin:0;font-size:var(--sw-t-md)}
+body.sw-ios #setPage .settings-panel-copy p {margin:.25rem 0 0;color:var(--color-text-muted);font-size:var(--sw-t-xs);line-height:1.6}
+body.sw-ios #setPage .set-body {padding:clamp(1rem,2vw,1.5rem)}
+body.sw-ios #setPage .set-body + .set-body {padding-block-start:0}
+body.sw-ios #setPage .set-sub {padding:.9rem clamp(1rem,2vw,1.5rem);background:var(--color-bg-soft);font-size:var(--sw-t-sm);color:var(--color-text-primary)}
+body.sw-ios #setPage .sw-field {min-width:0;margin-bottom:.75rem}
+body.sw-ios #setPage .sol-label {font-size:var(--sw-t-sm);font-weight:600;line-height:1.7}
+body.sw-ios #setPage :is(.sol-input,.sol-select) {min-height:var(--sw-hit);max-width:100%}
+body.sw-ios #setPage textarea.sol-input {min-height:6.5rem;resize:vertical;line-height:1.9}
+body.sw-ios #setPage .form-row.two {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+body.sw-ios #setPage .set-foot {padding:1rem 1.2rem;background:var(--color-surface)}
+body.sw-ios #setPage .set-foot .btn-sol-sm {min-width:min(100%,10rem)}
+body.sw-ios #setPage .settings-profile-card {padding:1rem;background:var(--color-bg-soft);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+body.sw-ios #setPage .set-row {gap:.75rem;padding:.85rem 0;align-items:center}
+body.sw-ios #setPage .set-row > div:first-child {flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+body.sw-ios #setPage .set-row > :is(label,button,form,.theme-seg) {flex-shrink:0;max-width:100%}
+body.sw-ios #setPage .theme-seg {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,19rem)}
+body.sw-ios #setPage .theme-seg button {min-width:0;justify-content:center;padding:.5rem .3rem;font-size:var(--sw-t-xs)}
+body.sw-ios #setPage .site-banner-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
+body.sw-ios #setPage .site-banner-card {min-width:0;border-radius:var(--radius-md);overflow:hidden}
+body.sw-ios #setPage .site-banner-card .btn-ghost-sm {width:100%;margin-block-start:.45rem}
+body.sw-ios #setPage .site-banner-card .btn-danger-sm {width:100%}
+body.sw-ios #setPage .site-banner-card .cell-title {overflow-wrap:anywhere}
+body.sw-ios #setPage input[type=file] {height:auto;padding:.65rem}
+body.sw-ios #setPage .settings-tabs .stab:focus-visible {outline:2px solid var(--color-link);outline-offset:2px}
+body.sw-ios #setPage :is(.set-desc,.set-hint) {line-height:1.8}
+body.sw-ios #setPage .account-row {margin:.6rem 0;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:.7rem}
+body.sw-ios #setPage .account-row summary {border-radius:var(--radius-sm);padding:.6rem}
+body.sw-ios #setPage .account-form {min-width:0}
+@media (max-width:991px) {
+ body.sw-ios #setPage.settings-page .settings-layout {grid-template-columns:minmax(0,1fr)}
+ body.sw-ios #setPage .settings-tabs {position:static;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.sw-ios #setPage .settings-nav-title {grid-column:1/-1}
+ body.sw-ios #setPage .settings-tabs .stab {min-height:3.25rem}
+}
+@media (max-width:575px) {
+ body.sw-ios #setPage .settings-hero {align-items:flex-start;flex-direction:column;gap:.8rem;padding:.9rem;margin-bottom:.8rem}
+ body.sw-ios #setPage .settings-account-chip {width:100%;max-width:100%}
+ body.sw-ios #setPage .settings-site-link {width:100%}
+ body.sw-ios #setPage .settings-tabs {gap:.4rem;padding:.45rem}
+ body.sw-ios #setPage .settings-tabs .stab {padding:.4rem;gap:.4rem;min-height:3.25rem}
+ body.sw-ios #setPage .settings-tab-icon {flex-basis:1.95rem;height:1.95rem}
+ body.sw-ios #setPage .settings-tab-copy strong {font-size:var(--sw-t-xs)}
+ body.sw-ios #setPage .settings-tab-copy small {display:none}
+ body.sw-ios #setPage .settings-nav-title {margin:.2rem .35rem .3rem}
+ body.sw-ios #setPage .dash-panel .panel-header {padding:.85rem .75rem;gap:.55rem}
+ body.sw-ios #setPage .settings-panel-icon {flex-basis:2.35rem;height:2.35rem}
+ body.sw-ios #setPage .set-body {padding:.85rem .75rem}
+ body.sw-ios #setPage .form-row.two {grid-template-columns:minmax(0,1fr);gap:0}
+ body.sw-ios #setPage .set-foot {padding:.75rem}
+ body.sw-ios #setPage .set-foot .btn-sol-sm {width:100%}
+ body.sw-ios #setPage .set-row {padding:.75rem 0}
+ body.sw-ios #setPage .theme-seg {width:100%}
+ body.sw-ios #setPage .theme-seg button {gap:.2rem}
+}
+@media (prefers-reduced-motion:reduce) {body.sw-ios #setPage .tab-pane-sol {animation:none}}
+/* Dedicated CMS category manager */
+body.sw-ios .cms-category-panel .cms-category-form {display:grid;grid-template-columns:minmax(8rem,1fr) minmax(10rem,2fr) auto;gap:.7rem;align-items:end}
+body.sw-ios .cms-category-panel .cms-category-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}
+body.sw-ios .cms-category-panel .cms-category-group {border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-bg-soft);padding:.85rem;min-width:0}
+body.sw-ios .cms-category-panel .cms-category-item {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:end;padding:.7rem 0;border-block-end:1px solid var(--color-border)}
+body.sw-ios .cms-category-panel .cms-category-item:last-child {border:0;padding-bottom:0}
+body.sw-ios .cms-category-panel .cms-category-edit {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:end}
+body.sw-ios .cms-category-panel .cms-category-item .btn-icon {width:var(--sw-hit);height:var(--sw-hit)}
+@media (max-width:575px) {
+ body.sw-ios .cms-category-panel .cms-category-form {grid-template-columns:minmax(0,1fr)}
+ body.sw-ios .cms-category-panel .cms-category-form button {width:100%}
+}

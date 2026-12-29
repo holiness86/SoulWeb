@@ -11,13 +11,17 @@ const app = require('express').Router()
 app.get('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
   try {
     if (req.query.tab === 'team') return res.redirect('/sw-admin/team')
+    const tab = req.query.tab === 'profile' ? 'account' : req.query.tab
+    const allowed = ['account', 'appearance', 'notifications', 'security', 'general', 'about', 'seo', 'site']
+    if (res.locals.manageAccounts) allowed.push('accounts')
+    const settingsTab = allowed.includes(tab) ? tab : 'account'
     const setting = (await Setting.findOne()) || (await Setting.create({}))
     const me = await User.findById(req.session.user.id).select('name email role').lean()
     if (res.locals.manageAccounts) req.session.accountToken ||= randomUUID()
     const accounts = res.locals.manageAccounts
       ? await User.find().select('name email role permissions isActive').sort({ name: 1, _id: 1 }).lean()
       : []
-    res.render('admin/Settings', { setting, me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken })
+    res.render('admin/Settings', { setting, me, accounts, accessPages, permissionFor, accountToken: req.session.accountToken, settingsTab })
   } catch (err) {
     res.status(500).render('500')
   }
@@ -158,15 +162,28 @@ app.post('/sw-admin/settings' , requireAdminAuth , async (req, res) => {
             'seo.metaDescription': metaDescription,
             'seo.keywords': keywords } = req.body
 
-    const fields = {
-        siteName, siteUrl, email, phone, address, footerText, aboutIntro, aboutText,
-        socialLinks: { instagram, telegram, linkedin, github },
-        seo        : { metaTitle, metaDescription, keywords: String(keywords || '').split(/[,،]/).map(v => v.trim()).filter(Boolean) }
-      }
+    const section = req.body.settingsSection
+    const groups = {
+      general: { siteName, siteUrl, email, phone, address, socialLinks: { instagram, telegram, linkedin, github } },
+      about: { footerText, aboutIntro, aboutText },
+      seo: { seo: { metaTitle, metaDescription, keywords: String(keywords || '').split(/[,،]/).map(v => v.trim()).filter(Boolean) } }
+    }
+    // Old clients that submit the full form still work. New independent forms must not erase other sections.
+    const valid = {
+      general: [siteName, siteUrl, email, phone, address, instagram, telegram, linkedin, github],
+      about: [footerText, aboutIntro, aboutText],
+      seo: [metaTitle, metaDescription, keywords]
+    }
+    if (section !== undefined && (typeof section !== 'string' || !Object.hasOwn(groups, section) ||
+        !valid[section].every(value => typeof value === 'string') ||
+        (section === 'general' && !siteName.trim()))) {
+      return res.status(400).send('اطلاعات این بخش را کامل وارد کنید.')
+    }
+    const fields = section === undefined ? { ...groups.general, ...groups.about, ...groups.seo } : groups[section]
     const setting = await Setting.findOne().select('_id').lean()
     if (setting) await actions.change(req, Setting, setting._id, fields)
     else await actions.create(req, Setting, fields)
-    res.redirect('/sw-admin/settings')
+    res.redirect('/sw-admin/settings?tab=' + (section || 'general'))
   } catch (err) {
     res.status(500).render('500')
   }

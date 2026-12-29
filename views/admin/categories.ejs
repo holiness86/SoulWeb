@@ -1,21 +1,37 @@
-<%- include('../layouts/admin', { pageTitle:'دسته‌بندی‌ها', section:'settings' }) %>
+<%- include('../layouts/admin', { pageTitle:'مدیریت دسته بندی ها', section:'cms-categories', extraHead:'<link rel="stylesheet" href="/assets/css/admin-settings.css">' }) %>
 <% if (error) { %><p role="alert" class="alert alert-danger"><%= error %></p><% } %>
-<section class="dash-panel p-4">
-  <form method="post" action="/sw-admin/settings/categories" class="d-flex flex-wrap gap-3 mb-4">
-    <label>نوع دسته<select class="sol-select" name="type">
+<section class="dash-panel cms-category-panel p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+    <div><h2 class="panel-title mb-1"><i class="bi bi-tags" aria-hidden="true"></i> دسته بندی های محتوا</h2><p class="set-desc mb-0">دسته ها به تفکیک بخش وب سایت نمایش داده می شوند. دسته های مورد استفاده را فقط پس از انتقال مواردشان حذف کنید.</p></div>
+    <span class="badge-status badge-inprog"><%= categories.length.toLocaleString('fa-IR') %> دسته</span>
+  </div>
+  <% if (!locals.readOnly) { %>
+  <form method="post" action="/sw-admin/settings/categories" class="cms-category-form mb-4">
+    <label class="sol-label">نوع دسته<select class="sol-select" name="type">
       <% for (const [value,label] of Object.entries(types)) { %><option value="<%= value %>"><%= label %></option><% } %>
     </select></label>
-    <label>عنوان دسته<input class="sol-input" required name="title" maxlength="15"></label>
-    <button class="btn-sol-sm align-self-end">ثبت دسته</button>
+    <label class="sol-label">عنوان دسته<input class="sol-input" required name="title" maxlength="15"></label>
+    <button class="btn-sol-sm" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> ثبت دسته</button>
   </form>
-  <% for (const item of categories) { const url = '/sw-admin/settings/categories/' + item._id %>
-    <div class="d-flex flex-wrap gap-3 align-items-center border-top py-3">
-      <form class="d-flex gap-2 align-items-center flex-wrap" method="post" action="<%= url %>/update">
-        <label><%= types[item.type] %><input class="sol-input" name="title" required maxlength="15" value="<%= item.title %>"></label>
-        <button class="btn-ghost-sm">ذخیره</button>
-      </form>
-      <form method="post" action="<%= url %>/delete" data-sw-confirm="این دسته حذف شود؟"><button class="btn-ghost-sm text-danger">حذف</button></form>
-    </div>
   <% } %>
+  <div class="cms-category-grid">
+    <% for (const [key, label] of Object.entries(types)) { const group = categories.filter(item => item.type === key); %>
+      <section class="cms-category-group">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2"><h3 class="panel-title"><%= label %></h3><span class="badge-status badge-inprog"><%= group.length.toLocaleString('fa-IR') %></span></div>
+        <% if (!group.length) { %><p class="set-desc mb-0">دسته ای ثبت نشده است.</p><% } %>
+        <% for (const item of group) { const url = '/sw-admin/settings/categories/' + item._id; %>
+          <div class="cms-category-item">
+            <% if (locals.readOnly) { %><span><%= item.title %></span><% } else { %>
+              <form class="cms-category-edit" method="post" action="<%= url %>/update">
+                <label><span class="visually-hidden">عنوان دسته <%= item.title %></span><input class="sol-input" name="title" required maxlength="15" value="<%= item.title %>"></label>
+                <button class="btn-icon" type="submit" title="ذخیره دسته" aria-label="ذخیره دسته <%= item.title %>"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
+              </form>
+              <form method="post" action="<%= url %>/delete" data-sw-confirm="این دسته حذف شود؟"><button class="btn-icon text-danger" type="submit" title="حذف دسته" aria-label="حذف دسته <%= item.title %>"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+            <% } %>
+          </div>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
 </section>
 <%- include('partials/_footer') %>

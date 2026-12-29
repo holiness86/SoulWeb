@@ -1,6 +1,10 @@
 const mongoose   = require('mongoose')
 const Client    = require('../models/client.model')
 const Project   = require('../models/project.model')
+const Task = require('../models/task.model')
+const { taskScope } = require('../controllers/task-access')
+const ClientPortalAccount = require('../models/clientPortalAccount.model')
+const {phoneKey} = require('../controllers/crm')
 const Prospect  = require('../models/prospect.model')
 const Invoice   = require('../models/invoice.model')
 const Ticket    = require('../models/Ticket.model')
@@ -9,7 +13,6 @@ const Review    = require('../models/review.model')
 const Category  = require('../models/category')
 const actions = require('../admin-actions')
 const { requireAdminAuth } = require('../middlewares/auth')
-const { toEnglishDigits } = require('../controllers/normalize')
 const app = require('express').Router()
 
 // ─────────────────────────────────────────
@@ -22,7 +25,7 @@ app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
     const limit = 6
     const skip = (page - 1) * limit
 
-    const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0,100) : ''
     const status = ['active', 'inactive'].includes(req.query.status) ? req.query.status : 'all'
 
     const filter = {}
@@ -53,7 +56,7 @@ app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
       Category.find({ type: 'service', isActive: true }).sort({ order: 1 }).lean()
     ])
 
-    const clientsWithProjects = await Promise.all(
+    const clientsWithProjects = res.locals.access('projects') ? await Promise.all(
       clients.map(async (client) => {
         const projectsCount = await Project.countDocuments({ client: client._id })
         const lastProject = await Project.findOne({ client: client._id })
@@ -63,7 +66,7 @@ app.get('/sw-admin/clients', requireAdminAuth, async (req, res) => {
 
         return { ...client, projectsCount, projectTitle: lastProject ? lastProject.title : '---' }
       })
-    )
+    ) : clients
 
     const totalPages = Math.ceil(filteredCount / limit)
 
@@ -120,7 +123,7 @@ app.post('/sw-admin/clients' , requireAdminAuth , async (req, res) => {
       name: cleanName,
       company: String(company || '').trim(),
       email: cleanEmail || undefined,
-      phone: toEnglishDigits(String(phone || '').trim()),
+      phone: phoneKey(phone),
       address: String(address || '').trim(),
       notes: String(notes || '').trim(),
       // The client list renders initials as plain text, never an embedded image.
@@ -141,6 +144,7 @@ app.post('/sw-admin/clients/:id/delete' , requireAdminAuth , async (req, res) =>
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.redirect('/sw-admin/clients?error=client_missing')
     const clientId = req.params.id
     const linkedRecords = await Promise.all([
+      ClientPortalAccount.exists({client:clientId}),
       Project.exists({ client: clientId }),
       Invoice.exists({ client: clientId }),
       Ticket.exists({ client: clientId }),
@@ -210,12 +214,18 @@ app.get('/sw-admin/clients/:id', requireAdminAuth, async (req,res) => {
   const leadIds = access('tickets') ? await Prospect.distinct('_id',filter) : []
   const ticketScope = leadIds.length ? {$or:[filter,{client:null,prospect:{$in:leadIds}}]} : filter
   const [prospects,projects,tickets,invoices]=await Promise.all([
-    section(Prospect,'prospects','firstName lastName need stage convertedAt updatedAt'),
+    section(Prospect,'prospects','firstName lastName need stage convertedAt updatedAt nextFollowUp'),
     section(Project,'projects','title status progress deadline sourceProspect'),
     section(Ticket,'tickets','ticketNo subject status',ticketScope),
-    section(Invoice,'invoices','invoiceNumber status total project')
+    section(Invoice,'invoices','invoiceNumber status total project dueDate')
   ])
-  res.render('admin/ClientProfile',{client,prospects,projects,tickets,invoices})
+  // Project visibility and the ordinary task assignment scope both apply here.
+  let tasks = null
+  if(access('projects') && access('tasks')) {
+    const projectIds = await Project.distinct('_id',filter)
+    tasks = await section(Task,'tasks','title isDone priority workState dueDate project',{project:{$in:projectIds},...taskScope(req,res)})
+  }
+  res.render('admin/ClientProfile',{client,prospects,projects,tickets,invoices,tasks})
 })
 
 app.post('/sw-admin/clients/:id/update', requireAdminAuth, async (req, res) => {
@@ -235,7 +245,7 @@ app.post('/sw-admin/clients/:id/update', requireAdminAuth, async (req, res) => {
       $set: {
         name: cleanName,
         company: String(company || '').trim(),
-        phone: toEnglishDigits(String(phone || '').trim()),
+        phone: phoneKey(phone),
         address: String(address || '').trim(),
         notes: String(notes || '').trim(),
         category: category || null,

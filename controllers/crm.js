@@ -26,4 +26,28 @@ function contactMatch(person) {
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) choices.push({ email })
   return choices.length ? { $or: choices } : null
 }
-module.exports = { dateKey, validDateKey, phoneKey, phoneVariants, contactMatch }
+const terminalStages = ['توافق شد', 'عدم همکاری']
+function followUpFilter(kind, today) {
+  const open = { client: null, stage: { $nin: terminalStages } }
+  switch(kind) {
+    case 'due': return { ...open, nextFollowUp: { $gt: '', $lte: today } }
+    case 'overdue': return { ...open, nextFollowUp: { $gt: '', $lt: today } }
+    case 'today': return { ...open, nextFollowUp: today }
+    case 'upcoming': return { ...open, nextFollowUp: { $gt: today } }
+    case 'unscheduled': return { ...open, $or: [{nextFollowUp: null},{nextFollowUp:''}] }
+    case 'agreed': return {client:null,stage:'توافق شد'}
+    case 'converted': return {client:{$ne:null}}
+    case 'unconverted': return {client:null}
+    default: return {}
+  }
+}
+function followUpState(person, today) {
+  if (person.client) return { text:'مشتری ثبت شده', tone:'good' }
+  if (person.stage === 'توافق شد') return { text:'آماده تبدیل به مشتری', tone:'good' }
+  if (person.stage === 'عدم همکاری') return { text:'پرونده بسته', tone:'muted' }
+  if (!validDateKey(person.nextFollowUp || '')) return { text:'بدون برنامه پیگیری', tone:'muted' }
+  if (person.nextFollowUp < today) return { text:'پیگیری عقب افتاده', tone:'danger' }
+  if (person.nextFollowUp === today) return { text:'پیگیری امروز', tone:'warn' }
+  return { text:'پیگیری برنامه ریزی شده', tone:'good' }
+}
+module.exports = { dateKey, validDateKey, phoneKey, phoneVariants, contactMatch, terminalStages, followUpFilter, followUpState }

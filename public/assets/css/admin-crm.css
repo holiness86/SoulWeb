@@ -1,7 +1,7 @@
 /* CRM dossier: use the existing admin tokens and compact phone layout. */
 body.sw-ios .crm-customer-page .crm-profile-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
 body.sw-ios .crm-customer-page .crm-profile-info .view-info-box{min-width:0;overflow-wrap:anywhere}
-.crm-customer-page .crm-record{color:var(--color-text);transition:background-color .18s ease;min-height:56px}
+.crm-customer-page .crm-record{color:var(--color-text-primary);transition:background-color .18s ease;min-height:56px}
 .crm-customer-page .crm-record:hover,.crm-customer-page .crm-record:focus-visible{background:var(--soft-surface,rgba(100,130,170,.08))}
 .crm-customer-page .crm-record>i{flex-shrink:0;color:var(--accent)}
 .crm-customer-page .crm-record .badge-status{margin-inline-start:auto;flex-shrink:0}
@@ -13,3 +13,34 @@ body.sw-ios .crm-customer-page .crm-profile-info .view-info-box{min-width:0;over
  body.sw-ios .crm-customer-page .workflow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.crm-customer-page .crm-record{transition:none}}
+/* Actionable CRM pipeline, compact on phones and consistent with both themes. */
+.crm-pipeline-page .crm-metric,.crm-stage-card,.crm-queue-card{color:inherit;text-decoration:none}
+.crm-pipeline-page .crm-metric:hover,.crm-stage-card:hover,.crm-queue-card:hover{border-color:var(--accent,#165dce)}
+.crm-stage-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.65rem}
+.crm-queue-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem}
+.crm-stage-card,.crm-queue-card{border:1px solid var(--color-border);border-radius:16px;padding:.9rem;min-width:0;background:var(--color-bg);display:flex;flex-direction:column;gap:.45rem;transition:border-color .15s,background .15s}
+.crm-stage-card strong{font-size:1.55rem;font-weight:800;line-height:1.25;color:var(--accent,#165dce)}
+.crm-stage-card small{line-height:1.6;overflow-wrap:anywhere;min-height:2.9em}
+.crm-stage-meter{display:block;height:4px;background:rgba(128,140,158,.20);border-radius:12px;overflow:hidden}
+.crm-stage-meter span{display:block;height:100%;border-radius:12px;background:var(--accent,#165dce)}
+.crm-queue-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;font-size:.81rem;padding:.8rem}
+.crm-queue-card>i{font-size:1.1rem}
+.crm-stage-card.is-selected,.crm-queue-card.is-selected{border-color:var(--accent,#165dce);box-shadow:0 0 0 1px var(--accent,#165dce) inset;background:rgba(22,93,206,.08)}
+.crm-stage-card:focus-visible,.crm-queue-card:focus-visible,.crm-metric:focus-visible,.crm-open:focus-visible{outline:2px solid var(--accent,#165dce);outline-offset:3px}
+.crm-tone-danger{color:var(--danger)!important}.crm-tone-warn{color:var(--warn,#b7791f)!important}.crm-tone-good{color:var(--ok)!important}.crm-tone-muted{color:var(--color-text-muted)!important}
+.crm-filter-grid{display:grid;grid-template-columns:1.65fr 1fr 1fr 1fr auto;gap:.7rem;align-items:end}
+.crm-filter-grid .sol-label{display:flex;flex-direction:column;gap:.35rem;min-width:0;margin:0}
+.crm-lead-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.85fr) auto;align-items:center;gap:.75rem;padding:1rem;border-top:1px solid var(--color-border);font-size:.85rem}
+.crm-lead-row>div{min-width:0;overflow-wrap:anywhere}
+.crm-lead-name{display:flex;flex-direction:column;gap:.3rem}.crm-mobile-label{display:none}.crm-phone{display:inline-flex;align-items:center;gap:.25rem;text-decoration:none;font-size:.82rem}.crm-open{white-space:nowrap}
+.crm-followup-banner{border:1px solid var(--color-border);padding:.85rem;border-radius:16px;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.crm-followup-banner>i{font-size:1.4rem}.crm-followup-banner strong{display:block}.crm-followup-banner small{display:block;line-height:1.55}
+.crm-stage-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35rem;margin-bottom:1rem}
+.crm-stage-progress span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.35rem;padding:.55rem .25rem;font-size:.69rem;color:var(--color-text-muted);border:1px solid var(--color-border);border-radius:12px}
+.crm-stage-progress span.active{color:var(--accent,#165dce);border-color:var(--accent,#165dce);font-weight:700;background:rgba(22,93,206,.08)}
+.crm-stage-progress span.active i{color:var(--accent,#165dce)}
+.crm-history-item{padding-inline-start:1rem;border-inline-start:2px solid var(--color-border);position:relative;margin:1rem .35rem;padding-bottom:.35rem}
+.crm-history-item::before{content:'';position:absolute;inset-inline-start:-6px;top:.3rem;width:10px;height:10px;background:var(--accent,#165dce);border-radius:50%}
+@media(max-width:1199.98px){.crm-stage-grid,.crm-queue-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.crm-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-lead-row{grid-template-columns:repeat(3,minmax(0,1fr))}.crm-lead-row .crm-mobile-label{display:block;font-size:.69rem;color:var(--color-text-muted);margin-bottom:.25rem}.crm-open{justify-self:end}}
+@media(max-width:575.98px){.crm-stage-grid,.crm-queue-grid,.crm-stage-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.crm-stage-card{padding:.75rem}.crm-stage-card small{min-height:0}.crm-queue-card{padding:.65rem}.crm-lead-row{grid-template-columns:repeat(2,minmax(0,1fr));padding:.85rem;gap:.75rem}.crm-lead-name{grid-column:1/-1}.crm-open{grid-column:1/-1;justify-self:stretch;text-align:center;justify-content:center}.crm-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.crm-filter-grid label:first-child{grid-column:1/-1}.crm-customer-page .crm-record{flex-wrap:wrap}.crm-customer-page .crm-record .badge-status{margin-inline-start:0}}
+@media(prefers-reduced-motion:reduce){.crm-stage-card,.crm-queue-card{transition:none}}

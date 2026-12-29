@@ -1,5 +1,5 @@
 <% const crmSource = locals.source || null, crmProjects = locals.projects || [], crmTickets = locals.tickets || [], crmMatches = locals.matchingProspects || [], crmClient = locals.linkedClient || null; const projectStates={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده'}; %>
-<%- include('partials/_head', { title: 'مشتریان بالقوه' }) %>
+<%- include('partials/_head', { title: 'پرونده مشتری بالقوه', extraHead:'<link rel="stylesheet" href="/assets/css/admin-crm.css?v=2">' }) %>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
   <%- include('partials/_sidebar', { activePage: 'prospects' }) %>
@@ -7,10 +7,13 @@
     <%- include('partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin'}, {label:'مشتریان بالقوه', href:base}] }) %>
     <main class="page-content sw-workflow">
       <div class="page-header">
-        <h1 class="page-title"><%= person._id ? person.firstName + ' ' + person.lastName : 'افزودن مشتری بالقوه' %></h1>
+        <div><h1 class="page-title"><%= person._id ? person.firstName + ' ' + person.lastName : 'افزودن مشتری بالقوه' %></h1><p class="page-subtitle"><%= person.company || 'پرونده مذاکره و پیگیری فروش' %></p></div>
         <a class="btn-ghost-sm" href="<%= base %>">بازگشت به فهرست</a>
       </div>
       <% if (error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
+      <% if (person.duplicate) { %><section class="dash-panel p-3 mb-3"><a class="btn-ghost-sm" href="<%= base %>/<%= person.duplicate._id %>">مشاهده پرونده <%= person.duplicate.firstName %> <%= person.duplicate.lastName %></a><p class="cell-sub mt-2 mb-0">اگر این درخواست مستقل است، تایید ثبت جداگانه را در فرم انتخاب کنید.</p></section><% } %>
+      <% if (person._id && locals.followUpState) { %><div class="crm-followup-banner"><i class="bi bi-calendar-check crm-tone-<%= followUpState.tone %>" aria-hidden="true"></i><div><strong class="crm-tone-<%= followUpState.tone %>"><%= followUpState.text %></strong><small class="cell-sub"><%= !person.client && !['توافق شد','عدم همکاری'].includes(person.stage) && person.nextFollowUp ? new Date(person.nextFollowUp+'T12:00:00Z').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) : 'وضعیت فعلی پرونده' %></small></div><% if(person.phone){ %><a class="btn-ghost-sm ms-auto" dir="ltr" href="tel:<%= person.phone %>"><i class="bi bi-telephone"></i> <%= person.phone %></a><% } %></div>
+      <div class="crm-stage-progress" aria-label="مرحله مذاکره"><% stages.forEach((stage,i)=>{ %><span class="<%= stage===person.stage?'active':'' %>" <%- stage===person.stage?'aria-current="step"':'' %>><i class="bi <%= stage===person.stage?'bi-record-circle-fill':'bi-circle' %>" aria-hidden="true"></i><%= stage %></span><% }) %></div><% } %>
       <% if (crmSource) { %>
         <section class="dash-panel p-3 mb-3">
           <div class="d-flex align-items-center flex-wrap gap-2 justify-content-between">
@@ -33,27 +36,28 @@
             <input type="hidden" name="token" value="<%= token %>">
             <% if (crmSource) { %><input type="hidden" name="sourceTicket" value="<%= crmSource._id %>"><% } %>
             <h2 class="panel-title mb-3">اطلاعات مشتری</h2>
-            <div class="row g-3">
+            <fieldset class="row g-3" <%= readOnly ? "disabled" : "" %>>
               <% [['firstName','نام',100],['lastName','نام خانوادگی',100],['phone','شماره تلفن',24],['email','ایمیل',254],['company','نام کسب‌وکار',150],['need','خدمت درخواستی',300]].forEach(([key,label,max],i) => { %>
                 <label class="col-sm-6 sol-label"><%= label %><%= i < 3 ? ' *' : '' %>
                   <input class="sol-input" name="<%= key %>" value="<%= person[key] %>" maxlength="<%= max %>" <%= i < 3 ? 'required' : '' %> <% if (key === 'phone') { %>type="tel" dir="ltr"<% } else if (key === 'email') { %>type="email" dir="ltr"<% } %>>
                 </label>
               <% }) %>
               <label class="col-sm-6 sol-label">مرحله مذاکره
-                <select class="sol-select" name="stage">
+                <% if(person.client){ %><select class="sol-select" disabled aria-label="مرحله مذاکره"><option>توافق شد</option></select><input type="hidden" name="stage" value="توافق شد"><% }else{ %><select class="sol-select" name="stage">
                   <% stages.forEach(s => { %><option <%= person.stage === s ? 'selected' : '' %>><%= s %></option><% }) %>
-                </select>
+                </select><% } %>
               </label>
               <label class="col-sm-6 sol-label">تاریخ پیگیری بعدی
-                <input class="sol-input" type="date" data-sw-jalali-iso name="nextFollowUp" value="<%= person.nextFollowUp || '' %>" dir="ltr">
+                <input class="sol-input" type="date" data-sw-jalali-iso name="nextFollowUp" value="<%= person.nextFollowUp || '' %>" dir="ltr" <%= person.client ? "disabled" : "" %>><small class="cell-sub">برای پرونده های باز، گام بعدی و موعد آن را مشخص کنید.</small>
               </label>
               <% if (!readOnly) { %>
                 <label class="col-12 sol-label">ثبت گفت‌وگوی تازه
                   <textarea class="sol-input" style="height:auto" rows="6" name="report" maxlength="10000" placeholder="موضوع گفت‌وگو، توافق‌ها و گام بعدی را بنویسید"><%= draft %></textarea>
                 </label>
-                <div class="col-12"><button class="btn-sol-sm">ذخیره اطلاعات و گزارش</button></div>
+                <% if(person.duplicate){ %><label class="col-12 d-flex align-items-center gap-2"><input type="checkbox" name="confirmDuplicate" value="1" required> ثبت پرونده جداگانه را تایید می کنم</label><% } %>
+                <div class="col-12"><button class="btn-sol-sm"><i class="bi bi-check2"></i> ذخیره اطلاعات و گزارش</button></div>
               <% } %>
-            </div>
+            </fieldset>
           </form>
           <% if (person._id && person.client) { %>
             <section class="dash-panel p-3 mt-3">
@@ -74,11 +78,12 @@
                 <label class="sol-label">اتصال به مشتری موجود (شماره یا ایمیل یکسان)
                   <select class="sol-select" name="clientId" required>
                     <option value="">انتخاب مشتری</option>
-                    <% matchingClients.forEach(c => { %><option value="<%= c._id %>"><%= c.name %> - <%= c.company || c.phone || c.email || '' %></option><% }) %>
+                    <% matchingClients.forEach(c => { %><option value="<%= c._id %>" <%= c.isActive?'':'disabled' %>><%= c.name %> - <%= c.company || c.phone || c.email || '' %><%= c.isActive?'':' (غیرفعال)' %></option><% }) %>
                   </select>
                 </label>
               <% } %>
-              <button class="btn-sol-sm mt-2">تبدیل به مشتری</button>
+              <% if(matchingClients.some(c=>!c.isActive)){ %><p class="cell-sub mt-2">مشتری های مشابه غیرفعال:</p><% matchingClients.filter(c=>!c.isActive).forEach(c=>{ %><a class="btn-ghost-sm mb-2" href="/sw-admin/clients/<%= c._id %>"><%= c.name %></a><% }) %><% } %>
+              <button class="btn-sol-sm mt-2" <%= matchingClients.length&&!matchingClients.some(c=>c.isActive)?'disabled':'' %>>تبدیل به مشتری</button>
             </form>
           <% } %>
         </div>
@@ -96,9 +101,9 @@
               <h2 class="panel-title">سوابق گفت‌وگو (<%= (person.reports || []).length.toLocaleString('fa-IR') %>)</h2>
               <% if (!(person.reports || []).length) { %><div class="sw-empty">هنوز گزارشی ثبت نشده است.</div><% } %>
               <% (person.reports || []).slice().reverse().forEach(r => { %>
-                <article class="border-top mt-3 pt-3">
+                <article class="crm-history-item">
                   <div class="d-flex justify-content-between flex-wrap gap-2"><strong><%= r.stage %></strong>
-                    <small><%= r.author %> · <%= r.createdAt.toLocaleString('fa-IR', { timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'short' }) %></small>
+                    <small><%= r.author %> · <%= new Date(r.createdAt).toLocaleString('fa-IR', { timeZone:'Asia/Tehran', dateStyle:'medium', timeStyle:'short' }) %></small>
                   </div>
                   <p class="mt-2 mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere"><%= r.text %></p>
                 </article>

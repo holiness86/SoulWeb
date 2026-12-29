@@ -5,35 +5,45 @@ const Prospect = require('../models/prospect.model')
 const Client = require('../models/client.model')
 const Ticket = require('../models/Ticket.model')
 const Project = require('../models/project.model')
-const { dateKey, validDateKey, phoneKey, contactMatch } = require('../controllers/crm')
+const { dateKey, validDateKey, phoneKey, contactMatch, terminalStages, followUpFilter, followUpState } = require('../controllers/crm')
 const { requireAdminAuth } = require('../middlewares/auth')
 const base = '/sw-admin/prospects'
 const clean = value => typeof value === 'string' ? value.trim() : ''
 const phone = phoneKey
+async function notify(model,doc,previous) {
+  try { await require('../push').entity(model,doc,previous) } catch(error) { console.warn('CRM notification failed',error.name) }
+}
 
 router.get(base, requireAdminAuth, async (req, res) => {
   const q = clean(req.query.q).slice(0, 100)
   const stage = Prospect.stages.includes(req.query.stage) ? req.query.stage : ''
-  const follow = ['due', 'converted', 'unconverted'].includes(req.query.follow) ? req.query.follow : ''
+  const follow = ['due','overdue','today','upcoming','unscheduled','agreed','converted','unconverted'].includes(req.query.follow) ? req.query.follow : ''
+  const sort = ['follow','recent','created'].includes(req.query.sort) ? req.query.sort : (['due','overdue','today','upcoming'].includes(follow) ? 'follow' : 'recent')
   const today = dateKey()
-  const due = { client: null, nextFollowUp: { $lte: today, $gt: '' }, stage: { $nin: ['توافق شد','عدم همکاری'] } }
-  const filter = follow === 'due' ? { ...due, ...(stage ? { stage: { $eq: stage, $nin: ['توافق شد','عدم همکاری'] } } : {}) } : { ...(stage ? {stage} : {}), ...(follow === 'converted' ? {client: {$ne:null}} : follow === 'unconverted' ? {client:null} : {}) }
+  const clauses = [followUpFilter(follow,today)]
+  if(stage) clauses.push({stage})
   if (q) {
     const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-    filter.$or = [{ company: rx }, { email: rx }, { $expr: { $regexMatch: {
-      input: { $concat: ['$firstName', ' ', '$lastName'] }, regex: rx
+    const choices = [{ company: rx }, { email: rx }, { need:rx }, { $expr: { $regexMatch: {
+      input: { $concat: [{$ifNull:['$firstName','']}, ' ', {$ifNull:['$lastName','']}] }, regex: rx
     } } }]
-    if (/^\+?\d+$/.test(phone(q))) filter.$or.push({ phone: new RegExp(phone(q).replace('+', '\\+')) })
+    if (/^\+?\d+$/.test(phone(q))) choices.push({ phone: new RegExp(phone(q).replace('+', '\\+')) })
+    clauses.push({$or:choices})
   }
+  const filter = {$and:clauses}
   const limit = 20
-  const pages = Math.ceil(await Prospect.countDocuments(filter) / limit)
+  const totalFiltered=await Prospect.countDocuments(filter)
+  const pages = Math.ceil(totalFiltered / limit)
   const page = Math.max(1, Math.min(pages, parseInt(req.query.page, 10) || 1))
-  const rows = await Prospect.find(filter).select('-reports').sort({ updatedAt: -1, _id: -1 })
+  const rows = await Prospect.find(filter).select('-reports').sort(sort === 'follow' ? {nextFollowUp:1,updatedAt:-1,_id:-1} : sort === 'created' ? {createdAt:-1,_id:-1} : {updatedAt:-1,_id:-1})
     .skip((page - 1) * limit).limit(limit).lean()
-  const [total, converted, dueCount] = await Promise.all([
-    Prospect.countDocuments(), Prospect.countDocuments({client:{$ne:null}}), Prospect.countDocuments(due)
+  const [total, converted, ...counts] = await Promise.all([
+    Prospect.countDocuments(), Prospect.countDocuments({client:{$ne:null}}),
+    ...['due','overdue','today','upcoming','unscheduled','agreed'].map(key=>Prospect.countDocuments(followUpFilter(key,today))),
+    ...Prospect.stages.map(stage=>Prospect.countDocuments({stage}))
   ])
-  res.render('admin/Prospects', { rows, q, stage, page, pages, stages: Prospect.stages, base, follow, total, converted, dueCount, today })
+  const [dueCount,overdueCount,todayCount,upcomingCount,unscheduledCount,agreedCount,...stageCounts] = counts
+  res.render('admin/Prospects', { rows:rows.map(p=>({...p,followUpState:followUpState(p,today)})), q, stage, page, pages, totalFiltered, stages: Prospect.stages, stageCounts, base, follow, sort,total, converted, dueCount, overdueCount,todayCount,upcomingCount,unscheduledCount,agreedCount,today })
 })
 
 async function renderFile(req, res, person, error = '', source = null) {
@@ -42,7 +52,7 @@ async function renderFile(req, res, person, error = '', source = null) {
   const access = res.locals.access
   const [matchingClients, matchingProspects, linkedClient, projects, tickets] = await Promise.all([
     person._id && !person.client && access('clients') === 'edit' && contact
-      ? Client.find({ ...contact, isActive:true }).select('name company email phone').limit(20).lean() : [],
+      ? Client.find(contact).select('name company email phone isActive').limit(20).lean() : [],
     source && contact ? Prospect.find(contact).select('firstName lastName company phone email client').limit(20).lean() : [],
     person.client && access('clients') ? Client.findById(person.client).select('name company isActive').lean() : null,
     person.client && access('projects') ? Project.find({client:person.client}).select('title status progress deadline sourceProspect').sort({createdAt:-1}).limit(25).lean() : [],
@@ -50,7 +60,7 @@ async function renderFile(req, res, person, error = '', source = null) {
   ])
   res.status(error ? 422 : 200).render('admin/Prospect', {
     person, base, stages: Prospect.stages, token: req.session.prospectToken,
-    error, draft: clean(req.body?.report) || (source && !req.body?.token ? clean(source.messages?.find(m => m.sender === 'client')?.body).slice(0,10000) : ''),
+    error, today:dateKey(), followUpState:followUpState(person,dateKey()), draft: clean(req.body?.report) || (source && !req.body?.token ? clean(source.messages?.find(m => m.sender === 'client')?.body).slice(0,10000) : ''),
     matchingClients, matchingProspects, linkedClient, projects, tickets, source
   })
 }
@@ -137,17 +147,31 @@ router.post([base, base + '/:id'], requireAdminAuth, async (req, res) => {
   if (email) fields.email = email
   const next = clean(body.nextFollowUp)
   if (next && !validDateKey(next)) return res.status(400).send('تاریخ پیگیری معتبر نیست')
-  if (next) fields.nextFollowUp = next
+  if (next && !terminalStages.includes(fields.stage)) fields.nextFollowUp = next
   const text = clean(body.report)
   const report = { text, stage: fields.stage, author: req.session.user.name, authorId: req.session.user.id }
   try {
     let person
+    if (!id && !source) {
+      const matcher=contactMatch(fields)
+      if (matcher && body.confirmDuplicate !== '1') {
+        const duplicate=await Prospect.findOne(matcher).select('_id firstName lastName').lean()
+        if(duplicate) return renderFile(req,res,{...fields,reports:[],duplicate},'پرونده ای با این اطلاعات تماس وجود دارد. ابتدا پرونده موجود را بررسی کنید.')
+      }
+    }
     if (id) {
+      const current = await Prospect.findById(id).lean()
+      if (!current) return res.sendStatus(404)
+      if(current.client && fields.stage !== 'توافق شد') return renderFile(req,res,current,'مرحله پرونده ای که به مشتری تبدیل شده است قابل برگشت نیست.')
       const update = { $set: fields }
-      if (!next || (!email && Object.hasOwn(body,'email'))) update.$unset = { ...(!next ? {nextFollowUp:1} : {}), ...(!email && Object.hasOwn(body,'email') ? {email:1} : {}) }
-      if (text) update.$push = { reports: report }
-      person = await Prospect.findByIdAndUpdate(id, update, { runValidators: true }).select('_id')
-      if (!person) return res.sendStatus(404)
+      if (!fields.nextFollowUp || (!email && Object.hasOwn(body,'email'))) update.$unset = { ...(!fields.nextFollowUp ? {nextFollowUp:1} : {}), ...(!email && Object.hasOwn(body,'email') ? {email:1} : {}) }
+      const stageChanged = current.stage !== fields.stage
+      const scheduleChanged = (current.nextFollowUp||'') !== (fields.nextFollowUp||'')
+      const changes = [stageChanged && `مرحله: ${current.stage} ← ${fields.stage}`,scheduleChanged && `پیگیری بعدی: ${fields.nextFollowUp ? new Date(fields.nextFollowUp+'T12:00:00Z').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) : 'حذف برنامه'}`].filter(Boolean)
+      if (text || changes.length) update.$push = { reports: {...report,text: [text,...changes].filter(Boolean).join('\n').slice(0,10000)} }
+      person = await Prospect.findOneAndUpdate({_id:id,updatedAt:current.updatedAt},update,{runValidators:true,returnDocument:'after'})
+      if (!person) return res.status(409).send('این پرونده هم زمان ویرایش شده است. دوباره آن را باز کنید.')
+      if(stageChanged) await notify('Prospect',person,current.stage)
     } else {
       if (source) {
         // Same source ticket always maps to the same new lead, even if submitted twice.
@@ -162,13 +186,17 @@ router.post([base, base + '/:id'], requireAdminAuth, async (req, res) => {
           person=await Prospect.findOne({_id:source._id,sourceTicket:source._id})
         }
         if(!person)return res.sendStatus(409)
+        if(!existing) await notify('Prospect',person)
         const linked = await attachTicket(source,person)
         if(!linked.matchedCount) {
           const current = await Ticket.findById(source._id).select('prospect client').lean()
           if(current?.prospect) return res.redirect(303,base+'/'+current.prospect)
           return res.status(409).send('ارتباط تیکت تغییر کرده است. دوباره بررسی کنید.')
         }
-      } else person = await Prospect.create({ ...fields, reports: text ? [report] : [] })
+      } else {
+        person = await Prospect.create({ ...fields, reports: text ? [report] : [] })
+        await notify('Prospect',person)
+      }
     }
     req.actionNotice = { message: text ? 'گزارش گفت‌وگو ثبت شد.' : 'اطلاعات مشتری ذخیره شد.' }
     res.redirect(303, base + '/' + person._id)
@@ -195,11 +223,12 @@ router.post(base + '/:id/convert', requireAdminAuth, async (req, res) => {
   if (!client) {
     const link = clean(req.body.clientId)
     const contact = contactMatch(person)
-    const matches = contact ? await Client.find({...contact,isActive:true}).select('_id').lean() : []
+    const matches = contact ? await Client.find(contact).select('_id isActive').lean() : []
     if (link) {
-      if (!matches.some(item=>String(item._id) === link)) return renderFile(req,res,person.toObject(),'مشتری انتخاب شده معتبر نیست.')
+      if (!matches.some(item=>item.isActive && String(item._id) === link)) return renderFile(req,res,person.toObject(),'مشتری انتخاب شده معتبر نیست.')
       client = await Client.findOne({_id:link,isActive:true})
     } else if (matches.length) {
+      if (!matches.some(item=>item.isActive)) return renderFile(req,res,person.toObject(),'مشتری مشابه غیرفعال است. ابتدا پرونده مشتری را بررسی و در صورت نیاز فعال کنید.')
       return renderFile(req,res,person.toObject(),'یک مشتری با همین شماره یا ایمیل وجود دارد. برای جلوگیری از ثبت تکراری، مشتری موجود را انتخاب کنید.')
     } else {
       try {
@@ -207,6 +236,7 @@ router.post(base + '/:id/convert', requireAdminAuth, async (req, res) => {
           sourceProspect:person._id, name:person.firstName+' '+person.lastName,
           company:person.company, phone:person.phone, ...(person.email ? {email:person.email} : {}), notes:person.need, isActive:true
         }},{upsert:true,returnDocument:'after',runValidators:true,setDefaultsOnInsert:true})
+        if(client) await notify('Client',client)
       } catch (error) {
         if (error.code !== 11000) throw error
         client = await Client.findOne({sourceProspect:person._id})

@@ -1,52 +1,49 @@
-<%- include('partials/_head', { title: 'مشتریان بالقوه' }) %>
+<%- include('partials/_head', { title: 'مشتریان بالقوه', extraHead:'<link rel="stylesheet" href="/assets/css/admin-crm.css?v=2">' }) %>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
   <%- include('partials/_sidebar', { activePage: 'prospects' }) %>
   <div class="main-content" id="mainContent">
     <%- include('partials/_header', { breadcrumbs: [{label:'داشبورد', href:'/sw-admin'}, {label:'مشتریان بالقوه', href:base}] }) %>
-    <main class="page-content sw-workflow">
+    <main class="page-content sw-workflow crm-pipeline-page">
+      <% const fa=value=>Number(value||0).toLocaleString('fa-IR'); const route=(selectedStage='',selectedFollow='',extra={})=>base+'?'+new URLSearchParams({stage:selectedStage,follow:selectedFollow,...extra}); const date=p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p)?new Date(p+'T12:00:00Z').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—'; %>
       <div class="page-header">
-        <h1 class="page-title">مشتریان بالقوه</h1>
-        <% if (!readOnly) { %><a class="btn-sol-sm" href="<%= base %>/new"><i class="bi bi-person-plus"></i> افزودن مشتری بالقوه</a><% } %>
+        <div><h1 class="page-title">مدیریت مشتریان بالقوه</h1><p class="page-subtitle">مسیر مذاکره، پیگیری فروش و تبدیل درخواست ها به مشتری</p></div>
+        <div class="d-flex flex-wrap gap-2"><% if(access('clients')){ %><a class="btn-ghost-sm" href="/sw-admin/clients"><i class="bi bi-people"></i> مشتریان ثبت شده</a><% } %><% if (!readOnly) { %><a class="btn-sol-sm" href="<%= base %>/new"><i class="bi bi-person-plus"></i> مشتری بالقوه جدید</a><% } %></div>
       </div>
       <div class="sw-g c4 workflow-metrics">
-        <% const metrics = [['کل مشتریان بالقوه',total],['مشتریان تبدیل شده',converted],['نرخ تبدیل',total ? Math.round(converted/total*100)+'%' : '—'],['پیگیری امروز و عقب افتاده',dueCount]] %>
-        <% metrics.forEach(([label,value])=>{ %><article class="pstat workflow-stat"><div class="pstat-icon"><i class="bi bi-people" aria-hidden="true"></i></div><div><div class="pstat-val text-grad"><%= value.toLocaleString('fa-IR') %></div><div class="pstat-lbl"><%= label %></div></div></article><% }) %>
+        <% const metrics = [['کل پرونده ها',total,'bi-people',''],['تبدیل به مشتری',converted,'bi-person-check','converted'],['نرخ تبدیل',total ? Math.round(converted/total*100)+'٪' : '—','bi-graph-up-arrow','converted'],['پیگیری امروز و عقب افتاده',dueCount,'bi-alarm','due']] %>
+        <% metrics.forEach(([label,value,icon,key])=>{ %><a class="pstat workflow-stat crm-metric" href="<%= route('',key) %>"><div class="pstat-icon"><i class="bi <%= icon %>" aria-hidden="true"></i></div><div><div class="pstat-val text-grad"><%= typeof value==='string'?value:fa(value) %></div><div class="pstat-lbl"><%= label %></div></div></a><% }) %>
       </div>
+      <section class="dash-panel p-3 mb-3" aria-label="قیف فروش">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3"><h2 class="panel-title mb-0"><i class="bi bi-kanban" aria-hidden="true"></i> وضعیت قیف فروش</h2><a href="<%= route('',follow) %>" class="btn-ghost-sm">همه مراحل</a></div>
+        <div class="crm-stage-grid"><% stages.forEach((s,i)=>{ %><a class="crm-stage-card <%= stage===s?'is-selected':'' %>" aria-current="<%= stage===s?'true':'false' %>" href="<%= route(s,'') %>"><small><%= fa(i+1) %> · <%= s %></small><strong><%= fa(stageCounts[i]) %></strong><span class="crm-stage-meter" aria-hidden="true"><span style="width:<%= total?Math.round(stageCounts[i]/total*100):0 %>%"></span></span></a><% }) %></div>
+      </section>
+      <section class="dash-panel p-3 mb-3" aria-label="صف پیگیری">
+        <h2 class="panel-title mb-3"><i class="bi bi-calendar-check" aria-hidden="true"></i> اولویت پیگیری</h2>
+        <div class="crm-queue-grid"><% [['overdue','عقب افتاده',overdueCount,'bi-exclamation-circle','danger'],['today','امروز',todayCount,'bi-calendar-event','warn'],['upcoming','آینده',upcomingCount,'bi-calendar2-week','good'],['unscheduled','بدون برنامه',unscheduledCount,'bi-calendar-minus','muted'],['agreed','آماده تبدیل',agreedCount,'bi-person-check','good']].forEach(([key,label,count,icon,tone])=>{ %><a href="<%= route('',key) %>" class="crm-queue-card <%= follow===key?'is-selected':'' %>" aria-current="<%= follow===key?'true':'false' %>"><i class="bi <%= icon %> crm-tone-<%= tone %>" aria-hidden="true"></i><span><%= label %></span><strong><%= fa(count) %></strong></a><% }) %></div>
+      </section>
       <section class="dash-panel">
-        <form class="row g-2 align-items-center p-3" method="get" data-sw-filter-form>
-          <div class="col-md-4"><input class="sol-input" type="search" name="q" maxlength="100" value="<%= q %>" aria-label="جست‌وجو" placeholder="نام، شماره تلفن یا نام کسب‌وکار"></div>
-          <div class="col-md-3"><select class="sol-select" name="stage" aria-label="مرحله مذاکره">
-            <option value="">همه مراحل</option>
-            <% stages.forEach(s => { %><option <%= stage === s ? 'selected' : '' %>><%= s %></option><% }) %>
-          </select></div>
-          <div class="col-md-2"><select class="sol-select" name="follow" aria-label="پیگیری"><option value="">همه زمان ها</option><option value="due" <%= follow === "due" ? "selected" : "" %>>سررسید</option><option value="converted" <%= follow === "converted" ? "selected" : "" %>>تبدیل شده</option><option value="unconverted" <%= follow === "unconverted" ? "selected" : "" %>>تبدیل نشده</option></select></div>
-          <div class="col-md-3"><button class="btn-sol-sm">جست‌وجو</button> <a class="btn-ghost-sm" href="<%= base %>">پاک کردن</a></div>
+        <form class="crm-filter-grid p-3" method="get" data-sw-filter-form>
+          <label class="sol-label">جستجو<input class="sol-input" type="search" name="q" maxlength="100" value="<%= q %>" placeholder="نام، شماره، ایمیل، خدمت"></label>
+          <label class="sol-label">مرحله مذاکره<select class="sol-select" name="stage"><option value="">همه مراحل</option><% stages.forEach(s => { %><option <%= stage === s ? 'selected' : '' %>><%= s %></option><% }) %></select></label>
+          <label class="sol-label">وضعیت پیگیری<select class="sol-select" name="follow"><option value="">همه وضعیت ها</option><% [['due','همه سررسیدها'],['today','امروز'],['overdue','عقب افتاده'],['upcoming','آینده'],['unscheduled','بدون برنامه'],['agreed','آماده تبدیل'],['converted','تبدیل شده'],['unconverted','تبدیل نشده']].forEach(([key,label])=>{ %><option value="<%= key %>" <%= follow===key?'selected':'' %>><%= label %></option><% }) %></select></label>
+          <label class="sol-label">مرتب سازی<select class="sol-select" name="sort"><option value="recent" <%= sort==='recent'?'selected':'' %>>آخرین تغییر</option><option value="follow" <%= sort==='follow'?'selected':'' %>>نزدیک ترین پیگیری</option><option value="created" <%= sort==='created'?'selected':'' %>>تازه ترین پرونده</option></select></label>
+          <div class="d-flex gap-2 align-items-end"><button class="btn-sol-sm">اعمال</button><a class="btn-ghost-sm" href="<%= base %>">پاک کردن</a></div>
         </form>
-        <% if (!rows.length) { %>
-          <div class="sw-empty"><%= q || stage ? 'موردی پیدا نشد.' : 'هنوز مشتری بالقوه‌ای ثبت نشده است.' %></div>
-        <% } else { %>
-          <div class="sw-tw table-responsive" tabindex="0" role="region" aria-label="جدول اطلاعات">
-            <table class="sol-table mb-0">
-              <thead><tr><th>نام و نام خانوادگی</th><th>کسب‌وکار</th><th>تلفن</th><th>مرحله مذاکره</th><th>پیگیری بعدی</th><th>آخرین تغییر</th><th>سوابق</th></tr></thead>
-              <tbody>
-                <% rows.forEach(p => { %>
-                  <tr>
-                    <td><%= p.firstName %> <%= p.lastName %></td><td><%= p.company || '—' %></td>
-                    <td><a dir="ltr" href="tel:<%= p.phone %>"><%= p.phone %></a></td>
-                    <td><span class="badge-status <%= p.stage === 'توافق شد' ? 'badge-done' : p.stage === 'عدم همکاری' ? 'badge-hold' : 'badge-review' %>"><%= p.stage %></span><% if(p.client) { %><small class="d-block mt-1 text-success"><i class="bi bi-person-check"></i> مشتری ثبت شده</small><% } %></td><td><%= p.nextFollowUp ? new Date(p.nextFollowUp+"T12:00:00Z").toLocaleDateString("fa-IR",{timeZone:"Asia/Tehran"}) : "—" %></td><td><%= p.updatedAt.toLocaleDateString('fa-IR', { timeZone:'Asia/Tehran' }) %></td>
-                    <td><a class="btn-ghost-sm" href="<%= base %>/<%= p._id %>">پرونده و گفت‌وگوها</a></td>
-                  </tr>
-                <% }) %>
-              </tbody>
-            </table>
+        <div class="px-3 py-2 cell-sub">نمایش <%= fa(totalFiltered) %> پرونده</div>
+        <% if (!rows.length) { %><div class="sw-empty"><i class="bi bi-person-lines-fill"></i><%= q || stage || follow ? 'موردی پیدا نشد.' : 'هنوز مشتری بالقوه ای ثبت نشده است.' %></div><% } else { %>
+          <div class="crm-lead-list">
+            <% rows.forEach(p => { %><article class="crm-lead-row">
+              <div class="crm-lead-name"><a class="cell-title" href="<%= base %>/<%= p._id %>"><%= p.firstName %> <%= p.lastName %></a><span class="cell-sub"><%= p.company || 'بدون نام کسب وکار' %><%= p.need?' · '+p.need:'' %></span></div>
+              <div><span class="crm-mobile-label">شماره تماس</span><a dir="ltr" class="crm-phone" href="tel:<%= p.phone %>"><i class="bi bi-telephone"></i> <%= p.phone %></a></div>
+              <div><span class="crm-mobile-label">مرحله مذاکره</span><span class="badge-status <%= p.stage === 'توافق شد' ? 'badge-done' : p.stage === 'عدم همکاری' ? 'badge-hold' : 'badge-review' %>"><%= p.stage %></span></div>
+              <div><span class="crm-mobile-label">پیگیری بعدی</span><strong class="crm-tone-<%= p.followUpState.tone %>"><%= p.followUpState.text %></strong><small class="cell-sub d-block"><%= !p.client && !['توافق شد','عدم همکاری'].includes(p.stage)?date(p.nextFollowUp):'' %></small></div>
+              <div><span class="cell-sub d-block">آخرین تغییر</span><%= p.updatedAt ? new Date(p.updatedAt).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) : '—' %></div>
+              <a class="btn-ghost-sm crm-open" href="<%= base %>/<%= p._id %>">پرونده <i class="bi bi-chevron-left"></i></a>
+            </article><% }) %>
           </div>
-          <% if (pages > 1) { const link = n => '?' + new URLSearchParams({ q, stage, follow, page:n }) %>
-            <nav class="d-flex justify-content-center gap-3 p-3">
-              <% if (page > 1) { %><a class="pg-btn" href="<%= link(page-1) %>">قبلی</a><% } %>
-              <%= page.toLocaleString('fa-IR') %> از <%= pages.toLocaleString('fa-IR') %>
-              <% if (page < pages) { %><a class="pg-btn" href="<%= link(page+1) %>">بعدی</a><% } %>
-            </nav>
+          <% if (pages > 1) { const link = n => '?' + new URLSearchParams({ q, stage, follow, sort, page:n }) %>
+            <nav class="d-flex justify-content-center align-items-center gap-3 p-3" aria-label="صفحه بندی پرونده ها"><% if (page > 1) { %><a class="pg-btn" href="<%= link(page-1) %>">قبلی</a><% } %><%= fa(page) %> از <%= fa(pages) %><% if (page < pages) { %><a class="pg-btn" href="<%= link(page+1) %>">بعدی</a><% } %></nav>
           <% } %>
         <% } %>
       </section>

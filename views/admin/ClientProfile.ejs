@@ -1,5 +1,5 @@
-<% const fa=n=>Number(n||0).toLocaleString('fa-IR'), id=String(client._id), name=client.name||'مشتری', states={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده',open:'باز',pending:'در حال بررسی',closed:'بسته',draft:'پیش نویس',unpaid:'پرداخت نشده',paid:'پرداخت شده',partial:'پرداخت ناقص',sent:'ارسال شده',overdue:'معوق'}; const date=d=>d?new Date(d).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—'; %>
-<%- include('partials/_head',{title:'پرونده مشتری',extraHead:'<link rel="stylesheet" href="/assets/css/admin-crm.css?v=1">'}) %>
+<% const fa=n=>Number(n||0).toLocaleString('fa-IR'), id=String(client._id), name=client.name||'مشتری', states={active:'در حال انجام',review:'در حال بررسی',done:'تحویل شده',hold:'متوقف',cancelled:'لغو شده',open:'باز',pending:'در حال بررسی',closed:'بسته',draft:'پیش نویس',unpaid:'پرداخت نشده',paid:'پرداخت شده',partial:'پرداخت ناقص',sent:'ارسال شده',overdue:'معوق'}; const taskRows=locals.tasks||null; const taskState=t=>t.isDone?'انجام شده':t.workState==='doing'?'در حال انجام':'در انتظار'; const date=d=>d?new Date(d).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—'; %>
+<%- include('partials/_head',{title:'پرونده مشتری',extraHead:'<link rel="stylesheet" href="/assets/css/admin-crm.css?v=2">'}) %>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="admin-shell">
   <%- include('partials/_sidebar',{activePage:'clients'}) %>
@@ -28,21 +28,22 @@
         <% if(client.notes){ %><div class="mt-3"><strong>یادداشت مشتری</strong><p class="mt-2 mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere"><%= client.notes %></p></div><% } %>
       </section>
       <div class="sw-g c4 workflow-metrics mb-3">
-        <% for(const [section,caption,icon] of [[prospects,'پرونده مذاکره','bi-person-lines-fill'],[projects,'پروژه','bi-kanban'],[tickets,'درخواست و تیکت','bi-chat-dots'],[invoices,'فاکتور','bi-receipt']]) { if(!section)continue; %>
+        <% for(const [section,caption,icon] of [[prospects,'پرونده مذاکره','bi-person-lines-fill'],[projects,'پروژه','bi-kanban'],[tickets,'درخواست و تیکت','bi-chat-dots'],[invoices,'فاکتور','bi-receipt'],[taskRows,'وظیفه پروژه','bi-list-task']]) { if(!section)continue; %>
           <article class="pstat workflow-stat"><div class="pstat-icon"><i class="bi <%= icon %>"></i></div><div><div class="pstat-val text-grad"><%= fa(section.count) %></div><div class="pstat-lbl"><%= caption %></div></div></article>
         <% } %>
       </div>
       <div class="row g-3">
         <% const blocks=[
-          [prospects,'مذاکرات و CRM','bi-person-lines-fill',p=>'/sw-admin/prospects/'+p._id,p=>p.firstName+' '+p.lastName,p=>p.need||'پرونده مذاکره',p=>p.stage,null],
+          [prospects,'مذاکرات و CRM','bi-person-lines-fill',p=>'/sw-admin/prospects/'+p._id,p=>p.firstName+' '+p.lastName,p=>[p.need||'پرونده مذاکره',p.nextFollowUp?'پیگیری '+date(p.nextFollowUp+'T12:00:00Z'):''].filter(Boolean).join(' · '),p=>p.stage,null],
           [projects,'پروژه ها','bi-kanban',p=>'/sw-admin/projects/'+p._id,p=>p.title,p=>fa(p.progress)+'٪ پیشرفت · مهلت '+date(p.deadline),p=>states[p.status]||p.status,'/sw-admin/projects?customer='+id],
           [tickets,'درخواست ها و پشتیبانی','bi-chat-dots',p=>'/sw-admin/tickets#'+p._id,p=>p.subject,p=>p.ticketNo,p=>states[p.status]||p.status,null],
-          [invoices,'فاکتورها','bi-receipt',p=>'/sw-admin/invoices#'+p._id,p=>'فاکتور '+(p.invoiceNumber||''),p=>fa(p.total)+' تومان',p=>states[p.status]||p.status,null]
+          [invoices,'فاکتورها','bi-receipt',p=>'/sw-admin/invoices#'+p._id,p=>'فاکتور '+(p.invoiceNumber||''),p=>fa(p.total)+' تومان'+(p.dueDate?' · سررسید '+date(p.dueDate):''),p=>states[p.status]||p.status,null],
+          [taskRows,'وظایف مرتبط با پروژه','bi-list-task',p=>'/sw-admin/tasks?project='+p.project+'#'+p._id,p=>p.title,p=>(p.dueDate?'موعد '+date(p.dueDate):'بدون موعد')+' · '+({high:'فوری',medium:'متوسط',low:'عادی'}[p.priority]||'عادی'),taskState,null]
         ]; for(const [section,title,icon,href,label,sub,status,all] of blocks){ if(!section)continue; %>
           <div class="col-12 col-xl-6"><section class="dash-panel p-3 h-100">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h2 class="panel-title"><i class="bi <%= icon %>"></i> <%= title %> <small class="cell-sub">(<%= fa(section.count) %>)</small></h2><% if(all){ %><a class="btn-ghost-sm" href="<%= all %>">همه پروژه ها</a><% } %></div>
             <% if(!section.rows.length){ %><div class="sw-empty">هنوز موردی ثبت نشده است.</div><% } %>
-            <% section.rows.forEach(row=>{ %><a class="crm-record d-flex align-items-center justify-content-between gap-2 py-3 border-top text-decoration-none" href="<%= href(row) %>"><div style="min-width:0;overflow-wrap:anywhere"><strong class="cell-title"><%= label(row) %></strong><div class="cell-sub"><%= sub(row) %></div></div><span class="badge-status <%= ['done','paid','توافق شد'].includes(row.status || row.stage)?'badge-done':['hold','cancelled','closed','عدم همکاری'].includes(row.status || row.stage)?'badge-hold':'badge-inprog' %>"><%= status(row) %></span><i class="bi bi-chevron-left" aria-hidden="true"></i></a><% }) %>
+            <% section.rows.forEach(row=>{ %><a class="crm-record d-flex align-items-center justify-content-between gap-2 py-3 border-top text-decoration-none" href="<%= href(row) %>"><div style="min-width:0;overflow-wrap:anywhere"><strong class="cell-title"><%= label(row) %></strong><div class="cell-sub"><%= sub(row) %></div></div><span class="badge-status <%= row.isDone||['done','paid','توافق شد'].includes(row.status || row.stage)?'badge-done':['hold','cancelled','closed','عدم همکاری'].includes(row.status || row.stage)?'badge-hold':'badge-inprog' %>"><%= status(row) %></span><i class="bi bi-chevron-left" aria-hidden="true"></i></a><% }) %>
             <% if(section.count>section.rows.length){ %><small class="cell-sub">۲۵ مورد آخر نمایش داده شده است.</small><% } %>
           </section></div>
         <% } %>

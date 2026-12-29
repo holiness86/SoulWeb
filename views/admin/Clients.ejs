@@ -79,7 +79,7 @@
         <div class="sw-tw">
           <table class="sol-table" id="clientsTable">
             <thead>
-              <tr><th>مشتری</th><th>تماس</th><th>دسته</th><th>پروژه‌ها</th><th>وضعیت</th><th>عملیات</th></tr>
+              <tr><th>مشتری</th><th>تماس</th><th>دسته</th><% if(access('projects')){ %><th>پروژه ها</th><% } %><th>وضعیت</th><th>عملیات</th></tr>
             </thead>
             <tbody id="clientsBody">
               <% if (list.length) { %>
@@ -99,10 +99,10 @@
                       <div class="cell-sub"><%= c.phone ? fa(c.phone) : '—' %></div>
                     </td>
                     <td><% if (catTitle(c)) { %><span class="cat-chip"><%= catTitle(c) %></span><% } else { %><span class="cell-sub">—</span><% } %></td>
-                    <td>
+                    <% if(access('projects')){ %><td>
                       <div class="cell-title"><%= fa(c.projectsCount || 0) %></div>
                       <div class="cell-sub"><%= c.projectTitle && c.projectTitle !== '---' ? c.projectTitle : '—' %></div>
-                    </td>
+                    </td><% } %>
                     <td><span class="badge-status <%= c.isActive ? 'badge-done' : 'badge-hold' %>"><%= c.isActive ? 'فعال' : 'غیرفعال' %></span></td>
                     <td>
                       <div class="row-actions">
@@ -118,7 +118,7 @@
                 <% }); %>
               <% } else { %>
                 <tr data-empty>
-                  <td colspan="6">
+                  <td colspan="<%= access('projects')?6:5 %>">
                     <div class="sw-empty">
                       <i class="bi bi-people"></i>
                       <%= (f.q || f.status !== 'all') ? 'مشتری با این مشخصات پیدا نشد.' : 'هنوز مشتری ثبت نکرده‌اید.' %>
@@ -127,7 +127,7 @@
                 </tr>
               <% } %>
               <tr id="clientsNoMatch" hidden>
-                <td colspan="6"><div class="sw-empty"><i class="bi bi-search"></i>مشتری با این مشخصات پیدا نشد.</div></td>
+                <td colspan="<%= access('projects')?6:5 %>"><div class="sw-empty"><i class="bi bi-search"></i>مشتری با این مشخصات پیدا نشد.</div></td>
               </tr>
             </tbody>
           </table>

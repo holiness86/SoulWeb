@@ -29,6 +29,7 @@ test('ticket to CRM, conversion, project creation and customer file stay linked 
   const category={_id:id(4),title:'طراحی سایت'}
   const session={user:{id:user._id,name:'Test',accessVersion:0}}
   t.mock.method(User,'findOne',()=>query(user))
+  t.mock.method(require('../push'),'entity',async()=>{})
   t.mock.method(Ticket,'countDocuments',async()=>ticket.client?1:0)
   t.mock.method(Ticket,'findById',()=>query(ticket))
   t.mock.method(Ticket,'find',()=>query(ticket.prospect?[ticket]:[]))
@@ -80,4 +81,42 @@ test('ticket to CRM, conversion, project creation and customer file stay linked 
   const crm=await get(route+'/'+lead._id);assert.equal(crm.status,200);assert.match(await crm.text(),/پروژه نمونه/)
   user.permissions.projects='view';assert.equal((await post('/sw-admin/projects/add',payload)).status,403)
   delete user.permissions.invoices;const limited=await get('/sw-admin/clients/'+customer._id);assert.equal(limited.status,200);assert.doesNotMatch(await limited.text(),/صدور فاکتور|href="\/sw-admin\/invoices/)
+})
+
+test('pipeline, duplicate warning, follow-up history, task scoping and converted-state guard over HTTP',async t=>{
+  const Task=require('../models/task.model')
+  const user={_id:id(11),role:'editor',permissions:{prospects:'edit',clients:'view',projects:'view',tasks:'view'},accessVersion:0}
+  const session={user:{id:user._id,name:'Tester',accessVersion:0}}
+  const client={_id:id(12),name:'مشتری نمونه',isActive:true}
+  const fields={firstName:'مشتری',lastName:'نمونه',phone:'09123456789',stage:'جدید',need:'فروشگاه',nextFollowUp:'2026-12-28'}
+  let lead={_id:id(13),...fields,updatedAt:new Date(),createdAt:new Date(),reports:[]}
+  const task={_id:id(14),project:id(15),title:'وظیفه مشتری',isDone:false,priority:'high'}
+  t.mock.method(User,'findOne',()=>query(user))
+  const notices=[]
+  t.mock.method(require('../push'),'entity',async(...args)=>notices.push(args))
+  t.mock.method(Prospect,'find',()=>query([lead]))
+  t.mock.method(Prospect,'findById',()=>query(lead))
+  t.mock.method(Prospect,'findOne',()=>query(lead))
+  t.mock.method(Prospect,'countDocuments',async()=>1)
+  t.mock.method(Prospect,'findOneAndUpdate',async(f,u)=>{assert.equal(f.updatedAt,lead.updatedAt);if(u.$push)lead.reports.push({...u.$push.reports,createdAt:new Date()});Object.assign(lead,u.$set);if(u.$unset?.nextFollowUp)delete lead.nextFollowUp;return lead})
+  t.mock.method(Client,'findById',()=>query(client))
+  t.mock.method(Project,'find',()=>query([])); t.mock.method(Project,'countDocuments',async()=>0)
+  t.mock.method(Project,'distinct',async()=>[task.project])
+  t.mock.method(Task,'find',scope=>{assert.equal(scope.assignedTo,user._id);assert.deepEqual(scope.project,{$in:[task.project]});return query([task])})
+  t.mock.method(Task,'countDocuments',async()=>1)
+  const app=express();app.set('view engine','ejs');app.use(express.urlencoded({extended:true}),(req,res,next)=>{
+    req.session=session;Object.assign(res.locals,{themeColor:'#111111',lightThemeColor:'#fff',cspNonce:'test',origin:'https://example.test'});next()
+  })
+  app.use(require('../routes/prospects'),require('../routes/clients'));app.use(require('../middlewares/error'))
+  const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>new Promise(resolve=>server.close(resolve)))
+  const base='http://127.0.0.1:'+server.address().port,route='/sw-admin/prospects'
+  const get=path=>fetch(base+path,{redirect:'manual'})
+  const post=(path,b)=>fetch(base+path,{method:'POST',redirect:'manual',body:new URLSearchParams(b)})
+  const pipeline=await get(route+'?follow=overdue');assert.equal(pipeline.status,200);assert.match(await pipeline.text(),/وضعیت قیف فروش/)
+  const form=await get(route+'/new');assert.equal(form.status,200);const token=(await form.text()).match(/name="token" value="([^"]+)"/)[1]
+  const duplicate=await post(route,{...fields,token});assert.equal(duplicate.status,422);assert.match(await duplicate.text(),/confirmDuplicate/)
+  const updated=await post(route+'/'+lead._id,{...fields,token,stage:'در حال مذاکره',nextFollowUp:'2027-01-03'});assert.equal(updated.status,303);assert.match(lead.reports[0].text,/مرحله:/);assert.match(lead.reports[0].text,/پیگیری بعدی:/);assert.equal(notices.length,1)
+  lead.client=client._id;lead.stage='توافق شد';const invalid=await post(route+'/'+lead._id,{...fields,token,stage:'جدید'});assert.equal(invalid.status,422);assert.equal(lead.stage,'توافق شد')
+  const dossier=await get('/sw-admin/clients/'+client._id);assert.equal(dossier.status,200);assert.match(await dossier.text(),/وظیفه مشتری/)
+  delete user.permissions.tasks;const restricted=await get('/sw-admin/clients/'+client._id);assert.equal(restricted.status,200);assert.doesNotMatch(await restricted.text(),/وظیفه مشتری/)
 })

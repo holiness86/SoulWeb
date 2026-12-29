@@ -31,7 +31,7 @@
         </ul>
       <% } %>
       <div class="button-group">
-        <a class="home-button home-button--primary" href="<%= consult %>"><%= kind==='portfolio'?'مشاوره برای پروژه مشابه':'درخواست مشاوره' %> <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
+        <a class="home-button home-button--primary" href="<%= consult %>"><%= kind==='portfolio'?'گفتگو درباره پروژه مشابه':'درخواست مشاوره' %> <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
         <% if (/^https?:\/\//i.test(item.liveUrl)) { %><a class="text-link" href="<%= item.liveUrl %>" target="_blank" rel="noopener noreferrer">مشاهده سایت <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><% } %>
         <% for (const c of item.contacts || []) { const href = contactHref(c.value); if (href && c.value !== '#') { %>
           <a class="text-link" href="<%= href %>"><%= c.title %></a>
@@ -51,7 +51,7 @@
     </section>
   <% } %>
   <% if(caseSections.length){ %>
-    <section class="catalog-detail-panel" id="case-story"><header class="section-heading"><span class="eyebrow">مطالعه موردی</span><h2>از چالش تا نتیجه</h2></header>
+    <section class="catalog-detail-panel" id="case-story"><header class="section-heading"><span class="eyebrow">مطالعه موردی</span><h2>از شناخت چالش تا اجرای راهکار</h2></header>
       <div class="catalog-case-grid"><% for(const [key,heading,icon] of caseSections){ %>
         <article><span class="service-icon"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><h3><%= heading %></h3><p class="detail-text"><%= item[key] %></p></article>
       <% } %></div>
@@ -78,7 +78,7 @@
     <div class="catalog-guide-grid"><% for(const service of linkedServices){ %><article><span class="service-icon"><i class="bi bi-<%= service.icon||'grid' %>" aria-hidden="true"></i></span><h3><%= service.title %></h3><% if(service.summary){ %><p><%= service.summary %></p><% } %><a class="text-link" href="/services/<%= encodeURIComponent(service.slug) %>">جزئیات خدمت <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article><% } %></div>
   </section><% } %>
   <% if(isCase||isService){ %><section class="catalog-detail-panel catalog-detail-action">
-    <div><h2><%= isCase?'پروژه مشابهی در ذهن دارید؟':'درباره دامنه و نیاز پروژه گفتگو کنیم' %></h2><p>پیشنهاد متناسب با هدف، امکانات و نیاز کسب و کار شما شکل می گیرد.</p></div>
+    <div><h2><%= isCase?'برای کسب و کارتان به راهکاری مشابه نیاز دارید؟':'درباره نیازهای پروژه شما گفتگو کنیم' %></h2><p>با شناخت هدف، مخاطبان و شرایط کسب و کارتان، پیشنهاد مناسب پروژه را بررسی می کنیم.</p></div>
     <div class="button-group"><a class="home-button home-button--primary" href="<%= consult %>">درخواست مشاوره <i class="bi bi-arrow-left" aria-hidden="true"></i></a><a class="home-button home-button--outline" href="/portfolio"><%= isCase?'همه نمونه کارها':'بررسی نمونه کارها' %></a></div>
   </section><% } %>
   <% if(isCase){ %><%- include('partials/content-comments') %><% } %>

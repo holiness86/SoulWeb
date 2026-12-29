@@ -1,9 +1,9 @@
-<%- include('layouts/public',{route:'/portfolio',pageTitle:'نمونه کارهای طراحی و توسعه | سُل وب',pageDescription:'نمونه کارهای واقعی سُل وب را بر اساس حوزه پروژه بررسی کنید و با جزئیات طراحی و توسعه آن ها آشنا شوید.'}) %>
+<%- include('layouts/public',{route:'/portfolio',pageTitle:'نمونه کارهای طراحی و توسعه | سُل وب',pageDescription:'نمونه کارهای طراحی و توسعه سُل وب را بر اساس حوزه پروژه مرور کنید و با مسئله، راهکار و جزئیات اجرا آشنا شوید.'}) %>
 <section class="inner-hero catalog-archive-hero text-center" aria-labelledby="page-title">
   <div class="home-container">
     <span class="inner-label">نمونه کارها</span>
-    <h1 id="page-title">از ایده تا <em>اجرای واقعی</em></h1>
-    <p>پروژه های سُل وب را بررسی کنید؛ از نیاز و راهکار تا نتیجه ای که برای هر کسب و کار طراحی شده است.</p>
+    <h1 id="page-title">طراحی و توسعه، <em>در پروژه های واقعی</em></h1>
+    <p>با نمونه کارهای سُل وب آشنا شوید و ببینید چگونه نیاز، هویت و شرایط هر کسب و کار به تصمیم های طراحی و توسعه تبدیل شده اند.</p>
   </div>
 </section>
 <section class="home-section catalog-directory" aria-labelledby="directory-title">
@@ -13,7 +13,7 @@
       <label>جستجوی پروژه<input type="search" name="q" value="<%= q %>" maxlength="80" placeholder="نام پروژه"></label>
       <label>دسته بندی<select name="category"><option value="">همه دسته ها</option><% for(const row of options){ %><option value="<%= row.slug %>" <%= category===row.slug?'selected':'' %>><%= row.title %></option><% } %></select></label>
       <button type="submit" class="home-button home-button--primary"><i class="bi bi-search" aria-hidden="true"></i> جستجو</button>
-      <% if(q||category){ %><a class="home-button home-button--outline" href="/portfolio">پاک کردن فیلتر</a><% } %>
+      <% if(q||category){ %><a class="home-button home-button--outline" href="/portfolio">حذف فیلترها</a><% } %>
     </form>
     <p class="catalog-count"><%= total.toLocaleString('fa-IR') %> پروژه<% if(q){ %> برای «<%= q %>»<% } %></p>
     <% if(projects.length){ const safeWebUrl=value=>/^https?:\/\//i.test(String(value||'').trim())?String(value).trim():''; const labels=new Map(options.map(row=>[row.slug,row.title])); %>
@@ -25,8 +25,8 @@
         <span>صفحه <%= page.toLocaleString('fa-IR') %> از <%= pages.toLocaleString('fa-IR') %></span>
         <% if(page<pages){ %><a class="home-button home-button--outline" rel="next" href="<%= directoryUrl(category,q,page+1) %>">صفحه بعد</a><% } %>
       </nav><% } %>
-    <% } else { %><%- include('partials/empty',{icon:'window-stack',text:q||category?'پروژه ای با این مشخصات پیدا نشد.':'هنوز پروژه ای منتشر نشده است.',url:q||category?'/portfolio':'/contact?landing=portfolio-index#consult',action:q||category?'مشاهده همه نمونه کارها':'درخواست مشاوره'}) %><% } %>
+    <% } else { %><%- include('partials/empty',{icon:'window-stack',text:q||category?'با این جستجو یا فیلتر پروژه ای پیدا نشد.':'هنوز پروژه ای منتشر نشده است.',url:q||category?'/portfolio':'/contact?landing=portfolio-index#consult',action:q||category?'مشاهده همه نمونه کارها':'درخواست مشاوره'}) %><% } %>
   </div>
 </section>
-<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=portfolio-index#consult',ctaTitle:'برای پروژه خود ایده ای دارید؟'}) %>
+<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=portfolio-index#consult',ctaTitle:'برای کسب و کارتان پروژه ای در ذهن دارید؟'}) %>
 <%- include('partials/footer') %>

@@ -1,5 +1,5 @@
 <% const dateOf = item => item.publishedAt || item.createdAt
-   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'دیدگاه ها و تجربه های تیم سُل وب درباره طراحی، توسعه، محتوا و تصمیم های موثر در رشد دیجیتال کسب و کار.' %>
+   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'تجربه ها و راهنماهای کاربردی سُل وب درباره طراحی، توسعه، محتوا و تصمیم هایی که به حضور دیجیتال بهتر کسب و کارها کمک می کنند.' %>
 <%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
 <% if (post) { %>
   <article data-reveal class="home-container reading home-section story">
@@ -8,7 +8,7 @@
     <p class="byline mb-4"><%= post.author %><% if(locals.categoryLabel){ %> · <a href="/blog?category=<%= encodeURIComponent(post.category) %>"><%= categoryLabel %></a><% } %> · <time datetime="<%= new Date(dateOf(post)).toISOString() %>"><%= new Date(dateOf(post)).toLocaleDateString('fa-IR') %></time></p>
     <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4 w-100" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt || post.title %>" fetchpriority="high" decoding="async"><% } %>
     <div class="article-body"><%- post.body %></div>
-    <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">مشاوره درباره پروژه شما</a>
+    <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">درباره پروژه خود مشورت کنید</a>
     <%- include('partials/content-comments') %>
   </article>
 <% } else { %>
@@ -19,7 +19,7 @@
       <button class="home-button home-button--primary" type="submit">نمایش مقالات</button>
       <% if(locals.category){ %><a class="home-button home-button--outline" href="/blog">همه مقالات</a><% } %>
     </form><% } %>
-    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز مقاله ای منتشر نشده است.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
+    <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز مقاله ای برای نمایش در این بخش منتشر نشده است.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
     <div class="portfolio-grid">
       <% for (const item of posts) { %>
         <article class="project-card position-relative" data-reveal>

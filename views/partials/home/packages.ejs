@@ -1,7 +1,7 @@
 ﻿<% const icons = { web: 'file-earmark-code', store: 'cart4', ui_ux: 'palette2', seo: 'graph-up-arrow', maintenance: 'tools', other: 'box-seam' }; %>
 <section class="home-section" id="packages" aria-labelledby="packages-title">
   <div class="home-container">
-    <header class="section-heading" data-reveal><span class="eyebrow">پکیج ها</span><h2 id="packages-title"><%= plans.length ? 'مقایسه پکیج های خدماتی' : 'برآورد هزینه پروژه' %></h2></header>
+    <header class="section-heading" data-reveal><span class="eyebrow">پکیج ها</span><h2 id="packages-title"><%= plans.length ? 'انتخاب پکیج متناسب با نیاز پروژه' : 'برآورد هزینه پروژه' %></h2></header>
     <div class="package-grid">
       <% plans.forEach(function(pkg) { %>
         <article class="package-card <%= pkg.isFeatured ? 'package-card--featured' : '' %>" data-reveal>
@@ -15,6 +15,6 @@
         </article>
       <% }); %>
     </div>
-    <% if (!plans.length) { %><%- include('../empty',{icon:'box-seam',text:'برای برآورد هزینه متناسب با نیاز پروژه، جزئیات آن را با ما در میان بگذارید.',url:'/contact#consult',action:'ارسال درخواست'}) %><% } %>
+    <% if (!plans.length) { %><%- include('../empty',{icon:'box-seam',text:'برای برآورد هزینه بر اساس نیازهای واقعی پروژه، هدف و امکانات مورد نظر خود را با ما در میان بگذارید.',url:'/contact#consult',action:'ارسال درخواست'}) %><% } %>
   </div>
 </section>

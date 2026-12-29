@@ -1,7 +1,7 @@
 <% const serviceRows=Array.isArray(locals.serviceRows)?locals.serviceRows:(Array.isArray(locals.services)?locals.services:[]); %>
 <section class="home-section home-section--tinted" id="services" aria-labelledby="services-title">
   <div class="home-container">
-    <header class="section-heading" data-reveal><span class="eyebrow">خدمات سُل وب</span><h2 id="services-title">راهکارهای دیجیتال متناسب با نیاز شما</h2></header>
+    <header class="section-heading" data-reveal><span class="eyebrow">خدمات سُل وب</span><h2 id="services-title">حضور دیجیتال هدفمند برای کسب و کار شما</h2></header>
     <div class="service-mosaic <%= locals.full ? 'service-directory' : '' %>">
       <% for (const service of serviceRows) { %>
         <article class="service-card mosaic-tile" id="<%= service.legacyKey || 'service-' + service.slug %>" data-reveal>
@@ -14,7 +14,7 @@
         </article>
       <% } %>
     </div>
-    <% if (!locals.full) { %><div class="consult-service-action mt-4"><div><strong>برای انتخاب راهکار مناسب نیاز به مشورت دارید؟</strong><small>هدف پروژه را با ما در میان بگذارید.</small></div><div class="button-group"><a class="home-button home-button--outline" href="/services">مشاهده همه خدمات</a><a class="text-link" href="/contact?landing=home#consult">دریافت مشاوره <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div></div><% } %>
-    <% if (!serviceRows.length) { %><a class="text-link" href="/contact#consult">درباره نیاز کسب و کارتان با ما صحبت کنید</a><% } %>
+    <% if (!locals.full) { %><div class="consult-service-action mt-4"><div><strong>برای انتخاب راهکار مناسب، با هم گفتگو کنیم؟</strong><small>از نیازها و اهداف پروژه بگویید تا مسیر مناسب را بررسی کنیم.</small></div><div class="button-group"><a class="home-button home-button--outline" href="/services">مشاهده همه خدمات</a><a class="text-link" href="/contact?landing=home#consult">دریافت مشاوره <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div></div><% } %>
+    <% if (!serviceRows.length) { %><a class="text-link" href="/contact#consult">درباره نیاز کسب و کارتان با ما گفتگو کنید</a><% } %>
   </div>
 </section>

@@ -5,21 +5,21 @@
  const info=locals.siteSetting||{};
  const value=name=>draftValues[name]||'';
 %>
-<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای مشاوره طراحی سایت، توسعه، گرافیک یا تولید محتوا، نیازهای پروژه و اطلاعات تماس خود را با سُل وب در میان بگذارید.'}) %>
-<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'درباره پروژه شما',accent:'گفتگو کنیم',intro:'از هدف یا چالش کسب و کارتان بگویید تا مسیر مناسب همکاری را بررسی کنیم. برای شروع نیازی به مشخص بودن تمام جزئیات نیست.'}) %>
+<%- include('layouts/public',{route:'/contact',pageTitle:'تماس با سُل وب',pageDescription:'برای مشاوره طراحی سایت، توسعه، گرافیک و تولید محتوا، هدف و نیاز پروژه خود را با تیم سُل وب در میان بگذارید.'}) %>
+<%- include('partials/hero',{pageKey:'contact',label:'تماس با ما',title:'بیایید درباره',accent:'پروژه شما گفتگو کنیم',intro:'از هدف یا چالش کسب و کارتان بگویید. با هم نیازهای پروژه را بررسی می کنیم و برای شروع، لازم نیست همه جزئیات مشخص باشد.'}) %>
 <section class="home-container home-section consultation-layout">
   <div class="row gx-4 gx-lg-5 gy-4 align-items-start">
     <div class="col-lg-7 order-lg-2">
       <form id="consult" class="service-card contact-form" action="/contact" method="post" aria-labelledby="form-title">
         <% if (locals.landingKey) { %><input type="hidden" name="landingKey" value="<%= landingKey %>"><% } %>
         <% if(plan){ %><input type="hidden" name="package" value="<%= plan.slug %>"><% } %>
-        <div class="consult-form-head"><span class="eyebrow"><i class="bi bi-chat-dots" aria-hidden="true"></i> شروع گفتگو</span><h2 id="form-title">درخواست مشاوره</h2><p>نام، شماره تماس و شرح کوتاهی از پروژه کافی است.</p></div>
+        <div class="consult-form-head"><span class="eyebrow"><i class="bi bi-chat-dots" aria-hidden="true"></i> شروع گفتگو</span><h2 id="form-title">درخواست مشاوره</h2><p>برای بررسی اولیه، نام، شماره تماس و توضیح کوتاهی از نیازتان کافی است.</p></div>
         <% if (plan || selected) { %><div class="consult-context"><span class="consult-context-icon"><i class="bi <%= plan?'bi-box-seam':'bi-check2-circle' %>" aria-hidden="true"></i></span><div><small><%= plan?'پکیج انتخاب شده':'خدمت انتخاب شده' %></small><strong><%= plan?plan.name:selected.title %></strong></div><% if(plan){ %><a class="text-link" href="/#packages">تغییر پکیج</a><% } %></div><% } %>
         <div class="row g-3">
           <div class="col-sm-6">
             <label class="form-label" for="client-name">نام و نام خانوادگی <span class="consult-required" aria-hidden="true">*</span></label>
             <input class="form-control" type="text" id="client-name" name="name" value="<%= value('name') %>" required maxlength="100" autocomplete="name" aria-describedby="hint-name">
-            <div id="hint-name" class="invalid-feedback">نام خود را وارد کنید.</div>
+            <div id="hint-name" class="invalid-feedback">لطفا نام خود را وارد کنید.</div>
           </div>
           <div class="col-sm-6">
             <label class="form-label" for="client-phone">شماره تماس <span class="consult-required" aria-hidden="true">*</span></label>
@@ -28,7 +28,7 @@
           </div>
           <div class="col-12">
             <label class="form-label" for="client-message">شرح پروژه <span class="consult-required" aria-hidden="true">*</span></label>
-            <textarea class="form-control" id="client-message" name="message" rows="4" required maxlength="5000" aria-describedby="hint-message" placeholder="مثلا قصد دارم فروش اینترنتی محصولاتم را راه اندازی کنم."><%= value('message') %></textarea>
+            <textarea class="form-control" id="client-message" name="message" rows="4" required maxlength="5000" aria-describedby="hint-message" placeholder="برای مثال: می خواهم فروش اینترنتی محصولاتم را راه اندازی کنم."><%= value('message') %></textarea>
             <div class="invalid-feedback" id="hint-message">شرح کوتاهی از نیاز پروژه وارد کنید.</div>
           </div>
           <div class="col-12">
@@ -53,20 +53,20 @@
         </div>
         <div role="status" aria-live="polite" aria-atomic="true" class="form-notice" data-state="<%= notice.state || '' %>"><span data-notice-text><%= notice.message || '' %></span><span class="consult-reference" data-reference <%= notice.reference?'':'hidden' %>>شماره پیگیری: <bdi data-reference-number><%= notice.reference || '' %></bdi></span></div>
         <button type="submit" class="home-button home-button--primary consult-submit mt-3"><span class="spinner-border spinner-border-sm" hidden aria-hidden="true"></span><span data-submit>ثبت درخواست مشاوره</span><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
-        <p class="consult-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i> اطلاعات تماس برای بررسی و پیگیری همین درخواست دریافت می شود.</p>
+        <p class="consult-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i> اطلاعات تماس شما برای بررسی و پیگیری همین درخواست استفاده می شود.</p>
       </form>
     </div>
     <div class="col-lg-5 order-lg-1">
       <div class="consult-aside">
-        <span class="eyebrow">از کجا شروع کنیم؟</span>
-        <h2 class="mb-3">بعد از ثبت درخواست چه اتفاقی می افتد؟</h2>
+        <span class="eyebrow">مسیر گفتگو</span>
+        <h2 class="mb-3">پس از ثبت درخواست چه می شود؟</h2>
         <ol class="consult-steps">
-          <li><span><i class="bi bi-check2" aria-hidden="true"></i></span><div><strong>دریافت درخواست</strong><p>نیاز و راه تماس شما ثبت می شود.</p></div></li>
-          <li><span><i class="bi bi-chat-square-text" aria-hidden="true"></i></span><div><strong>بررسی و گفتگو</strong><p>تیم سُل وب جزئیات نیاز کسب و کارتان را بررسی می کند.</p></div></li>
-          <li><span><i class="bi bi-clipboard-check" aria-hidden="true"></i></span><div><strong>پیشنهاد مسیر همکاری</strong><p>دامنه کار، زمان و برآورد هزینه بر اساس نیاز پروژه مشخص می شود.</p></div></li>
+          <li><span><i class="bi bi-check2" aria-hidden="true"></i></span><div><strong>دریافت درخواست</strong><p>درخواست و اطلاعات تماس شما برای پیگیری ثبت می شوند.</p></div></li>
+          <li><span><i class="bi bi-chat-square-text" aria-hidden="true"></i></span><div><strong>بررسی و گفتگو</strong><p>نیازها و اولویت های پروژه را در گفتگو با شما روشن می کنیم.</p></div></li>
+          <li><span><i class="bi bi-clipboard-check" aria-hidden="true"></i></span><div><strong>پیشنهاد مسیر همکاری</strong><p>بر اساس نیاز پروژه، پیشنهاد همکاری، دامنه کار و برآورد زمان و هزینه را مشخص می کنیم.</p></div></li>
         </ol>
         <% if (info.phone || info.email || info.address || /^https:\/\//i.test(info.socialLinks?.telegram||'')) { %>
-          <div class="consult-direct"><h3>ترجیح می دهید مستقیم گفتگو کنیم؟</h3><%- include('partials/contact-links',{hideForm:true}) %>
+          <div class="consult-direct"><h3>راه های ارتباط مستقیم</h3><%- include('partials/contact-links',{hideForm:true}) %>
           <% if(/^https:\/\//i.test(info.socialLinks?.telegram||'')){ %><a class="text-link" href="<%= info.socialLinks.telegram %>"><i class="bi bi-telegram" aria-hidden="true"></i> ارتباط در تلگرام</a><% } %></div>
         <% } %>
         <a class="text-link" href="/portfolio">مشاهده نمونه کارهای سُل وب <i class="bi bi-arrow-left" aria-hidden="true"></i></a>

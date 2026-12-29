@@ -1,5 +1,5 @@
 <%- include('layouts/public', {route:'/services',pageTitle:'خدمات طراحی سایت، گرافیک و محتوا — سُل وب',pageDescription:'خدمات سُل وب در طراحی سایت، فروشگاه اینترنتی، منوی آنلاین، توسعه اختصاصی، طراحی گرافیک و تولید محتوا را بررسی کنید.'}) %>
-<%- include('partials/hero', {pageKey:'services',label:'خدمات',title:'خدمات',accent:'سُل وب',intro:'از طراحی و توسعه تا محتوا و هویت بصری، راهکاری متناسب با اهداف کسب و کار و نیاز مخاطبان شما ارائه می دهیم.'}) %>
+<%- include('partials/hero', {pageKey:'services',label:'خدمات',title:'خدمات دیجیتال',accent:'برای نیازهای واقعی',intro:'طراحی، توسعه، محتوا و هویت بصری را در کنار هم پیش می بریم تا هر بخش از حضور دیجیتال شما به هدف روشنی خدمت کند.'}) %>
 <% if((locals.categoryOptions||[]).length){ %><div class="home-container mt-4"><form method="get" action="/services" class="catalog-filter">
   <label>دسته بندی خدمات <select name="category"><option value="">همه خدمات</option><% for(const row of categoryOptions){ %><option value="<%= row.slug %>" <%= locals.category===row.slug?'selected':'' %>><%= row.title %></option><% } %></select></label>
   <button class="home-button home-button--primary" type="submit">نمایش</button>
@@ -8,11 +8,11 @@
 <%- include('partials/home/services',{full:true,serviceRows:locals.serviceRows,serviceCategoryOptions:locals.categoryOptions}) %>
 <section class="home-section catalog-service-guide">
   <div class="home-container">
-    <header class="section-heading"><span class="eyebrow">انتخاب راهکار</span><h2>از نیاز کسب و کار شروع کنیم</h2><p>به جای انتخاب یک قالب ثابت، نیاز و هدف پروژه را مشخص کنید.</p></header>
+    <header class="section-heading"><span class="eyebrow">انتخاب راهکار</span><h2>کدام راهکار برای شما مناسب است؟</h2><p>پیش از انتخاب فناوری یا طرح، به هدف پروژه و مسیری که مخاطب باید طی کند توجه کنیم.</p></header>
     <div class="catalog-guide-grid">
-      <article><span class="service-icon"><i class="bi bi-window" aria-hidden="true"></i></span><h3>معرفی و فروش آنلاین</h3><p>برای معرفی کسب و کار، ارائه خدمات و فروش محصولات، مسیر بازدید تا اقدام مشتری را طراحی کنید.</p><a class="text-link" href="/portfolio">بررسی نمونه کارها <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article>
-      <article><span class="service-icon"><i class="bi bi-bezier2" aria-hidden="true"></i></span><h3>هویت بصری و محتوا</h3><p>پیام برند، تجربه بصری و محتوای هر رسانه را با هدف و مخاطبان همان رسانه هماهنگ کنید.</p><a class="text-link" href="#services">بررسی خدمات <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article>
-      <article><span class="service-icon"><i class="bi bi-code-square" aria-hidden="true"></i></span><h3>فرایندهای اختصاصی</h3><p>اگر امکانات آماده با روش کار تیم شما همخوان نیست، نیازهای عملیاتی و امکانات مورد نظر را مشخص کنیم.</p><a class="text-link" href="/contact?landing=services-index#consult">گفتگو درباره پروژه <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article>
+      <article><span class="service-icon"><i class="bi bi-window" aria-hidden="true"></i></span><h3>معرفی و فروش آنلاین</h3><p>اگر می خواهید خدماتتان بهتر شناخته شوند یا فروش آنلاین را توسعه دهید، از تجربه بازدید و تصمیم گیری مشتری شروع می کنیم.</p><a class="text-link" href="/portfolio">بررسی نمونه کارها <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article>
+      <article><span class="service-icon"><i class="bi bi-bezier2" aria-hidden="true"></i></span><h3>هویت بصری و محتوا</h3><p>اگر می خواهید برندتان در رسانه های مختلف یکپارچه و متمایز دیده شود، پیام و طراحی را متناسب با هر رسانه شکل می دهیم.</p><a class="text-link" href="#services">بررسی خدمات <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article>
+      <article><span class="service-icon"><i class="bi bi-code-square" aria-hidden="true"></i></span><h3>فرایندهای اختصاصی</h3><p>اگر راهکارهای آماده با شیوه کار تیم شما هماهنگ نیستند، فرایندها و نیازهای عملیاتی را بررسی می کنیم تا دامنه توسعه اختصاصی روشن شود.</p><a class="text-link" href="/contact?landing=services-index#consult">گفتگو درباره پروژه <i class="bi bi-arrow-left" aria-hidden="true"></i></a></article>
     </div>
   </div>
 </section>
@@ -20,15 +20,15 @@
   <div class="home-container reading">
     <header class="section-heading"><span class="eyebrow">پیش از شروع</span><h2>پرسش های متداول</h2></header>
     <% for (const [question,answer] of [
-      ['زمان و هزینه پروژه چگونه مشخص می شود؟','پس از شناخت نیازها، امکانات، محتوای مورد نیاز و ارتباط با سامانه های دیگر، زمان و هزینه را متناسب با دامنه پروژه برآورد می کنیم.'],
-      ['وردپرس یا توسعه اختصاصی؛ کدام مناسب پروژه ماست؟','انتخاب فناوری به نیاز پروژه بستگی دارد. اگر مدیریت محتوا اولویت باشد، وردپرس را بررسی می کنیم؛ برای فرایندهای خاص، توسعه اختصاصی نیز می تواند گزینه مناسبی باشد.'],
-      ['برای شروع همکاری چه اطلاعاتی لازم است؟','معرفی کسب و کار، هدف پروژه و نمونه هایی که می پسندید برای گفتگوی اولیه کافی است. جزئیات را در مراحل بعدی با هم مشخص می کنیم.'],
-      ['بعد از انتشار چگونه سایت را مدیریت کنیم؟','محتوا را از پنل مدیریت ویرایش می کنید. دامنه پشتیبانی فنی و توسعه امکانات جدید با توجه به نیاز پروژه مشخص می شود.']
+      ['زمان و هزینه پروژه چگونه مشخص می شود؟','پس از بررسی هدف پروژه، امکانات مورد نیاز، حجم محتوا و ارتباط با سامانه های دیگر، دامنه کار را مشخص و زمان و هزینه را برآورد می کنیم.'],
+      ['وردپرس یا توسعه اختصاصی؛ کدام مناسب پروژه ماست؟','انتخاب فناوری به هدف و نیاز پروژه بستگی دارد. وردپرس برای مدیریت محتوای بسیاری از سایت ها گزینه مناسبی است؛ برای فرایندها و امکانات خاص، توسعه اختصاصی را نیز بررسی می کنیم.'],
+      ['برای شروع همکاری چه اطلاعاتی لازم است؟','معرفی کوتاهی از کسب و کار، هدف پروژه و نمونه هایی که می پسندید برای گفتگوی اولیه کافی است. جزئیات را به مرور و با همکاری شما مشخص می کنیم.'],
+      ['بعد از انتشار چگونه سایت را مدیریت کنیم؟','امکانات مدیریت محتوا را بر اساس نیاز تیم شما طراحی می کنیم. دامنه پشتیبانی فنی و افزودن امکانات جدید نیز در توافق همکاری مشخص می شود.']
     ]) { %>
       <details class="faq"><summary><%= question %></summary><p><%= answer %></p></details>
     <% } %>
 
   </div>
 </section>
-<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=services-index#consult',ctaTitle:'راهکار مناسب پروژه شما را با هم بررسی کنیم.'}) %>
+<%- include('partials/conversion-cta',{ctaHref:'/contact?landing=services-index#consult',ctaTitle:'بیایید راهکار مناسب پروژه شما را پیدا کنیم.'}) %>
 <%- include('partials/footer') %>

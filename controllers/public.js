@@ -39,7 +39,7 @@ exports.contact = async (req, res) => {
     const {subject,department}=req.body||{}
     if (!input || !Ticket.schema.path('department').enumValues.includes(department || 'sales') ||
         (subject != null && (typeof subject !== 'string'||subject.length>200))) {
-      return respond(400,'نام، شماره تماس، شرح پروژه و در صورت ورود، ایمیل را بررسی کنید.')
+      return respond(400,'لطفا نام، شماره تماس، شرح پروژه و در صورت وارد کردن، نشانی ایمیل را بررسی کنید.')
     }
     const {name,email,phone,projectType,message:body}=input
     const projects = new Map([
@@ -48,11 +48,11 @@ exports.contact = async (req, res) => {
     ])
     if (typeof projectType === 'string' && /^service:[a-f0-9]{24}$/i.test(projectType)) {
       const service = await require('../models/service.model').findOne({ published:true, _id: projectType.slice(8) }).select('title').lean()
-      if (!service) return respond(400,'خدمت انتخاب شده دیگر در دسترس نیست. دوباره درخواست را بررسی کنید.')
+      if (!service) return respond(400,'خدمت انتخاب شده دیگر در دسترس نیست. لطفا انتخاب خود را بررسی کنید.')
       projects.set(projectType, service.title)
     }
     const plan = input.package ? await selectedPackage(input.package) : null
-    if(input.package && !plan) return respond(400,'پکیج انتخاب شده دیگر در دسترس نیست. دوباره درخواست را بررسی کنید.')
+    if(input.package && !plan) return respond(400,'پکیج انتخاب شده دیگر در دسترس نیست. لطفا انتخاب خود را بررسی کنید.')
     const landingKey = await marketing.validateLanding(input.landingKey)
     const ticket = await Ticket.create({
       assignedTo: await require('./ticket-access').responsible(department || 'sales'),
@@ -78,9 +78,9 @@ exports.contact = async (req, res) => {
       colorVariant: 'warning'
     }).catch(error => console.warn('Ticket activity failed', error.name))
 
-    respond(200, 'از ارتباط شما متشکریم. پیام دریافت شد.',ticket.ticketNo || '')
+    respond(200, 'از ارتباط شما سپاسگزاریم. درخواست شما دریافت شد.',ticket.ticketNo || '')
   } catch (err) {
-    respond(500, 'پیام ثبت نشد. لطفا دوباره تلاش کنید.')
+    respond(500, 'ثبت درخواست امکان پذیر نبود. لطفا دوباره تلاش کنید.')
   }
 }
 

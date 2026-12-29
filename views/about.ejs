@@ -1,15 +1,15 @@
-<%- include('layouts/public', {route:'/about',pageTitle:'درباره سُل وب | آژانس دیجیتال',pageDescription:'با تیم سُل وب، رویکرد طراحی هدفمند و شیوه همکاری ما در پروژه های دیجیتال آشنا شوید.'}) %>
-<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'درباره',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'در سُل وب، طراحی، توسعه و محتوا را با شناخت کسب و کار و مخاطبان آن پیش می بریم.'}) %>
+<%- include('layouts/public', {route:'/about',pageTitle:'درباره سُل وب | آژانس دیجیتال',pageDescription:'با تیم سُل وب، رویکرد ما به طراحی، توسعه و محتوا و شیوه همکاری در پروژه های دیجیتال آشنا شوید.'}) %>
+<%- include('partials/hero', {pageKey:'about',label:'درباره ما',title:'درباره',accent:'سُل وب',intro:locals.siteSetting?.aboutIntro || 'در سُل وب، طراحی، توسعه و محتوا را از شناخت کسب و کار آغاز می کنیم. هویت هر برند و نیاز مخاطبان، مسیر تصمیم های ما را مشخص می کند.'}) %>
 <section class="home-section home-container">
   <div class="row align-items-center gx-4 gx-lg-5 gy-5">
     <div class="col-lg-6">
       <span class="eyebrow">شیوه همکاری</span>
-      <h2 class="mb-3">هر پروژه با شناخت کسب و کار آغاز می شود</h2>
-      <p class="prose"><%= locals.siteSetting?.aboutText || 'هدف ما ساخت تجربه های دیجیتال متناسب با هویت هر برند است؛ تجربه ای که هم برای مخاطب روشن و کاربردی باشد و هم به تیم شما در مدیریت کسب و کار کمک کند.' %></p>
+      <h2 class="mb-3">پیش از طراحی، مسئله را می شناسیم</h2>
+      <p class="prose"><%= locals.siteSetting?.aboutText || 'با شناخت اهداف کسب و کار، نیاز مخاطبان و فرایندهای تیم شما، راهکار مناسب پروژه را انتخاب می کنیم. طراحی دقیق، خوانایی، عملکرد و کاربردپذیری برای ما بخش های جدایی ناپذیر یک تجربه دیجیتال هستند.' %></p>
       <a class="text-link mt-3" href="/#how">مراحل همکاری <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
     </div>
     <div class="col-lg-6">
-      <% for (const [icon,title,copy] of [['phone','تجربه یکپارچه','خوانایی و کاربردپذیری را در موبایل، تبلت و دسکتاپ در نظر می گیریم.'],['layout-sidebar','مدیریت محتوا','امکانات مدیریت محتوا را متناسب با نیاز و فرایند کاری تیم شما مشخص می کنیم.'],['chat-square-text','همکاری شفاف','در مراحل طراحی و پیش از انتشار، بازخورد شما را در تصمیم های پروژه لحاظ می کنیم.']]) { %>
+      <% for (const [icon,title,copy] of [['phone','تجربه ای برای زندگی واقعی','طراحی را متناسب با شرایط استفاده مخاطب انجام می دهیم تا مسیرهای اصلی در هر دستگاه روشن و قابل دسترس باشند.'],['layout-sidebar','طراحی برای استفاده روزمره','امکاناتی را در نظر می گیریم که با شیوه کار تیم شما هماهنگ باشند و مدیریت محتوای سایت را ساده تر کنند.'],['chat-square-text','همکاری شفاف','تصمیم های مهم طراحی را با شما مرور می کنیم و بازخوردتان را پیش از انتشار در مسیر اجرا لحاظ می کنیم.']]) { %>
         <div data-reveal class="d-flex gap-3 align-items-start value-row"><span class="service-icon flex-shrink-0"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><div><h3><%= title %></h3><p><%= copy %></p></div></div>
       <% } %>
     </div>
@@ -17,7 +17,7 @@
 </section>
 <section id="team" class="home-section home-section--tinted">
   <div class="home-container">
-    <header class="section-heading"><h2>اعضای تیم</h2></header>
+    <header class="section-heading"><span class="eyebrow">تیم سُل وب</span><h2>با افرادی که پروژه ها را پیش می برند آشنا شوید</h2></header>
     <div class="row g-4 justify-content-center">
       <% for (const member of locals.members || []) { const image = safeImage(member.image) %>
         <div class="col-md-6 col-lg-4">

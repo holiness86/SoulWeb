@@ -10,11 +10,11 @@
 <a class="cp-skip" href="#main">پرش به فرم</a>
 <header class="cp-header"><div class="cp-header-inner"><a href="/" class="cp-brand" aria-label="صفحه اصلی سُل وب"><%- include('../partials/brand') %><span>پرتال مشتریان</span></a><div class="cp-header-actions"><a class="cp-text" href="/">مشاهده سایت</a><button type="button" class="cp-icon" id="themeToggle" aria-label="تغییر تم"><i class="bi bi-sun-fill" aria-hidden="true"></i><i class="bi bi-moon-stars-fill" aria-hidden="true"></i></button></div></div></header>
 <main class="cp-auth-layout" id="main">
-  <section class="cp-auth-intro"><span class="cp-kicker"><i class="bi bi-shield-lock" aria-hidden="true"></i> فضای اختصاصی همکاری</span><h1>همکاری شما،<br>در یک فضای یکپارچه.</h1><p>از پیشرفت پروژه ها تا فاکتورها و گفتگو با تیم سُل وب، همه اطلاعات قابل اشتراک همکاری شما در این پرتال قرار دارد.</p>
+  <section class="cp-auth-intro"><span class="cp-kicker"><i class="bi bi-shield-lock" aria-hidden="true"></i> فضای اختصاصی همکاری</span><h1>همکاری شما،<br>در یک فضای یکپارچه.</h1><p>پیشرفت پروژه، فاکتورهای صادر شده و گفتگو با پشتیبانی را در فضای اختصاصی همکاری خود با سُل وب پیگیری کنید.</p>
     <ul class="cp-auth-points"><li><i class="bi bi-kanban" aria-hidden="true"></i> پیگیری پروژه و آخرین گزارش</li><li><i class="bi bi-receipt" aria-hidden="true"></i> مشاهده فاکتورهای صادر شده</li><li><i class="bi bi-chat-dots" aria-hidden="true"></i> ارتباط مستقیم با پشتیبانی</li></ul>
   </section>
   <section class="cp-panel cp-auth-form" aria-labelledby="auth-title">
-    <span class="cp-section-icon"><i class="bi bi-<%= activate?'key':'person-circle' %>" aria-hidden="true"></i></span><h2 id="auth-title"><%= activate?'فعال سازی حساب':'ورود به حساب مشتری' %></h2><p class="cp-muted"><%= activate?'کد یکبار مصرفی که مدیر سُل وب در اختیار شما قرار داده است وارد کنید.':'با ایمیل ثبت شده در پرونده مشتری و رمز عبور خود وارد شوید.' %></p>
+    <span class="cp-section-icon"><i class="bi bi-<%= activate?'key':'person-circle' %>" aria-hidden="true"></i></span><h2 id="auth-title"><%= activate?'فعال سازی حساب':'ورود به حساب مشتری' %></h2><p class="cp-muted"><%= activate?'کد یکبار مصرف دریافتی از مدیر سُل وب را وارد کنید.':'با ایمیل ثبت شده در پرونده مشتری و رمز عبور خود وارد شوید.' %></p>
     <% if(locals.adminSession){ %><p class="cp-alert" role="status">برای ورود به حساب مشتری، پرتال را در یک مرورگر جداگانه یا حالت خصوصی باز کنید.</p><% } %>
     <% if(error){ %><p class="cp-alert cp-alert-error" role="alert"><%= error %></p><% } %>
     <form method="post" action="<%= base+(activate?'/activate':'/login') %>" class="cp-form">

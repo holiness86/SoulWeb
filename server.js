@@ -76,6 +76,7 @@ app.locals.mediaProfiles = mediaLibrary.profiles
 app.use('/sw-admin', actions.notices)
 app.post('/sw-admin/actions/:token/undo', requireAdminAuth, actions.undo)
 
+app.use(require('./routes/team-automation'))
 app.use(require('./routes/dashboard'))
 app.use(require('./routes/projects'))
 app.use(require('./routes/client-portal'))
@@ -136,6 +137,7 @@ if (require.main === module) initialize()
     require('./image-references').start()
     push.start()
     require('./controllers/recurring-tasks').start()
+    require('./controllers/team-automation').start()
     const listener = app.listen(PORT, () => {
       console.log(`Server running on port ${listener.address().port}`)
     })

@@ -135,20 +135,21 @@ const recurrencePath = '/sw-admin/tasks/recurring'
 const recurrenceAccess = (req,res,next) => res.locals.manageAccounts ? next() : res.sendStatus(403)
 app.get(recurrencePath,requireAdminAuth,recurrenceAccess,async(req,res)=>{
   req.session.recurringToken ||= randomUUID()
-  const [rules,assignees] = await Promise.all([Rule.find().populate('assignedTo','name').sort({createdAt:-1}).lean(),availableTaskAssignees(res)])
+  const [rules,assignees,projects] = await Promise.all([Rule.find().populate('assignedTo','name').populate('project','title status').sort({createdAt:-1}).lean(),availableTaskAssignees(res),Project.find({status:{$in:['active','review']}}).select('title').sort({title:1}).limit(200).lean()])
   const today = new Date()
   const date = require('../controllers/crm').dateKey(today)
   const dayStart = new Date(date+'T00:00:00+03:30'), dayEnd = new Date(dayStart.getTime()+86400000)
   const performance = await Task.aggregate([{$match:{isDone:true,doneAt:{$gte:dayStart,$lt:dayEnd}}},{$group:{_id:'$assignedTo',count:{$sum:1}}}])
-  res.render('admin/RecurringTasks',{rules,assignees,token:req.session.recurringToken,performance,path:recurrencePath})
+  res.render('admin/RecurringTasks',{rules,assignees,projects,token:req.session.recurringToken,performance,path:recurrencePath})
 })
 app.post(recurrencePath,requireAdminAuth,recurrenceAccess,async(req,res)=>{
   const b = req.body || {}
   if (!b.token || b.token !== req.session.recurringToken) return res.sendStatus(403)
   if (typeof b.title !== 'string' || !b.title.trim() || b.title.length>140 || !mongoose.isObjectIdOrHexString(b.assignedTo) || !await User.exists({_id:b.assignedTo,...eligibleAssignee})) return res.status(400).send('عنوان و مسئول را بررسی کنید')
   const frequency = b.frequency, weekday = Number(b.weekday), monthday = Number(b.monthday)
-  if (!['daily','weekly','monthly'].includes(frequency) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(b.time||'') || (frequency==='weekly'&&(!Number.isInteger(weekday)||weekday<0||weekday>6)) || (frequency==='monthly'&&(!Number.isInteger(monthday)||monthday<1||monthday>31))) return res.status(400).send('زمان تکرار را بررسی کنید')
-  await Rule.create({title:b.title,assignedTo:b.assignedTo,createdBy:req.session.user.id,frequency,weekday:frequency==='weekly'?weekday:undefined,monthday:frequency==='monthly'?monthday:undefined,time:b.time,priority:['low','medium','high'].includes(b.priority)?b.priority:'medium'})
+  if (!['daily','weekly','monthly','monthlyJalali'].includes(frequency) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(b.time||'') || (frequency==='weekly'&&(!Number.isInteger(weekday)||weekday<0||weekday>6)) || (['monthly','monthlyJalali'].includes(frequency)&&(!Number.isInteger(monthday)||monthday<1||monthday>31))) return res.status(400).send('زمان تکرار را بررسی کنید')
+  if(b.project!==undefined&&b.project!==''&&(!mongoose.isObjectIdOrHexString(b.project)||!await Project.exists({_id:b.project,status:{$in:['active','review']}})))return res.status(400).send('پروژه معتبر نیست یا در حال اجرا نیست.')
+  await Rule.create({...(b.project?{project:b.project}:{}),title:b.title,assignedTo:b.assignedTo,createdBy:req.session.user.id,frequency,weekday:frequency==='weekly'?weekday:undefined,monthday:['monthly','monthlyJalali'].includes(frequency)?monthday:undefined,time:b.time,priority:['low','medium','high'].includes(b.priority)?b.priority:'medium'})
   res.redirect(303,recurrencePath)
 })
 app.post(recurrencePath+'/:id/toggle',requireAdminAuth,recurrenceAccess,async(req,res)=>{

@@ -72,7 +72,7 @@
           <h1 class="page-title">گزارش مدیریتی</h1>
           <p class="page-subtitle">وضعیت درآمد، پروژه‌ها و مشتریان — <%= full ? rangeLabel : 'خلاصه' %></p>
         </div>
-        <div class="d-flex gap-2 sw-noprint management-report-controls"><a class="btn-ghost-sm" href="/sw-admin/reports/marketing">بازاریابی و نرخ تبدیل</a>
+        <div class="d-flex gap-2 sw-noprint management-report-controls"><a class="btn-ghost-sm" href="/sw-admin/reports/marketing">بازاریابی و نرخ تبدیل</a><% if(locals.manageAccounts){ %><a class="btn-ghost-sm" href="/sw-admin/automations">عملکرد تیم و اتوماسیون</a><% } %>
           <% if (full) { %>
             <select class="sol-select" id="rangeSel" aria-label="بازهٔ زمانی">
               <option value="month" <%= range==='month'?'selected':'' %>>ماه جاری</option>

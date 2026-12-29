@@ -127,7 +127,7 @@
                     data-issue="<%= ms(inv.issueDate || inv.createdAt) %>" data-due="<%= ms(inv.dueDate) %>"
                     data-q="<%= [inv.invoiceNumber, clientName(inv.client), projectName(inv.project)].join(' ') %>"
                     data-invoice="<%= payload(inv) %>">
-                  <td><span class="inv-no"><%= inv.invoiceNumber || '—' %></span></td>
+                  <td><span class="inv-no"><%= inv.invoiceNumber || '—' %></span><% if(inv.automationSource==='subscription-renewal'){ %><small class="cell-sub d-block"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> تمدید خودکار</small><% } %></td>
                   <td class="cell-title"><%= clientName(inv.client) %></td>
                   <td class="cell-sub"><% if(inv.project?._id && locals.access?.("projects")){ %><a href="/sw-admin/projects/<%= inv.project._id %>"><%= projectName(inv.project) %></a><% }else{ %><%= projectName(inv.project) %><% } %></td>
                   <td><span class="inv-money" data-money><%= fa(inv.total) %></span></td>

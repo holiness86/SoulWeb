@@ -114,7 +114,7 @@ function install(app) {
 const schema = new mongoose.Schema({
   _id: String, user: mongoose.Schema.Types.ObjectId, page: String,
   entity: mongoose.Schema.Types.ObjectId, title: String, body: String, kind: String,
-  deadline: Date, pending: Boolean, retryAt: Date, attempts: Number,
+  deadline: Date, digestDay: String, pending: Boolean, retryAt: Date, attempts: Number,
   expires: { type: Date, expires: 0 }
 }, { timestamps: true })
 schema.index({ user: 1, createdAt: -1 })
@@ -139,7 +139,13 @@ const kinds = Object.freeze({
   tasksDue: { page: 'tasks', title: 'یادآوری مهلت وظیفه' },
   ticketsCreated: { page: 'tickets', title: 'تیکت جدید' },
   ticketsAssigned: { page: 'tickets', title: 'واگذاری تیکت' },
-  ticketsReply: { page: 'tickets', title: 'پاسخ تیکت' }
+  ticketsReply: { page: 'tickets', title: 'پاسخ تیکت' },
+  operationsTasks:{page:'tasks',title:'جمع بندی وظایف معوق'},
+  operationsTickets:{page:'tickets',title:'جمع بندی تیکت های نیازمند رسیدگی'},
+  operationsProjects:{page:'projects',title:'جمع بندی موعد پروژه ها'},
+  operationsCrm:{page:'prospects',title:'یادآوری پیگیری CRM'},
+  operationsInvoices:{page:'invoices',title:'یادآوری فاکتورهای معوق'},
+  operationsReports:{page:'dailyreports',title:'یادآوری گزارش روزانه'}
 })
 const entityKinds = {
   Project: { page: 'projects', field: 'status', labels: { active: 'در حال انجام', review: 'در حال بررسی', done: 'انجام شده', hold: 'متوقف', cancelled: 'لغو شده' } },
@@ -180,11 +186,15 @@ async function preferenceUser(req) {
 const assignedPage = page => page === 'tasks' || page === 'tickets'
 const warn = error => console.warn('Panel notifications:', error.name, error.code || '')
 
+const digestLinks={operationsTasks:'/sw-admin/tasks',operationsTickets:'/sw-admin/tickets',operationsProjects:'/sw-admin/projects',operationsCrm:'/sw-admin/prospects?follow=due',operationsInvoices:'/sw-admin/invoices',operationsReports:'/sw-admin/dailyreports'}
+const validDigest=item=>Boolean(item.digestDay===day(new Date())&&Object.hasOwn(digestLinks,item.kind)&&kinds[item.kind].page===item.page)
 function href(item) {
+  if(item.digestDay&&Object.hasOwn(digestLinks,item.kind))return digestLinks[item.kind]
   return '/sw-admin/' + item.page + '#' + item.entity
 }
 
 async function current(item) {
+  if(item.digestDay)return validDigest(item)
   const match = { _id: item.entity }
   if (!models[item.page]) return false
   if (assignedPage(item.page)) match.assignedTo = item.user
@@ -233,18 +243,20 @@ async function dispatch(id) {
   await Notice.updateOne({ _id: id }, { pending: false })
 }
 
-async function enqueue(page, record, user, title, body, event, deadline, kind, recipient) {
+async function enqueue(page, record, user, title, body, event, deadline, kind, recipient, digestDay) {
   if (!user) return
   kind ||= noticeKind({ page, title, deadline })
   recipient ||= await User.findOne({ _id: user, isActive: true }).select('role permissions notificationPreferences').lean()
   if (!recipient || !permissionFor(recipient, page) || !isEnabled(recipient, kind)) return
   const id = hash([page, record._id, user, event].join(':'))
-  const result = await Notice.updateOne({ _id: id }, { $setOnInsert: {
-    user, page, entity: record._id, title, body: String(body).slice(0, 160), deadline, kind,
+  let result
+  try{result = await Notice.updateOne({ _id: id }, { $setOnInsert: {
+    user, page, entity: record._id, title, body: String(body).slice(0, 160), deadline, kind, ...(digestDay?{digestDay}:{}),
     pending: true, attempts: 0, retryAt: new Date(), createdAt: new Date(),
     expires: new Date(Date.now() + 30 * 86400000)
-  } }, { upsert: true, timestamps: false })
+  } }, { upsert: true, timestamps: false })}catch(err){if(err.code===11000)return false;throw err}
   if (result.upsertedCount) dispatch(id).catch(warn)
+  return Boolean(result.upsertedCount)
 }
 
 // Enqueue only after the business write succeeds. No network push is awaited.
@@ -306,22 +318,22 @@ async function inbox(req, res) {
   const user = req.session.user.id
   const recipient = await preferenceUser(req)
   if (!recipient) return res.sendStatus(403)
-  const pages = Object.keys(models).filter(page => res.locals.access(page))
+  const pages = [...new Set([...Object.keys(models),...Object.keys(digestLinks).map(key=>kinds[key].page)])].filter(page => res.locals.access(page))
   const [tickets, records] = await Promise.all([
     pages.includes('tickets') ? Ticket.countDocuments({ status: 'open', ...(res.locals.manageAccounts ? {} : { assignedTo: user }) }) : 0,
     Notice.find({ user, page: { $in: pages } }).sort({ createdAt: -1 }).limit(60).lean()
   ])
   // Recheck the latest assignment and completion state in one query per type.
-  const allowed = new Set()
+  const allowed = new Set(records.filter(item=>pages.includes(item.page)&&permissionFor(recipient,item.page)&&validDigest(item)).map(item=>item._id))
   await Promise.all(pages.map(async page => {
-    const ids = records.filter(record => record.page === page).map(record => record.entity)
-    if (!ids.length) return
+    const ids = records.filter(record => record.page === page && !record.digestDay).map(record => record.entity)
+    if (!ids.length || !models[page]) return
     const query = { _id: { $in: ids } }
     if (assignedPage(page)) query.assignedTo = user
     const docs = await models[page].find(query).select('_id isDone dueDate').lean()
     for (const doc of docs) {
       for (const item of records) {
-        if (item.page !== page || !doc._id.equals(item.entity)) continue
+        if (item.digestDay || item.page !== page || !doc._id.equals(item.entity)) continue
         if (item.deadline && (doc.isDone || +doc.dueDate !== +item.deadline || day(item.deadline) < day(new Date()))) continue
         allowed.add(item._id)
       }
@@ -339,6 +351,11 @@ module.exports = {
   entity: (modelName, record, previous) => entityEvent(modelName, record, previous).catch(warn),
   invoice: record => entityEvent('Invoice', record).catch(warn),
   preferenceView, preferenceUpdate, noticeKind, isEnabled,
+  digest: async(kind,recipient,date,body)=>{
+    if(!Object.hasOwn(digestLinks,kind)||!recipient?._id||!/^\d{4}-\d{2}-\d{2}$/.test(date))return false
+    const spec=kinds[kind]
+    return enqueue(spec.page,{_id:recipient._id},recipient._id,spec.title,body,'digest:'+kind+':'+date,undefined,kind,recipient,date)
+  },
   task: task => enqueue('tasks', task, task.assignedTo, 'وظیفهٔ جدید', task.title, 'created').catch(warn),
   ticket: (ticket, title = 'تیکت جدید', event = 'created') =>
     enqueue('tickets', ticket, ticket.assignedTo, title, ticket.subject, event).catch(warn)

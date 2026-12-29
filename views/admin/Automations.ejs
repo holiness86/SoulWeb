@@ -1,0 +1,53 @@
+<%
+ const fa=n=>n==null?'—':Number(n).toLocaleString('fa-IR'), date=v=>v?new Date(v).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'}):'—';
+ const day=v=>v?new Date(v+'T12:00:00+03:30').toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}):'—';
+ const statuses={running:['در حال اجرا','badge-inprog'],complete:['تکمیل شده','badge-done'],partial:['در انتظار بررسی مجدد','badge-hold'],failed:['ناموفق','badge-danger']};
+ const enabled=Object.values(config.rules).filter(Boolean).length;
+%>
+<%- include('partials/_head',{title:'اتوماسیون و عملکرد تیم',extraHead:'<link rel="stylesheet" href="/assets/css/admin-automation.css?v=1">'}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div><div class="admin-shell"><%- include('partials/_sidebar',{activePage:'automations'}) %><div class="main-content" id="mainContent"><%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'اتوماسیون و عملکرد'}]}) %>
+<main class="page-content auto-page">
+ <div class="page-header"><div><span class="cell-sub">مرکز عملیات تیم</span><h1 class="page-title">اتوماسیون و عملکرد</h1><p class="page-subtitle">تحلیل روند انجام کارها و تنظیم پیگیری های خودکار داخلی</p></div><a href="/sw-admin/reports" class="btn-ghost-sm"><i class="bi bi-bar-chart"></i> گزارش مدیریتی</a></div>
+ <% if(notice){ %><div class="auto-notice" role="status"><i class="bi bi-check2-circle" aria-hidden="true"></i><%= notice %></div><% } %>
+ <nav class="auto-jumps" aria-label="بخش های مرکز عملیات"><a href="#performance"><i class="bi bi-graph-up"></i> عملکرد تیم</a><a href="#automation-rules"><i class="bi bi-lightning-charge"></i> قوانین</a><a href="#automation-history"><i class="bi bi-clock-history"></i> تاریخچه اجرا</a><a href="/sw-admin/tasks/recurring"><i class="bi bi-repeat"></i> وظایف دوره ای</a><a href="/sw-admin/finance/subscriptions"><i class="bi bi-arrow-repeat"></i> تمدید اشتراک ها</a><a href="/sw-admin/reports/marketing"><i class="bi bi-funnel"></i> بازاریابی</a></nav>
+ <section id="performance" class="dash-panel auto-panel">
+   <div class="auto-section-head"><div><h2 class="panel-title">عملکرد واقعی تیم</h2><p class="cell-sub">آمار بازه انتخابی؛ وظایف باز و معوق، وضعیت فعلی هستند.</p></div>
+    <form action="<%= path %>#performance" method="get" class="auto-range"><label for="performance-range">بازه تحلیل</label><select class="sol-select" id="performance-range" name="range"><% for(const n of [7,30,90]){ %><option value="<%= n %>" <%= report?.range.days===n?'selected':'' %>><%= fa(n) %> روز اخیر</option><% } %></select><button class="btn-ghost-sm">نمایش</button><% if(report){ %><a class="btn-ghost-sm" href="<%= path %>/performance.csv?range=<%= report.range.days %>"><i class="bi bi-download"></i> CSV</a><% } %></form>
+   </div>
+   <% if(!report){ %><p class="sw-empty">داده های عملکرد فعلا در دسترس نیست. دوباره تلاش کنید.</p><% }else{ const t=report.totals,s=report.support; %>
+   <div class="auto-kpis">
+    <% for(const [title,value,sub,icon,tone] of [
+      ['وظایف تکمیل شده',fa(t.done),'ثبت شده در بازه: '+fa(t.created),'check2-circle','ok'],
+      ['تکمیل به موقع',t.rate==null?'—':fa(t.rate)+'٪',fa(t.measured)+' وظیفه تکمیل شده دارای موعد','clock','accent'],
+      ['عقب افتاده فعلی',fa(t.late),'از '+fa(t.open)+' وظیفه باز فعلی','hourglass-split','danger'],
+      ['گزارش روزانه',fa(t.reports),fa(t.blockers)+' گزارش دارای مانع','journal-check','accent'],
+      ['میانگین اولین پاسخ',s.avgMinutes==null?'—':s.avgMinutes<60?fa(s.avgMinutes)+' دقیقه':fa(Math.round(s.avgMinutes/6)/10)+' ساعت',fa(s.replied)+' از '+fa(s.requests)+' گفتگوی شروع شده توسط مشتری','chat-dots','warn'],
+      ['قوانین فعال',fa(enabled),'از '+fa(Object.keys(rules).length)+' قانون قابل تنظیم','lightning-charge','ok']
+    ]){ %><article class="auto-kpi"><span class="pstat-icon <%= tone %>"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></span><small><%= title %></small><strong><%= value %></strong><span class="cell-sub"><%= sub %></span></article><% } %>
+   </div>
+   <div class="auto-table-heading"><h3 class="panel-title">تفکیک عملکرد اعضا</h3><small class="cell-sub">تاریخ تهران · وظایف بر اساس مسئول فعلی</small></div>
+   <div class="auto-member-list"><% if(!report.members.length){ %><p class="sw-empty">هنوز داده ای برای نمایش ثبت نشده است.</p><% } %>
+   <% for(const member of report.members){ %><article class="auto-member"><div class="auto-member-name"><span class="auto-avatar"><%= member.name.trim().slice(0,1) %></span><div><strong><%= member.name %></strong><small class="cell-sub"><%= member.active?'عضو فعال':'سابق یا بدون مسئول' %></small></div></div>
+    <div class="auto-member-metrics"><div><small>ثبت شده</small><b><%= fa(member.created) %></b></div><div><small>انجام شده</small><b><%= fa(member.done) %></b></div><div><small>باز فعلی</small><b><%= fa(member.open) %></b></div><div><small>معوق فعلی</small><b class="<%= member.late?'text-danger':'' %>"><%= fa(member.late) %></b></div><div><small>گزارش</small><b><%= fa(member.reports) %></b></div><div><small>مانع</small><b><%= fa(member.blockers) %></b></div></div>
+    <div class="auto-rate"><span>به موقع: <strong><%= member.rate==null?'—':fa(member.rate)+'٪' %></strong></span><% if(member.rate!=null){ %><progress max="100" value="<%= member.rate %>" aria-label="نرخ تکمیل به موقع <%= member.name %>"></progress><small class="cell-sub"><%= fa(member.onTime) %> از <%= fa(member.measured) %></small><% }else{ %><small class="cell-sub">موعد قابل سنجش ندارد</small><% } %></div>
+   </article><% } %></div>
+   <p class="cell-sub mt-3 mb-0">نرخ تکمیل به موقع بر اساس روز موعد ثبت شده فعلی در تهران و وظایف دارای تاریخ واقعی تکمیل است. زمان اولین پاسخ تنها از گفتگوهای شروع شده توسط مشتری با پاسخ دارای تاریخ محاسبه می شود؛ نبود داده به معنی صفر نیست.</p>
+   <% } %>
+ </section>
+ <section id="automation-rules" class="dash-panel auto-panel"><div class="auto-section-head"><div><h2 class="panel-title">قوانین خودکار</h2><p class="cell-sub">پیش نمایش تعداد موارد فعلی بر اساس داده واقعی، بدون ایجاد یا ارسال درخواست.</p></div><span class="badge-status <%= enabled?'badge-done':'badge-hold' %>"><%= fa(enabled) %> قانون فعال</span></div>
+ <div class="auto-info"><i class="bi bi-shield-check" aria-hidden="true"></i><p>همه قوانین جدید ابتدا خاموش هستند. پس از فعال سازی، یادآوری ها فقط برای کاربران مجاز در پنل ثبت می شوند و به تنظیمات اعلان شخصی احترام می گذارند. تمدید خودکار فقط فاکتور پیش نویس می سازد، نه ارسال یا پرداخت.</p></div>
+ <form method="post" action="<%= path %>/settings" class="auto-form"><input type="hidden" name="token" value="<%= token %>">
+    <div class="auto-schedule"><label class="sw-field">زمان بررسی عملیات (تهران)<input class="sol-input" dir="ltr" type="time" name="morning" value="<%= config.morning %>" required></label><label class="sw-field">زمان یادآوری گزارش روزانه<input class="sol-input" dir="ltr" type="time" name="reportTime" value="<%= config.reportTime %>" required></label></div>
+    <fieldset class="auto-weekdays"><legend>روزهای کاری یادآوری ها</legend><% for(const [n,label] of [[6,'شنبه'],[0,'یکشنبه'],[1,'دوشنبه'],[2,'سه شنبه'],[3,'چهارشنبه'],[4,'پنجشنبه'],[5,'جمعه']]){ %><label><input type="checkbox" name="weekdays" value="<%= n %>" <%= config.weekdays.includes(n)?'checked':'' %>><span><%= label %></span></label><% } %></fieldset>
+    <div class="auto-rules"><% for(const [key,rule] of Object.entries(rules)){ %><article class="auto-rule">
+     <div class="auto-rule-info"><span class="auto-rule-icon"><i class="bi bi-<%= rule.icon %>" aria-hidden="true"></i></span><div><h3><%= rule.title %></h3><p><%= rule.description %></p><small class="cell-sub"><%= preview[key]==null?'داده فعلا در دسترس نیست':fa(preview[key])+' مورد در بررسی فعلی' %><%= rule.calendar?' · هر روز تقویمی':'' %></small></div></div>
+     <label class="auto-toggle"><input type="checkbox" name="rules" value="<%= key %>" <%= config.rules[key]?'checked':'' %> aria-label="فعال کردن <%= rule.title %>"><span class="auto-toggle-track" aria-hidden="true"></span><span class="auto-toggle-label"><%= config.rules[key]?'فعال':'غیرفعال' %></span></label>
+    </article><% } %></div>
+    <div class="auto-footer"><button class="btn-sol-sm" type="submit"><i class="bi bi-check2"></i> ذخیره قوانین و برنامه</button><small class="cell-sub">بررسی دوره ای هر ۵ دقیقه؛ حداکثر یک جمع بندی در روز برای هر قانون و گیرنده.</small></div>
+ </form></section>
+ <section id="automation-history" class="dash-panel auto-panel"><div class="auto-section-head"><div><h2 class="panel-title">تاریخچه اجرا</h2><p class="cell-sub">آخرین بررسی، تعداد موارد و نتیجه واقعی اجرا</p></div><form method="post" action="<%= path %>/run" data-sw-confirm="قوانین فعال امروز اکنون بررسی شوند؟ در صورت فعال بودن تمدید، پیش نویس فاکتور تولید می شود."><input type="hidden" name="token" value="<%= token %>"><button type="submit" class="btn-ghost-sm" <%= enabled?'':'disabled' %>><i class="bi bi-play-circle"></i> اجرای قوانین فعال امروز</button></form></div>
+ <% if(!logs.length){ %><p class="sw-empty">هنوز قانونی اجرا نشده است.</p><% } %>
+ <div class="auto-history"><% for(const log of logs){ const state=statuses[log.status]||['نامشخص','badge-hold']; %><article class="auto-log"><div><strong><%= rules[log.rule]?.title||log.rule %></strong><p class="cell-sub"><%= day(log.day) %> · <%= date(log.finishedAt||log.startedAt) %></p></div><span class="badge-status <%= state[1] %>"><%= state[0] %></span><div class="auto-log-metrics"><span>آخرین بررسی: <b><%= fa(log.examined) %></b></span><span>ایجاد شده: <b><%= fa(log.created||0) %></b></span><span>رد شده/تکراری: <b><%= fa(log.skipped) %></b></span><span>باقیمانده: <b><%= fa(log.remaining) %></b></span></div></article><% } %></div>
+ <p class="cell-sub mb-0 mt-3">اجرای مجدد در همان روز، اعلان تکراری یا فاکتور تمدید تکراری نمی سازد. موارد دارای خطا در نوبت بعدی بررسی می شوند.</p>
+ </section>
+</main></div></div><script src="/assets/js/admin-automation.js?v=1" defer></script><%- include('partials/_scripts') %>

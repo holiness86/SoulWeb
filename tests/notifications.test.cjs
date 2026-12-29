@@ -25,7 +25,7 @@ test('personal notification preferences validate session, scope and types over H
   t.after(()=>new Promise(resolve=>server.close(resolve)))
   const url='http://127.0.0.1:'+server.address().port+'/sw-admin/api/notifications/preferences'
   const initial=await (await fetch(url)).json()
-  assert.deepEqual(initial.preferences.map(item=>[item.key,item.enabled]),[['projectsCreated',true],['projectsStatus',true]])
+  assert.deepEqual(initial.preferences.map(item=>[item.key,item.enabled]),[['projectsCreated',true],['projectsStatus',true],['operationsProjects',true]])
   const send=(preferences,headers={})=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-SW-Notifications':'1',...headers},body:JSON.stringify({preferences})})
   const saved=await send({projectsStatus:false})
   assert.equal(saved.status,200); assert.equal((await saved.json()).preferences.find(item=>item.key==='projectsStatus').enabled,false)

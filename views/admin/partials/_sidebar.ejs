@@ -48,6 +48,7 @@
       { page: 'teamnew', href: '/sw-admin/team/new', icon: 'bi-person-plus', label: 'افزودن عضو' },
     ]}] : []),
     { label: 'مدیریت', items: [
+      ...(locals.manageAccounts ? [{page:'automations',href:'/sw-admin/automations',icon:'bi-lightning-charge-fill',label:'اتوماسیون و عملکرد'}] : []),
       { page: 'settings', href: '/sw-admin/settings', icon: 'bi-gear-fill',           label: 'تنظیمات' },
     ]},
   ];
@@ -62,7 +63,7 @@
 
   <nav class="sidebar-nav">
     <% nav.forEach(function(group){
-      const items = group.items.filter(item => !locals.access || (item.page === 'accounts' ? locals.manageAccounts : item.page === 'settings' ? true : item.page === 'teamnew' ? access('team') === 'edit' : access(item.accessPage || item.page)))
+      const items = group.items.filter(item => !locals.access || ((item.page === 'accounts'||item.page==='automations') ? locals.manageAccounts : item.page === 'settings' ? true : item.page === 'teamnew' ? access('team') === 'edit' : access(item.accessPage || item.page)))
       if (!items.length) return; %>
       <span class="nav-label"><%= group.label %></span>
       <% items.forEach(function(item){ %>

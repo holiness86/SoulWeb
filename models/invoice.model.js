@@ -25,6 +25,7 @@ const invoiceSchema = new mongoose.Schema({
   items: [invoiceItemSchema],
   subscription: {type:mongoose.Schema.Types.ObjectId,ref:'Subscription'},
   renewalDate: String,
+  automationSource: {type:String,enum:['subscription-renewal']},
   subtotal:  { type: Number, default: 0 },
   tax:       { type: Number, default: 0 },   // percentage
   discount:  { type: Number, default: 0 },   // amount

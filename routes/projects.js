@@ -144,8 +144,8 @@ app.post('/sw-admin/projects/:id/delete' , requireAdminAuth , async (req, res) =
   try {
 
     if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.sendStatus(404)
-    const linked=await Promise.all([Task,Invoice,Expense,require('../models/portfolio.model'),require('../models/review.model'),require('../models/Ticket.model')].map(Model=>Model.exists({project:req.params.id})))
-    if(linked.some(Boolean)) return res.redirect('/sw-admin/projects?error='+encodeURIComponent('پروژه دارای وظیفه، فاکتور، هزینه، تیکت یا محتوای مرتبط است. به جای حذف، وضعیت آن را تغییر دهید.'))
+    const linked=await Promise.all([Task,Invoice,Expense,require('../models/portfolio.model'),require('../models/review.model'),require('../models/Ticket.model'),require('../models/recurringTask.model')].map(Model=>Model.exists({project:req.params.id})))
+    if(linked.some(Boolean)) return res.redirect('/sw-admin/projects?error='+encodeURIComponent('پروژه دارای وظیفه، برنامه دوره ای، فاکتور، هزینه، تیکت یا محتوای مرتبط است. به جای حذف، وضعیت آن را تغییر دهید.'))
     if (!await actions.remove(req, Project, req.params.id)) return res.status(404).send('موردی پیدا نشد.')
     res.redirect('/sw-admin/projects')
   } catch (err) {

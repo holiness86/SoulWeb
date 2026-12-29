@@ -1,0 +1,33 @@
+<%
+  // The CMS remains authoritative. Only a genuine Instagram profile URL is
+  // used here; the agency's provided public handle is the safe default.
+  let instagramUrl = 'https://www.instagram.com/soulweb_ir/';
+  let instagramHandle = 'soulweb_ir';
+  try {
+    const candidate = new URL(String(locals.siteSetting?.socialLinks?.instagram || '').trim());
+    const profile = candidate.pathname.match(/^\/([a-zA-Z0-9_.]{1,30})\/?$/);
+    if (candidate.protocol === 'https:' && ['www.instagram.com','instagram.com','m.instagram.com'].includes(candidate.hostname.toLowerCase()) &&
+      !candidate.username && !candidate.password && !candidate.port && profile &&
+      !['p','reel','reels','stories','explore','accounts','direct','about','legal'].includes(profile[1].toLowerCase())) {
+      instagramUrl = candidate.href;
+      instagramHandle = profile[1];
+    }
+  } catch {}
+%>
+<section class="home-container home-section instagram-section" aria-labelledby="instagram-title">
+  <div class="instagram-panel">
+    <div class="instagram-copy">
+      <span class="eyebrow"><i class="bi bi-instagram" aria-hidden="true"></i> سُل وب در شبکه های اجتماعی</span>
+      <h2 id="instagram-title">ایده های خوب، خارج از این قاب هم ادامه دارند.</h2>
+      <p>از دنیای طراحی تا نگاه ما به رشد کسب و کارهای دیجیتال، در اینستاگرام به سُل وب نزدیک تر باشید.</p>
+      <a class="home-button home-button--primary instagram-link" href="<%= instagramUrl %>" rel="noopener noreferrer">ما را در اینستاگرام دنبال کنید <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
+    </div>
+    <div class="instagram-visual" aria-hidden="true">
+      <div class="instagram-artwork">
+        <span class="instagram-icon-frame"><i class="bi bi-instagram"></i></span>
+        <bdi dir="ltr">@<%= instagramHandle %></bdi>
+      </div>
+      <span class="instagram-corner"><i class="bi bi-arrow-up-left"></i></span>
+    </div>
+  </div>
+</section>

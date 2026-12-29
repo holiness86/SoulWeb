@@ -1,0 +1,260 @@
+/* The public design system keeps the existing layout and interaction semantics.
+   Rounded rectangles are the fallback; browsers with corner-shape render a
+   continuous iOS-like superellipse instead. No clip-path on interactive UI. */
+.home-page {
+  --sw-public-r-sm: .8rem;
+  --sw-public-r-input: 1rem;
+  --sw-public-r-button: 1.1rem;
+  --sw-public-r-card: clamp(1.25rem, 2.25vw, 1.85rem);
+  --sw-public-r-panel: clamp(1.5rem, 3vw, 2.4rem);
+  --home-radius: var(--sw-public-r-card);
+}
+.home-page #main :is(
+  .service-card, .project-card, .package-card, .testimonial-card,
+  .workflow li, .value-row, .related-grid a, .faq, .detail-copy,
+  .detail-art, .story, .contact-form, .catalog-filter, .catalog-guide-grid article,
+  .catalog-case-grid article, .case-page .detail-rich, .catalog-gallery figure,
+  .catalog-service-sections > div, .catalog-detail-action, .consult-cta-panel,
+  .consult-service-action, .consult-banner-action, .consult-direct,
+  .empty-state, .status-page, .content-comments .comment-card
+) {
+  border-radius: var(--sw-public-r-card);
+  corner-shape: squircle;
+}
+
+.home-page #main :is(.inner-hero,.catalog-archive-hero) {
+  border-radius: 0 0 var(--sw-public-r-panel) var(--sw-public-r-panel);
+  corner-shape: squircle;
+}
+.home-page #main :is(
+  .home-button, .filter-button, .catalog-jumps a, .page-banner-controls button,
+  .icon-button, .sw-install, .faq summary
+) {
+  border-radius: var(--sw-public-r-button);
+  corner-shape: squircle;
+}
+.home-page #main .home-button--primary {
+  clip-path: none;
+  padding-inline: 1.5rem;
+}
+.home-page #main :is(.availability,.inner-label,.featured-label,.skill,.comments-count) {
+  border-radius: var(--sw-public-r-sm);
+  corner-shape: squircle;
+}
+.home-page #main :is(
+  .contact-form input:not([type=checkbox],[type=radio],[type=hidden]),
+  .contact-form textarea, .contact-form select, .catalog-filter input,
+  .catalog-filter select, .catalog-deliverables li, .catalog-steps li,
+  .consult-context, .consult-optional-fields, .form-notice,
+  .comments-empty, .comments-feedback, .article-body pre, .article-body blockquote
+) {
+  border-radius: var(--sw-public-r-input);
+  corner-shape: squircle;
+}
+.home-page #main :is(
+  .service-icon,.workflow-icon,.art-icon,.art-label,.avatar,.team-avatar,
+  .comment-avatar,.consult-context-icon,.consult-steps li > span
+) {
+  border-radius: 30%;
+  corner-shape: squircle;
+}
+.home-page #main .art-label { border-radius: var(--sw-public-r-card) }
+.home-page #main :is(
+  .project-image,.tile-image,.detail-art img,.detail-gallery,
+  .catalog-gallery img,.article-body img,.case-page .detail-rich img
+) {
+  border-radius: clamp(.9rem,1.8vw,1.3rem);
+  corner-shape: squircle;
+}
+/* The cover currently uses a Bootstrap radius utility with !important. */
+.home-page #main .reading > img.rounded-4 {
+  border-radius: var(--sw-public-r-card) !important;
+  corner-shape: squircle;
+}
+.home-page #main .soul-mark {
+  border-radius: 34%;
+  corner-shape: squircle;
+}
+.home-page #main .art-canvas,
+.home-page #main .art-canvas::after {
+  border-radius: var(--sw-public-r-panel);
+  corner-shape: squircle;
+}
+.home-page #main .catalog-steps li::before {
+  border-radius: var(--sw-public-r-sm);
+  corner-shape: squircle;
+}
+.home-page .back-to-top,
+.home-page .skip-link,
+.home-page .sw-install-help {
+  border-radius: var(--sw-public-r-button);
+  corner-shape: squircle;
+}
+.home-page .sw-install-help button {
+  border-radius: var(--sw-public-r-button);
+  corner-shape: squircle;
+}
+
+/* Let card focus paint outside the component, while only the image clips. */
+.home-page #main .project-card {
+  overflow: visible;
+}
+.home-page #main .project-image {
+  overflow: hidden;
+}
+/* The mosaic's existing cut-out lives on a non-interactive backdrop only.
+   The adjacent arrow can keep its visual and keyboard highlight. */
+.home-page #main .mosaic-tile::before {
+  border-radius: var(--sw-public-r-card);
+  corner-shape: squircle;
+}
+.home-page #main .mosaic-tile h3 i {
+  border-radius: 30%;
+  corner-shape: squircle;
+}
+.home-page #main .mosaic-tile h3 a::after {
+  border-radius: var(--sw-public-r-card);
+  corner-shape: squircle;
+}
+
+/* Instagram: original brand art, no social embeds, third-party requests, or
+   invented posts/follower counts. The physical CTA is a single real link. */
+.home-page #main .instagram-section { padding-block: clamp(1.75rem,4vw,3.5rem) }
+.home-page #main .instagram-panel {
+  --ig-panel-radius: var(--sw-public-r-panel);
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  gap:clamp(.75rem,2vw,1.25rem);
+  align-items:stretch;
+  padding:clamp(.65rem,1.2vw,1rem);
+  border:1px solid var(--home-border);
+  border-radius:var(--ig-panel-radius);
+  corner-shape:squircle;
+  background:var(--layer),var(--home-surface);
+  box-shadow:var(--home-shadow);
+}
+.instagram-copy {
+  align-self:center;
+  padding:clamp(1rem,3.5vw,3rem);
+}
+.instagram-copy .eyebrow {
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  margin-block-end:.65rem;
+}
+.instagram-copy h2 {
+  font-size:clamp(1.45rem,2.7vw,2.35rem);
+  line-height:1.6;
+}
+.instagram-copy p {
+  color:var(--home-muted);
+  max-width:43ch;
+  margin-block:1rem 1.5rem;
+}
+.instagram-link {
+  display:inline-flex;
+  gap:.65rem;
+  align-items:center;
+}
+.instagram-visual {
+  position:relative;
+  min-height:15rem;
+  min-width:0;
+  display:grid;
+  place-items:center;
+  padding:1.1rem;
+  isolation:isolate;
+  border-radius:calc(var(--ig-panel-radius) - .4rem);
+  corner-shape:squircle;
+  background:transparent;
+  color:#f5f6f8;
+  direction:rtl;
+}
+.instagram-visual::before {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  corner-shape:squircle;
+  background:
+    var(--sw-instagram-texture, none),
+    radial-gradient(ellipse at 22% 95%, rgba(22,93,206,.65), transparent 68%),
+    linear-gradient(140deg,#1b1e23,#101216 68%);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  border:1px solid rgba(141,189,255,.3);
+}
+/* A small scoop is on the decorative artwork layer: nothing interactive is
+   masked. The radial cut-out serves older browsers; the native shape enhances it. */
+.instagram-icon-frame {
+  height:clamp(5.5rem,9vw,8rem);
+  width:clamp(5.5rem,9vw,8rem);
+  position:relative;
+  display:grid;
+  place-items:center;
+  border-radius:30%;
+  corner-shape:squircle;
+  border:1px solid rgba(141,189,255,.5);
+  background:linear-gradient(145deg,rgba(141,189,255,.3),rgba(22,93,206,.24)),#1b1e23;
+  box-shadow:0 12px 38px -18px #000;
+}
+.instagram-icon-frame > i {font-size:clamp(2.5rem,5vw,4rem);line-height:1}
+.instagram-artwork {
+  display:grid;
+  place-items:center;
+  gap:.9rem;
+}
+.instagram-artwork bdi {
+  font-size:clamp(.8rem,1.25vw,1rem);
+  color:#8dbdff;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+.instagram-corner {
+  position:absolute;
+  top:.7rem;
+  left:.7rem;
+  width:3.5rem;
+  height:3.5rem;
+  display:grid;
+  place-items:center;
+  border-radius:1.15rem;
+  corner-shape:squircle;
+  background:#165dce;
+  color:#fff;
+  font-size:1.25rem;
+}
+@supports (corner-shape: scoop) {
+  .instagram-visual::before {
+    border-top-left-radius:4.25rem;
+    corner-shape:scoop squircle squircle squircle;
+  }
+}
+@supports not (corner-shape: scoop) {
+  .instagram-visual::before {
+    mask-image:radial-gradient(circle at 2.45rem 2.45rem,transparent 2.67rem,#000 2.74rem);
+  }
+}
+
+
+@media(max-width:767px) {
+  .home-page #main .instagram-panel {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .instagram-copy {padding:1.2rem .9rem}
+  .instagram-copy .instagram-link {width:100%}
+  .instagram-visual {min-height:11rem}
+  .home-page #main .home-button--primary {padding-inline:1rem}
+}
+@media (forced-colors:active) {
+  .instagram-visual {border:1px solid ButtonText}
+  .instagram-visual::before {mask-image:none}
+  .instagram-artwork bdi,.instagram-visual,.instagram-corner {color:CanvasText}
+}
+@media print {
+  .instagram-section {display:none}
+}

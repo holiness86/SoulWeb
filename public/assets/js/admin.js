@@ -131,22 +131,22 @@
   (function () {
     var s = null;
     d.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'touch' || innerWidth > 575) return;
-      var box = e.target.closest('.modal-box'); if (!box) return;
+      if (e.pointerType !== 'touch' || !matchMedia('(max-width:767.98px)').matches || e.target.closest('button,a,input,select,textarea,label')) return;
+      var box = e.target.closest('.modal-overlay[data-modal-kind="entry"] .modal-box'); if (!box) return;
       var r = box.getBoundingClientRect();
       if (!(e.target.closest('.modal-head') || e.clientY - r.top < 36)) return;
-      s = { box: box, y: e.clientY, dy: 0, t: Date.now() };
+      s = { box: box, y: e.clientY, dy: 0, t: Date.now(), pointerId:e.pointerId };
     });
     d.addEventListener('pointermove', function (e) {
-      if (!s) return;
+      if (!s || e.pointerId!==s.pointerId) return;
       s.dy = Math.max(0, e.clientY - s.y);
       if (s.dy > 4) { s.box.classList.add('dragging'); s.box.style.transform = 'translateY(' + s.dy + 'px)'; }
     });
-    function end() {
-      if (!s) return;
+    function end(e) {
+      if (!s || e.pointerId!==s.pointerId) return;
       var box = s.box, dy = s.dy, v = dy / Math.max(1, Date.now() - s.t); s = null;
       box.classList.remove('dragging'); box.style.transform = '';
-      if (dy > 110 || v > .7) closeModal(box.closest('.modal-overlay'));
+      if (e.type==='pointerup' && (dy > 110 || v > .7)) closeModal(box.closest('.modal-overlay'));
     }
     d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
   })();
@@ -296,12 +296,13 @@
   function toast(text, o) { return island(text, o); }
   function loading(text, o) { o = o || {}; o.loading = true; return island(text, o); }
 
-  /* ═══════════ دیالوگ تایید (Alert در دسکتاپ · Action-sheet در موبایل) ═══════════ */
+  /* ═══════════ دیالوگ تایید مرکزی (موبایل و دسکتاپ) ═══════════ */
   let confirming = false
   function confirmBox(options = {}) {
     if (confirming) return Promise.resolve(false)
     confirming = true
     const dialog = el('dialog', 'panel-confirm')
+    dialog.dataset.modalKind = 'confirm'
     const danger = options.danger !== false
     const heading = el('h2', '', options.title || 'تأیید عملیات')
     const message = el('p', '', options.text || '')

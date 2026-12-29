@@ -63,12 +63,12 @@ body.sw-ios .nav-item-sol[aria-current=page] { font-weight:700 }
  body.sw-ios .page-content .sw-empty { padding:1.7rem .85rem }
  body.sw-ios .page-content :is(.btn-sol-sm,.btn-ghost-sm,.btn-danger-sm,.btn-icon,.pg-btn,.filter-chip) { min-height:44px }
 }
-@media(max-width:575.98px) {
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-box { height:auto; max-height:92vh; max-height:92dvh; border-radius:var(--radius-lg) var(--radius-lg) 0 0; padding:0 1rem max(1rem,env(safe-area-inset-bottom)); scroll-padding-block:5rem 6rem }
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-box::before { margin:.65rem auto .25rem }
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-head { position:sticky; top:0; z-index:2; padding:.65rem 0 .8rem; background:var(--color-surface); border-bottom:1px solid var(--color-border); margin-bottom:1rem }
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-foot { position:sticky; bottom:0; z-index:1; background:var(--color-surface); border-top:1px solid var(--color-border); padding:.7rem 0; margin-top:1rem }
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-foot button { flex:1 1 auto }
+@media(max-width:767.98px) {
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-box { height:auto; max-height:92vh; max-height:92dvh; border-radius:var(--radius-lg) var(--radius-lg) 0 0; padding:0 1rem max(1rem,env(safe-area-inset-bottom)); scroll-padding-block:5rem 6rem }
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-box::before { margin:.65rem auto .25rem }
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-head { position:sticky; top:0; z-index:2; padding:.65rem 0 .8rem; background:var(--color-surface); border-bottom:1px solid var(--color-border); margin-bottom:1rem }
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-foot { position:sticky; bottom:0; z-index:1; background:var(--color-surface); border-top:1px solid var(--color-border); padding:.7rem 0; margin-top:1rem }
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-foot button { flex:1 1 auto }
 }
 @media(prefers-reduced-motion:reduce) { .sw-mobile-nav,.sw-quick-link,.sw-filter-sheet { transition:none!important; animation:none!important } }
 .sw-mobile-sort-wrap { display:none }
@@ -205,9 +205,60 @@ body.sw-ios .finance-metrics .pstat-lbl {font-size:.83rem;line-height:1.4;margin
 body.sw-ios #headerSearch::-webkit-search-cancel-button {appearance:none;display:none}
 body.sw-ios .panel-confirm[data-danger=true] .btn-danger-sm {background:#b42335;color:#fff;border-color:#b42335;box-shadow:0 6px 16px -9px #b42335}
 body.sw-ios .panel-confirm[data-danger=true] .btn-danger-sm:hover {background:#982032;color:#fff;border-color:#982032}
-@media(max-width:575.98px) {
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-box .form-row {gap:.7rem;margin-bottom:.7rem}
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-box .form-row .sw-field {margin-bottom:0}
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-box .sw-field {margin-bottom:.7rem}
- body.sw-ios :is(#clientModal,#projectModal,#invoiceModal) .modal-box .sol-label {margin-bottom:.3rem}
+@media(max-width:767.98px) {
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-box .form-row {gap:.7rem;margin-bottom:.7rem}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-box .form-row .sw-field {margin-bottom:0}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-box .sw-field {margin-bottom:.7rem}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-box .sol-label {margin-bottom:.3rem}
 }
+
+/* A single modal contract across every admin page. Entry sheets and decisions are intentionally different. */
+@media(max-width:767.98px) {
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] {align-items:flex-end;justify-content:center;padding:0}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"]>.modal-box {width:100%;max-width:100%;height:auto;max-height:92vh;max-height:92dvh;border:1px solid var(--color-border);border-bottom:0;border-radius:var(--radius-xl) var(--radius-xl) 0 0;overflow-y:auto;overscroll-behavior:contain;transform-origin:bottom;padding:0 1rem max(1rem,env(safe-area-inset-bottom));scroll-padding-block:5rem 6.5rem}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"]>.modal-box::before {content:"";display:block;width:2.3rem;height:.28rem;margin:.65rem auto .3rem;border-radius:var(--radius-full);background:var(--control-border)}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"]:is(.active,.show,.open)>.modal-box {animation-name:sw-sheet}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-head {touch-action:pan-x}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-head :is(button,a) {touch-action:manipulation}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"] .modal-foot {flex-wrap:wrap;padding-bottom:max(.65rem,env(safe-area-inset-bottom))}
+ body.sw-ios .modal-overlay[data-modal-kind="entry"]>.modal-box.dragging {animation:none;transition:none}
+ /* Detail/preview dialogs never impersonate an entry form. */
+ body.sw-ios .modal-overlay[data-modal-kind="detail"] {align-items:center;justify-content:center;padding:.85rem}
+ body.sw-ios .modal-overlay[data-modal-kind="detail"]>.modal-box {width:min(100%,36rem);max-width:100%;max-height:86vh;max-height:86dvh;padding:1rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);overflow:auto;transform-origin:center}
+ body.sw-ios .modal-overlay[data-modal-kind="detail"]>.modal-box::before {display:none;content:none}
+ body.sw-ios .modal-overlay[data-modal-kind="detail"]:is(.active,.show,.open)>.modal-box {animation-name:sw-pop}
+ /* Media selection/editing are native dialogs; retain their top-layer and focus handling. */
+ body.sw-ios dialog[data-modal-kind="entry"] {position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:92vh;max-height:92dvh;border-radius:var(--radius-xl) var(--radius-xl) 0 0;border-bottom:0;transform-origin:bottom}
+ body.sw-ios dialog[data-modal-kind="entry"][open] {animation:sw-sheet .24s var(--sw-smooth) both}
+ body.sw-ios dialog[data-modal-kind="entry"]>header:first-child {position:relative;flex:none;border-bottom:1px solid var(--color-border);padding-top:1.2rem}
+ body.sw-ios dialog[data-modal-kind="entry"]>header:first-child::before {content:"";position:absolute;top:.38rem;left:50%;transform:translateX(-50%);width:2.3rem;height:.26rem;background:var(--control-border);border-radius:var(--radius-full)}
+ body.sw-ios dialog.media-editor[data-modal-kind="entry"]>header {position:sticky;top:0}
+ body.sw-ios dialog[data-modal-kind="entry"]>footer {flex:none;padding-bottom:max(.75rem,env(safe-area-inset-bottom));background:var(--color-surface)}
+ body.sw-ios dialog.media-dialog[data-modal-kind="entry"] {overflow:hidden}
+ body.sw-ios dialog.media-dialog[data-modal-kind="entry"] [role="tabpanel"] {overflow:auto;min-height:0;flex:1 1 auto}
+}
+/* Confirmation and informational prompts remain centered, including over an open native media dialog. */
+body.sw-ios :is(dialog.panel-confirm,dialog.panel-prompt,dialog.sw-install-help):not([data-modal-kind="entry"]) {position:fixed;inset:0;margin:auto;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);width:min(calc(100vw - 2rem),26rem);border-radius:var(--radius-lg);overflow:auto}
+body.sw-ios :is(dialog.panel-confirm,dialog.panel-prompt,dialog.sw-install-help)[open]:not([data-modal-kind="entry"]) {animation:sw-pop .22s var(--sw-smooth) both}
+@media(prefers-reduced-motion:reduce) {
+ body.sw-ios :is(.modal-overlay[data-modal-kind] .modal-box,dialog[data-modal-kind],dialog.panel-confirm,dialog.panel-prompt,dialog.sw-install-help) {animation:none!important;transition:none!important}
+}
+/* Semantic action palette. Color never replaces a label, and solid primary buttons retain contrast. */
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm,.btn-danger-sm,.export-btn) {--action-color:var(--color-link);--action-bg:var(--tint)}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm,.export-btn):has(i:is(.bi-pencil,.bi-pencil-square,.bi-pen,.bi-pencil-fill)) {--action-color:var(--color-link);--action-bg:var(--tint);color:var(--action-color)}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm):has(i:is(.bi-eye,.bi-eye-fill,.bi-person-circle,.bi-info-circle,.bi-box-arrow-up-left,.bi-link-45deg,.bi-copy)) {--action-color:var(--color-link);--action-bg:var(--tint);color:var(--action-color)}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm,.export-btn):has(i:is(.bi-download,.bi-cloud-download,.bi-file-earmark-pdf,.bi-file-earmark-excel,.bi-check-lg,.bi-check2,.bi-check2-circle,.bi-check-circle,.bi-check-circle-fill,.bi-telephone,.bi-telephone-fill,.bi-whatsapp)) {--action-color:var(--ok);--action-bg:var(--ok-bg);color:var(--action-color)}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm):has(i:is(.bi-clock-history,.bi-exclamation-circle,.bi-exclamation-triangle,.bi-exclamation-circle-fill,.bi-hourglass-split)) {--action-color:var(--warn);--action-bg:var(--warn-bg);color:var(--action-color)}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm):has(i:is(.bi-x-lg,.bi-chevron-left,.bi-chevron-right,.bi-three-dots,.bi-three-dots-vertical)):not(.danger):not([data-del-btn]):not([aria-label^="حذف"]):not([aria-label^="رد"]) {--action-color:var(--color-text-muted);--action-bg:var(--color-surface-alt);color:var(--action-color)}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm,.export-btn):has(i:is(.bi-pencil,.bi-pencil-square,.bi-eye,.bi-eye-fill,.bi-download,.bi-cloud-download,.bi-check2-circle,.bi-copy,.bi-telephone,.bi-telephone-fill,.bi-clock-history)) {background:var(--action-bg);border-color:color-mix(in srgb,var(--action-color) 22%,var(--color-border))}
+body.sw-ios :is(.btn-icon,.kcard-action-btn,.btn-ghost-sm,.export-btn):has(i:is(.bi-pencil,.bi-pencil-square,.bi-eye,.bi-eye-fill,.bi-download,.bi-cloud-download,.bi-check2-circle,.bi-copy,.bi-telephone,.bi-telephone-fill,.bi-clock-history)):hover {background:color-mix(in srgb,var(--action-color) 17%,var(--color-surface));color:var(--action-color);border-color:color-mix(in srgb,var(--action-color) 45%,var(--color-border))}
+body.sw-ios :is(button,a):is(.btn-icon.danger,.btn-danger-sm,.kcard-action-btn.danger,[data-del-btn],[data-remove],[aria-label^="حذف"],[aria-label^="رد"],[title^="حذف"]):not(.btn-sol-sm):not(.sw-loading),
+body.sw-ios :is(button,a):has(i:is(.bi-trash,.bi-trash-fill,.bi-trash2,.bi-trash3,.bi-trash3-fill,.bi-x-octagon,.bi-ban)):not(.btn-sol-sm):not(.sw-loading),
+body.sw-ios form:is([action$="/delete"],[action$="/void"]) :is(button[type="submit"],button:not([type])):not(.sw-loading) {--action-color:var(--danger);--action-bg:var(--danger-bg);color:var(--danger);background:var(--danger-bg);border-color:color-mix(in srgb,var(--danger) 30%,var(--color-border))}
+body.sw-ios :is(button,a):is(.btn-icon.danger,.btn-danger-sm,.kcard-action-btn.danger,[data-del-btn],[data-remove],[aria-label^="حذف"],[aria-label^="رد"],[title^="حذف"]):not(.btn-sol-sm):not(.sw-loading):hover,
+body.sw-ios :is(button,a):has(i:is(.bi-trash,.bi-trash-fill,.bi-trash2,.bi-trash3,.bi-trash3-fill,.bi-x-octagon,.bi-ban)):not(.btn-sol-sm):not(.sw-loading):hover {color:var(--danger);background:color-mix(in srgb,var(--danger) 19%,var(--color-surface));border-color:var(--danger)}
+body.sw-ios :is(button,a):not(.btn-sol-sm):not(.sw-loading)>i:is(.bi-trash,.bi-trash-fill,.bi-trash2,.bi-trash3,.bi-trash3-fill) {color:var(--danger)}
+body.sw-ios .stars .bi-star-fill {color:var(--warn)}
+body.sw-ios .panel-confirm[data-danger="true"] .decision-actions .btn-danger-sm {background:#b42335;color:#fff;border-color:#b42335;box-shadow:0 6px 16px -9px #b42335}
+body.sw-ios .panel-confirm[data-danger="true"] .decision-actions .btn-danger-sm:hover {background:#982032;color:#fff;border-color:#982032}
+body.sw-ios .user-dropdown-item-danger {color:var(--danger)}

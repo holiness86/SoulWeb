@@ -1,4 +1,4 @@
-<% const pageBanners = (locals.siteSetting?.banners || []).filter(b => (b.page || 'about') === pageKey && /^\/uploads\/banners\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(b.url || '')) %>
+<% const pageBanners = (locals.siteSetting?.banners || []).filter(b => (b.page || 'about') === pageKey && /^\/uploads\/(?:banners|media|blog|portfolio)\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(b.url || '')) %>
 <% if (pageBanners.length) { %>
   <%- include('page-banners',{pageBanners, pageKey, bannerTitle: label}) %>
   <% if(pageKey!=='contact') { %><div class="home-container consult-banner-action"><div><strong><%= pageKey==='home'?'طراحی سایت متناسب با برند شما':pageKey==='services'?'راهکار متناسب با نیاز کسب و کار شما':'با رویکرد سُل وب آشنا شوید' %></strong><small><%= pageKey==='home'?'از ایده تا اجرا، با شناخت اهداف پروژه.':'برای بررسی پروژه خود با تیم سُل وب گفتگو کنید.' %></small></div><a class="home-button home-button--primary" href="/contact?landing=<%= pageKey==='home'?'home':pageKey==='services'?'services-index':'about' %>#consult">درخواست مشاوره <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div><% } %>

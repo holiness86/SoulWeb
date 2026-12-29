@@ -166,3 +166,10 @@ body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions .set-desc:
  body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-actions {grid-column:1/-1;margin-bottom:0}
  body.sw-ios #setPage .sw-notification-settings .sw-notif-pref-group {margin:0}
 }
+
+/* Banner selection uses the same media field as editorial forms. */
+body.sw-ios #bannerPreview {grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}
+body.sw-ios #bannerPreview .site-banner-card {display:grid;gap:.45rem;align-content:start;border-color:var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}
+body.sw-ios #bannerPreview .site-banner-card img {width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+body.sw-ios #bannerPreview .site-banner-card p {margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.sw-ios #bannerPreview .site-banner-card button {justify-self:start}

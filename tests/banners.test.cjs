@@ -91,6 +91,41 @@ test('banner routes handle uploads, append, deletion and failures without a live
   isError(await fetch(`${url}/invalid/delete`, { method: 'POST', headers: { authorization: 'test' }, redirect: 'manual' }));
 });
 
+test('library banner selection validates actual records, preserves order and never deletes reusable images', async t => {
+  const app = express(); app.use(express.urlencoded({ extended: true }));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'soulweb-banner-library-'));
+  const saved = new Setting({ banners: [] });
+  const a = '111111111111111111111111', b = '222222222222222222222222', bad = '333333333333333333333333';
+  const items = [
+    { _id:a,url:'/uploads/media/11111111-1111-1111-1111-111111111111.webp',mimeType:'image/webp',size:500,name:'a',title:'تصویر اول',alt:'متن جایگزین' },
+    { _id:b,url:'/uploads/media/22222222-2222-2222-2222-222222222222.png',mimeType:'image/png',size:600,originalName:'second.png' },
+    { _id:bad,url:'https://example.test/image.png',mimeType:'image/png',size:600 }
+  ];
+  registerBanners(app,{
+    uploadStorage:{directory:section=>path.join(directory,section)},
+    requireAdminAuth:(req,res,next)=>{ if(!req.headers.authorization)return res.sendStatus(401); res.locals.access=()=>req.headers.authorization==='test'?'edit':undefined;next() },
+    Media:{find:query=>({lean:async()=>items.filter(item=>query._id.$in.includes(item._id))})},
+    Setting:{findOneAndUpdate:async(filter,update)=>{
+      if(update.$push){saved.banners.push(...update.$push.banners.$each);await saved.validate();return saved}
+      const original=saved.toObject();saved.banners.pull(filter['banners._id']);return original
+    }}
+  });
+  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
+  t.after(async()=>{ await new Promise(resolve=>server.close(resolve));fs.rmSync(directory,{recursive:true,force:true}) });
+  const url='http://127.0.0.1:'+server.address().port+'/sw-admin/settings/banners';
+  const send=(ids,auth='test',page='home')=>fetch(url+'/library',{method:'POST',headers:{authorization:auth},redirect:'manual',body:new URLSearchParams([['page',page],...ids.map(id=>['mediaIds',id])])});
+  assert.equal((await send([a],'')).status,401);
+  assert.equal((await send([a],'denied')).status,403);
+  for (const ids of [[],[a,a],[a,bad],['555555555555555555555555']]) assert.match((await send(ids)).headers.get('location'),/error=/);
+  assert.match((await send([a],'test','bad')).headers.get('location'),/error=/);
+  assert.equal(saved.banners.length,0);
+  assert.match((await send([b,a])).headers.get('location'),/success=/);
+  assert.deepEqual(saved.banners.map(item=>item.url),[items[1].url,items[0].url]);
+  assert.equal(saved.banners[1].alt,'متن جایگزین');
+  assert.match((await fetch(url+'/'+saved.banners[0]._id+'/delete',{method:'POST',headers:{authorization:'test'},redirect:'manual'})).headers.get('location'),/success=/);
+  assert.equal(saved.banners.length,1);
+});
+
 test('public pages replace only their hero and retain fallback and legacy about banners', async () => {
   const render = (file, banners) => ejs.renderFile(path.join(root, `views/${file}.ejs`), {
     themeColor: '#222', lightThemeColor: '#fff', siteSetting: { banners }, members: [], services: [], portfolio: [], packages: []
@@ -104,6 +139,7 @@ test('public pages replace only their hero and retain fallback and legacy about 
   assert.doesNotMatch(legacy, /id="page-title"|درباره آژانس دیجیتال/);
   assert.match(legacy, /شیوه همکاری/);
   assert.match(legacy, /<h1 class="banner-sr-only">درباره ما/);
+  assert.match(await render('about', [{url:'/uploads/media/11111111-1111-1111-1111-111111111111.webp',page:'about'}]), /data-page-banners/);
   const moved = await render('about', [{ ...banner, page: 'home' }]);
   assert.match(moved, /id="page-title"/);
   assert.doesNotMatch(moved, /data-page-banners/);
@@ -124,6 +160,10 @@ test('settings renders old records, multiple banners and escaped names', async (
   assert.match(empty, /هنوز بنری اضافه نشده/);
   assert.match(empty, /id="tab-site"/);
   assert.match(empty, /enctype="multipart\/form-data"/);
+  const library = await ejs.renderFile(template, { setting: {}, settingsTab:'site', themeColor, lightThemeColor:'#fff', mediaProfiles: require('../media-library').profiles });
+  assert.match(library, /action="\/sw-admin\/settings\/banners\/library"/);
+  assert.match(library, /id="bannerPicker"/);
+  assert.match(library, /id="media-dialog"/);
   const setting = new Setting({ banners: [{ url: '/uploads/banners/a.png', name: '<script>alert(1)</script>' }, { url: '/uploads/banners/b.png' }] });
   const html = await ejs.renderFile(template, { setting, settingsTab: 'site', themeColor, lightThemeColor: '#fff' });
   assert.match(html, /&lt;script&gt;alert/);

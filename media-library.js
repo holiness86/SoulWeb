@@ -12,6 +12,7 @@ const profiles = {
   team: { accept: mediaTypes, maxMiB: 8 },
   blog: { accept: mediaTypes, maxMiB: 10 },
   catalog: { accept: images.raster, maxMiB: 5 },
+  banners: { accept: images.raster, maxMiB: 5 },
   portfolio: { accept: mediaTypes, maxMiB: 5 },
   editor: { accept: images.raster + ',image/x-icon,image/vnd.microsoft.icon', maxMiB: 8 }
 }

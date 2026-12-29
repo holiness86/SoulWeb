@@ -6,8 +6,8 @@
       <button type="button" class="btn-sol-sm" id="manage-images"><i class="bi bi-cloud-arrow-up"></i> افزودن تصویر</button>
     <% } %>
   </div>
-  <details class="library-fold dash-panel" id="library">
-    <summary><i class="bi bi-images"></i> تصاویر کتابخانه <small id="media-total"><%= count.toLocaleString('fa-IR') %> تصویر</small><i class="bi bi-chevron-down"></i></summary>
+  <section class="library-fold dash-panel" id="library" aria-labelledby="library-title">
+    <h2 class="library-heading" id="library-title"><i class="bi bi-images" aria-hidden="true"></i> تصاویر کتابخانه <small id="media-total"><%= count.toLocaleString('fa-IR') %> تصویر</small></h2>
     <div class="library-tools">
       <label class="sw-search"><i class="bi bi-search" aria-hidden="true"></i>
         <input type="search" id="media-query" aria-label="جست‌وجو در رسانه‌ها" maxlength="100" placeholder="نام فایل، عنوان یا توضیحات…">
@@ -21,7 +21,7 @@
       <span></span>
       <button type="button" class="btn-ghost-sm" id="next-media">بعدی</button>
     </nav>
-  </details>
+  </section>
   <template id="media-tile">
     <button class="library-tile" type="button" aria-haspopup="dialog">
       <img loading="lazy" decoding="async" alt="">
@@ -64,5 +64,5 @@
   </dialog>
 </div>
 <% if (!locals.readOnly) { %><%- include('partials/_media-dialog') %><% } %>
-<script defer src="/assets/js/media-manager.js"></script>
+<script defer src="/assets/js/media-manager.js?v=20261229-grid"></script>
 <%- include('partials/_footer') %>

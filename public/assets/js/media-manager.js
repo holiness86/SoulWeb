@@ -42,7 +42,6 @@
     return button
   }
   async function load(target = 1) {
-    if (!library.open) return
     request?.abort()
     const controller = new AbortController()
     request = controller
@@ -74,10 +73,7 @@
       if (!controller.signal.aborted) grid.removeAttribute('aria-busy')
     }
   }
-  library.ontoggle = () => {
-    if (library.open) load(page)
-    else request?.abort()
-  }
+  load()
   query.oninput = () => {
     clearTimeout(timer)
     request?.abort()
@@ -110,8 +106,7 @@
   document.addEventListener('media-uploaded', () => {
     query.value = ''
     page = 1
-    if (library.open) load()
-    else library.open = true
+    load()
   })
   document.addEventListener('media-upload-undone', () => load(page))
   form.onsubmit = async event => {

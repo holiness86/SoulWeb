@@ -13,6 +13,7 @@ const settingSchema = new mongoose.Schema({
   banners: [{
     url: { type: String, required: true },
     name: { type: String, default: '' },
+    alt: { type: String, default: '' },
     page: { type: String, enum: ['about', 'home', 'services', 'contact'], default: 'about' }
   }],
   email:       { type: String },

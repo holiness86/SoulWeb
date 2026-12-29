@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const images = require('../image-service')
 const multer = require('multer')
 
-module.exports = function registerBanners(app, { Setting, uploadStorage, requireAdminAuth }) {
+module.exports = function registerBanners(app, { Setting, uploadStorage, requireAdminAuth, Media = require('../models/media.model') }) {
   // Site banners: uploads are appended atomically; each banner can be removed separately.
   const bannerDirectory = uploadStorage.directory('banners')
   const bannerPages = ['about', 'home', 'services', 'contact']
@@ -47,6 +47,34 @@ module.exports = function registerBanners(app, { Setting, uploadStorage, require
         return bannerRedirect(res, 'error', 'بنرها ذخیره نشدند. دوباره تلاش کنید.')
       }
     })
+  })
+
+  // Reuse existing library images without copying or deleting their underlying files.
+  app.post('/sw-admin/settings/banners/library', requireAdminAuth, async (req, res) => {
+    if (res.locals.access && !res.locals.access('media')) return res.sendStatus(403)
+    const page = req.body?.page
+    const input = req.body?.mediaIds
+    const ids = typeof input === 'string' ? [input] : input
+    if (!bannerPages.includes(page) || !Array.isArray(ids) || !ids.length || ids.length > 10 ||
+        ids.some(id => typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id)) || new Set(ids.map(id => id.toLowerCase())).size !== ids.length) {
+      return bannerRedirect(res, 'error', 'صفحه و حداکثر ۱۰ تصویر معتبر از کتابخانه را انتخاب کنید.')
+    }
+    try {
+      const records = await Media.find({ _id: { $in: ids } }).lean()
+      const byId = new Map(records.map(item => [String(item._id), item]))
+      const selected = ids.map(id => byId.get(id.toLowerCase()))
+      if (selected.some(item => !item || !images.raster.split(',').includes(item.mimeType) ||
+        !Number.isFinite(item.size) || item.size > 5 * 1024 * 1024 ||
+        !/^\/uploads\/(?:media|blog|portfolio|banners)\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(item.url))) {
+        return bannerRedirect(res, 'error', 'یک یا چند تصویر در کتابخانه موجود نیست یا برای بنر مناسب نیست.')
+      }
+      await Setting.findOneAndUpdate({}, { $push: { banners: { $each: selected.map(item => ({
+        url: item.url, name: item.title || item.originalName || item.filename, alt: item.alt || '', page
+      })) } } }, { upsert: true, runValidators: true })
+      return bannerRedirect(res, 'success', 'بنرهای انتخاب شده اضافه شدند.')
+    } catch (error) {
+      return bannerRedirect(res, 'error', 'بنرها ذخیره نشدند. دوباره تلاش کنید.')
+    }
   })
 
   app.post('/sw-admin/settings/banners/:id/page', requireAdminAuth, async (req, res) => {

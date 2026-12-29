@@ -26,7 +26,7 @@
   tabs.forEach((button, index) => {
     button.onclick = () => tab(index);
     button.onkeydown = event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      if (tabs[1].hidden || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
       tab(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index, true);
     };
@@ -36,13 +36,19 @@
     const type = item.mimeType || '';
     if (!(policy.accept === 'image/*' ? type.startsWith('image/') : policy.accept.split(',').includes(type)))
       return 'این بخش از این قالب تصویر پشتیبانی نمی‌کند.';
-    if (item.size >= policy.maxMiB * 1024 * 1024)
+    if (item.size > policy.maxMiB * 1024 * 1024)
       return 'حجم تصویر باید کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.';
     return '';
   }
   const nameOf = item => item.originalName || item.filename || 'تصویر فعلی';
+  function itemViolation(item) {
+    if (session.field === 'banners' && (!item._id || !/^\/uploads\/(?:media|blog|portfolio|banners)\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(item.url || ''))) {
+      return 'این تصویر قدیمی برای بنر مناسب نیست؛ نسخه جدید را در کتابخانه بارگذاری کنید.'
+    }
+    return violation(item, session.policy)
+  }
   function allowed(item) {
-    return item.url === session.original || ['team', 'media'].includes(session.field) || !violation(item, session.policy);
+    return item.url === session.original || ['team', 'media'].includes(session.field) || !itemViolation(item);
   }
   function select(item) {
     session.selected = item;
@@ -77,7 +83,7 @@
       if (!allowed(item)) {
         tile.disabled = true;
         const reason = document.createElement('small');
-        reason.textContent = violation(item, session.policy);
+        reason.textContent = itemViolation(item);
         tile.append(reason);
       }
       fragment.append(tile);
@@ -123,6 +129,7 @@
     get('[data-url-input]').value = get('[data-url-error]').textContent = '';
     get('[data-metadata]').hidden = field !== 'media';
     get('[data-metadata]').querySelectorAll('input').forEach(input => { input.value = ''; });
+    tabs[1].hidden = field === 'banners' && dialog.dataset.bannerUpload === 'false';
     upload.accept = policy.accept;
     upload.disabled = false;
     progress.hidden = true;

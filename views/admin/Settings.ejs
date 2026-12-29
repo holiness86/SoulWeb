@@ -7,6 +7,7 @@
   const social = S.socialLinks || {};
   const seo = S.seo || {};
   const bannerPages = { about: 'درباره ما', home: 'صفحه اصلی', services: 'خدمات', contact: 'تماس با ما' };
+  const bannerLibrary = !locals.readOnly && Boolean(locals.mediaProfiles && (!locals.access || locals.access('media')));
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
   const meUser = (typeof me !== 'undefined' && me) ? me : { name: (locals.adminUser && locals.adminUser.name) || '', email: '', role: '' };
   const ROLE = { admin: 'مدیر کل سیستم', editor: 'عضو تیم', accountant: 'حسابدار' };
@@ -31,7 +32,7 @@
   const subheading = isCms ? cmsTabs[selectedTab].description : 'حساب کاربری، ظاهر، اعلان ها و امنیت پنل را مدیریت کنید.';
   const activePage = isCms ? cmsTabs[selectedTab].activePage : selectedTab === 'accounts' ? 'accounts' : 'settings';
 %>
-<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-visual2">' }) %>
+<%- include('partials/_head', { title: heading, extraHead: '<link rel="stylesheet" href="/assets/css/admin-settings.css?v=20261229-banner4">' }) %>
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
@@ -148,19 +149,30 @@
           <section class="tab-pane-sol" id="tab-site">
             <div class="dash-panel">
               <div class="panel-header"><span class="settings-panel-icon"><i class="bi bi-images" aria-hidden="true"></i></span><div class="settings-panel-copy"><h2 class="panel-title">بنرهای سایت</h2><p>مدیریت تصاویر معرفی و ترتیب نمایش در سایت.</p></div><span class="badge-status badge-inprog"><%= fa((S.banners || []).length) %> بنر</span></div>
-              <form action="/sw-admin/settings/banners" method="POST" enctype="multipart/form-data" id="bannerForm">
+              <form action="<%= bannerLibrary ? '/sw-admin/settings/banners/library' : '/sw-admin/settings/banners' %>" method="POST" <% if (!bannerLibrary) { %>enctype="multipart/form-data"<% } %> id="bannerForm">
                 <div class="set-body">
                   <label class="sol-label" for="bannerPage">صفحهٔ نمایش بنر</label>
                   <select class="sol-select" name="page" id="bannerPage" required>
                     <% Object.entries(bannerPages).forEach(function ([value, label]) { %><option value="<%= value %>"><%= label %></option><% }); %>
                   </select>
                   <p class="set-hint">بنر جای معرفی ابتدای صفحه را می‌گیرد. اگر چند بنر انتخاب کنید، به‌ترتیب نمایش داده می‌شوند. با حذف همهٔ بنرها، معرفی صفحه برمی‌گردد.</p>
-                  <label class="sol-label" for="bannerFiles">بارگذاری بنر جدید</label>
-                  <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/x-ms-bmp,image/avif,image/tiff" multiple required aria-describedby="bannerHint">
+                  <% if (bannerLibrary) { %>
+                    <div class="file-box mb-3">
+                      <button type="button" class="file-drop media-field-trigger" id="bannerPicker" aria-describedby="bannerHint">
+                        <i class="bi bi-images" aria-hidden="true"></i>
+                        <span>انتخاب بنر از کتابخانه رسانه</span>
+                        <small>تصویر موجود را انتخاب کنید یا تصویر تازه را در کتابخانه بارگذاری کنید</small>
+                      </button>
+                    </div>
+                    <p class="set-hint" id="bannerHint">حداکثر ۱۰ تصویر، هر کدام تا ۵ مگابایت. تصاویر به ترتیب انتخاب شما نمایش داده می شوند.</p>
+                  <% } else { %>
+                  <label class="file-drop" for="bannerFiles"><i class="bi bi-cloud-upload" aria-hidden="true"></i><span>بارگذاری بنر جدید</span>
+                  <input class="sol-input" type="file" id="bannerFiles" name="banners" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/x-ms-bmp,image/avif,image/tiff" multiple required aria-describedby="bannerHint"></label>
                   <p class="set-hint" id="bannerHint">هر بار تا ۱۰ تصویر انتخاب کنید. حجم هر تصویر حداکثر ۵ مگابایت است. قالب‌های مجاز: JPG، PNG، BMP، AVIF، TIFF، WebP و GIF. بنرهای جدید به بنرهای قبلی اضافه می‌شوند.</p>
+                  <% } %>
                   <div id="bannerPreview" class="site-banner-grid" aria-live="polite"></div>
                 </div>
-                <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-cloud-arrow-up"></i> بارگذاری و ذخیره بنرها</button></div>
+                <div class="set-foot"><button type="submit" class="btn-sol-sm"><i class="bi bi-check2-circle"></i> ذخیره بنرها</button></div>
               </form>
               <div class="set-sub">بنرهای ذخیره‌شده</div>
               <div class="set-body">
@@ -368,10 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
       card.append(img, name); bannerPreview.appendChild(card);
     });
   });
-  $('#bannerForm')?.addEventListener('submit', function () {
-    var button = this.querySelector('button[type="submit"]');
-    button.disabled = true; button.classList.add('sw-loading');
-  });
+
 
   /* ───────── شمارندهٔ کاراکتر سئو ───────── */
   $$('[data-count-for]').forEach(function (badge) {
@@ -460,4 +469,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<% if (selectedTab === 'site' && bannerLibrary) { %>
+  <%- include('partials/_media-dialog') %>
+  <script defer src="/assets/js/banner-media.js?v=1"></script>
+<% } %>
 <%- include('partials/_scripts') %>

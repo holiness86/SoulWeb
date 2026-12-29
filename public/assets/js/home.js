@@ -1,4 +1,4 @@
-﻿/* Homepage enhancements. No jQuery, Bootstrap JS or persistent animation loop. */
+/* Homepage enhancements. No jQuery, Bootstrap JS or persistent animation loop. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -20,6 +20,7 @@
   function setMenu(open, restoreFocus = false) {
     if (open === menuOpen()) return;
     menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'بستن منوی اصلی' : 'باز کردن منوی اصلی');
     menu.firstElementChild.className = open ? 'bi bi-x-lg' : 'bi bi-list';
     root.classList.toggle('nav-open', open);
     if (open) {
@@ -56,6 +57,15 @@
   }, true);
 
   document.addEventListener('keydown', event => {
+    if(event.key==='Tab' && menuOpen()){
+      const targets=[menu,...nav.querySelectorAll('a[href],summary')].filter(node=>node.getClientRects().length && !node.closest('[hidden]'));
+      const index=targets.indexOf(document.activeElement);
+      if(index<0 || (!event.shiftKey && index===targets.length-1) || (event.shiftKey && index===0)){
+        event.preventDefault();
+        targets[event.shiftKey?targets.length-1:0]?.focus();
+      }
+      return;
+    }
     if (event.key !== 'Escape') return;
     if (menuOpen()) {
       setMenu(false, true);

@@ -10,7 +10,7 @@ const marketing = require('./marketing')
 const {contactDraft,validateContact,selectedPackage}=require('./consultation')
 exports.home = async (req, res) => {
   const [portfolio, packages, reviews, siteSetting, portfolioCategories] = await Promise.all([
-    Portfolio.find({ isPublished: true }).select('slug title description category coverImage coverImageAlt liveUrl').sort({ order: 1 }).lean(),
+    Portfolio.find({ isPublished: true }).select('slug title description category coverImage coverImageAlt liveUrl').sort({ isFeatured: -1, order: 1, _id: 1 }).limit(9).lean(),
     Package.find({ isActive: true }).select('slug name description price billingPeriod category duration coverImage coverImageAlt features isFeatured').sort({ order: 1, createdAt: -1 }).lean(),
     Review.find({ isPublished: true, isApproved: true }).select('rating text authorName authorRole').sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
     siteSettings(),
@@ -94,13 +94,15 @@ exports.blog = async (req, res, next) => {
     const pages=Math.max(1,Math.ceil(total/limit))
     const page=Math.max(1,Math.min(pages,Number.parseInt(req.query.page,10)||1))
     const posts=await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt').sort({publishedAt:-1,createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean()
-    if(page>1)res.locals.pagePath='/blog?page='+page
+    res.locals.pagePath='/blog'+(page>1?'?page='+page:'')
     if(req.method==='GET')void marketing.view('blog-index').catch(()=>{})
     return res.render('blog',{posts,post:null,siteSetting,page,pages})
   }
-  const post = await BlogPost.findOneAndUpdate({ ...filter, slug: req.params.slug }, { $inc: { views: 1 } }, { returnDocument: 'after' }).lean()
+  const match = {...filter,slug:req.params.slug}
+  // A visit is not an editorial change; preserve the real last-modified date for the sitemap.
+  const post = await (req.method==='HEAD' ? BlogPost.findOne(match) : BlogPost.findOneAndUpdate(match, { $inc: { views: 1 } }, { returnDocument: 'after', timestamps:false })).lean()
   if (!post) return next()
   if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
-  post.body = richText(post.body)
+  post.body = richText(post.body,true)
   res.render('blog', { post, siteSetting })
 }

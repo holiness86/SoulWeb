@@ -20,7 +20,7 @@ app.get('/services', async (req, res) => {
 app.get('/portfolio', async (req,res) => {
     const [siteSetting,directory] = await Promise.all([siteSettings(),require('../controllers/portfolio-directory').listing(req.query)])
     if(req.method==='GET')void marketing.view('portfolio-index').catch(()=>{})
-    res.render('portfolio',{siteSetting,...directory})
+    res.render('portfolio',{siteSetting,...directory, ...(directory.q?{robotsDirective:'noindex,follow',pagePath:directory.directoryUrl(directory.category)}:{})})
 })
 app.get('/packages', (req, res) => res.redirect('/#packages'))
 

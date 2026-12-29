@@ -18,7 +18,8 @@
         if (['http:', 'https:'].includes(url.protocol)) base = url.origin
       } catch {}
     }
-    const canonical = base.replace(/\/$/, '') + (locals.pagePath || locals.route || '/')
+    const candidatePath = (locals.pagePath || locals.route || '/').replace(/\/$/,'') || '/'
+    const canonical = base.replace(/\/$/, '') + (/^\/(?!\/)/.test(candidatePath) ? candidatePath : '/')
     const shareImage = locals.socialImage || locals.post?.coverImage
     const preview = /^https?:\/\//i.test(shareImage) ? shareImage : base + (/^\/(?!\/)/.test(shareImage) ? shareImage : '/static/icon-512.png')
     const brand = locals.siteSetting?.siteName || 'سُل وب'
@@ -26,7 +27,7 @@
   %>
   <title><%= pageTitle %></title>
   <meta name="description" content="<%= summary %>">
-  <meta name="robots" content="<%= locals.privatePage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' %>">
+  <meta name="robots" content="<%= locals.privatePage ? 'noindex,nofollow' : locals.robotsDirective==='noindex,follow' ? 'noindex,follow' : 'index,follow,max-image-preview:large' %>">
   <link rel="canonical" href="<%= canonical %>">
   <meta property="og:url" content="<%= canonical %>">
   <meta property="og:type" content="<%= locals.kind === 'team' ? 'profile' : locals.post ? 'article' : 'website' %>">

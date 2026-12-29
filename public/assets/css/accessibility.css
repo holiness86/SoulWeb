@@ -1,0 +1,21 @@
+/* Focus and reading affordances across the public site. */
+.home-page :is(a,button,summary,input,select,textarea):focus-visible {
+  outline:3px solid var(--home-brand);
+  outline-offset:3px;
+}
+.home-page .site-nav :focus-visible { outline-offset:-3px }
+.home-page .skip-link:focus-visible { z-index:1000;outline-offset:3px }
+.home-page .article-body { overflow-wrap:anywhere }
+.home-page .article-body img { max-inline-size:100%;block-size:auto }
+.home-page .article-body table { max-inline-size:100% }
+.home-page .article-body pre { max-inline-size:100%;overflow-x:auto }
+.home-page :is(.catalog-filter input,.catalog-filter select,.contact-form .form-control,.contact-form .form-select) { min-block-size:44px }
+.home-page :is(.form-control,.form-select)[aria-invalid=true] { border-width:2px }
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto!important }
+  .home-page * { scroll-behavior:auto!important }
+}
+@media (forced-colors:active) {
+  .home-page :is(a,button,summary,input,select,textarea):focus-visible { outline-color:Highlight }
+  .home-page :is(.home-button,.filter-button,.catalog-jumps a) { border:1px solid ButtonText }
+}

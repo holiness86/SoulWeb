@@ -47,7 +47,7 @@
   </article>
   <% if(isCase && item.description){ %>
     <section class="catalog-detail-panel" id="case-intro"><header class="section-heading"><span class="eyebrow">معرفی پروژه</span><h2>درباره <%= title %></h2></header>
-      <div class="detail-rich article-body"><%- richText(item.description) %></div>
+      <div class="detail-rich article-body"><%- richText(item.description,true) %></div>
     </section>
   <% } %>
   <% if(caseSections.length){ %>

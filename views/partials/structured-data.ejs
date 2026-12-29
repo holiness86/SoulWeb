@@ -1,0 +1,35 @@
+<%
+  // Build only schemas backed by the content visible on this page.
+  const setting=locals.siteSetting||{}, brand=setting.siteName||'سُل وب';
+  const fallback=locals.origin||'https://soulweb.ir';
+  let base=fallback;
+  if(typeof locals.resolveSiteOrigin==='function')base=locals.resolveSiteOrigin(setting.siteUrl,fallback);
+  else {try{const u=new URL(setting.siteUrl||fallback);if(/^https?:$/.test(u.protocol))base=u.origin}catch{}}
+  base=base.replace(/\/$/,'');
+  const safePath=value=>typeof value==='string'&&/^\/(?!\/)/.test(value)?value:'/';
+  const abs=value=>{if(typeof value!=='string'||!value)return undefined;try{const u=new URL(value,base);return /^https?:$/.test(u.protocol)&&(/^\/(?!\/)/.test(value)||/^https?:\/\//i.test(value))?u.href:undefined}catch{return undefined}};
+  const plain=value=>String(value||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+  const date=value=>{if(!value)return undefined;const d=new Date(value);return Number.isFinite(d.getTime())?d.toISOString():undefined};
+  const canonical=base+safePath((locals.pagePath||locals.route||'/').replace(/\/$/,'')||'/');
+  const org={'@type':'Organization','@id':base+'/#organization',name:brand,url:base+'/',logo:base+'/assets/images/Logo/Soulweb-Logo.webp'};
+  const links=Object.values(setting.socialLinks||{}).filter(v=>typeof v==='string'&&/^https?:\/\//i.test(v)).map(abs).filter(Boolean);
+  if(links.length)org.sameAs=links;
+  if(setting.phone)org.telephone=setting.phone;
+  if(setting.email)org.email=setting.email;
+  const graph=[];
+  if(locals.route==='/'){
+    graph.push(org,{'@type':'WebSite','@id':base+'/#website',url:base+'/',name:brand,inLanguage:'fa-IR',publisher:{'@id':org['@id']}});
+  } else if(locals.kind==='services'&&locals.item){
+    graph.push(org,{'@type':'Service','@id':canonical+'#service',name:item.title,description:plain(item.summary||item.description)||undefined,url:canonical,provider:{'@id':org['@id']},image:abs(locals.socialImage)});
+  } else if(locals.post){
+    const p=locals.post;
+    graph.push(org,{'@type':'BlogPosting','@id':canonical+'#article',headline:p.title,description:plain(p.excerpt||p.body),url:canonical,mainEntityOfPage:canonical,datePublished:date(p.publishedAt||p.createdAt),dateModified:date(p.updatedAt),author:p.author?{'@type':'Person',name:p.author}:undefined,publisher:{'@id':org['@id']},image:abs(p.coverImage),inLanguage:'fa-IR'});
+  }
+  const crumbs=[{name:'خانه',item:base+'/'}];
+  if(locals.kind&&locals.title&&locals.listUrl){
+    crumbs.push({name:locals.label,item:base+safePath(locals.listUrl)},{name:locals.title,item:canonical});
+  }else if(locals.post){crumbs.push({name:'وبلاگ',item:base+'/blog'},{name:post.title,item:canonical})}
+  if(crumbs.length>1)graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map((row,index)=>({'@type':'ListItem',position:index+1,...row}))});
+  const structured=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+%>
+<% if(graph.length){ %><script type="application/ld+json" nonce="<%= locals.cspNonce||'' %>"><%- structured %></script><% } %>

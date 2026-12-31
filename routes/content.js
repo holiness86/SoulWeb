@@ -354,8 +354,9 @@ function coverUpload(parser, maxMiB, renderForm) {
       const tooLarge = err?.code === 'LIMIT_FILE_SIZE' || (!err && !req.file &&
         typeof url === 'string' && url.startsWith('/uploads/') &&
         await Media.exists({ url, size: { $gte: maxMiB * 1024 * 1024 } }))
-      if (!err && !tooLarge) return next()
-      res.locals.uploadError = tooLarge
+      const videoCover = !req.file && typeof url === 'string' && /^\/uploads\/media\/[^/]+\.mp4$/i.test(url)
+      if (!err && !tooLarge && !videoCover) return next()
+      res.locals.uploadError = videoCover ? 'ویدیو نمی‌تواند تصویر شاخص باشد.' : tooLarge
         ? 'حجم تصویر باید کمتر از ' + maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
         : 'تصویر بارگذاری نشد. فایل را دوباره انتخاب کنید.'
       return await renderForm(req, res.status(400))
@@ -508,7 +509,7 @@ async function renderEditBlogForm(req, res) {
 app.post('/sw-admin/blog', requireAdminAuth, coverUpload(blogUpload, 10, renderNewBlogForm), async (req, res) => {
   try {
     const title = String(req.body.title || '').trim()
-    const content = richText(req.body.content).trim()
+    const content = richText(req.body.content,false,true).trim()
     const excerpt = String(req.body.excerpt || '').trim()
     const category = req.body.category===undefined ? '' : req.body.category
     const author = await resolveBlogAuthorName(req.body.author)
@@ -556,7 +557,7 @@ app.post('/sw-admin/blog/:id/update', requireAdminAuth, coverUpload(blogUpload, 
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return rejectCoverForm(req, res, 400, 'شناسه مقاله معتبر نیست')
     const title = String(req.body.title || '').trim()
-    const content = richText(req.body.content).trim()
+    const content = richText(req.body.content,false,true).trim()
     const excerpt = String(req.body.excerpt || '').trim()
     const category = req.body.category===undefined ? '' : req.body.category
     const authorSelection = String(req.body.author || '').trim()

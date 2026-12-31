@@ -11,13 +11,25 @@
   const feedback = get('[data-feedback]')
   const address = get('#file-url')
   const name = item => item.originalName || item.filename
+  const isVideo = item => item.mimeType === 'video/mp4'
   const fa = n => n.toLocaleString('fa-IR')
   let page = 1, request, timer, selected, initialValues, saving = false
   function edit(item) {
     selected = item
     const img = get('#media-preview')
-    img.src = item.url
-    img.alt = item.alt || ''
+    const video = get('#media-video-preview')
+    img.hidden = isVideo(item)
+    video.hidden = !isVideo(item)
+    if (isVideo(item)) {
+      img.removeAttribute('src')
+      video.src = item.url
+      video.setAttribute('aria-label', item.alt || item.title || 'پیش نمایش ویدیو')
+    } else {
+      video.pause()
+      video.removeAttribute('src')
+      img.src = item.url
+      img.alt = item.alt || ''
+    }
     const link = get('#media-download')
     link.href = item.url
     link.download = name(item)
@@ -35,7 +47,17 @@
   function tile(item) {
     const button = get('#media-tile').content.firstElementChild.cloneNode(true)
     button.dataset.id = item._id
-    button.querySelector('img').src = item.url
+    const thumb = button.querySelector('img')
+    if (isVideo(item)) {
+      const video = document.createElement('video')
+      video.src = item.url
+      video.preload = 'metadata'
+      video.muted = true
+      video.playsInline = true
+      video.className = 'media-video-thumb'
+      video.setAttribute('aria-label', item.title || 'پیش نمایش ویدیو')
+      thumb.replaceWith(video)
+    } else thumb.src = item.url
     button.querySelector('strong').textContent = item.title || name(item)
     button.querySelector('small').textContent = item.title ? name(item) : item.mimeType
     button.onclick = () => edit(item)
@@ -46,11 +68,11 @@
     const controller = new AbortController()
     request = controller
     grid.setAttribute('aria-busy', 'true')
-    info.textContent = 'در حال دریافت تصاویر…'
+    info.textContent = 'در حال دریافت رسانه‌ها…'
     get('#media-retry').hidden = true
     try {
       const term = query.value.trim()
-      const params = new URLSearchParams({ page: target, q: term })
+      const params = new URLSearchParams({ page: target, q: term, kind: 'all' })
       const response = await fetch('/sw-admin/api/media?' + params, { signal: controller.signal })
       if (response.redirected) return location.assign(response.url)
       if (!response.ok) throw Error()
@@ -58,15 +80,15 @@
       if (controller.signal.aborted) return
       page = result.page
       grid.replaceChildren(...result.items.map(tile))
-      info.textContent = result.total ? fa(result.total) + ' تصویر' : term ? 'تصویری پیدا نشد.' : 'هنوز تصویری بارگذاری نشده است.'
-      if (!term) get('#media-total').textContent = fa(result.total) + ' تصویر'
+      info.textContent = result.total ? fa(result.total) + ' فایل' : term ? 'رسانه‌ای پیدا نشد.' : 'هنوز فایلی بارگذاری نشده است.'
+      if (!term) get('#media-total').textContent = fa(result.total) + ' فایل'
       pager.hidden = result.pages <= 1
       pager.querySelector('span').textContent = fa(page) + ' از ' + fa(result.pages)
       get('#prev-media').disabled = page === 1
       get('#next-media').disabled = page === result.pages
     } catch (error) {
       if (controller.signal.aborted) return
-      info.textContent = 'تصویرها بارگذاری نشدند.'
+      info.textContent = 'رسانه‌ها بارگذاری نشدند.'
       get('#media-retry').hidden = false
       get('#media-retry').onclick = () => load(target)
     } finally {
@@ -103,6 +125,8 @@
   }
   if (root.dataset.edit !== 'true') return
   get('#manage-images').onclick = () => SWMedia.open('media', null, edit, 1)
+  get('#manage-videos').onclick = () => SWMedia.open('blogVideo', null, edit, 1)
+  editor.addEventListener('close', () => { const video = get('#media-video-preview'); video.pause(); video.removeAttribute('src') })
   document.addEventListener('media-uploaded', () => {
     query.value = ''
     page = 1
@@ -112,7 +136,7 @@
   form.onsubmit = async event => {
     event.preventDefault()
     if (saving || !selected) return
-    if (!await SW.confirm({ title: 'ذخیرهٔ اطلاعات تصویر', text: 'تغییرات ' + name(selected) + ' ذخیره شود؟', ok: 'ذخیره', danger: false })) return
+    if (!await SW.confirm({ title: 'ذخیرهٔ اطلاعات رسانه', text: 'تغییرات ' + name(selected) + ' ذخیره شود؟', ok: 'ذخیره', danger: false })) return
     saving = true
     const data = Object.fromEntries(new FormData(form))
     data.updatedAt = selected.updatedAt

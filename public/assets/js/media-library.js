@@ -35,12 +35,14 @@
   function violation(item, policy) {
     const type = item.mimeType || '';
     if (!(policy.accept === 'image/*' ? type.startsWith('image/') : policy.accept.split(',').includes(type)))
-      return 'این بخش از این قالب تصویر پشتیبانی نمی‌کند.';
+      return 'این بخش از این قالب فایل پشتیبانی نمی‌کند.';
     if (item.size > policy.maxMiB * 1024 * 1024)
-      return 'حجم تصویر باید کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.';
+      return 'حجم فایل باید کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.';
     return '';
   }
-  const nameOf = item => item.originalName || item.filename || 'تصویر فعلی';
+  const isVideo = item => item?.mimeType === 'video/mp4';
+  const videoUrl = value => /^\/uploads\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$/i.test(value || '');
+  const nameOf = item => item.originalName || item.filename || 'رسانه فعلی';
   function itemViolation(item) {
     if (session.field === 'banners' && (!item._id || !/^\/uploads\/(?:media|blog|portfolio|banners)\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(item.url || ''))) {
       return 'این تصویر قدیمی برای بنر مناسب نیست؛ نسخه جدید را در کتابخانه بارگذاری کنید.'
@@ -48,12 +50,14 @@
     return violation(item, session.policy)
   }
   function allowed(item) {
+    if (session.field === 'blogVideo') return isVideo(item) && videoUrl(item.url) && !itemViolation(item);
+    if (isVideo(item)) return false;
     return item.url === session.original || ['team', 'media'].includes(session.field) || !itemViolation(item);
   }
   function select(item) {
     session.selected = item;
     confirm.disabled = !item || session.uploading;
-    summary.textContent = item ? 'انتخاب‌شده: ' + nameOf(item) : 'تصویری انتخاب نشده است.';
+    summary.textContent = item ? 'انتخاب‌شده: ' + nameOf(item) : 'فایلی انتخاب نشده است.';
     for (const tile of grid.children) tile.setAttribute('aria-pressed', String(tile.dataset.url === item?.url));
   }
   function render() {
@@ -68,10 +72,18 @@
       tile.className = 'media-choice';
       tile.dataset.url = item.url;
       tile.setAttribute('aria-pressed', String(session.selected?.url === item.url));
-      const img = document.createElement('img');
-      img.alt = item.alt || '';
-      img.decoding = 'async';
-      img.loading = 'lazy';
+      const img = document.createElement(isVideo(item) ? 'video' : 'img');
+      if (isVideo(item)) {
+        img.preload = 'metadata';
+        img.muted = true;
+        img.playsInline = true;
+        img.setAttribute('aria-label', item.title || 'پیش نمایش ویدیو');
+        img.className = 'media-video-thumb';
+      } else {
+        img.alt = item.alt || '';
+        img.decoding = 'async';
+        img.loading = 'lazy';
+      }
       img.src = item.url;
       const title = document.createElement('span');
       title.textContent = item.title || nameOf(item);
@@ -89,8 +101,8 @@
       fragment.append(tile);
     }
     grid.replaceChildren(fragment);
-    status.textContent = session.loading ? 'در حال دریافت تصاویر…' : session.loadError ||
-      (items.length ? '' : term ? 'تصویری با این مشخصات پیدا نشد.' : 'هنوز تصویری در کتابخانه نیست.');
+    status.textContent = session.loading ? 'در حال دریافت رسانه‌ها…' : session.loadError ||
+      (items.length ? '' : term ? 'فایلی با این مشخصات پیدا نشد.' : 'هنوز فایلی در این بخش نیست.');
     get('[data-retry]').hidden = !session.loadError;
   }
   async function load(state) {
@@ -99,7 +111,7 @@
     state.loadError = '';
     render();
     try {
-      const response = await fetch('/sw-admin/api/media', { signal: state.abort.signal });
+      const response = await fetch('/sw-admin/api/media' + (state.field === 'blogVideo' ? '?kind=video' : ''), { signal: state.abort.signal });
       if (!response.ok || response.redirected) throw Error();
       const items = await response.json();
       if (session !== state) return;
@@ -127,14 +139,20 @@
     get('[data-address]').hidden = field !== 'team';
     get('[data-address]').open = false;
     get('[data-url-input]').value = get('[data-url-error]').textContent = '';
-    get('[data-metadata]').hidden = field !== 'media';
+    get('[data-metadata]').hidden = field !== 'media' && field !== 'blogVideo';
+    const video = field === 'blogVideo';
+    tabs[0].textContent = video ? 'کتابخانه ویدیوها' : 'کتابخانه تصاویر';
+    tabs[1].textContent = video ? 'بارگذاری ویدیو' : 'بارگذاری تصویر';
+    get('[data-search]').closest('label').querySelector('.sol-label').textContent = video ? 'جست‌وجوی ویدیوها' : 'جست‌وجوی تصاویر';
+    get('[data-upload-label]').textContent = video ? 'ویدیو را اینجا رها کنید یا از دستگاهتان انتخاب کنید' : 'تصویر را اینجا رها کنید یا از دستگاهتان انتخاب کنید';
+    upload.setAttribute('aria-label', video ? 'بارگذاری ویدیو' : 'بارگذاری تصویر');
     get('[data-metadata]').querySelectorAll('input').forEach(input => { input.value = ''; });
     tabs[1].hidden = field === 'banners' && dialog.dataset.bannerUpload === 'false';
     upload.accept = policy.accept;
     upload.disabled = false;
     progress.hidden = true;
     drop.classList.remove('is-over');
-    const formats = policy.accept === 'image/*' ? 'فایل تصویر' : policy.accept.replaceAll('image/', '').toUpperCase().split(',').join('، ');
+    const formats = policy.accept === 'image/*' ? 'فایل تصویر' : policy.accept.replaceAll('image/', '').replaceAll('video/', '').toUpperCase().split(',').join('، ');
     get('#upload-hint').textContent = formats + ' · کمتر از ' + policy.maxMiB.toLocaleString('fa-IR') + ' مگابایت';
     tab(firstTab);
     select(current);
@@ -190,7 +208,7 @@
   function send(file, state) {
     const data = new FormData();
     data.set('file', file);
-    if (state.field === 'media') {
+    if (state.field === 'media' || state.field === 'blogVideo') {
       data.set('title', get('[data-title]').value);
       data.set('caption', get('[data-caption]').value);
       data.set('alt', get('[data-alt]').value);
@@ -218,12 +236,12 @@
     const state = session;
     if (!state || state.uploading || !files.length) return;
     const file = files[0];
-    const message = files.length > 1 ? 'فقط یک تصویر انتخاب کنید.' :
+    const message = files.length > 1 ? 'فقط یک فایل انتخاب کنید.' :
       violation({ mimeType: file.type, size: file.size }, state.policy);
     upload.value = '';
     error.textContent = message;
     if (message) return window.SW.island(message, { type: 'error' });
-    if (!await SW.confirm({ title: 'بارگذاری تصویر', text: '«' + file.name + '» به کتابخانه اضافه شود؟', ok: 'بارگذاری', danger: false }) || state !== session) return;
+    if (!await SW.confirm({ title: state.field === 'blogVideo' ? 'بارگذاری ویدیو' : 'بارگذاری تصویر', text: '«' + file.name + '» به کتابخانه اضافه شود؟', ok: 'بارگذاری', danger: false }) || state !== session) return;
     state.uploading = upload.disabled = confirm.disabled = true;
     progress.value = 0;
     progress.hidden = false;
@@ -238,7 +256,7 @@
         return;
       }
       if (session) {
-        session.items = new Map([[item.url, item], ...session.items]);
+        if (session === state || (session.field === 'blogVideo') === isVideo(item)) session.items = new Map([[item.url, item], ...session.items]);
         render();
       }
       if (session !== state) return;
@@ -246,7 +264,7 @@
       select(item);
       render();
       tab(0, true);
-      summary.textContent = 'بارگذاری شد. انتخاب تصویر را تأیید کنید: ' + nameOf(item);
+      summary.textContent = 'بارگذاری شد. انتخاب فایل را تأیید کنید: ' + nameOf(item);
     } catch (err) {
       if (session === state) {
         select(state.selected);
@@ -318,9 +336,46 @@
       trigger.focus();
     }, true);
   }
+  // Override Quill's default iframe video only on the blog form; use local MP4 playback.
+  function registerBlogVideo() {
+    const BlockEmbed = Quill.import('blots/block/embed');
+    class BlogVideo extends BlockEmbed {
+      static create(value) {
+        const node = super.create();
+        const src = typeof value === 'string' ? value : value?.src;
+        if (videoUrl(src)) node.setAttribute('src', src);
+        node.setAttribute('controls', '');
+        node.setAttribute('playsinline', '');
+        node.setAttribute('preload', 'none');
+        node.setAttribute('aria-label', String(value?.label || 'ویدیوی مقاله').slice(0,200));
+        return node;
+      }
+      static value(node) { return { src: node.getAttribute('src'), label: node.getAttribute('aria-label') }; }
+    }
+    BlogVideo.blotName = 'video';
+    BlogVideo.tagName = 'VIDEO';
+    BlogVideo.className = 'ql-blog-video';
+    Quill.register(BlogVideo, true);
+  }
   function bindEditor(quill) {
     const toolbar = quill.getModule('toolbar');
     toolbar.container.querySelector('.ql-image').setAttribute('aria-label', 'درج تصویر در متن');
+    const videoButton = toolbar.container.querySelector('.ql-video');
+    if (videoButton) {
+      videoButton.setAttribute('aria-label', 'درج ویدیو در متن');
+      videoButton.title = 'درج ویدیو در متن';
+      toolbar.addHandler('video', () => {
+        const range = quill.getSelection(true);
+        if (!range) return;
+        open('blogVideo', null, item => {
+          if (!allowedVideo(item)) return;
+          const Delta = Quill.import('delta');
+          quill.updateContents(new Delta().retain(range.index).delete(range.length).insert({video:{src:item.url,label:item.alt || item.title || 'ویدیوی مقاله'}}), 'user');
+          quill.setSelection(range.index + 1, 0, 'silent');
+          quill.focus();
+        });
+      });
+    }
     toolbar.addHandler('image', () => {
       const range = quill.getSelection(true);
       open('editor', null, item => {
@@ -332,5 +387,6 @@
     });
   }
   document.querySelectorAll('[data-media-field]').forEach(bindField);
-  window.SWMedia = { open, bindEditor };
+  function allowedVideo(item) { return isVideo(item) && videoUrl(item.url); }
+  window.SWMedia = { open, bindEditor, registerBlogVideo };
 })();

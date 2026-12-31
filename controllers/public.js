@@ -113,7 +113,7 @@ exports.blog = async (req, res, next) => {
   const post = await (req.method==='HEAD' ? BlogPost.findOne(match) : BlogPost.findOneAndUpdate(match, { $inc: { views: 1 } }, { returnDocument: 'after', timestamps:false })).lean()
   if (!post) return next()
   if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
-  post.body = richText(post.body,true)
+  post.body = richText(post.body,true,true)
   const commentView = await require('./content-comments').publicView(req, res, 'blog', post)
   const categoryRow=post.category?await require('../models/category').findOne({type:'blog',slug:post.category}).select('title').lean():null
   res.render('blog', { post, siteSetting, commentView, categoryLabel:categoryRow?.title||post.category||'' })

@@ -19,11 +19,13 @@ app.get('/sw-admin/media', requireAdminAuth, async (req, res) => {
 app.get('/sw-admin/api/media', requireAdminAuth, async (req, res) => {
   res.set('Cache-Control', 'no-store')
   const sort = { createdAt: -1, _id: -1 }
-  if (!req.query.page) return res.json(await Media.find().sort(sort).lean())
+  const kind = req.query.kind
+  const typeFilter = kind === 'all' ? {} : { mimeType: kind === 'video' ? 'video/mp4' : { $ne: 'video/mp4' } }
+  if (!req.query.page) return res.json(await Media.find(typeFilter).sort(sort).lean())
   const term = String(req.query.q || '').trim().slice(0, 100)
   const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
   const fields = ['originalName', 'filename', 'title', 'alt', 'caption', 'description']
-  const filter = term ? { $or: fields.map(field => ({ [field]: pattern })) } : {}
+  const filter = term ? { ...typeFilter, $or: fields.map(field => ({ [field]: pattern })) } : typeFilter
   const limit = 18
   const total = await Media.countDocuments(filter)
   const pages = Math.max(1, Math.ceil(total / limit))
@@ -57,7 +59,7 @@ function metadata(body, originalName) {
 app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, async (req, res) => {
   let saved = false
   try {
-    if (!req.file) return res.status(400).json({ message: 'تصویری با یکی از قالب‌های مجاز انتخاب کنید' })
+    if (!req.file) return res.status(400).json({ message: req.query.field === 'blogVideo' ? 'فایل MP4 معتبر انتخاب کنید.' : 'تصویری با یکی از قالب‌های مجاز انتخاب کنید' })
     const item = await actions.create(req, Media, {
       url: `/uploads/media/${req.file.filename}`,
       filename: req.file.filename,
@@ -67,12 +69,13 @@ app.post('/sw-admin/api/media', requireAdminAuth, mediaLibrary.parseUpload, asyn
       ...metadata(req.body, req.file.originalname)
     })
     saved = true
+    if (req.file.mimetype === 'video/mp4' && req.actionNotice) req.actionNotice.message = 'ویدیو بارگذاری شد.'
     res.status(201).json(item)
   } catch (err) {
     if (req.file && !saved) await fs.promises.unlink(req.file.path).catch(() => {})
     if (err.metadataError) return res.status(400).json({ message: err.message })
     console.error('Media upload error:', err)
-    res.status(500).json({ message: 'تصویر ذخیره نشد' })
+    res.status(500).json({ message: 'رسانه ذخیره نشد' })
   }
 })
 
@@ -101,7 +104,7 @@ app.get('/sw-admin/api/notifications', requireAdminAuth, require('../push').inbo
 
 app.post('/sw-admin/media/:id/delete', requireAdminAuth, async (req, res) => {
   if (await actions.used({ model: 'Media', key: req.params.id })) {
-    return res.status(409).render('admin/action-error', { error: 'این تصویر در حال استفاده است یا از تصاویر اصلی سایت است.' })
+    return res.status(409).render('admin/action-error', { error: 'این رسانه در حال استفاده است یا از رسانه‌های اصلی سایت است.' })
   }
   // Keep the underlying file for undo and existing public URLs.
   await actions.remove(req, Media, req.params.id)

@@ -1,13 +1,15 @@
 <%- include('../layouts/admin', { section: 'media', pageTitle: 'کتابخانه رسانه' }) %>
+<link rel="stylesheet" href="/assets/css/blog-video.css?v=1">
 <div class="media-home" data-edit="<%= !locals.readOnly %>">
   <div class="media-intro">
-    <p class="page-subtitle">تصویر را جست‌وجو کنید و مشخصاتش را ویرایش کنید.</p>
+    <p class="page-subtitle">تصاویر و ویدیوهای کتابخانه را جست‌وجو و مدیریت کنید.</p>
     <% if (!locals.readOnly) { %>
-      <button type="button" class="btn-sol-sm" id="manage-images"><i class="bi bi-cloud-arrow-up"></i> افزودن تصویر</button>
+      <div class="d-flex flex-wrap gap-2"><button type="button" class="btn-sol-sm" id="manage-images"><i class="bi bi-cloud-arrow-up"></i> افزودن تصویر</button>
+      <button type="button" class="btn-ghost-sm" id="manage-videos"><i class="bi bi-camera-video"></i> افزودن ویدیو</button></div>
     <% } %>
   </div>
   <section class="library-fold dash-panel" id="library" aria-labelledby="library-title">
-    <h2 class="library-heading" id="library-title"><i class="bi bi-images" aria-hidden="true"></i> تصاویر کتابخانه <small id="media-total"><%= count.toLocaleString('fa-IR') %> تصویر</small></h2>
+    <h2 class="library-heading" id="library-title"><i class="bi bi-images" aria-hidden="true"></i> رسانه‌های کتابخانه <small id="media-total"><%= count.toLocaleString('fa-IR') %> فایل</small></h2>
     <div class="library-tools">
       <label class="sw-search"><i class="bi bi-search" aria-hidden="true"></i>
         <input type="search" id="media-query" aria-label="جست‌وجو در رسانه‌ها" maxlength="100" placeholder="نام فایل، عنوان یا توضیحات…">
@@ -30,22 +32,22 @@
   </template>
   <dialog class="media-editor" data-modal-kind="entry" aria-labelledby="edit-title">
     <header>
-      <h2 class="panel-title" id="edit-title">اطلاعات تصویر</h2>
+      <h2 class="panel-title" id="edit-title">اطلاعات رسانه</h2>
       <button type="button" class="btn-icon" data-dismiss aria-label="بستن"><i class="bi bi-x-lg"></i></button>
     </header>
     <div class="media-edit-grid">
       <aside>
-        <img alt="" id="media-preview">
+        <img alt="" id="media-preview"><video id="media-video-preview" controls playsinline preload="none" hidden></video>
         <p id="file-details"></p>
-        <a class="btn-ghost-sm" id="media-download" download><i class="bi bi-download"></i> دانلود تصویر</a>
-        <label class="sw-field">نشانی ثابت تصویر<input id="file-url" readonly class="sol-input" dir="ltr"></label>
+        <a class="btn-ghost-sm" id="media-download" download><i class="bi bi-download"></i> دانلود فایل</a>
+        <label class="sw-field">نشانی ثابت فایل<input id="file-url" readonly class="sol-input" dir="ltr"></label>
         <button type="button" class="btn-ghost-sm" id="copy-media"><i class="bi bi-copy"></i> کپی نشانی</button>
       </aside>
       <form id="media-edit">
         <fieldset <%= locals.readOnly ? 'disabled' : '' %>>
           <label>نام فایل<input class="sol-input" dir="auto" name="originalName" required maxlength="255"></label>
-          <small>با تغییر نام، نشانی تصویر و پسوند فایل تغییر نمی‌کنند.</small>
-          <label>عنوان تصویر<input class="sol-input" name="title" maxlength="180"></label>
+          <small>با تغییر نام، نشانی فایل و پسوند فایل تغییر نمی‌کنند.</small>
+          <label>عنوان رسانه<input class="sol-input" name="title" maxlength="180"></label>
           <label>متن جایگزین (Alt)<input class="sol-input" name="alt" maxlength="200"></label>
           <label>زیرنویس<input class="sol-input" name="caption" maxlength="300"></label>
           <label>توضیحات<textarea class="sol-input" name="description" rows="3" maxlength="500"></textarea></label>
@@ -55,7 +57,7 @@
     </div>
     <footer>
       <% if (!locals.readOnly) { %>
-        <form method="post" id="media-delete" data-sw-confirm="این تصویر از کتابخانه حذف شود؟">
+        <form method="post" id="media-delete" data-sw-confirm="این رسانه از کتابخانه حذف شود؟">
           <button type="submit" class="btn-ghost-sm text-danger"><i class="bi bi-trash"></i> حذف</button>
         </form>
         <button class="btn-sol-sm" form="media-edit" type="submit">ذخیره تغییرات</button>
@@ -64,5 +66,5 @@
   </dialog>
 </div>
 <% if (!locals.readOnly) { %><%- include('partials/_media-dialog') %><% } %>
-<script defer src="/assets/js/media-manager.js?v=20261229-grid"></script>
+<script defer src="/assets/js/media-manager.js?v=20261231-blog-video"></script>
 <%- include('partials/_footer') %>

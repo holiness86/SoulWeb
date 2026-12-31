@@ -5,6 +5,7 @@ const multer = require('multer')
 const mime = require('mime-types')
 const Media = require('./models/media.model')
 const uploadStorage = require('./upload-storage')
+const videos = require('./video-service')
 
 const mediaTypes = images.raster + ',image/svg+xml'
 const profiles = {
@@ -14,10 +15,12 @@ const profiles = {
   catalog: { accept: images.raster, maxMiB: 5 },
   banners: { accept: images.raster, maxMiB: 5 },
   portfolio: { accept: mediaTypes, maxMiB: 5 },
-  editor: { accept: images.raster + ',image/x-icon,image/vnd.microsoft.icon', maxMiB: 8 }
+  editor: { accept: images.raster + ',image/x-icon,image/vnd.microsoft.icon', maxMiB: 8 },
+  blogVideo: { accept: 'video/mp4', maxMiB: videos.maxMiB }
 }
 
 const parsers = Object.fromEntries(Object.entries(profiles).map(([field, policy]) => {
+  if (field === 'blogVideo') return [field, videos.videoParser]
   const parse = multer({
     storage: images.storage(uploadStorage.directory('media'), field, policy.maxMiB),
     defParamCharset: 'utf8',
@@ -32,11 +35,19 @@ function parseUpload(req, res, next) {
   if (typeof field !== 'string' || !Object.hasOwn(profiles, field)) {
     return res.status(400).json({ message: 'فیلد تصویر نامعتبر است.' })
   }
-  parsers[field](req, res, err => {
-    if (!err) return next()
-    res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE'
-      ? 'حجم تصویر باید کمتر از ' + profiles[field].maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
-      : 'تصویر بارگذاری نشد.' })
+  parsers[field](req, res, async err => {
+    const video = field === 'blogVideo'
+    if (err) return res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE'
+      ? 'حجم فایل باید کمتر از ' + profiles[field].maxMiB.toLocaleString('fa-IR') + ' مگابایت باشد.'
+      : 'فایل بارگذاری نشد.' })
+    if (video && req.file) {
+      try { await videos.finalizeVideo(req.file) }
+      catch (error) {
+        if (error.videoError) return res.status(400).json({ message: error.message })
+        return next(error)
+      }
+    }
+    return next()
   })
 }
 

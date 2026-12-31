@@ -67,11 +67,11 @@
       return;
     }
     if (event.key !== 'Escape') return;
-    if (menuOpen()) {
-      setMenu(false, true);
-    } else if (services?.open) {
+    if (services?.open) {
       closeServices();
       services.querySelector('summary').focus();
+    } else if (menuOpen()) {
+      setMenu(false, true);
     }
   });
   // A blur can also be a scrollbar drag or a tap on empty panel space.

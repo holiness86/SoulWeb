@@ -90,6 +90,8 @@ exports.blog = async (req, res, next) => {
   const filter = { status: 'published' }
   const siteSetting = await siteSettings()
   if (!req.params.slug) {
+    const author = typeof req.query.author === 'string' ? req.query.author : ''
+    if (author) filter.author = author
     const [rows,keys]=await Promise.all([
       require('../models/category').find({type:'blog'}).select('slug title isActive').lean(),
       BlogPost.distinct('category',filter)
@@ -99,14 +101,15 @@ exports.blog = async (req, res, next) => {
     if(category)filter.category=category
     const limit=12
     const total=await BlogPost.countDocuments(filter)
+    if (author && !total) return next()
     const pages=Math.max(1,Math.ceil(total/limit))
     const page=Math.max(1,Math.min(pages,Number.parseInt(req.query.page,10)||1))
     const posts=await BlogPost.find(filter).select('title slug excerpt coverImage coverImageAlt category publishedAt createdAt').sort({publishedAt:-1,createdAt:-1,_id:-1}).skip((page-1)*limit).limit(limit).lean()
-    const pageUrl=n=>{const params=new URLSearchParams();if(category)params.set('category',category);if(n>1)params.set('page',String(n));return '/blog'+(params.size?'?'+params:'')}
+    const pageUrl=n=>{const params=new URLSearchParams();if(author)params.set('author',author);if(category)params.set('category',category);if(n>1)params.set('page',String(n));return '/blog'+(params.size?'?'+params:'')}
     res.locals.pagePath=pageUrl(page)
     if(category)res.locals.robotsDirective='noindex,follow'
     if(req.method==='GET')void marketing.view('blog-index').catch(()=>{})
-    return res.render('blog',{posts,post:null,siteSetting,page,pages,category,categoryOptions,pageUrl})
+    return res.render('blog',{posts,author,post:null,siteSetting,page,pages,category,categoryOptions,pageUrl})
   }
   const match = {...filter,slug:req.params.slug}
   // A visit is not an editorial change; preserve the real last-modified date for the sitemap.
@@ -115,6 +118,24 @@ exports.blog = async (req, res, next) => {
   if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
   post.body = richText(post.body,true,true)
   const commentView = await require('./content-comments').publicView(req, res, 'blog', post)
+  res.locals.pagePath = '/blog/' + encodeURIComponent(post.slug)
+  const topics = []
+  if (post.category) topics.push({ category: post.category })
+  if (post.tags?.length) topics.push({ tags: { $in: post.tags } })
+  const related = []
+  async function addPosts(criteria) {
+    const items = await BlogPost.find({
+      ...filter, ...criteria, _id: { $nin: [post._id, ...related.map(item => item._id)] }
+    }).select('title slug excerpt coverImage coverImageAlt publishedAt createdAt')
+      .sort({ publishedAt: -1, createdAt: -1, _id: -1 }).limit(3 - related.length).lean()
+    related.push(...items)
+  }
+  try {
+    if (topics.length) await addPosts({ $or: topics })
+    if (related.length < 3) await addPosts({})
+  } catch {
+    // Recommendations are optional. Keep the article available on a lookup failure.
+  }
   const categoryRow=post.category?await require('../models/category').findOne({type:'blog',slug:post.category}).select('title').lean():null
-  res.render('blog', { post, siteSetting, commentView, categoryLabel:categoryRow?.title||post.category||'' })
+  res.render('blog', { post, related, siteSetting, commentView, categoryLabel:categoryRow?.title||post.category||'' })
 }

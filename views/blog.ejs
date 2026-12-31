@@ -1,41 +1,70 @@
-<% const dateOf = item => item.publishedAt || item.createdAt
-   const intro = post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'تجربه ها و راهنماهای کاربردی سُل وب درباره طراحی، توسعه، محتوا و تصمیم هایی که به حضور دیجیتال بهتر کسب و کارها کمک می کنند.' %>
-<%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
+<% const validDate = item => {
+     const date = item.publishedAt || item.createdAt
+     return date && Number.isFinite(Date.parse(date)) ? date : null
+   }
+   const archive = locals.author ? 'مقالات ' + locals.author : ''
+   const authorUrl = '/blog?author=' + encodeURIComponent(post?.author || '')
+   const intro = archive || post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'تجربه ها و راهنماهای کاربردی سُل وب درباره طراحی، توسعه، محتوا و تصمیم هایی که به حضور دیجیتال بهتر کسب و کارها کمک می کنند.' %>
+<%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || archive || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
 <% if (post) { %>
-  <article data-reveal class="home-container reading home-section story">
+  <div class="home-container blog-layout">
+  <article class="reading story">
     <a class="text-link" href="/blog"><i class="bi bi-arrow-right" aria-hidden="true"></i>همه مقالات</a>
     <h1 class="my-4"><%= post.title %></h1>
-    <p class="byline mb-4"><%= post.author %><% if(locals.categoryLabel){ %> · <a href="/blog?category=<%= encodeURIComponent(post.category) %>"><%= categoryLabel %></a><% } %> · <time datetime="<%= new Date(dateOf(post)).toISOString() %>"><%= new Date(dateOf(post)).toLocaleDateString('fa-IR') %></time></p>
+    <p class="byline mb-4"><% if(post.author){ %><a href="<%= authorUrl %>"><%= post.author %></a><% } %><% if(locals.categoryLabel){ %> · <a href="/blog?category=<%= encodeURIComponent(post.category) %>"><%= categoryLabel %></a><% } %><% if(validDate(post)){ %> · <time datetime="<%= new Date(validDate(post)).toISOString() %>"><%= new Date(validDate(post)).toLocaleDateString('fa-IR') %></time><% } %></p>
     <% if (/^\/uploads\//.test(post.coverImage)) { %><img class="rounded-4 mb-4 w-100" src="<%= post.coverImage %>" alt="<%= post.coverImageAlt || post.title %>" fetchpriority="high" decoding="async"><% } %>
     <div class="article-body"><%- post.body %></div>
     <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">درباره پروژه خود مشورت کنید</a>
+    <section class="mt-5" data-share hidden aria-label="اشتراک‌گذاری مقاله">
+      <h2 class="h5">اشتراک‌گذاری مقاله</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="home-button home-button--primary" data-native hidden>ارسال با دستگاه</button>
+        <button type="button" class="home-button home-button--outline" data-copy>کپی لینک برای اینستاگرام و سایر برنامه‌ها</button>
+      </div>
+      <p role="status" class="mt-2"></p>
+      <input hidden readonly dir="ltr" class="form-control" aria-label="لینک مقاله">
+    </section>
+    <% if(locals.related?.length){ %>
+      <section class="mt-5" aria-labelledby="more-posts">
+        <h2 id="more-posts" class="h4 mb-4">برای مطالعه بیشتر</h2>
+        <%- include('partials/blog-cards',{items:related,validDate}) %>
+      </section>
+    <% } %>
     <%- include('partials/content-comments') %>
   </article>
+  <aside class="story blog-guide" aria-label="راهنمای مقاله">
+    <% if(post.author){ %>
+      <span class="card-label">نویسنده</span>
+      <h2 class="h5 my-2"><%= post.author %></h2>
+      <a class="text-link" href="<%= authorUrl %>">همه مقالات نویسنده</a>
+    <% } %>
+    <nav hidden aria-label="فهرست مقاله" class="mt-4">
+      <details><summary class="h6">در این مقاله</summary>
+        <ol class="ps-3 mb-0"></ol>
+      </details>
+    </nav>
+  </aside>
+  </div>
+  <script src="/assets/js/article.js?v=1" defer></script>
 <% } else { %>
-  <%- include('partials/hero',{pageKey:'blog',label:'وبلاگ',title:'مجله',accent:'سُل وب',intro}) %>
+  <% if(archive){ %>
+    <section class="inner-hero text-center home-container">
+      <h1>مقالات <em><%= author %></em></h1>
+      <a href="/blog" class="text-link">همه مقالات</a>
+    </section>
+  <% }else{ %>
+  <%- include('partials/hero' ,{pageKey:'blog',label:'وبلاگ',title:'مجله',accent:'سُل وب',intro}) %>
+  <% } %>
   <section class="home-container home-section" aria-label="مقالات">
     <% if((locals.categoryOptions||[]).length){ %><form method="get" action="/blog" class="catalog-filter mb-4">
+      <% if(archive){ %><input type="hidden" name="author" value="<%= author %>"><% } %>
       <label>دسته بندی <select name="category"><option value="">همه دسته ها</option><% for(const row of categoryOptions){ %><option value="<%= row.slug %>" <%= locals.category===row.slug?'selected':'' %>><%= row.title %></option><% } %></select></label>
       <button class="home-button home-button--primary" type="submit">نمایش مقالات</button>
-      <% if(locals.category){ %><a class="home-button home-button--outline" href="/blog">همه مقالات</a><% } %>
+      <% if(locals.category && !archive){ %><a class="home-button home-button--outline" href="/blog">همه مقالات</a><% } %>
     </form><% } %>
     <% if (!posts.length) { %><%- include('partials/empty',{icon:'journal-text',text:'هنوز مقاله ای برای نمایش در این بخش منتشر نشده است.',action:'آشنایی با خدمات ما',url:'/services'}) %><% } %>
-    <div class="portfolio-grid">
-      <% for (const item of posts) { %>
-        <article class="project-card position-relative" data-reveal>
-          <div class="project-image">
-            <% if (/^\/uploads\//.test(item.coverImage)) { %><img src="<%= item.coverImage %>" alt="<%= item.coverImageAlt || item.title %>" loading="lazy" decoding="async">
-            <% } else { %><i class="bi bi-journal-text" aria-hidden="true"></i><% } %>
-          </div>
-          <div class="project-body">
-            <% if(item.category){ %><span class="card-label"><%= (locals.categoryOptions||[]).find(row=>row.slug===item.category)?.title||item.category %></span> <% } %><% if (dateOf(item)) { %><time class="card-label" datetime="<%= new Date(dateOf(item)).toISOString() %>"><%= new Date(dateOf(item)).toLocaleDateString('fa-IR') %></time><% } %>
-            <h2 class="h5 my-2"><a class="stretched-link" href="/blog/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a></h2>
-            <p><%= item.excerpt %></p>
-          </div>
-        </article>
-      <% } %>
-    </div>
-    <% if((locals.pages||1)>1){ %><nav class="d-flex justify-content-center align-items-center gap-3 mt-4" aria-label="صفحه بندی وبلاگ"><% if(page>1){ %><a class="home-button home-button--outline" href="<%= locals.pageUrl?locals.pageUrl(page-1):'/blog?page='+(page-1) %>">قبلی</a><% } %><span aria-current="page"><%= page.toLocaleString('fa-IR') %> از <%= pages.toLocaleString('fa-IR') %></span><% if(page<pages){ %><a class="home-button home-button--outline" href="<%= locals.pageUrl?locals.pageUrl(page+1):'/blog?page='+(page+1) %>">بعدی</a><% } %></nav><% } %>
+    <%- include('partials/blog-cards',{items:posts,validDate}) %>
+    <% if((locals.pages||1)>1){ %><nav class="d-flex flex-wrap justify-content-center align-items-center gap-3 mt-4" aria-label="صفحه بندی وبلاگ"><% if(page>1){ %><a class="home-button home-button--outline" href="<%= locals.pageUrl?locals.pageUrl(page-1):'/blog?page='+(page-1) %>">قبلی</a><% } %><span aria-current="page"><%= page.toLocaleString('fa-IR') %> از <%= pages.toLocaleString('fa-IR') %></span><% if(page<pages){ %><a class="home-button home-button--outline" href="<%= locals.pageUrl?locals.pageUrl(page+1):'/blog?page='+(page+1) %>">بعدی</a><% } %></nav><% } %>
   </section>
 <% } %>
 <%- include('partials/footer') %>

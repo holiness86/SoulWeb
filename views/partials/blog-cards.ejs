@@ -1,0 +1,15 @@
+<div class="portfolio-grid">
+  <% for (const item of items) { %>
+    <article class="project-card position-relative" data-reveal>
+      <div class="project-image">
+        <% if (/^\/uploads\//.test(item.coverImage)) { %><img src="<%= item.coverImage %>" alt="<%= item.coverImageAlt || item.title %>" loading="lazy" decoding="async">
+        <% } else { %><i class="bi bi-journal-text" aria-hidden="true"></i><% } %>
+      </div>
+      <div class="project-body">
+        <% if(item.category){ %><span class="card-label"><%= (locals.categoryOptions||[]).find(row=>row.slug===item.category)?.title||item.category %></span> <% } %><% if (validDate(item)) { %><time class="card-label" datetime="<%= new Date(validDate(item)).toISOString() %>"><%= new Date(validDate(item)).toLocaleDateString('fa-IR') %></time><% } %>
+        <h2 class="h5 my-2"><a class="stretched-link" href="/blog/<%= encodeURIComponent(item.slug) %>"><%= item.title %></a></h2>
+        <p><%= item.excerpt %></p>
+      </div>
+    </article>
+  <% } %>
+</div>

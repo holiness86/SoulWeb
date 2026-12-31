@@ -116,7 +116,7 @@ exports.blog = async (req, res, next) => {
   const post = await (req.method==='HEAD' ? BlogPost.findOne(match) : BlogPost.findOneAndUpdate(match, { $inc: { views: 1 } }, { returnDocument: 'after', timestamps:false })).lean()
   if (!post) return next()
   if(req.method==='GET') void marketing.view('blog:'+post._id).catch(()=>{})
-  post.body = richText(post.body,true,true)
+  post.body = richText(post.body,true,true,post.coverImage)
   const commentView = await require('./content-comments').publicView(req, res, 'blog', post)
   res.locals.pagePath = '/blog/' + encodeURIComponent(post.slug)
   const topics = []

@@ -42,8 +42,10 @@
   }
   const isVideo = item => item?.mimeType === 'video/mp4';
   const videoUrl = value => /^\/uploads\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$/i.test(value || '');
+  const posterUrl = value => /^\/uploads\/(?:media|blog|portfolio|banners)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:webp|jpe?g|png|gif|avif)$/i.test(value || '');
   const nameOf = item => item.originalName || item.filename || 'رسانه فعلی';
   function itemViolation(item) {
+    if (session.poster && !posterUrl(item.url)) return 'برای کاور ویدیو یک تصویر جدید در کتابخانه بارگذاری کنید.';
     if (session.field === 'banners' && (!item._id || !/^\/uploads\/(?:media|blog|portfolio|banners)\/[a-f\d-]+\.(jpg|png|webp|gif)$/i.test(item.url || ''))) {
       return 'این تصویر قدیمی برای بنر مناسب نیست؛ نسخه جدید را در کتابخانه بارگذاری کنید.'
     }
@@ -131,9 +133,9 @@
       }
     }
   }
-  function open(field, current, onConfirm, firstTab = 0) {
+  function open(field, current, onConfirm, firstTab = 0, poster = false) {
     const policy = policies[field];
-    session = { field, policy, onConfirm, limit: 30, original: current?.url, selected: current,
+    session = { field, policy, poster, onConfirm, limit: 30, original: current?.url, selected: current,
       items: new Map(current ? [[current.url, current]] : []), abort: new AbortController(), uploading: false };
     search.value = upload.value = error.textContent = '';
     get('[data-address]').hidden = field !== 'team';
@@ -141,7 +143,7 @@
     get('[data-url-input]').value = get('[data-url-error]').textContent = '';
     get('[data-metadata]').hidden = field !== 'media' && field !== 'blogVideo';
     const video = field === 'blogVideo';
-    tabs[0].textContent = video ? 'کتابخانه ویدیوها' : 'کتابخانه تصاویر';
+    tabs[0].textContent = poster ? 'کاور ویدیو از کتابخانه' : video ? 'کتابخانه ویدیوها' : 'کتابخانه تصاویر';
     tabs[1].textContent = video ? 'بارگذاری ویدیو' : 'بارگذاری تصویر';
     get('[data-search]').closest('label').querySelector('.sol-label').textContent = video ? 'جست‌وجوی ویدیوها' : 'جست‌وجوی تصاویر';
     get('[data-upload-label]').textContent = video ? 'ویدیو را اینجا رها کنید یا از دستگاهتان انتخاب کنید' : 'تصویر را اینجا رها کنید یا از دستگاهتان انتخاب کنید';
@@ -260,6 +262,11 @@
         render();
       }
       if (session !== state) return;
+      if (state.poster && !posterUrl(item.url)) {
+        select(null);
+        error.textContent = itemViolation(item);
+        return;
+      }
       search.value = '';
       select(item);
       render();
@@ -344,24 +351,56 @@
         const node = super.create();
         const src = typeof value === 'string' ? value : value?.src;
         if (videoUrl(src)) node.setAttribute('src', src);
+        if (posterUrl(value?.poster)) node.setAttribute('poster', value.poster);
         node.setAttribute('controls', '');
         node.setAttribute('playsinline', '');
         node.setAttribute('preload', 'none');
         node.setAttribute('aria-label', String(value?.label || 'ویدیوی مقاله').slice(0,200));
         return node;
       }
-      static value(node) { return { src: node.getAttribute('src'), label: node.getAttribute('aria-label') }; }
+      static value(node) { return { src: node.getAttribute('src'), label: node.getAttribute('aria-label'), poster: node.getAttribute('poster') }; }
     }
     BlogVideo.blotName = 'video';
     BlogVideo.tagName = 'VIDEO';
     BlogVideo.className = 'ql-blog-video';
     Quill.register(BlogVideo, true);
   }
+  function bindPosters(quill) {
+    const controls = document.createElement('div');
+    controls.className = 'd-flex flex-wrap gap-2';
+    quill.container.after(controls);
+    const Delta = Quill.import('delta');
+    function refresh() {
+      controls.replaceChildren();
+      quill.root.querySelectorAll('video.ql-blog-video').forEach((video, order) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn-ghost-sm';
+        const label = video.hasAttribute('poster') ? 'تغییر کاور' : 'انتخاب کاور';
+        button.textContent = label + ' ویدیوی ' + (order + 1).toLocaleString('fa-IR') + ' · ' + video.getAttribute('aria-label');
+        button.onclick = () => open('editor', null, item => {
+          if (!quill.root.contains(video) || !posterUrl(item.url)) return;
+          const index = quill.getIndex(Quill.find(video));
+          const op = quill.getContents(index, 1).ops[0];
+          if (!op?.insert?.video) return;
+          const value = { ...op.insert.video, poster: item.url };
+          quill.updateContents(new Delta().retain(index).delete(1).insert({video:value}, op.attributes), 'user');
+          controls.children[order]?.focus();
+        }, 0, true);
+        controls.append(button);
+      });
+    }
+    refresh();
+    quill.on('text-change', delta => {
+      if (delta.ops.some(op => op.delete || op.insert?.video)) refresh();
+    });
+  }
   function bindEditor(quill) {
     const toolbar = quill.getModule('toolbar');
     toolbar.container.querySelector('.ql-image').setAttribute('aria-label', 'درج تصویر در متن');
     const videoButton = toolbar.container.querySelector('.ql-video');
     if (videoButton) {
+      bindPosters(quill);
       videoButton.setAttribute('aria-label', 'درج ویدیو در متن');
       videoButton.title = 'درج ویدیو در متن';
       toolbar.addHandler('video', () => {

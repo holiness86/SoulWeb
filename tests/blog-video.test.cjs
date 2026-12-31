@@ -73,3 +73,17 @@ test('MP4 upload stages privately, validates format, publishes final name and su
   assert.equal(ranged.status,206)
   assert.match(ranged.headers.get('content-type'),/^video\/mp4/)
 })
+
+test('blog posters survive editing and use only managed local images', () => {
+  const poster = url.replace('.mp4', '.webp')
+  const cover = poster.replace('/media/', '/blog/')
+  const html = value => `<video src="${url}" poster="${value}" autoplay onerror="bad()"></video>`
+  const saved = richText(html(poster), false, true)
+  assert.ok(richText(saved,true,true,cover).includes('poster="' + poster + '"'))
+  for (const bad of ['https://example.com/p.jpg', '//example.com/p.png', 'data:image/png,x', poster + '?x', poster + '/..', url, poster.replace('.webp','.svg')]) {
+    const clean = richText(html(bad), false, true, cover)
+    assert.doesNotMatch(clean, /poster=|autoplay|onerror/)
+    assert.ok(richText(clean,true,true,cover).includes('poster="' + cover + '"'))
+    assert.doesNotMatch(richText(clean,true,true,bad), /poster=/)
+  }
+})

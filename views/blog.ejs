@@ -7,6 +7,7 @@
    const intro = archive || post?.excerpt || String(post?.body || '').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,155) || 'تجربه ها و راهنماهای کاربردی سُل وب درباره طراحی، توسعه، محتوا و تصمیم هایی که به حضور دیجیتال بهتر کسب و کارها کمک می کنند.' %>
 <%- include('layouts/public',{route:'/blog',pageTitle:(post?.title || archive || 'وبلاگ') + ' — سُل وب',pageDescription:intro}) %>
 <% if (post) { %>
+  <link rel="stylesheet" href="/assets/css/article-share.css?v=1">
   <div class="home-container blog-layout">
   <article class="reading story">
     <a class="text-link" href="/blog"><i class="bi bi-arrow-right" aria-hidden="true"></i>همه مقالات</a>
@@ -17,9 +18,10 @@
     <a class="home-button home-button--primary mt-4" href="/contact?landing=<%= encodeURIComponent("blog:"+post._id) %>#consult">درباره پروژه خود مشورت کنید</a>
     <section class="mt-5" data-share hidden aria-label="اشتراک‌گذاری مقاله">
       <h2 class="h5">اشتراک‌گذاری مقاله</h2>
-      <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="home-button home-button--primary" data-native hidden>ارسال با دستگاه</button>
-        <button type="button" class="home-button home-button--outline" data-copy>کپی لینک برای اینستاگرام و سایر برنامه‌ها</button>
+      <div class="article-share d-flex flex-wrap gap-2">
+        <% for(const [icon,label,action] of [['copy','کپی لینک مقاله','copy'],['share','اشتراک‌گذاری با دستگاه','native'],['instagram','کپی لینک برای اینستاگرام','instagram']]){ %>
+          <button type="button" class="share-icon share-<%= icon %>" data-<%= action %> <%= action==='native'?'hidden':'' %> aria-label="<%= label %>" title="<%= label %>"><i class="bi bi-<%= icon %>" aria-hidden="true"></i></button>
+        <% } %>
       </div>
       <p role="status" class="mt-2"></p>
       <input hidden readonly dir="ltr" class="form-control" aria-label="لینک مقاله">
@@ -45,7 +47,7 @@
     </nav>
   </aside>
   </div>
-  <script src="/assets/js/article.js?v=1" defer></script>
+  <script src="/assets/js/article.js?v=2" defer></script>
 <% } else { %>
   <% if(archive){ %>
     <section class="inner-hero text-center home-container">

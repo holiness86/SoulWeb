@@ -1,0 +1,30 @@
+.article-share .share-icon {
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border:1px solid var(--home-border);
+  border-radius:var(--sw-public-r-button, 1.1rem);
+  corner-shape:squircle;
+  background:var(--home-tint);
+  color:var(--home-text);
+  font-size:1.35rem;
+  line-height:1;
+  text-decoration:none;
+}
+.article-share .share-icon[hidden] { display:none }
+.article-share .share-telegram { background:#087db8;color:white }
+.article-share .share-whatsapp { background:#087e4a;color:white }
+.article-share .share-linkedin { background:#0a66c2;color:white }
+.article-share .share-twitter-x { background:#090909;color:white }
+.article-share .share-envelope-fill { background:#bc352e;color:white }
+.article-share .share-instagram { background:linear-gradient(35deg,#ef8024,#c62065 45%,#6536c6);color:white }
+.article-share .share-icon:focus-visible { outline:3px solid var(--home-brand);outline-offset:3px }
+@media (hover:hover) {
+  .article-share .share-icon:hover { box-shadow:0 3px 9px #0003;filter:brightness(1.1) }
+}
+.article-share .share-icon:active { filter:brightness(.85) }
+@media (prefers-reduced-motion:no-preference) {
+  .article-share .share-icon { transition:transform .16s,box-shadow .16s,filter .16s }
+  .article-share .share-icon:active { transform:scale(.94) }
+}

@@ -6,17 +6,22 @@
   const field = panel.querySelector('input')
   const native = panel.querySelector('[data-native]')
   const links = [
-    ['تلگرام', 'https://t.me/share/url', { url, text: title }],
-    ['واتساپ', 'https://wa.me/', { text: title + '\n' + url }],
-    ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/', { url }],
-    ['X', 'https://twitter.com/intent/tweet', { url, text: title }],
-    ['ایمیل', 'mailto:', { subject: title, body: url }]
+    ['telegram', 'تلگرام', 'https://t.me/share/url', { url, text: title }],
+    ['whatsapp', 'واتساپ', 'https://wa.me/', { text: title + '\n' + url }],
+    ['linkedin', 'لینکدین', 'https://www.linkedin.com/sharing/share-offsite/', { url }],
+    ['twitter-x', 'ایکس', 'https://twitter.com/intent/tweet', { url, text: title }],
+    ['envelope-fill', 'ایمیل', 'mailto:', { subject: title, body: url }]
   ]
-  for (const [label, base, params] of links) {
+  for (const [icon, label, base, params] of links) {
     const link = document.createElement('a')
     link.href = base + '?' + new URLSearchParams(params).toString().replaceAll('+', '%20')
-    link.textContent = label
-    link.className = 'home-button home-button--outline'
+    link.title = 'اشتراک‌گذاری از طریق ' + label
+    link.setAttribute('aria-label', link.title)
+    link.className = 'share-icon share-' + icon
+    const glyph = document.createElement('i')
+    glyph.className = 'bi bi-' + icon
+    glyph.setAttribute('aria-hidden', 'true')
+    link.append(glyph)
     if (base !== 'mailto:') {
       link.target = '_blank'
       link.rel = 'noopener noreferrer'
@@ -31,13 +36,15 @@
     field.select()
     status.textContent = 'لینک انتخاب‌شده را کپی کنید.'
   }
-  panel.querySelector('[data-copy]').addEventListener('click', async () => {
+  async function copyLink(instagram) {
     try {
       await navigator.clipboard.writeText(url)
       field.hidden = true
-      status.textContent = 'لینک مقاله کپی شد.'
+      status.textContent = instagram ? 'لینک کپی شد. آن را در اینستاگرام جای‌گذاری کنید.' : 'لینک مقاله کپی شد.'
     } catch { selectLink() }
-  })
+  }
+  panel.querySelector('[data-copy]').addEventListener('click', () => copyLink(false))
+  panel.querySelector('[data-instagram]').addEventListener('click', () => copyLink(true))
   if (navigator.share) {
     native.hidden = false
     native.addEventListener('click', async () => {

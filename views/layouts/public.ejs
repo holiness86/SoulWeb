@@ -1,7 +1,10 @@
 <%- include('head') %>
-  <% const homeVerification = route === '/' ? '9oLdF9eZDveAI6bjhGH0PVGjYzB2ufMdDBEQq-n6sJM' : null
+  <% const homeVerifications = route === '/' ? [
+       '9oLdF9eZDveAI6bjhGH0PVGjYzB2ufMdDBEQq-n6sJM',
+       'vG_nTnmb53Tk6kBA2q825ec-hO0CT3eIGMDsXfJ4kRM'
+     ] : []
      if (!locals.privatePage) {
-       for (const token of new Set([homeVerification, locals.gscVerification].filter(Boolean))) { %>
+       for (const token of new Set([...homeVerifications, locals.gscVerification].filter(Boolean))) { %>
     <meta name="google-site-verification" content="<%= token %>" />
   <%   }
      } %>

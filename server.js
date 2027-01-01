@@ -34,6 +34,9 @@ app.use(require('./middlewares/security').securityHeaders)
 app.get(/^\/google74509b549b805625\.html$/, (req, res) => {
   res.status(200).set('Cache-Control', 'no-store').type('html').end('google-site-verification: google74509b549b805625.html')
 })
+app.get(/^\/googlef0f993271fda37f2\.html$/, (req, res) => {
+  res.status(200).set('Cache-Control', 'no-store').type('html').end('google-site-verification: googlef0f993271fda37f2.html')
+})
 
 app.use((req, res, next) => {
   res.locals.cspNonce = randomBytes(18).toString('base64')

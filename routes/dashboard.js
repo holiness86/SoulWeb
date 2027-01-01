@@ -239,7 +239,8 @@ app.get('/sw-admin/reports/export',requireAdminAuth,async(req,res)=>{
     ...(v.tasks?[['وظیفه انجام شده','tasks']]:[])
   ]
   const rows=[['سال/ماه شمسی','نام ماه',...metrics.map(m=>m[0])],...report.months.map((month,i)=>[report.monthKeys[i],month,...metrics.map(m=>report.series[m[1]][i])])]
-  const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')
+  const csvCell = require('../controllers/csv-cell')
+  const csv=rows.map(row=>row.map(csvCell).join(',')).join('\r\n')
   res.setHeader('Content-Type','text/csv; charset=utf-8')
   res.setHeader('Content-Disposition','attachment; filename=management-report-'+report.range+'.csv')
   res.send('\uFEFF'+csv)

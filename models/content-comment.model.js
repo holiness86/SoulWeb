@@ -1,6 +1,7 @@
 const mongoose = require('mongoose')
 
 const schema = new mongoose.Schema({
+  privacyConsent: { version: String, purpose: String, acceptedAt: Date },
   targetType: { type: String, enum: ['blog', 'portfolio'], required: true, immutable: true },
   targetId: { type: mongoose.Schema.Types.ObjectId, required: true, immutable: true },
   targetTitle: { type: String, required: true, maxlength: 300 },

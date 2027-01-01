@@ -17,12 +17,14 @@ for (const [kind, spec] of Object.entries(types)) {
     }
     const input = normalizeInput(req.body)
     if (!input) return respond('نام و متن دیدگاه را بررسی کنید. درج لینک در دیدگاه مجاز نیست.', false)
+    const privacyConsent = require('../controllers/public-consent').receipt(req.body, 'comment')
+    if (!privacyConsent) return respond('برای ارسال دیدگاه، رضایت ثبت و انتشار را تأیید کنید.', false)
     const match = { targetType: kind, targetId: target._id, fingerprint: input.fingerprint }
     let comment
     try {
       // Atomic upsert, plus unique index, prevents duplicate submissions/reloads.
       const result = await Comment.findOneAndUpdate(match, { $setOnInsert: {
-        ...match, ...input, targetTitle: String(target.title).slice(0, 300),
+        ...match, ...input, privacyConsent, targetTitle: String(target.title).slice(0, 300),
         status: 'pending', createdAt: new Date(), updatedAt: new Date()
       } }, { upsert: true, returnDocument: 'after', includeResultMetadata: true, runValidators: true, timestamps: false })
       if (result.lastErrorObject?.updatedExisting) return respond('این دیدگاه قبلا دریافت شده است.', true)

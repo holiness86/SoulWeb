@@ -45,7 +45,7 @@ test('actual submission route requires CSRF and published targets, prevents dupl
  const base='http://127.0.0.1:'+server.address().port
  const csrf=token({session})
  const send=(route,body,headers={})=>fetch(base+route,{method:'POST',redirect:'manual',body:new URLSearchParams(body),headers})
- const content={authorName:'علی',text:'محتوای مفید و کاربردی',_csrf:csrf}
+ const content={privacyConsent:'privacy-v1',authorName:'علی',text:'محتوای مفید و کاربردی',_csrf:csrf}
  assert.equal((await send('/blog/test/comments',{...content,_csrf:'wrong'})).status,403)
  assert.equal((await send('/blog/test/comments',content,{origin:'https://bad.example'})).status,403)
  visible=false;assert.equal((await send('/blog/test/comments',content)).status,404);visible=true

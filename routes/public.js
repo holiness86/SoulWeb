@@ -6,7 +6,17 @@ const pages = require('../controllers/public')
 const marketing=require('../controllers/marketing')
 const {selectedService,selectedPackage}=require('../controllers/consultation')
 const catalog = require('../controllers/catalog')
-app.get(['/', '/about', '/services', '/portfolio', '/contact', '/blog', '/blog/:slug', ...catalog.paths], catalog.navigation)
+app.get(['/', '/about', '/services', '/portfolio', '/contact', '/blog', '/blog/:slug', '/privacy', '/terms', ...catalog.paths], (req,res,next) => {
+  res.locals.privacyVersion = require('../controllers/public-consent').version
+  const { PUBLIC_GA4_ID, PUBLIC_GSC_VERIFICATION } = process.env
+  if (res.locals.cspNonce && /^G-[A-Z0-9]{6,20}$/.test(PUBLIC_GA4_ID || '')) res.locals.analyticsId = PUBLIC_GA4_ID
+  if (/^[a-zA-Z0-9_-]{10,128}$/.test(PUBLIC_GSC_VERIFICATION || '')) res.locals.gscVerification = PUBLIC_GSC_VERIFICATION
+  next()
+}, catalog.navigation)
+app.get(['/privacy','/terms'], async (req,res) => {
+  const terms = req.path.replace(/\/$/, '').toLowerCase() === '/terms'
+  res.render('policies', {terms, pagePath:terms ? '/terms' : '/privacy', siteSetting:await siteSettings()})
+})
 app.get(catalog.paths, catalog.detail)
 app.get('/', pages.home)
 app.get('/blog', pages.blog)

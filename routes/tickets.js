@@ -120,9 +120,10 @@ app.post('/sw-admin/tickets', requireAdminAuth, async (req, res) => {
       messages: [{ sender: 'admin', body: body.trim() }]
     })
 
-    await push.ticket(ticket)
+    try { await push.ticket(ticket) }
+    catch (error) { console.warn('Ticket notification failed', error.name) }
     await Activity.create({
-      type: 'ticket_created',
+      type: 'ticket_created', relatedModel: 'Ticket', relatedId: ticket._id,
       title: `تیکت جدید برای ${requester.requesterName}`,
       icon: 'bi-ticket-detailed-fill',
       colorVariant: 'warning'

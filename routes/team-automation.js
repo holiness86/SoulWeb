@@ -1,3 +1,4 @@
+const cell = require('../controllers/csv-cell')
 const router=require('express').Router()
 const {randomUUID,timingSafeEqual}=require('node:crypto')
 const {requireAdminAuth}=require('../middlewares/auth')
@@ -32,11 +33,6 @@ router.post(path+'/run',token,async(req,res)=>{
  req.flash('automation',runs.length?'بررسی قوانین فعال انجام شد. نتیجه هر قانون را در تاریخچه اجرا ببینید.':'قانون فعالی برای اجرای مجدد امروز وجود ندارد یا در حال اجراست.')
  res.redirect(303,path+'#automation-history')
 })
-const cell=value=>{
- let s=value==null?'':String(value)
- if(/^[\t\r ]*[=+@-]/.test(s))s="'"+s
- return '"'+s.replace(/"/g,'""')+'"'
-}
 router.get(path+'/performance.csv',async(req,res)=>{
  const report=await performance(req.query.range)
  const rows=[['عضو','وظایف ثبت شده در بازه','وظایف تکمیل شده در بازه','تکمیل دارای موعد','تکمیل به موقع','درصد به موقع','وظایف باز فعلی','وظایف معوق فعلی','گزارش های ثبت شده','گزارش های دارای مانع'],

@@ -52,7 +52,7 @@
       if(!response.ok||!result.success)return show(result.message||(response.status===429?'تعداد درخواست ها زیاد است. کمی بعد دوباره تلاش کنید.':'پیام ثبت نشد. دوباره تلاش کنید.'),'error')
       // Clear only the submitted fields, not any new text typed during the request or context from the chosen service.
       if(body.toString()===new URLSearchParams(new FormData(form)).toString()){
-        for(const field of fields){field.value='';field.classList.remove('is-invalid');field.removeAttribute('aria-invalid');field.setCustomValidity('')}
+        for(const field of fields){if(field.type==='checkbox')field.checked=false;else field.value='';field.classList.remove('is-invalid');field.removeAttribute('aria-invalid');field.setCustomValidity('')}
       }
       show(result.message||'پیام دریافت شد.','success',result.reference||'')
     }catch{show('ثبت پیام تایید نشد. متن شما در فرم باقی مانده است؛ اتصال اینترنت را بررسی کنید.','error')}

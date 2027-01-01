@@ -1,0 +1,7 @@
+<div class="my-3">
+  <label class="d-flex align-items-start gap-2">
+    <input type="checkbox" class="form-check-input flex-shrink-0" required name="privacyConsent" value="<%= locals.privacyVersion || 'privacy-v1' %>">
+    <span><%= purpose === 'comment' ? 'با ثبت نام نمایشی و متن دیدگاه و انتشار آن‌ها پس از تأیید موافقم.' : 'با ثبت اطلاعات و استفاده از آن‌ها برای بررسی و پیگیری این درخواست موافقم.' %></span>
+  </label>
+  <a href="/privacy" target="_blank" rel="noopener" class="text-link">مطالعه حریم خصوصی (پنجره جدید)</a>
+</div>

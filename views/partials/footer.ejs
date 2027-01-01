@@ -24,9 +24,27 @@
       <div><h2>ارتباط با ما</h2><%- include('contact-links') %></div>
     </div>
     <div class="footer-bottom">
+      <nav aria-label="سیاست‌های سایت" class="d-flex flex-wrap gap-3">
+        <a href="/privacy">حریم خصوصی و کوکی‌ها</a>
+        <a href="/terms">قوانین استفاده</a>
+        <% if (locals.analyticsId && locals.cspNonce) { %>
+          <button type="button" class="home-button home-button--outline" data-cookie-settings hidden>تنظیمات کوکی</button>
+        <% } %>
+      </nav>
       <p>© <%= new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric'}).format(new Date()) %> سُل وب</p>
     </div>
   </div>
+  <% if (locals.analyticsId && locals.cspNonce) { %>
+    <section class="home-container py-4" data-cookie-panel hidden aria-labelledby="cookie-title">
+      <h2 class="h5" id="cookie-title">کوکی‌های اختیاری تحلیل بازدید</h2>
+      <p>با پذیرش، Google Analytics اطلاعات بازدید شما را برای تحلیل استفاده از سایت دریافت می‌کند. رد کردن بر عملکرد فرم‌ها اثری ندارد. <a href="/privacy">جزئیات</a></p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="home-button home-button--outline" data-choice="allow">پذیرش تحلیل</button>
+        <button type="button" class="home-button home-button--outline" data-choice="deny">رد تحلیل</button>
+      </div>
+    </section>
+    <script defer nonce="<%= cspNonce %>" data-id="<%= analyticsId %>" src="/assets/js/analytics-consent.js?v=1"></script>
+  <% } %>
 </footer>
 <a class="back-to-top" href="#top" aria-label="بالای صفحه" hidden><i class="bi bi-chevron-up" aria-hidden="true"></i></a>
 </body>

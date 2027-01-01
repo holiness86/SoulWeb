@@ -42,7 +42,7 @@ async function view(key) {
  }
 }
 async function urls(origin) {
- const fixed=['/','/about','/services','/portfolio','/contact','/blog'].map(path=>({loc:origin+path}))
+ const fixed=['/','/about','/services','/portfolio','/contact','/blog','/privacy','/terms'].map(path=>({loc:origin+path}))
  const groups=await Promise.all(Object.keys(definitions).map(async kind=>{
    const [Model,filter]=modelFor(kind)
    const rows=await Model.find({...filter,slug:{$type:'string',$gt:''}}).select('slug updatedAt').lean()

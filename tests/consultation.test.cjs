@@ -46,7 +46,7 @@ test('real public consultation routes retain native form values, preserve select
  const get=p=>fetch(base+p)
  const post=(values,accept)=>fetch(base+'/contact',{method:'POST',body:new URLSearchParams(values),redirect:'manual',headers:{Accept:accept}})
  const prefill=await get('/contact?service=website&package=starter-plan&landing=home');assert.equal(prefill.status,200);const html=await prefill.text();assert.match(html,new RegExp('value="service:'+service._id+'" selected'));assert.match(html,/name="package" value="starter-plan"/);assert.match(html,/پکیج پایه/);assert.doesNotMatch(html,/name="email"[^>]*required/)
- const form={name:'مشتری نمونه',phone:'۰۹۱۲۳۴۵۶۷۸۹',email:'',message:'طراحی فروشگاه اینترنتی',projectType:'service:'+service._id,package:plan.slug,landingKey:'home'}
+ const form={privacyConsent:'privacy-v1',name:'مشتری نمونه',phone:'۰۹۱۲۳۴۵۶۷۸۹',email:'',message:'طراحی فروشگاه اینترنتی',projectType:'service:'+service._id,package:plan.slug,landingKey:'home'}
  const invalid=await post({...form,phone:'123'},'text/html');assert.equal(invalid.status,303)
  assert.equal(writes.length,0)
  const retry=await get('/contact');assert.match(retry.headers.get('cache-control'),/no-store/);const draft=await retry.text();assert.match(draft,/طراحی فروشگاه اینترنتی/);assert.match(draft,/value="123"/);assert.match(draft,/name="package" value="starter-plan"/)

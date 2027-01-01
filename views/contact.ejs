@@ -51,6 +51,7 @@
             </details>
           </div>
         </div>
+        <%- include('partials/privacy-consent',{purpose:'contact'}) %>
         <div role="status" aria-live="polite" aria-atomic="true" class="form-notice" data-state="<%= notice.state || '' %>"><span data-notice-text><%= notice.message || '' %></span><span class="consult-reference" data-reference <%= notice.reference?'':'hidden' %>>شماره پیگیری: <bdi data-reference-number><%= notice.reference || '' %></bdi></span></div>
         <button type="submit" class="home-button home-button--primary consult-submit mt-3"><span class="spinner-border spinner-border-sm" hidden aria-hidden="true"></span><span data-submit>ثبت درخواست مشاوره</span><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
         <p class="consult-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i> اطلاعات تماس شما برای بررسی و پیگیری همین درخواست استفاده می شود.</p>

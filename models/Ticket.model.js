@@ -41,6 +41,7 @@ const ticketSchema = new mongoose.Schema({
   },
   project: {type:mongoose.Schema.Types.ObjectId,ref:'Project'},
   prospect: { type: mongoose.Schema.Types.ObjectId, ref: 'Prospect' },
+  privacyConsent: { version: String, purpose: String, acceptedAt: Date },
   requesterName:  { type: String, required: true, trim: true },
   requesterEmail: { type: String, required: function(){ return this.source !== 'contact_form' }, default: '', lowercase: true, trim: true },
   requesterPhone: { type: String, trim: true },

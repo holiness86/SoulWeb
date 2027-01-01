@@ -41,6 +41,8 @@ exports.contact = async (req, res) => {
         (subject != null && (typeof subject !== 'string'||subject.length>200))) {
       return respond(400,'لطفا نام، شماره تماس، شرح پروژه و در صورت وارد کردن، نشانی ایمیل را بررسی کنید.')
     }
+    const privacyConsent = require('./public-consent').receipt(req.body, 'contact')
+    if (!privacyConsent) return respond(400,'برای ارسال، رضایت ثبت اطلاعات را تأیید کنید. اگر فرم قدیمی است صفحه را تازه کنید.')
     const {name,email,phone,projectType,message:body}=input
     const projects = new Map([
       ['dedicated', 'توسعه اختصاصی'], ['ecommerce', 'فروشگاه آنلاین'],
@@ -63,16 +65,17 @@ exports.contact = async (req, res) => {
       department    : department || 'sales',
       priority      : 'medium',
       status        : 'open',
-      source        : 'contact_form', landingKey,
+      source        : 'contact_form', landingKey, privacyConsent,
       messages: [{
         sender : 'client',
         body: plan && projects.has(projectType) ? body+'\n\nخدمت انتخابی: '+projects.get(projectType) : body
       }]
     })
-    await push.ticket(ticket)
+    try { await push.ticket(ticket) }
+    catch (error) { console.warn('Ticket notification failed', error.name) }
 
     await Activity.create({
-      type        : 'ticket_created',
+      type: 'ticket_created', relatedModel: 'Ticket', relatedId: ticket._id,
       title       : `تیکت جدید از ${name}`,
       icon        : 'bi-ticket-detailed-fill',
       colorVariant: 'warning'

@@ -1,3 +1,4 @@
+const csvCell = require('../controllers/csv-cell')
 const mongoose   = require('mongoose')
 const Client    = require('../models/client.model')
 const Project   = require('../models/project.model')
@@ -168,12 +169,6 @@ app.get('/sw-admin/clients/export' , requireAdminAuth , async (req, res) => {
       .sort({ createdAt: -1 })
       .lean()
 
-    const csvCell = value => {
-      let text = value == null ? '' : String(value)
-      // Keep spreadsheet apps from treating user-entered text as a formula.
-      if (/^[\t\r ]*[=+@-]/.test(text)) text = `'${text}`
-      return `"${text.replace(/"/g, '""')}"`
-    }
     const rows = [[
       'نام', 'شرکت', 'ایمیل', 'تلفن', 'دسته‌بندی', 'نشانی', 'یادداشت', 'وضعیت', 'تاریخ ثبت'
     ]]

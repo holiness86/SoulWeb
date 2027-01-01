@@ -23,6 +23,7 @@
         <textarea class="form-control" id="commentText" name="text" rows="4" required minlength="5" maxlength="1500" placeholder="نکته، تجربه یا پرسش خود را بنویسید…" aria-describedby="commentTextHelp"></textarea>
         <small id="commentTextHelp" class="comments-help">حداکثر ۱۵۰۰ نویسه، بدون لینک.</small>
       </div>
+      <%- include('privacy-consent',{purpose:'comment'}) %>
       <div class="comments-trap" aria-hidden="true">
         <label for="commentWebsite">وب سایت</label>
         <input id="commentWebsite" name="website" tabindex="-1" autocomplete="off">

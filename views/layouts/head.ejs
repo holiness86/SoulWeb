@@ -36,7 +36,7 @@
   <meta property="og:locale" content="fa_IR">
   <meta property="og:site_name" content="<%= brand %>">
   <meta property="og:image" content="<%= preview %>">
-  <meta property="og:image:alt" content="<%= locals.socialAlt || locals.post?.coverImageAlt || brand %>">
+  <meta property="og:image:alt" content="<%= locals.socialAlt || locals.post?.coverImageAlt || locals.post?.title || brand %>">
   <meta name="twitter:card" content="<%= shareImage ? 'summary_large_image' : 'summary' %>">
   <meta name="twitter:title" content="<%= pageTitle %>">
   <meta name="twitter:description" content="<%= summary %>">

@@ -419,7 +419,7 @@
       const range = quill.getSelection(true);
       open('editor', null, item => {
         const Delta = Quill.import('delta');
-        quill.updateContents(new Delta().retain(range.index).delete(range.length).insert({ image: item.url }), 'user');
+        quill.updateContents(new Delta().retain(range.index).delete(range.length).insert({ image: item.url }, item.alt ? { alt: String(item.alt).slice(0, 200) } : {}), 'user');
         quill.setSelection(range.index + 1, 0, 'silent');
         quill.focus();
       });

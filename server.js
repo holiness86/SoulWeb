@@ -30,6 +30,11 @@ app.set('views', path.join(__dirname, 'views'))
 app.disable('x-powered-by')
 if (production) app.set('trust proxy', 1)
 app.use(require('./middlewares/security').securityHeaders)
+// Keep Search Console verification independent of static asset packaging.
+app.get(/^\/google74509b549b805625\.html$/, (req, res) => {
+  res.status(200).set('Cache-Control', 'no-store').type('html').end('google-site-verification: google74509b549b805625.html')
+})
+
 app.use((req, res, next) => {
   res.locals.cspNonce = randomBytes(18).toString('base64')
   res.set('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.cspNonce}' https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.js`)

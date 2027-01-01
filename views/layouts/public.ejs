@@ -1,5 +1,10 @@
 <%- include('head') %>
-  <% if (!locals.privatePage && locals.gscVerification) { %><meta name="google-site-verification" content="<%= gscVerification %>"><% } %>
+  <% const homeVerification = route === '/' ? '9oLdF9eZDveAI6bjhGH0PVGjYzB2ufMdDBEQq-n6sJM' : null
+     if (!locals.privatePage) {
+       for (const token of new Set([homeVerification, locals.gscVerification].filter(Boolean))) { %>
+    <meta name="google-site-verification" content="<%= token %>" />
+  <%   }
+     } %>
   <% const seo = locals.siteSetting?.seo || {} %>
   <% if (locals.kind === "portfolio" && locals.item?.seoKeywords) { %><meta name="keywords" content="<%= item.seoKeywords %>"><% } else if (seo.keywords?.length) { %><meta name="keywords" content="<%= seo.keywords.join(', ') %>"><% } %>
   <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css">

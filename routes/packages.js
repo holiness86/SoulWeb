@@ -12,7 +12,7 @@ const app = require('express').Router()
 app.get('/sw-admin/packages' , requireAdminAuth , async (req, res) => {
   try {
     // همه پکیج‌ها را بر اساس فیلد order مرتب می‌کنیم (مثل ترتیب پایه/اقتصادی/حرفه‌ای/سازمانی)
-    const packages = await Package.find().sort({ order: 1, createdAt: 1 });
+    const packages = await Package.find().sort({ order: 1, createdAt: 1, _id: 1 });
 
     // تعداد پکیج‌های فعال
     const activeCount = packages.filter(p => p.isActive).length;
@@ -116,6 +116,11 @@ app.post('/sw-admin/reviews/:id/delete', requireAdminAuth, async (req, res) => {
   }
 })
 app.post(['/sw-admin/packages/save', '/sw-admin/packages'], requireAdminAuth, async (req, res) => {
+  const order = req.body?.order
+  const hasOrder = order != null && order !== ''
+  if (hasOrder && (!['string','number'].includes(typeof order) || !String(order).trim() || !Number.isSafeInteger(Number(order)))) {
+    return res.status(400).send('ترتیب نمایش باید عدد صحیح باشد.')
+  }
   const { id, name, slug, description, price, duration, category, features, isFeatured, sales, views, billingPeriod } = req.body || {}
   if ([price, sales, views].some(v => v != null && !['string', 'number'].includes(typeof v)) ||
       typeof name !== 'string' || !name.trim() || price == null || !String(price).trim() ||
@@ -134,6 +139,7 @@ app.post(['/sw-admin/packages/save', '/sw-admin/packages'], requireAdminAuth, as
   if (!address || !image || [slug, description, duration, features].some(v => v != null && typeof v !== 'string')) return res.status(422).send('نشانی یکتا، تصویر و متن بسته را بررسی کنید.')
   const fields = {
     ...address, ...image,
+    ...(hasOrder ? {order:Number(order)} : {}),
     name: name.trim(), label: String(slug || '').trim(), description, price: Number(price), duration,
     category: category || undefined, billingPeriod:billingPeriod || item?.billingPeriod || 'once', sales, views,
     features: String(features || '').split('\n').map(f => f.trim()).filter(Boolean),

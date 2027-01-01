@@ -11,7 +11,7 @@ const {contactDraft,validateContact,selectedPackage}=require('./consultation')
 exports.home = async (req, res) => {
   const [portfolio, packages, reviews, siteSetting, portfolioCategories] = await Promise.all([
     Portfolio.find({ isPublished: true }).select('slug title description category coverImage coverImageAlt liveUrl').sort({ isFeatured: -1, order: 1, _id: 1 }).limit(9).lean(),
-    Package.find({ isActive: true }).select('slug name description price billingPeriod category duration coverImage coverImageAlt features isFeatured').sort({ order: 1, createdAt: -1 }).lean(),
+    Package.find({ isActive: true }).select('slug name label description price billingPeriod category duration coverImage coverImageAlt features isFeatured').sort({ order: 1, createdAt: 1, _id: 1 }).lean(),
     Review.find({ isPublished: true, isApproved: true }).select('rating text authorName authorRole').sort({ isFeatured: -1, createdAt: -1 }).limit(6).lean(),
     siteSettings(),
     require('../models/category').find({ type: 'portfolio' }).sort({ order: 1 }).select('title slug').lean()

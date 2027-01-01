@@ -1,7 +1,7 @@
 <%# views/admin/Packages.ejs — مدیریت پکیج‌ها
     ورودی‌ها از server.js: packages
     روت‌ها: POST /sw-admin/packages/save (افزودن/ویرایش) · /:id/toggle (JSON) · /:id/delete
-    نکته: فیلد duration در مدل برای نام آیکون Bootstrap (bi-…) استفاده می‌شود و label برای برچسب نمایشی؛ قیمت به «میلیون تومان» است. %>
+    نکته: فیلد duration در مدل برای نام آیکون Bootstrap (bi-…) استفاده می‌شود و label برای برچسب نمایشی؛ قیمت به «تومان» است. %>
 <%
   const list = Array.isArray(packages) ? packages : [];
   const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
@@ -15,7 +15,7 @@
   const best         = list.reduce((m, p) => ((Number(p.sales) || 0) > (m ? Number(m.sales) || 0 : 0) ? p : m), null);
 
   const payload = (p) => JSON.stringify({
-    id: String(p._id), name: p.name || '', slug: p.label ?? '', pageSlug: p.slug, cover: p.coverImage, alt: p.coverImageAlt, category:p.category, price: p.price ?? '', billingPeriod:p.billingPeriod || 'once', icon: p.duration || '',
+    id: String(p._id), name: p.name || '', slug: p.label ?? '', pageSlug: p.slug, cover: p.coverImage, alt: p.coverImageAlt, category:p.category, order:p.order, price: p.price ?? '', billingPeriod:p.billingPeriod || 'once', icon: p.duration || '',
     description: p.description || '', features: (p.features || []).join('\n'),
     featured: !!p.isFeatured, sales: Number(p.sales) || 0, views: Number(p.views) || 0
   });
@@ -53,7 +53,7 @@
         <div class="pstat"><div class="pstat-icon"><i class="bi bi-box-seam-fill"></i></div><div><div class="pstat-val text-grad" id="statActive"><%= fa(activeCount) %></div><div class="pstat-lbl">بسته فعال</div></div></div>
         <div class="pstat"><div class="pstat-icon ok"><i class="bi bi-cart-check-fill"></i></div><div><div class="pstat-val text-grad"><%= fa(totalSales) %></div><div class="pstat-lbl">مجموع فروش</div></div></div>
         <div class="pstat"><div class="pstat-icon warn"><i class="bi bi-star-fill"></i></div><div><div class="pstat-val money"><%= best ? best.name : '—' %></div><div class="pstat-lbl">پرفروش‌ترین</div></div></div>
-        <div class="pstat"><div class="pstat-icon accent"><i class="bi bi-cash-stack"></i></div><div><div class="pstat-val money"><%= revenue ? fa(Math.round(revenue * 10) / 10) + ' م' : '—' %></div><div class="pstat-lbl">درآمد تخمینی (میلیون تومان)</div></div></div>
+        <div class="pstat"><div class="pstat-icon accent"><i class="bi bi-cash-stack"></i></div><div><div class="pstat-val money"><%= fa(revenue) %></div><div class="pstat-lbl">درآمد تخمینی (تومان)</div></div></div>
       </div>
 
       <!-- Packages -->
@@ -70,7 +70,7 @@
 
             <div class="pkg-admin-icon <%= p.isFeatured ? 'featured' : '' %>"><i class="bi <%= iconOf(p) %>"></i></div>
             <h2 class="pkg-admin-name"><%= p.name %></h2>
-            <div class="pkg-admin-price"><%= fa(p.price) %><small>میلیون تومان<%= p.billingPeriod === 'monthly' ? ' / ماه' : p.billingPeriod === 'yearly' ? ' / سال' : '' %></small></div>
+            <div class="pkg-admin-price"><%= fa(p.price) %> <small>تومان<%= p.billingPeriod === 'monthly' ? ' / ماه' : p.billingPeriod === 'yearly' ? ' / سال' : '' %></small></div>
             <p class="pkg-admin-desc"><%= p.description || '' %></p>
 
             <ul class="pkg-admin-feat">
@@ -129,8 +129,8 @@
 
       <div class="form-row two">
         <div class="sw-field">
-          <label class="sol-label" for="packagePrice">قیمت (میلیون تومان)</label>
-          <input class="sol-input" name="price" id="packagePrice" type="number" min="0" step="any" dir="ltr" placeholder="45" data-rule="required|num|min:0">
+          <label class="sol-label" for="packagePrice">قیمت (تومان)</label>
+          <input class="sol-input" name="price" id="packagePrice" type="number" min="0" step="any" dir="ltr" placeholder="40000000" data-rule="required|num|min:0">
         </div>
         <div class="sw-field">
           <label class="sol-label" for="packageIcon">آیکن (Bootstrap Icons)</label>
@@ -141,6 +141,9 @@
         </div>
       </div>
 
+      <label class="sol-label">ترتیب نمایش (عدد کمتر، نمایش زودتر)
+        <input class="sol-input" name="order" type="number" step="1" dir="ltr" placeholder="0">
+      </label>
       <label class="sol-label">دوره پرداخت<select name="billingPeriod" class="sol-select"><option value="once">یکباره</option><option value="monthly">ماهانه</option><option value="yearly">سالانه</option></select></label>
       <div class="icon-picks" id="iconPicks" role="group" aria-label="انتخاب سریع آیکن">
         <% ['bi-rocket-takeoff', 'bi-box-seam', 'bi-lightning-charge', 'bi-gem', 'bi-building', 'bi-shop', 'bi-code-slash', 'bi-palette', 'bi-globe2', 'bi-shield-check'].forEach(function (ic) { %>
@@ -224,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       title.textContent = 'افزودن بسته'; form.reset(); F.id.value = ''; F.sales.value = 0; F.views.value = 0;
     }
+    form.elements.order.value = d?.order ?? '';
     form.elements.billingPeriod.value = d?.billingPeriod || 'once';
     form.elements.pageSlug.value = d?.pageSlug || '';
     form.elements.category.value = d?.category || 'web';

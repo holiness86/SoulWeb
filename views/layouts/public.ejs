@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="/assets/css/public-shapes.css?v=1">
   <% if (route === '/contact') { %><script src="/assets/js/script.js?v=20261229-conversion1" defer></script><% } %>
   <link rel="stylesheet" href="/assets/css/brand-textures.css?v=20261229-brand2">
+  <% if (route === '/' && locals.packages?.length) { %>
+    <link rel="stylesheet" href="/assets/css/packages.css?v=1">
+    <script src="/assets/js/packages.js?v=1" defer></script>
+  <% } %>
 </head>
 <body id="top" data-sw-route="<%= route %>" class="home-page <%= route === '/' ? 'front-page' : 'inner-page' %>">
   <a class="skip-link" href="#main">پرش به محتوای اصلی</a>

@@ -24,7 +24,7 @@
         <% for (const feature of item.features) { %><li><i class="bi bi-check2" aria-hidden="true"></i><%= feature %></li><% } %>
       </ul><% } %>
       <% if (item.duration && !/^bi-/.test(item.duration)) { %><p>زمان اجرا <bdi><%= item.duration %></bdi></p><% } %>
-      <% if (Number.isFinite(item.price)) { %><p class="detail-price"><%= item.price.toLocaleString('fa-IR') %> میلیون تومان<%= item.billingPeriod === 'monthly' ? ' / ماه' : item.billingPeriod === 'yearly' ? ' / سال' : '' %></p><% } %>
+      <% if (Number.isFinite(item.price)) { %><p class="detail-price"><%- include('partials/package-price',{item}) %></p><% } %>
       <% if (item.skills?.length || item.techStack?.length) { %>
         <ul class="d-flex flex-wrap gap-2 list-unstyled" aria-label="<%= item.skills ? 'مهارت ها' : 'فناوری ها' %>">
           <% for (const tag of item.skills || item.techStack) { %><li class="skill"><bdi><%= tag %></bdi></li><% } %>

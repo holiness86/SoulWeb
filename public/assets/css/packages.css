@@ -1,0 +1,54 @@
+#packages :is(.plan-tools,.plan-filters,.plan-nav,.plan-kind) {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.6rem;
+}
+#packages [hidden] { display:none!important }
+.plan-tools { justify-content:space-between;margin-block-end:.75rem }
+#packages :is(button,select,.plan-kind i) {
+  min-height:44px;
+  min-width:44px;
+  background:var(--home-surface);
+  color:var(--home-text);
+  border:1px solid var(--home-border);
+  border-radius:var(--sw-public-r-button);
+  corner-shape:squircle;
+}
+#packages :is(.plan-filters button,select) { padding:.5rem 1rem }
+#packages button[aria-pressed=true] { background:var(--primary);color:var(--on-primary);border-color:var(--home-brand) }
+#packages :is(button,select):hover:not(:disabled) { border-color:var(--home-brand) }
+#packages button:disabled { opacity:.45 }
+.plan-track {
+  display:flex;
+  gap:1.25rem;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  scrollbar-color:var(--home-border) transparent;
+  padding-block:1rem;
+}
+.plan-track:focus-visible { outline:3px solid var(--home-brand);outline-offset:3px }
+.plan-track .package-card {
+  flex:0 0 100%;
+  scroll-snap-align:start;
+  padding:clamp(1.15rem,2.3vw,2rem);
+  box-shadow:0 5px 12px #0000000a;
+}
+.plan-track .package-card--featured { background:linear-gradient(155deg,var(--home-tint),transparent 58%),var(--home-surface) }
+#packages .plan-kind i { display:grid;place-items:center;font-size:1.35rem;background:var(--home-tint);color:var(--home-brand);border:none }
+.plan-kind { color:var(--home-muted) }
+.plan-track .package-top { gap:.6rem }
+.plan-track h3 { margin-block:.4rem;font-size:var(--type-heading) }
+.plan-price { font-size:clamp(1.2rem,1.8vw,1.55rem);color:var(--home-brand);margin-block:.5rem 1rem }
+.plan-track .plan-detail { margin-block:auto .85rem;min-height:44px;align-self:start }
+.plan-track .plan-detail + .home-button { margin-top:0 }
+.plan-nav { justify-content:center;margin-top:.5rem }
+.plan-nav span { min-width:7rem;text-align:center }
+@media (min-width:700px) {
+  .plan-track .package-card { flex-basis:calc((100% - 1.25rem)/2) }
+}
+@media (min-width:1050px) {
+  .plan-track .package-card { flex-basis:calc((100% - 2.5rem)/3) }
+}

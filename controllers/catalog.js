@@ -31,7 +31,7 @@ exports.detail = async (req, res, next) => {
   const prefix = '/' + kind + '/'
   if (slug !== item.slug) return res.redirect(301, prefix + encodeURIComponent(item.slug))
   const others = category => Model.find({ ...visible, ...category, _id: { $ne: item._id } })
-    .select('slug ' + (item.name ? 'name' : 'title')).sort(kind === 'packages' ? { order: 1, createdAt: 1, _id: 1 } : { order: 1, _id: 1 }).limit(3).lean()
+    .select(kind === 'team' ? 'slug name position' : 'slug ' + (item.name ? 'name' : 'title')).sort(kind === 'packages' ? { order: 1, createdAt: 1, _id: 1 } : { order: 1, _id: 1 }).limit(3).lean()
   const [siteSetting, related, relatedProjects, relatedServices, categoryRows] = await Promise.all([
     siteSettings(), others(item.category ? { category: item.category } : {}),
     kind==='services' && item.portfolioCategory
@@ -56,7 +56,7 @@ exports.detail = async (req, res, next) => {
   const query = kind === 'services' ? '?service=' + encodeURIComponent(item.legacyKey || slug)
     : kind === 'packages' ? '?package=' + encodeURIComponent(item.slug) : ''
   const commentView = kind === 'portfolio' ? await require('./content-comments').publicView(req, res, kind, item) : null
-  res.render('detail', {
+  res.render(kind === 'team' ? 'team-profile' : 'detail', {
     kind, prefix, label, listUrl, title, image, item, related, siteSetting, relatedProjects, relatedServices, categoryLabel, relatedInCategory, commentView,
     contactHref: Team.contactHref, safeImage: Team.safeImage,
     consult: '/contact' + query + (query?'&':'?') + 'landing=' + encodeURIComponent(landingKey) + '#consult',

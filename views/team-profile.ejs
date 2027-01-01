@@ -1,0 +1,83 @@
+<%- include('layouts/public', {route:'/about', pageTitle:title + ' | ' + label + ' — ' + (siteSetting?.siteName || 'سُل وب')}) %>
+<link rel="stylesheet" href="/assets/css/team-profile.css?v=1">
+<%
+  const skills = (item.skills || []).filter(skill => skill?.trim())
+  const peers = related.filter(member => member.slug && member.name)
+  const links = []
+  for (const contact of item.contacts || []) {
+    let href = contactHref(String(contact?.value || '').trim())
+    if (!href) continue
+    let icon = /^[a-z0-9-]+$/.test(contact.icon || '') ? contact.icon : 'globe2'
+    let name = contact.title || 'وب‌سایت'
+    if (href.startsWith('tel:')) {
+      href = href.replace(/[۰-۹٠-٩]/g, n => String(n.charCodeAt(0) & 15))
+      if (!/^tel:\+?\d{3,15}$/.test(href)) continue
+      icon = 'telephone-fill'
+      name = contact.title || 'تماس تلفنی'
+    } else if (href.startsWith('mailto:')) {
+      icon = 'envelope-fill'
+      name = contact.title || 'ایمیل'
+    }
+    links.push({href, icon, name})
+  }
+%>
+<div class="home-container detail-page member-profile">
+  <nav class="crumbs" aria-label="مسیر صفحه">
+    <a href="/">خانه</a><i class="bi bi-chevron-left" aria-hidden="true"></i>
+    <a href="<%= listUrl %>"><%= label %></a><i class="bi bi-chevron-left" aria-hidden="true"></i>
+    <span aria-current="page"><%= title %></span>
+  </nav>
+  <article class="member-sheet" aria-labelledby="profile-name">
+    <div class="member-portrait">
+      <span aria-hidden="true"><%= title.trim().charAt(0) %></span>
+      <% if (image) { %><img src="<%= image %>" alt="<%= title %>" width="480" height="600" decoding="async" fetchpriority="high"><% } %>
+    </div>
+    <div class="member-copy">
+      <header>
+        <span class="eyebrow">تیم سُل وب</span>
+        <h1 id="profile-name"><%= title %></h1>
+        <% if (item.position) { %><p class="member-role"><%= item.position %></p><% } %>
+      </header>
+      <% if (item.bio) { %><p class="member-bio"><%= item.bio %></p><% } %>
+      <% if (skills.length) { %>
+        <section aria-labelledby="profile-skills">
+          <h2 id="profile-skills">مهارت‌ها</h2>
+          <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+            <% for (const skill of skills) { %><li class="skill"><bdi><%= skill %></bdi></li><% } %>
+          </ul>
+        </section>
+      <% } %>
+      <div class="member-actions">
+        <% if (links.length) { %>
+          <section aria-labelledby="profile-links">
+            <h2 id="profile-links">راه‌های ارتباطی</h2>
+            <div class="member-links">
+              <% for (const link of links) { const caption = link.name + '، ' + title %>
+                <a class="member-link" data-icon="<%= link.icon %>" href="<%= link.href %>" title="<%= caption %>" aria-label="<%= caption %>"><i class="bi bi-<%= link.icon %>" aria-hidden="true"></i></a>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+        <a class="home-button home-button--primary" href="<%= consult %>">درخواست مشاوره <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </article>
+  <section class="member-peers" aria-labelledby="profile-peers">
+    <header>
+      <h2 id="profile-peers"><%= peers.length ? 'دیگر اعضای تیم' : 'تیم سُل وب' %></h2>
+      <a href="<%= listUrl %>" class="text-link">مشاهده تیم <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+    </header>
+    <% if (peers.length) { %>
+      <div class="related-grid">
+        <% for (const peer of peers) { %>
+          <a href="<%= prefix + encodeURIComponent(peer.slug) %>">
+            <span class="member-initial" aria-hidden="true"><%= peer.name.trim().charAt(0) %></span>
+            <span><bdi><%= peer.name %></bdi><% if (peer.position) { %><small><%= peer.position %></small><% } %></span>
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          </a>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>

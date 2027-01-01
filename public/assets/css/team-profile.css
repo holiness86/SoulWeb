@@ -1,0 +1,102 @@
+.member-profile .member-sheet {
+  display:grid;
+  gap:clamp(1.5rem,4vw,4rem);
+  align-items:center;
+  padding:clamp(1rem,3.5vw,3rem);
+  background:linear-gradient(135deg,transparent 55%,var(--home-soft)),var(--home-surface);
+  border:1px solid var(--home-border);
+  box-shadow:var(--home-shadow);
+  border-radius:var(--sw-public-r-panel);
+}
+.member-profile :is(.member-sheet,.member-portrait,.member-link,.member-initial) { corner-shape:squircle }
+.member-profile .member-portrait {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(100%,21rem);
+  margin:auto;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  border-radius:var(--sw-public-r-card);
+  background:linear-gradient(145deg,#165dce,#101216);
+  color:#f5f6f8;
+  font-size:5rem;
+  font-weight:700;
+  box-shadow:.45rem .45rem 0 var(--home-soft);
+}
+.member-profile .member-portrait img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 24%;
+  font-size:1rem;
+}
+.member-profile .member-copy { display:grid;gap:1.35rem;min-width:0 }
+.member-profile h1 { font-size:clamp(2rem,4.5vw,3.8rem);line-height:1.35;margin:.25rem 0 }
+.member-profile .member-role { color:var(--home-brand);font-size:1.25rem;font-weight:700;margin:0 }
+.member-profile .member-bio { white-space:pre-line;max-inline-size:66ch;line-height:2;margin:0 }
+.member-profile .member-copy h2 { font-size:1.1rem;margin-bottom:.75rem }
+.member-profile .skill { max-width:100% }
+.member-profile :is(.member-actions,.member-peers header) {
+  display:flex;
+  align-items:end;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:1rem;
+}
+.member-profile .member-actions { border-top:1px solid var(--home-border);padding-top:1.25rem }
+.member-profile .member-links { display:flex;flex-wrap:wrap;gap:.5rem }
+.member-profile :is(.member-link,.member-initial) {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:46px;
+  height:46px;
+  border-radius:var(--sw-public-r-button);
+  background:#165dce;
+  color:#fff;
+  font-size:1.3rem;
+  line-height:1;
+  text-decoration:none;
+}
+.member-profile [data-icon=linkedin] { background:#0a66c2 }
+.member-profile [data-icon=instagram] { background:linear-gradient(35deg,#ef8024,#c62065 45%,#6536c6) }
+.member-profile [data-icon=telegram] { background:#087db8 }
+.member-profile [data-icon=whatsapp] { background:#087e4a }
+.member-profile [data-icon=telephone-fill] { background:#087962 }
+.member-profile [data-icon=envelope-fill] { background:#bc352e }
+.member-profile :is([data-icon=github],[data-icon=twitter-x]) { background:#101216;border:1px solid #8dbdff }
+.member-profile [data-icon=youtube] { background:#d00 }
+.member-profile [data-icon=facebook] { background:#1466cc }
+.member-profile [data-icon=twitter] { background:#087db8 }
+.member-profile .member-peers { margin-block:clamp(2.5rem,6vw,5rem) }
+.member-profile .member-peers header { align-items:center }
+.member-profile .member-peers h2 { margin:0;font-size:clamp(1.4rem,3vw,2rem) }
+.member-profile .member-initial { color:var(--home-brand);background:var(--home-soft) }
+.member-profile .related-grid a { justify-content:start;color:var(--home-text);gap:.8rem;padding:1.1rem }
+.member-profile .related-grid small { display:block;font-weight:400;color:var(--home-muted) }
+.member-profile .related-grid i { margin-inline-start:auto;color:var(--home-brand) }
+.member-profile a:focus-visible { outline:3px solid var(--home-brand);outline-offset:4px }
+.member-profile .member-link:hover { box-shadow:0 0 0 3px var(--home-border);color:white }
+.member-profile .member-link:active { filter:brightness(.85) }
+@media (min-width: 800px) {
+  .member-profile .member-sheet { grid-template-columns:minmax(0,2fr) minmax(0,3fr) }
+  .member-profile .member-portrait { width:100% }
+}
+@media (max-width: 520px) {
+  .member-profile .member-links { gap:5px }
+  .member-profile .member-link { width:44px;height:44px }
+  .member-profile .member-actions .home-button { width:100% }
+}
+@media (max-width:365px) {
+  .member-profile .member-links:has(> :nth-child(6):last-child) { max-width:9rem }
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .member-profile .member-link { transition:transform .18s }
+  .member-profile .member-link:hover { transform:translateY(-3px) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .member-profile a:hover { transform:none;transition:none }
+}

@@ -2,6 +2,9 @@ const router=require('express').Router()
 const mongoose=require('mongoose')
 const {randomUUID}=require('node:crypto')
 const Expense=require('../models/expense.model')
+const Transaction=require('../models/personalTransaction.model')
+const User=require('../models/user.model')
+const {dateKey,validDateKey}=require('../controllers/crm')
 const Invoice=require('../models/invoice.model')
 const Project=require('../models/project.model')
 const {requireAdminAuth}=require('../middlewares/auth')
@@ -74,5 +77,69 @@ router.post(path+'/:id/void',requireAdminAuth,async(req,res)=>{
   if(!result.matchedCount)return res.sendStatus(404)
   req.actionNotice={message:'هزینه ابطال شد.'}
   res.redirect(303,context(req.body))
+})
+const personal=path+'/personal'
+router.get(personal,requireAdminAuth,async(req,res)=>{
+  const member=req.query.member??''
+  if(member!==''&&!mongoose.isObjectIdOrHexString(member))return res.sendStatus(400)
+  const page=Number(req.query.page??1)
+  if(!Number.isSafeInteger(page)||page<1||page>1e7)return res.sendStatus(400)
+  const size=50
+  const [accounts,totals,entries]=await Promise.all([
+    User.find().select('name isActive').sort({name:1,_id:1}).lean(),
+    Transaction.aggregate([
+      {$project:{member:1,memberName:1,kind:1,value:{$cond:['$voidedAt',0,'$amount']}}},
+      {$group:{_id:'$member',name:{$last:'$memberName'},
+        withdrawn:{$sum:{$cond:[{$eq:['$kind','withdraw']},'$value',0]}},
+        repaid:{$sum:{$cond:[{$eq:['$kind','repay']},'$value',0]}}
+      }}
+    ]),
+    Transaction.find(member?{member}:{}).sort({occurredAt:-1,_id:-1}).skip((page-1)*size).limit(size+1).lean()
+  ])
+  const balances=new Map(totals.map(row=>[String(row._id),row]))
+  const current=new Set(accounts.map(account=>String(account._id)))
+  for(const row of totals){
+    if(!current.has(String(row._id)))accounts.push({...row,isActive:false})
+  }
+  const nameCounts=new Map()
+  for(const {name} of accounts)nameCounts.set(name,(nameCounts.get(name)||0)+1)
+  const people=accounts.map(account=>{
+    const id=String(account._id)
+    const {withdrawn=0,repaid=0}=balances.get(id)||{}
+    const suffix=nameCounts.get(account.name)>1?' · '+id.slice(-6):''
+    const state=!current.has(id)?' (حذف شده)':account.isActive?'':' (غیرفعال)'
+    return {id,name:account.name+suffix+state,withdrawn,repaid,balance:withdrawn-repaid}
+  })
+  const names=new Map(people.map(p=>[p.id,p.name]))
+  if(member&&!names.has(member))return res.sendStatus(404)
+  req.session.financeToken ||= randomUUID()
+  res.render('admin/PersonalExpenses',{personal,people,names,member,page,more:entries.length>size,
+    entries:entries.slice(0,size),token:req.session.financeToken,today:dateKey()})
+})
+router.post(personal,requireAdminAuth,async(req,res)=>{
+  const {token,member,kind,amount,date,notes=''}=req.body||{}
+  if(!token||token!==req.session.financeToken)return res.sendStatus(403)
+  const digits=typeof amount==='string'?toEnglishDigits(amount.trim()):''
+  const value=Number(digits?.replace(/[,٬]/g,''))
+  if(!mongoose.isObjectIdOrHexString(member)||!['withdraw','repay'].includes(kind)||
+    !/^(?:\d+|\d{1,3}(?:[,٬]\d{3})+)$/.test(digits)||!Number.isSafeInteger(value)||value<1||value>1e14||
+    typeof date!=='string'||!validDateKey(date)||date>dateKey()||typeof notes!=='string'||notes.length>1000)
+    return res.status(400).send('نام شخص، نوع تراکنش، مبلغ و تاریخ را بررسی کنید.')
+  const account=await User.findById(member).select('name').lean()
+  const memberName=account?.name||(await Transaction.findOne({member}).sort({_id:-1}).select('memberName').lean())?.memberName
+  if(!memberName)return res.sendStatus(404)
+  await Transaction.create({member,memberName,kind,amount:value,occurredAt:new Date(date+'T12:00:00+03:30'),
+    notes:notes.trim(),createdBy:req.session.user.id})
+  req.actionNotice={message:'تراکنش شخصی ثبت شد.'}
+  res.redirect(303,personal+'?member='+member)
+})
+router.post(personal+'/:id/void',requireAdminAuth,async(req,res)=>{
+  if(!req.body?.token||req.body.token!==req.session.financeToken)return res.sendStatus(403)
+  if(!mongoose.isObjectIdOrHexString(req.params.id))return res.sendStatus(404)
+  const entry=await Transaction.findOneAndUpdate({_id:req.params.id,voidedAt:null},
+    {$set:{voidedAt:new Date(),voidedBy:req.session.user.id}})
+  if(!entry)return res.sendStatus(404)
+  req.actionNotice={message:'تراکنش شخصی ابطال شد.'}
+  res.redirect(303,personal+'?member='+entry.member)
 })
 module.exports=router

@@ -3,6 +3,10 @@
 <div class="sidebar-overlay" id="sidebarOverlay"></div><div class="admin-shell"><%- include('partials/_sidebar',{activePage:'finance'}) %>
 <div class="main-content" id="mainContent"><%- include('partials/_header',{breadcrumbs:[{label:'داشبورد',href:'/sw-admin/'},{label:'امور مالی'}]}) %>
 <main class="page-content sw-workflow">
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="هزینه‌ها">
+  <a class="btn-sol-sm" aria-current="page" href="<%= url() %>">هزینه‌های شرکت</a>
+  <a class="btn-ghost-sm" href="/sw-admin/finance/personal"><i class="bi bi-person"></i> هزینه‌های شخصی</a>
+</nav>
 <div class="page-header"><div><h1 class="page-title">امور مالی</h1><p class="page-subtitle">مبالغ به تومان، بر اساس واحد نمایش فاکتورهای موجود</p></div><a class="btn-ghost-sm" href="/sw-admin/finance/subscriptions">اشتراک ها و تمدید</a></div>
 <form method="get" class="dash-panel p-3 mb-3 d-flex flex-wrap align-items-center gap-2"><input class="sol-input" name="month" data-sw-jalali-month value="<%= range.key %>" placeholder="۱۴۰۵/۱۰" aria-label="ماه شمسی" dir="ltr">
 <% if(canProject){ %><select class="sol-select" name="project" aria-label="فیلتر پروژه"><option value="">همه پروژه ها و هزینه های عمومی</option><% available.forEach(p=>{ %><option value="<%= p._id %>" <%= String(p._id)===scope?'selected':'' %>><%= p.title %></option><% }) %></select><% } %><button class="btn-sol-sm">نمایش</button>

@@ -1,0 +1,91 @@
+<%
+const money=value=>value.toLocaleString('fa-IR')
+const historyUrl=n=>personal+'?'+new URLSearchParams({member,page:n})+'#history'
+%>
+<%- include('partials/_head',{title:'هزینه‌های شخصی'}) %>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="admin-shell"><%- include('partials/_sidebar',{activePage:'finance'}) %>
+<div class="main-content" id="mainContent">
+<%- include('partials/_header',{breadcrumbs:[{label:'امور مالی',href:'/sw-admin/finance'},{label:'هزینه‌های شخصی'}]}) %>
+<main class="page-content sw-workflow">
+  <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="هزینه‌ها">
+    <a class="btn-ghost-sm" href="/sw-admin/finance">هزینه‌های شرکت</a>
+    <a class="btn-sol-sm" aria-current="page" href="<%= personal %>">هزینه‌های شخصی</a>
+  </nav>
+  <div class="page-header"><div>
+    <h1 class="page-title">هزینه‌های شخصی</h1>
+    <p class="page-subtitle">مبالغ به تومان است. برداشت و بازپرداخت شخصی در درآمد و هزینه شرکت محاسبه نمی‌شود.</p>
+  </div></div>
+  <section class="dash-panel p-3 mb-3">
+    <h2 class="panel-title">حساب افراد از ابتدا تا امروز</h2>
+    <div class="sw-tw table-responsive" tabindex="0" role="region" aria-label="مانده حساب افراد">
+      <table class="sol-table mb-0" data-sw-sortable>
+        <thead><tr><th>نام شخص</th><th data-sort-type="number">کل برداشت</th><th data-sort-type="number">کل بازپرداخت</th><th data-sort-type="number">بدهی به شرکت</th><th>وضعیت</th><th>گردش حساب</th></tr></thead>
+        <tbody><% people.forEach(p=>{ %>
+          <tr>
+            <td><strong><%= p.name %></strong></td>
+            <td><%= money(p.withdrawn) %></td><td><%= money(p.repaid) %></td>
+            <td><strong><%= money(Math.max(0,p.balance)) %></strong></td>
+            <td><% if(p.balance>0){ %>بدهکار<% }else if(p.balance<0){ %>بستانکار به مبلغ <%= money(-p.balance) %><% }else{ %><%= p.withdrawn?'تسویه شده':'بدون گردش' %><% } %></td>
+            <td><a class="btn-ghost-sm" href="<%= personal %>?member=<%= p.id %>#history">ریز تراکنش‌ها</a></td>
+          </tr>
+        <% }) %></tbody>
+      </table>
+    </div>
+  </section>
+  <% if(!readOnly){ %>
+    <form class="dash-panel p-3 mb-3" method="post" action="<%= personal %>">
+      <input type="hidden" name="token" value="<%= token %>">
+      <h2 class="panel-title mb-2">ثبت برداشت یا بازپرداخت</h2>
+      <div class="row g-3">
+        <label class="col-md-3 sol-label">شخص
+          <select class="sol-select" name="member" required>
+            <option value="">انتخاب شخص</option>
+            <% people.forEach(p=>{ %><option value="<%= p.id %>" <%= p.id===member?'selected':'' %>><%= p.name %></option><% }) %>
+          </select>
+        </label>
+        <label class="col-md-3 sol-label">نوع تراکنش
+          <select class="sol-select" name="kind" required>
+            <option value="">انتخاب نوع</option>
+            <option value="withdraw">برداشت از حساب شرکت</option>
+            <option value="repay">بازپرداخت به حساب شرکت</option>
+          </select>
+        </label>
+        <label class="col-md-3 sol-label">مبلغ (تومان)<input class="sol-input" name="amount" inputmode="numeric" required></label>
+        <label class="col-md-3 sol-label">تاریخ تراکنش<input class="sol-input" name="date" type="date" data-sw-jalali-iso value="<%= today %>" max="<%= today %>" required dir="ltr"></label>
+        <label class="col-12 sol-label">توضیحات یا شماره پیگیری<input class="sol-input" name="notes" maxlength="1000"></label>
+        <div class="col-12"><button class="btn-sol-sm">ثبت تراکنش</button></div>
+      </div>
+    </form>
+  <% } %>
+  <section class="dash-panel p-3" id="history">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="panel-title">ریز تراکنش‌های <%= names.get(member)||'همه افراد' %></h2>
+      <% if(member){ %><a class="btn-ghost-sm" href="<%= personal %>#history">نمایش همه افراد</a><% } %>
+    </div>
+    <div class="sw-tw table-responsive" tabindex="0" role="region" aria-label="ریز تراکنش‌ها">
+      <table class="sol-table mb-0">
+        <thead><tr><th>تاریخ</th><th>شخص</th><th>نوع تراکنش</th><th>مبلغ (تومان)</th><th>توضیحات</th><th>وضعیت</th><% if(!readOnly){ %><th>عملیات</th><% } %></tr></thead>
+        <tbody><% entries.forEach(e=>{ %>
+          <tr>
+            <td><%= e.occurredAt.toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}) %></td>
+            <td><%= names.get(String(e.member)) %></td>
+            <td><%= e.kind==='withdraw'?'برداشت':'بازپرداخت' %></td>
+            <td><%= money(e.amount) %></td><td><%= e.notes %></td><td><%= e.voidedAt?'ابطال شده':'ثبت شده' %></td>
+            <% if(!readOnly){ %><td><% if(!e.voidedAt){ %>
+              <form method="post" action="<%= personal %>/<%= e._id %>/void" data-sw-confirm="این تراکنش ابطال و از محاسبه مانده حذف شود؟">
+                <input type="hidden" name="token" value="<%= token %>">
+                <button class="btn-danger-sm">ابطال</button>
+              </form>
+            <% } %></td><% } %>
+          </tr>
+        <% }) %></tbody>
+      </table>
+    </div>
+    <% if(!entries.length){ %><div class="sw-empty">تراکنشی برای نمایش وجود ندارد.</div><% } %>
+    <div class="d-flex gap-2 mt-2">
+      <% if(page>1){ %><a class="btn-ghost-sm" href="<%= historyUrl(page-1) %>">صفحه قبل</a><% } %>
+      <% if(more){ %><a class="btn-ghost-sm" href="<%= historyUrl(page+1) %>">صفحه بعد</a><% } %>
+    </div>
+  </section>
+</main></div></div><%- include('partials/_scripts') %>
